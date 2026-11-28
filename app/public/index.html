@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-I8OGhTPaV3E3Oz2lF+DTagaTS0PwV4TDCdylhn1mNoQ=' 'sha256-gL84M7cT7+xmss641NaOft5HFH9lbCdUxJYynn5DGhU=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-gL84M7cT7+xmss641NaOft5HFH9lbCdUxJYynn5DGhU=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -607,6 +607,22 @@ body .vit.longo{grid-column:span 2}
     #auth .ab{gap:10px;padding:24px 40px}
     #auth .ab .alogo{width:66px;height:66px}#auth .ab .alogo::before{width:46px;height:46px}
     #auth h1{font-size:30px}
+  }
+  /* computador: o login não usa o aumento de 10% do app e senha + repetir ficam lado a lado */
+  @media (min-width:1000px){#auth{zoom:calc(1/1.1)}}
+  @media (min-width:900px){
+    #auth form{grid-template-columns:1fr 1fr;column-gap:12px}
+    #auth form>*{grid-column:1/-1}
+    #auth form:has(#l_senha2:not([hidden])) #l_senha,#auth form:has(#l_senha2:not([hidden])) #l_senha2{grid-column:auto}
+  }
+  @media (min-width:900px) and (max-height:800px){
+    #auth .ab .alogo{display:none}
+    #auth .voltalp{position:fixed;top:14px;right:24px;z-index:3}
+    #auth .ab{padding-top:14px;padding-bottom:14px}
+    #auth input{min-height:40px}
+    #auth .ok2,#auth .gbtn{min-height:44px}
+    #auth form{padding:12px 16px;gap:6px}
+    #auth .ou{margin:0}
   }
   @media (min-width:900px) and (max-height:860px){
     #auth .sub{display:none}

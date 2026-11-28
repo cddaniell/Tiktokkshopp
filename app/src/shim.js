@@ -38,6 +38,22 @@
     #auth .ab .alogo{width:66px;height:66px}#auth .ab .alogo::before{width:46px;height:46px}
     #auth h1{font-size:30px}
   }
+  /* computador: o login não usa o aumento de 10% do app e senha + repetir ficam lado a lado */
+  @media (min-width:1000px){#auth{zoom:calc(1/1.1)}}
+  @media (min-width:900px){
+    #auth form{grid-template-columns:1fr 1fr;column-gap:12px}
+    #auth form>*{grid-column:1/-1}
+    #auth form:has(#l_senha2:not([hidden])) #l_senha,#auth form:has(#l_senha2:not([hidden])) #l_senha2{grid-column:auto}
+  }
+  @media (min-width:900px) and (max-height:800px){
+    #auth .ab .alogo{display:none}
+    #auth .voltalp{position:fixed;top:14px;right:24px;z-index:3}
+    #auth .ab{padding-top:14px;padding-bottom:14px}
+    #auth input{min-height:40px}
+    #auth .ok2,#auth .gbtn{min-height:44px}
+    #auth form{padding:12px 16px;gap:6px}
+    #auth .ou{margin:0}
+  }
   @media (min-width:900px) and (max-height:860px){
     #auth .sub{display:none}
     #auth form{padding:14px 18px;gap:8px}
