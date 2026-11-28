@@ -32,7 +32,10 @@ service cloud.firestore {
     // fotos do atendimento de cada animal (miniatura e alta resolução), só imagem
     function fotoValida() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['img', 'data', 'rotulo', 'obs', 'criado', 'por', 'w', 'h'])
+      return d.keys().hasOnly(['img', 'data', 'rotulo', 'obs', 'criado', 'por', 'w', 'h', 'secao', 'ref', 'det'])
+        && (!('secao' in d) || (d.secao is string && d.secao.size() <= 30))
+        && (!('ref' in d) || (d.ref is string && d.ref.size() <= 80))
+        && (!('det' in d) || (d.det is string && d.det.size() <= 300))
         && d.img is string && d.img.size() < 1048000 && d.img.matches('^data:image/(jpeg|png|webp);base64,.*');
     }
     match /data/users/{uid}/{esp}/pacientes/{pid}/{sub}/{fid} {

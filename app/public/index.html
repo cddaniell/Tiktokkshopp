@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-gL84M7cT7+xmss641NaOft5HFH9lbCdUxJYynn5DGhU=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-MU8N+TrL3khaXsqZjX1zBYta3+SaJ4Nh/sN+Jojiu74=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -535,6 +535,17 @@ body .unid select{max-width:48%;min-width:0}
 }
 body table.rola{box-shadow:inset -14px 0 12px -12px rgb(0 0 0/.45)}
 body .vit.longo{grid-column:span 2}
+.itbtns{display:flex;gap:6px;align-items:center;flex:none}
+.recfoto{gap:5px}.recfoto .icx{width:16px;height:16px}.recfoto.tem{border-color:var(--act);color:var(--act)}
+.fsecs .chipb{display:inline-flex;align-items:center;gap:6px}.fsecs .chipb .icx,.fsecs .chipb .icm{width:16px;height:16px}
+.gfoto{position:relative}.gfoto .fsecb{position:absolute;top:6px;left:6px;display:inline-flex;align-items:center;gap:4px;background:rgb(30 15 5/.72);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:3px 7px;border-radius:99px}
+.gfoto .fsecb .icx,.gfoto .fsecb .icm{width:13px;height:13px}
+.gfoto span small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.fotoinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.fotoinfo dt{font-size:12px;color:var(--mute);font-weight:700}.fotoinfo dd{margin:0;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fotoinfo .icx,.fotoinfo .icm{width:16px;height:16px}
+.rfdet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.rfdet .rfobs{grid-column:1/-1}.rfdet input,.rfdet select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font-size:16px;width:100%}
+.rfbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.rfbtns .btn{min-height:56px;justify-content:center;font-size:16px;cursor:pointer}.rfbtns .icx{width:22px;height:22px}
+.h2ic{width:26px;height:26px;vertical-align:-4px}
 </style>
 
 <header class="top"><div class="topin">
@@ -1269,6 +1280,7 @@ function avisoPend(){
   syncChip();
   const n=pendentes().length,off=!!db&&(!navigator.onLine||semRede),el=$('rede');
   if(!db||(!off&&!n)){el.hidden=true;document.body.classList.remove('semrede');if(balaoVisto){balaoVisto=false;toast('Internet de volta. Tudo foi enviado.')}return}
+  if(!off&&!balaoVisto){el.hidden=true;document.body.classList.remove('semrede');return}
   if(redeOk&&off){el.hidden=true;document.body.classList.remove('semrede');balaoVisto=true;return}
   balaoVisto=true;el.hidden=false;document.body.classList.add('semrede');
   el.innerHTML=`<span class="pulso${off?'':' ok'}" aria-hidden="true"></span><div class="rtxt"><b>${off?'Você está sem rede, sem sinal':'Internet de volta. Enviando…'}</b><p>${off?'Pode continuar lançando. Tudo fica guardado e será enviado quando a internet voltar.':'Enviando o que ficou guardado.'}</p><p>Pode fechar o app sem medo: os registros ficam guardados neste aparelho e vão sozinhos quando a internet voltar.</p>${n?`<p class="rq">${n} alteração(ões) aguardando envio</p>`:''}</div>${off?'<button class="btn sm" data-reenviar>Tentar agora</button>':''}<button class="btn sm ghost" data-redeok>Entendi</button>`;
@@ -2721,6 +2733,7 @@ function renderFicha(p){
   ${tabsHtml(tabs)}
   <div id="tabc">${S.tab==='resumo'?resumo(p):S.tab==='linha'?linhaTempo(p):S.tab==='dados'?dados(p):S.tab==='anexos'?anexos(p):S.tab==='docs'?docsTab(p):S.tab==='gastos'?gastosAnimal(p):S.tab==='fotos'?fotosTab(p):modulo(MODS.find(m=>m.key===S.tab),p)}</div>${pode('financeiro')&&!PROP()?rodapeFin(p):''}`;
   try{$('ficha').insertAdjacentHTML('beforeend',fabHtml(p))}catch(e){}
+  try{carregarFotos(p.id)}catch(e){}
   const fig=document.querySelector('.fig svg');if(fig)desenhaPeso(fig,p);
   const at=document.querySelector('.tab[aria-selected=true]');if(at&&at.scrollIntoView)at.scrollIntoView({block:'nearest',inline:'nearest'});
   hidratarNomes();
@@ -2773,7 +2786,7 @@ function modulo(m,p){
     if(m.key==='consultas'&&p.tel)extra+=`<div class="btns" style="margin-top:6px">${waLink(p.tel,resumoTutor(p,it)).replace('>WhatsApp<','>Enviar resumo ao tutor<')}</div>`;
     if(m.key==='agend')extra=`<div class="btns">${waLink(p.tel,`Olá, ${p.tutor||''}! Aqui é da ${S.cfg.clinica||'VetCamp'}. Confirmando ${it.tipo} de ${p.nome} em ${br(it.data)}${it.hora?' às '+it.hora:''}${it.local?' ('+it.local+')':''}. Pode confirmar?`)}</div>`;
     const tit=m.key==='agend'?`${br(it.data)} ${esc(it.hora||'')} · ${esc(it.tipo)} <span class="pill" style="--c:var(--s-${it.situacao==='Realizado'?'alta':it.situacao==='Confirmado'?'acompanhamento':['Faltou','Cancelado'].includes(it.situacao)?'obito':'tratamento'})">${esc(it.situacao||'')}</span>`:m.key==='evolucao'?`${br(it.data)} ${esc(it.hora||'')} · ${esc(it.turno||'')}`:`${br(it[dk])} · ${m.titleK==='grau'&&it.grau?'Grau ':''}${esc(String(it[m.titleK]||'').split(' – ')[0]||m.tab)}`;
-    return `<article class="item"><header><h3>${tit}</h3>${it.por?`<span class="meta" data-uid="${esc(it.por)}"></span>`:''}<button class="btn sm" data-edit="${m.key}" data-iid="${esc(it.id)}">Editar</button></header>
+    return `<article class="item"><header><h3>${tit}</h3>${it.por?`<span class="meta" data-uid="${esc(it.por)}"></span>`:''}<span class="itbtns">${FOTO_SEC.includes(m.key)&&db?(()=>{const n=(FOTOS[p.id]||[]).filter(f=>f.ref===it.id).length;return `<button class="btn sm recfoto${n?' tem':''}" data-recfotos="${m.key}" data-iid="${esc(it.id)}" aria-label="Fotos deste registro">${ico('camera')}${n?n:'Fotos'}</button>`})():''}<button class="btn sm" data-edit="${m.key}" data-iid="${esc(it.id)}">Editar</button></span></header>
     ${m.titleK==='grau'&&it.grau?`<div class="vl">${esc(it.grau)}</div>`:''}${curto.length?`<div class="vl">${esc(curto.filter(s=>!/^(Hora|Turno|Situação|Tipo): /.test(s)||!['agend','evolucao'].includes(m.key)).join(' · '))}</div>`:''}
     ${longo.map(f=>`<span class="lbl">${f.l}</span><p>${esc(it[f.k])}</p>`).join('')}${extra}</article>`}).join(''):'<div class="empty"><p>Nada registrado ainda.</p></div>');
 }
@@ -3025,7 +3038,7 @@ const ROT_SUG=()=>[...new Set([...(Object.values(FOTOS).flat().map(f=>f.rotulo).
 function carregarFotos(pid){
   if(!db)return;if(fotosPid===pid&&fotosUn)return;if(fotosUn){try{fotosUn()}catch(e){}}fotosPid=pid;
   fotosUn=fotosCol(pid).onSnapshot(s=>{FOTOS[pid]=s.docs.map(d=>({...d.data(),id:d.id})).filter(f=>imgOk(f.img)).sort((a,b)=>String(a.data).localeCompare(String(b.data))||(a.criado||0)-(b.criado||0));
-    const p=cur();if(p&&p.id===pid&&S.tab==='fotos'&&!$('sheet').classList.contains('on'))renderLogo()},()=>{});
+    const p=cur();if(p&&p.id===pid&&(S.tab==='fotos'||FOTO_SEC.includes(S.tab))&&!$('sheet').classList.contains('on'))renderLogo()},()=>{});
 }
 function comprimir(file,lado,q){return new Promise((ok,erro)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);erro(new Error('imagem'))};
   im.onload=()=>{URL.revokeObjectURL(u);let w=im.naturalWidth,h=im.naturalHeight;const r=Math.min(1,lado/Math.max(w,h));w=Math.round(w*r);h=Math.round(h*r);
@@ -3036,7 +3049,7 @@ async function salvarFotos(p,files,meta){
   let n=0;const tot=files.length;
   for(const f of files){if(!/^image\//.test(f.type)){continue}
     try{toast(`Salvando foto ${n+1} de ${tot}…`);const hd=await comprimir(f,1600,.8),mini=await comprimir(f,420,.7),id=uid();
-      const base={data:meta.data||hoje(),rotulo:meta.rotulo||'Sem nome',obs:meta.obs||'',criado:Date.now()+n,por:meId(),w:hd.w,h:hd.h};
+      const base={data:meta.data||hoje(),rotulo:meta.rotulo||'Sem nome',obs:meta.obs||'',criado:Date.now()+n,por:meId(),w:hd.w,h:hd.h,...(meta.secao?{secao:String(meta.secao).slice(0,30)}:{}),...(meta.ref?{ref:String(meta.ref).slice(0,80)}:{}),...(meta.det?{det:String(meta.det).slice(0,300)}:{})};
       const w=Promise.all([fotosCol(p.id,true).doc(id).set({img:hd.d}),fotosCol(p.id).doc(id).set({...base,img:mini.d})]);FOTOS_HD[id]=hd.d;n++;fotoPend(w);
       if(navigator.onLine)await Promise.race([w,new Promise(r=>setTimeout(r,6000))])}
     catch(e){toast('Não foi possível salvar uma das fotos'+(e&&e.code?' ('+errMsg(e)+')':''))}}
@@ -3049,13 +3062,15 @@ function fotosTab(p){
   carregarFotos(p.id);
   const l=FOTOS[p.id];if(!db)return '<div class="empty"><p>As fotos do atendimento precisam da conta conectada.</p></div>';
   if(!l)return '<p class="meta">Carregando fotos…</p>';
-  const rots=[...new Set(l.map(f=>f.rotulo))],fr=S.fRot&&rots.includes(S.fRot)?S.fRot:'',vis=fr?l.filter(f=>f.rotulo===fr):l;
+  const secs=[...new Set(l.map(f=>f.secao||''))],fs0=S.fSec!=null&&secs.includes(S.fSec)?S.fSec:null,l1=fs0===null?l:l.filter(f=>(f.secao||'')===fs0);
+  const rots=[...new Set(l1.map(f=>f.rotulo))],fr=S.fRot&&rots.includes(S.fRot)?S.fRot:'',vis=fr?l1.filter(f=>f.rotulo===fr):l1;
   const porDia={};for(const f of [...vis].reverse())(porDia[f.data]=porDia[f.data]||[]).push(f);
   const comp=fr?l.filter(f=>f.rotulo===fr).length>=2:rots.some(r=>l.filter(f=>f.rotulo===r).length>=2);
   return `<div class="bar"><h3>Fotos do atendimento</h3><div class="btns">${comp?'<button class="btn sm" data-fcomp>Comparar primeira × última</button>':''}<button class="btn pri sm" data-fadd>+ Adicionar fotos</button></div></div>
-  <p class="hint">Organizadas por dia e pelo nome que você der (ex.: "Ferida membro anterior"). Com duas ou mais fotos do mesmo nome, compare a primeira com a última e exporte para compartilhar.</p>
-  ${rots.length>1?`<div class="chips"><button class="btn sm${!fr?' pri':''}" data-frot="">Todas (${l.length})</button>${rots.map(r=>`<button class="btn sm${fr===r?' pri':''}" data-frot="${esc(r)}">${esc(r)} (${l.filter(f=>f.rotulo===r).length})</button>`).join('')}</div>`:''}
-  ${l.length?Object.entries(porDia).map(([d,fs])=>`<h3 class="dayh">${br(d)} <span class="meta">· ${quando0(d)}</span></h3><div class="galeria">${fs.map(f=>`<button class="gfoto" data-fver="${esc(f.id)}" aria-label="Abrir foto ${esc(f.rotulo)} de ${br(f.data)}"><img src="${f.img}" alt="" loading="lazy"><span>${esc(f.rotulo)}</span></button>`).join('')}</div>`).join('')
+  <p class="hint">Todas as fotos do animal: as tiradas dentro de cada consulta, exame, casco ou odontologia e as gerais. Filtre pela seção, toque para ver os detalhes e compare a primeira com a última do mesmo nome.</p>
+  ${secs.length>1?`<div class="chips fsecs"><button class="chipb" data-fsec="__todas" aria-pressed="${fs0===null}">Todas (${l.length})</button>${secs.map(k=>`<button class="chipb" data-fsec="${esc(k)}" aria-pressed="${fs0===k}">${ico(FOTO_IC[k]||'camera')}${esc(nomeSec(k))} (${l.filter(f=>(f.secao||'')===k).length})</button>`).join('')}</div>`:''}
+  ${rots.length>1?`<div class="chips"><button class="btn sm${!fr?' pri':''}" data-frot="">Todos os nomes (${l1.length})</button>${rots.map(r=>`<button class="btn sm${fr===r?' pri':''}" data-frot="${esc(r)}">${esc(r)} (${l.filter(f=>f.rotulo===r).length})</button>`).join('')}</div>`:''}
+  ${l.length?Object.entries(porDia).map(([d,fs])=>`<h3 class="dayh">${br(d)} <span class="meta">· ${quando0(d)}</span></h3><div class="galeria">${fs.map(f=>`<button class="gfoto" data-fver="${esc(f.id)}" aria-label="Abrir foto ${esc(f.rotulo)} de ${br(f.data)}"><img src="${f.img}" alt="" loading="lazy">${f.secao?`<i class="fsecb">${ico(FOTO_IC[f.secao]||'camera')}${esc(nomeSec(f.secao))}</i>`:''}<span>${esc(f.rotulo)}${f.det?`<small>${esc(f.det)}</small>`:''}</span></button>`).join('')}</div>`).join('')
    :'<div class="empty"><h2>Nenhuma foto ainda</h2><p>Tire ou escolha fotos do atendimento de hoje. Dê um nome para acompanhar a evolução (ferida, casco, olho…).</p><button class="btn pri" data-fadd>+ Adicionar fotos</button></div>'}`;
 }
 const quando0=d=>{const n=dias(d);return n===0?'hoje':n===-1?'ontem':n<0?`há ${-n} dias`:`em ${n} dias`};
@@ -3074,7 +3089,7 @@ function pedirFotos(p){
 }
 async function verFoto(p,id){
   const l=FOTOS[p.id]||[],f=l.find(x=>x.id===id);if(!f)return;const mesmo=l.filter(x=>x.rotulo===f.rotulo);
-  $('card').innerHTML=`<h2>${esc(f.rotulo)} · ${br(f.data)}</h2><div class="fotobig"><img id="fv_img" src="${f.img}" alt="${esc(f.rotulo)}"></div>${f.obs?`<p>${esc(f.obs)}</p>`:''}
+  $('card').innerHTML=`<h2>${esc(f.rotulo)} · ${br(f.data)}</h2><div class="fotobig"><img id="fv_img" src="${f.img}" alt="${esc(f.rotulo)}"></div>${fotoInfo(p,f)}${f.obs?`<p>${esc(f.obs)}</p>`:''}
    <p class="meta">${esc(p.nome)} · ${mesmo.length} foto(s) com este nome</p>
    <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button>${mesmo.length>=2?`<button type="button" class="btn" data-fcomp="${esc(f.rotulo)}">Comparar</button>`:''}<button type="button" class="btn" id="fv_exp">Exportar</button>${navigator.share?'<button type="button" class="btn" id="fv_sh">Compartilhar</button>':''}<button type="button" class="btn" id="fv_ed">Editar</button><button type="button" class="btn ghost del" id="fv_del">Excluir</button></div>`;
   $('sheet').classList.add('on');$('cancel').onclick=fechar;
@@ -3572,6 +3587,47 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-cobenv]');if(!a)return;const tu=a.dataset.cobenv,h=hoje();
   for(const p of S.pac.filter(x=>(x.tutor||'—')===tu)){if(!(p.fin||[]).some(f=>saldo(f)>0&&!f.enviado))continue;salvar({...p,fin:p.fin.map(f=>saldo(f)>0&&!f.enviado?{...f,enviado:h}:f)})}
   setTimeout(()=>toast('Cobrança marcada como enviada. Ela só vira paga quando você tocar em Receber.'),400)},true);
+/* ---------- fotos de cada registro (consulta, exame, casco, odonto…) com detalhes próprios ---------- */
+const FOTO_SEC=['consultas','evolucao','exames','locomotor','casco','odonto','vacinas','meds','repro','oficiais','androl','pesagem','provas'];
+const FOTO_IC={consultas:'esteto',evolucao:'prancheta',exames:'tubo',locomotor:'perna',casco:'ferradura',odonto:'dente',vacinas:'seringa',meds:'pilula',repro:'coracao',oficiais:'doc',androl:'micro',pesagem:'balanca',provas:'trofeu','':'camera'};
+const nomeSec=k=>k?((MODS.find(m=>m.key===k)||{}).tab||k):'Gerais';
+const MEMBROS=['Anterior esquerdo','Anterior direito','Posterior esquerdo','Posterior direito'];
+const FOTO_DET={
+  consultas:[['Região do corpo','txt'],['Vista',['Lateral esquerda','Lateral direita','Frontal','Dorsal','Ventral','Close / detalhe']]],
+  evolucao:[['Região do corpo','txt'],['Momento',['Manhã','Tarde','Noite']]],
+  exames:[['Tipo',['Radiografia','Ultrassom','Endoscopia','Foto do laudo','Amostra','Outro']],['Região / projeção','txt']],
+  locomotor:[['Membro',MEMBROS],['Vista',['Lateral','Dorsal','Palmar / plantar','Em movimento','Teste de flexão']]],
+  casco:[['Membro',MEMBROS],['Vista',['Solar','Lateral','Dorsal','Talões']],['Momento',['Antes','Depois']]],
+  odonto:[['Região',['Incisivos','Pré-molares superiores','Pré-molares inferiores','Molares superiores','Molares inferiores','Bochecha / mucosa']],['Momento',['Antes','Depois']]],
+  vacinas:[['O que é',['Rótulo do frasco / lote','Local da aplicação','Reação no local']]],
+  meds:[['O que é',['Embalagem / rótulo','Receita','Local da aplicação','Reação']]],
+  repro:[['Exame',['Ultrassom','Ovário esquerdo','Ovário direito','Útero','Potro(a)']]],
+  oficiais:[['Documento',['Laudo AIE','Laudo mormo','GTA','Atestado','Outro']]],
+  androl:[['Tipo',['Testículos','Sêmen / lâmina','Ultrassom','Outro']]],
+  pesagem:[['Vista',['Lateral','Frontal','Traseira']]],provas:[['Tipo',['Pista','Premiação','Documento']]]};
+function fotoInfo(p,f){if(!f.secao&&!f.det)return '';const m=MODS.find(x=>x.key===f.secao),it=m&&f.ref?(p[m.key]||[]).find(x=>x.id===f.ref):null;
+  return `<dl class="fotoinfo">${f.secao?`<div><dt>Seção</dt><dd>${ico(FOTO_IC[f.secao]||'camera')} ${esc(nomeSec(f.secao))}</dd></div>`:''}${it?`<div><dt>Registro</dt><dd>${esc(tituloIt(m,it))} · ${br(it[m.dateK||'data'])} <button type="button" class="lnkb" data-irreg="${esc(m.key)}">abrir</button></dd></div>`:''}${f.det?String(f.det).split(' · ').map(x=>{const i=x.indexOf(': ');return i>0?`<div><dt>${esc(x.slice(0,i))}</dt><dd>${esc(x.slice(i+2))}</dd></div>`:`<div><dd>${esc(x)}</dd></div>`}).join(''):''}</dl>`}
+function abrirFotosRegistro(p,key,id){
+  const m=MODS.find(x=>x.key===key),it=(p[key]||[]).find(x=>x.id===id);if(!m||!it)return;carregarFotos(p.id);
+  const dets=FOTO_DET[key]||[['Detalhe','txt']],ult=LS.get('vetcamp-fotodet-'+key,{});const titulo=`${tituloIt(m,it)} · ${br(it[m.dateK||'data'])}`;
+  const desenha=()=>{const l=(FOTOS[p.id]||[]).filter(f=>f.ref===id);
+    $('card').innerHTML=`<h2>${ico(FOTO_IC[key]||'camera','icx h2ic')} Fotos · ${esc(m.tab)}</h2><p class="meta">${esc(p.nome)} · ${esc(titulo)}</p>
+    <div class="rfdet">${dets.map(([lab,op],i)=>`<label class="fsel"><span>${esc(lab)}</span>${op==='txt'?`<input id="rf_d${i}" value="${esc(ult[lab]||'')}" placeholder="${lab.includes('Região')?'Ex.: membro anterior esquerdo':'Opcional'}">`:`<select id="rf_d${i}"><option value="">—</option>${op.map(o=>`<option${ult[lab]===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`}</label>`).join('')}
+     <label class="fsel rfobs"><span>Observação</span><input id="rf_obs" placeholder="Opcional"></label></div>
+    <div class="rfbtns"><label class="btn pri rfcam">${ico('camera')}Tirar foto<input type="file" accept="image/*" capture="environment" id="rf_cam" hidden></label><label class="btn rfgal">Escolher da galeria<input type="file" accept="image/*" multiple id="rf_gal" hidden></label></div>
+    ${l.length?`<div class="galeria">${l.map(f=>`<button type="button" class="gfoto" data-rfver="${esc(f.id)}"><img src="${f.img}" alt="" loading="lazy"><span>${esc(f.det||f.rotulo)}<small>${br(f.data)}</small></span></button>`).join('')}</div>`:'<p class="empty"><span>Nenhuma foto deste registro ainda. Escolha os detalhes acima e toque em <b>Tirar foto</b>: ela já fica salva aqui e na aba Fotos.</span></p>'}
+    <div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
+    $('sheet').classList.add('on');$('cancel').onclick=fechar;
+    const envia=async files=>{if(!files.length)return;const det=[],mem={};dets.forEach(([lab],i)=>{const v=$('rf_d'+i).value.trim();if(v){det.push(lab+': '+v);mem[lab]=v}});LS.set('vetcamp-fotodet-'+key,mem);
+      const rot=(m.tab+' · '+(mem['Membro']||mem['Região do corpo']||mem['Região']||tituloIt(m,it))).slice(0,80);
+      await salvarFotos(p,[...files],{rotulo:rot,data:it[m.dateK||'data']||hoje(),obs:$('rf_obs').value.trim().slice(0,300),secao:key,ref:id,det:det.join(' · ')});setTimeout(desenha,700)};
+    $('rf_cam').onchange=e=>envia(e.target.files);$('rf_gal').onchange=e=>envia(e.target.files);
+    $('card').onclick=e=>{const b=e.target.closest('[data-rfver]');if(b)verFoto(p,b.dataset.rfver)}};
+  desenha()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-recfotos],[data-fsec],[data-irreg]');if(!b)return;const p=cur();if(!p)return;
+  if(b.dataset.recfotos){abrirFotosRegistro(p,b.dataset.recfotos,b.dataset.iid);return}
+  if(b.dataset.fsec){S.fSec=b.dataset.fsec==='__todas'?null:b.dataset.fsec;S.fRot='';render();return}
+  if(b.dataset.irreg){fechar();S.tab=b.dataset.irreg;render()}});
 let formSujo=false;
 function fechar(){formSujo=false;pararMic();$('sheet').classList.remove('on');render()}
 function pararMic(){if(dict&&micBtn)dict.stop().catch(()=>{})}
