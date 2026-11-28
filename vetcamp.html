@@ -345,10 +345,11 @@ body:has(.sheet.on) .fab{display:none}
   .bnav .bnadd span{margin-top:-3px}
   .bnbadge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--warn,#b3242c);color:#fff;font-size:11px;line-height:18px}
   .wrap{padding-bottom:calc(var(--bnh) + 40px)}
-  .toast{bottom:calc(var(--bnh) + 14px)}
-  .desfazer{bottom:calc(var(--bnh) + 14px)}
-  .posacao{bottom:calc(var(--bnh) + 70px)}
-  .rede{bottom:calc(var(--bnh) + 10px)}
+  body .toast{bottom:calc(var(--bnh) + 14px)}
+  body .desfazer{bottom:calc(var(--bnh) + 14px)}
+  body .posacao{bottom:calc(var(--bnh) + 70px)}
+  body .rede{bottom:calc(var(--bnh) + 10px)}
+  body.semrede .wrap{padding-bottom:calc(var(--bnh) + 220px)}
   .fab .fabbtn{display:none}
   .fab{bottom:calc(var(--bnh) + 8px)}
   #ficha{padding-bottom:20px}
@@ -394,6 +395,11 @@ body:has(.sheet.on) .fab{display:none}
   .tabs.tabgrid .tab[aria-selected=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
   .tabs.tabgrid .tabmais{grid-column:1/-1;background:var(--panel);font-weight:700}
 }
+.sync{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--barink) 30%,transparent);background:transparent;color:var(--barink);border-radius:99px;min-height:32px;padding:0 10px;font-size:12.5px;font-weight:700;white-space:nowrap;flex:none}
+.sync i{width:9px;height:9px;border-radius:50%;background:#6fbf73;flex:none}
+.sync[data-st=off] i{background:#e0a82e}.sync[data-st=erro] i{background:#e05b4b}.sync[data-st=envia] i{background:#7fb3e0;animation:pisca 1s infinite}
+@keyframes pisca{50%{opacity:.3}}
+@media(max-width:600px){.sync span{display:none}.sync{padding:0;width:32px;justify-content:center}.sync[data-st=off] span,.sync[data-st=erro] span{display:inline}.sync[data-st=off],.sync[data-st=erro]{width:auto;padding:0 8px}}
 .pgrp{border:1px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin:0}
 .pgrp legend{font:800 14px var(--display);color:var(--brand);padding:0 6px}
 .rs{font-size:13px;color:var(--mute)}
@@ -480,6 +486,7 @@ html.letra-maior body{zoom:1.12}
 <header class="top"><div class="topin">
   <div class="toprow">
     <button class="bbtn" id="navmostrar" aria-label="Mostrar o menu lateral" title="Mostrar o menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div class="brandrow"><span class="logo" role="img" aria-label="Logo VetCamp"></span><h1>VetCamp<span class="beta" title="O VetCamp está em versão beta: novidades chegando e ajustes sendo feitos">Beta</span><small>Prontuário veterinário · equinos, grandes e pequenos animais</small></h1></div>
+    <button type="button" class="sync" id="sync" hidden aria-live="polite"></button>
     <button class="who" id="who" data-vis="conta"><span class="dot"></span>Entrar</button>
     <button class="bbtn" id="busca" aria-label="Buscar em tudo" title="Buscar (/)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
     <button class="btn pri sm" id="novo" aria-label="Novo paciente">+ <span class="nl">Paciente</span></button>
@@ -819,29 +826,40 @@ const lsKey=col=>PROP()?'vetcamp-fz-'+col:col==='pacientes'?'prontuario-vet':'sa
 const cfgLsKey=()=>PROP()?'vetcamp-fz-config':'samvet-config';
 const PERM=['invalid_argument','quota_exceeded','revoked','not_granted','permission_denied','permission-denied','invalid-argument','unauthenticated'];
 function pendentes(){return LS.get(PFX+'pendentes',[])}
-function enfileirar(op){semRede=true;const l=pendentes().filter(x=>!(x.col===op.col&&x.id===op.id));l.push(op);LS.set(PFX+'pendentes',l);avisoPend()}
-let semRede=false,balaoVisto=false;
+function enfileirar(op,online){if(!online)semRede=true;const old=pendentes().find(x=>x.col===op.col&&x.id===op.id);if(old&&old.base&&(!op.base||old.base<op.base))op.base=old.base;const l=pendentes().filter(x=>!(x.col===op.col&&x.id===op.id));l.push(op);LS.set(PFX+'pendentes',l);avisoPend()}
+let semRede=false,balaoVisto=false,redeOk=false;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-redeok]')){redeOk=true;avisoPend()}});addEventListener('offline',()=>{redeOk=false});
 function avisoPend(){
+  syncChip();
   const n=pendentes().length,off=!!db&&(!navigator.onLine||semRede),el=$('rede');
   if(!db||(!off&&!n)){el.hidden=true;document.body.classList.remove('semrede');if(balaoVisto){balaoVisto=false;toast('Internet de volta. Tudo foi enviado.')}return}
+  if(redeOk&&off){el.hidden=true;document.body.classList.remove('semrede');balaoVisto=true;return}
   balaoVisto=true;el.hidden=false;document.body.classList.add('semrede');
-  el.innerHTML=`<span class="pulso${off?'':' ok'}" aria-hidden="true"></span><div class="rtxt"><b>${off?'Você está sem rede, sem sinal':'Internet de volta. Enviando…'}</b><p>${off?'Pode continuar lançando. Tudo fica guardado e será enviado quando a internet voltar.':'Enviando o que ficou guardado.'}</p><p><b>Não feche o VetCamp.</b> Deixe aberto em segundo plano até este aviso sumir.</p>${n?`<p class="rq">${n} alteração(ões) aguardando envio</p>`:''}</div>${off?'<button class="btn sm" data-reenviar>Tentar agora</button>':''}`;
+  el.innerHTML=`<span class="pulso${off?'':' ok'}" aria-hidden="true"></span><div class="rtxt"><b>${off?'Você está sem rede, sem sinal':'Internet de volta. Enviando…'}</b><p>${off?'Pode continuar lançando. Tudo fica guardado e será enviado quando a internet voltar.':'Enviando o que ficou guardado.'}</p><p>Pode fechar o app sem medo: os registros ficam guardados neste aparelho e vão sozinhos quando a internet voltar.</p>${n?`<p class="rq">${n} alteração(ões) aguardando envio</p>`:''}</div>${off?'<button class="btn sm" data-reenviar>Tentar agora</button>':''}<button class="btn sm ghost" data-redeok>Entendi</button>`;
 }
 let enviando=false;
 async function reenviar(){
-  if(!db||enviando)return;if(!navigator.onLine){avisoPend();return}enviando=true;let falhou=false;
+  if(!db||enviando)return;if(!navigator.onLine){avisoPend();return}enviando=true;let falhou=false;syncEst=pendentes().length?'envia':syncEst;syncChip();
   try{for(const op of pendentes()){
-    try{if(op.del)await colRef(op.col).doc(op.id).delete();else await colRef(op.col).doc(op.id).set(op.body);
+    try{if(op.del)await colRef(op.col).doc(op.id).delete();else{const corpo=await juntarConflito(op);if(!corpo){falhou=true;break}const ok=await comTempo(colRef(op.col).doc(op.id).set(corpo),12000);if(!ok){falhou=true;break}}
       LS.set(PFX+'pendentes',pendentes().filter(x=>!(x.col===op.col&&x.id===op.id&&x.t===op.t)))}
     catch(e){if(e&&PERM.includes(e.code)){LS.set(PFX+'pendentes',pendentes().filter(x=>!(x.col===op.col&&x.id===op.id)));toast(errMsg(e))}else{falhou=true;break}}
-  }}finally{enviando=false;semRede=falhou;avisoPend()}
+  }}finally{enviando=false;semRede=falhou;const resta=pendentes().length;syncEst=falhou?(navigator.onLine?'erro':'off'):resta?'envia':'ok';if(!falhou&&!resta)LS.set(PFX+'ultimo-sync',Date.now());avisoPend();if(!falhou&&resta)setTimeout(reenviar,60);else if(falhou&&navigator.onLine)setTimeout(()=>{if(navigator.onLine)reenviar()},8000)}
 }
 const ultimo={},emVoo=new Set();
 /* enquanto um registro está sendo enviado, a versão local vale mais que a resposta antiga do banco */
-function mesclarSnap(col,lista,local){const pend=[...emVoo].filter(k=>k.startsWith(col+'/')).map(k=>k.slice(col.length+1));if(!pend.length)return lista;const m=new Map(lista.map(x=>[x.id,x]));for(const id of pend){const l=local.find(x=>x.id===id);if(l)m.set(id,l);else m.delete(id)}return[...m.values()]}
-function enviar(col,id,body,del){
-  const k=col+'/'+id,op={col,id,body,del:!!del,t:Date.now()};
+function mesclarSnap(col,lista,local){
+  // o que foi salvo neste aparelho e ainda não chegou ao servidor vale mais que a cópia do banco (inclusive depois de fechar e abrir sem internet)
+  const fila=pendentes().filter(o=>o.col===col);
+  const pend=[...emVoo].filter(k=>k.startsWith(col+'/')).map(k=>k.slice(col.length+1));if(!pend.length&&!fila.length)return lista;const m=new Map(lista.map(x=>[x.id,x]));
+  for(const id of pend){const l=local.find(x=>x.id===id);if(l)m.set(id,l);else m.delete(id)}
+  for(const o of fila){if(o.del)m.delete(o.id);else{const l=local.find(x=>x.id===o.id);const b={...o.body,id:o.id};m.set(o.id,l&&num(l.atualizado)>=num(b.atualizado)?l:(col==='pacientes'?normPac(b):b))}}
+  return[...m.values()]}
+function enviar(col,id,body,del,base){
+  const k=col+'/'+id,op={col,id,body,del:!!del,t:Date.now(),base:base||0,op:uid()};
   if(!navigator.onLine){enfileirar(op);return Promise.resolve()}
+  // fichas dos animais: sempre pela fila do aparelho, que confere o servidor e junta com o que outro aparelho gravou antes de enviar
+  if(col==='pacientes'&&!del){enfileirar(op,true);reenviar();return Promise.resolve()}
   // várias gravações seguidas do mesmo registro viram uma só (evita sobrecarga e cobrança extra)
   const jaNaFila=k in ultimo;ultimo[k]=op;emVoo.add(k);
   if(jaNaFila)return queue[k];
@@ -850,12 +868,13 @@ function enviar(col,id,body,del){
   return queue[k];
 }
 function gravar(col,obj,arr){
+  const i0=arr.findIndex(x=>x.id===obj.id),base=i0<0?0:(arr[i0].atualizado||0);
   obj.atualizado=Date.now();
   const i=arr.findIndex(x=>x.id===obj.id);i<0?arr.push(obj):arr[i]=obj;
   if(!db){LS.set(lsKey(col),arr);render();return Promise.resolve()}
   LS.set(PFX+'cache-'+col,arr);render();
   const body=JSON.parse(JSON.stringify(obj));delete body.id;
-  return enviar(col,obj.id,body);
+  return enviar(col,obj.id,body,false,base);
 }
 function apagar(col,id){
   const a=COLS[col];S[a]=S[a].filter(x=>x.id!==id);if(col==='pacientes')S.sel=null;if(col==='clientes')S.cliSel=null;
@@ -2568,9 +2587,10 @@ async function salvarFotos(p,files,meta){
   for(const f of files){if(!/^image\//.test(f.type)){continue}
     try{toast(`Salvando foto ${n+1} de ${tot}…`);const hd=await comprimir(f,1600,.8),mini=await comprimir(f,420,.7),id=uid();
       const base={data:meta.data||hoje(),rotulo:meta.rotulo||'Sem nome',obs:meta.obs||'',criado:Date.now()+n,por:meId(),w:hd.w,h:hd.h};
-      await fotosCol(p.id,true).doc(id).set({img:hd.d});await fotosCol(p.id).doc(id).set({...base,img:mini.d});FOTOS_HD[id]=hd.d;n++}
+      const w=Promise.all([fotosCol(p.id,true).doc(id).set({img:hd.d}),fotosCol(p.id).doc(id).set({...base,img:mini.d})]);FOTOS_HD[id]=hd.d;n++;fotoPend(w);
+      if(navigator.onLine)await Promise.race([w,new Promise(r=>setTimeout(r,6000))])}
     catch(e){toast('Não foi possível salvar uma das fotos'+(e&&e.code?' ('+errMsg(e)+')':''))}}
-  if(n)toast(n===1?'Foto salva':n+' fotos salvas');
+  if(n)toast((n===1?'Foto salva':n+' fotos salvas')+(navigator.onLine?'':' no aparelho · envia quando a internet voltar'));
 }
 async function fotoHd(pid,f){if(FOTOS_HD[f.id])return FOTOS_HD[f.id];
   try{const s=await new Promise((ok,erro)=>{const ref=db.doc(`${BASE}/pacientes/${pid}/fotosHd/${f.id}`);let u=null;u=ref.onSnapshot(x=>{try{u&&u()}catch(e){}ok(x)},erro)});
@@ -3049,6 +3069,29 @@ function tabsHtml(tabs){
   if(LATERAL())return `<div class="tabs" role="tablist">${tabs.map(b).join('')}</div>`;
   return `<div class="tabs tabgrid" role="tablist">${pri.map(b).join('')}${sec.length?`<button type="button" class="tab tabmais" data-tabmais aria-expanded="${abre}">${abre?'Menos seções ▴':'Mais seções ('+sec.length+') ▾'}</button>`:''}${abre?sec.map(b).join(''):''}</div>`}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tabmais]');if(!t)return;S.tabMais=!(t.getAttribute('aria-expanded')==='true');render()});
+/* ---------- sincronização: estado visível, fotos pendentes e junção de alterações de dois aparelhos ---------- */
+let syncEst='ok',fotosPendN=0;
+function fotoPend(w){fotosPendN++;syncChip();w.then(()=>{},()=>{}).finally(()=>{fotosPendN=Math.max(0,fotosPendN-1);syncChip()})}
+function syncChip(){const el=$('sync');if(!el)return;if(!db){el.hidden=true;return}
+  const n=pendentes().length+fotosPendN,off=!navigator.onLine||(semRede&&syncEst!=='ok');
+  const st=off?'off':syncEst==='envia'||fotosPendN&&navigator.onLine?'envia':syncEst==='erro'?'erro':n?'envia':'ok';
+  const t={ok:'Sincronizado',off:n?`Offline · ${n} a enviar`:'Offline',envia:'Sincronizando…',erro:'Erro ao sincronizar'}[st];
+  el.hidden=false;el.dataset.st=st;el.innerHTML=`<i aria-hidden="true"></i><span>${t}</span>`;
+  const u=LS.get(PFX+'ultimo-sync',0);el.title=st==='erro'?'Toque para tentar de novo':st==='off'?'Sem internet. Tudo fica guardado neste aparelho e é enviado sozinho quando a internet voltar.':u?'Última sincronização: '+new Date(u).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Dados em dia'}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#sync')){const el=$('sync');toast(el.title||el.textContent);if(navigator.onLine){semRede=false;reenviar()}}});
+addEventListener('online',()=>{syncEst='envia';syncChip()});addEventListener('offline',()=>{syncEst='off';syncChip()});
+/* mesmo animal alterado em dois aparelhos: junta os registros das duas versões (ninguém perde o que lançou) */
+const LISTAS_PAC=['consultas','evolucao','meds','agend','locomotor','odonto','casco','repro','vacinas','oficiais','exames','fin','pesagem','androl','provas','docs','anexos','socios'];
+const comTempo=(pr,ms)=>Promise.race([Promise.resolve(pr).then(()=>true,e=>{throw e}),new Promise(r=>setTimeout(()=>r(false),ms))]);
+async function juntarConflito(op){
+  if(op.col!=='pacientes'||!op.base)return op.body;
+  let srv;try{srv=await Promise.race([colRef(op.col).doc(op.id).get({source:'server'}),new Promise((_,e)=>setTimeout(()=>e(new Error('tempo')),7000))])}catch(e){return null}
+  if(!srv.exists)return op.body;const sv=srv.data()||{};if(!(num(sv.atualizado)>op.base))return op.body;
+  const out={...op.body};let juntou=0;
+  for(const k of LISTAS_PAC){const a=Array.isArray(out[k])?out[k]:[],b=Array.isArray(sv[k])?sv[k]:[];if(!b.length)continue;const ids=new Set(a.map(x=>x&&x.id));const extra=b.filter(x=>x&&x.id&&!ids.has(x.id));if(extra.length){out[k]=[...a,...extra];juntou+=extra.length}}
+  if(juntou){out.historico=[...(Array.isArray(sv.historico)?sv.historico:[]),{em:Date.now(),por:meId(),txt:`Juntados ${juntou} registro(s) feitos em outro aparelho enquanto este estava sem internet`}].slice(-50);
+    setTimeout(()=>toast(`Juntamos ${juntou} registro(s) feitos em outro aparelho em ${out.nome||'um animal'}`),300)}
+  return out}
 let formSujo=false;
 function fechar(){formSujo=false;pararMic();$('sheet').classList.remove('on');render()}
 function pararMic(){if(dict&&micBtn)dict.stop().catch(()=>{})}

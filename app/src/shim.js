@@ -223,7 +223,7 @@
     auth=firebase.auth();fs=firebase.firestore();
     if(DEMO){auth.useEmulator('http://'+location.hostname+':9099',{disableWarnings:true});fs.useEmulator(location.hostname,8080)}
     fs.settings({ignoreUndefinedProperties:true,merge:true});
-    if(!DEMO)fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
     if(CFG.storageBucket&&CFG.storage!==false&&firebase.storage){storage=firebase.storage();if(DEMO)storage.useEmulator(location.hostname,9199)}
     auth.languageCode='pt';
     if(rapida)resolverPronto(true); // abre já com a conta guardada; o Firebase confirma a sessão em seguida
@@ -351,5 +351,5 @@
   addEventListener('appinstalled',()=>{window.__instalarApp=null});
 
   /* aplicativo instalável (funciona aberto mesmo com sinal fraco) */
-  if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
