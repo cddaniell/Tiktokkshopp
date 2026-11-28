@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-I8OGhTPaV3E3Oz2lF+DTagaTS0PwV4TDCdylhn1mNoQ=' 'sha256-b2BHOX+w2QiBzpNzGA9sfdXP7U8xclcJWQHuXb0y6/s=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-I8OGhTPaV3E3Oz2lF+DTagaTS0PwV4TDCdylhn1mNoQ=' 'sha256-yLs7Y97Rb0CuSGiGFYdt2oQnASB7ovRoM0w/b/c1Tl4=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -1249,7 +1249,7 @@ function enviar(col,id,body,del,base){
   const k=col+'/'+id,op={col,id,body,del:!!del,t:Date.now(),base:base||0,op:uid()};
   if(!navigator.onLine){enfileirar(op);return Promise.resolve()}
   // fichas dos animais: sempre pela fila do aparelho, que confere o servidor e junta com o que outro aparelho gravou antes de enviar
-  if(col==='pacientes'&&!del){enfileirar(op,true);reenviar();return Promise.resolve()}
+  if(col==='pacientes'&&!del&&STANDALONE){enfileirar(op,true);reenviar();return Promise.resolve()}
   // várias gravações seguidas do mesmo registro viram uma só (evita sobrecarga e cobrança extra)
   const jaNaFila=k in ultimo;ultimo[k]=op;emVoo.add(k);
   if(jaNaFila)return queue[k];
@@ -3504,7 +3504,7 @@ addEventListener('online',()=>{syncEst='envia';syncChip()});addEventListener('of
 const LISTAS_PAC=['consultas','evolucao','meds','agend','locomotor','odonto','casco','repro','vacinas','oficiais','exames','fin','pesagem','androl','provas','docs','anexos','socios'];
 const comTempo=(pr,ms)=>Promise.race([Promise.resolve(pr).then(()=>true,e=>{throw e}),new Promise(r=>setTimeout(()=>r(false),ms))]);
 async function juntarConflito(op){
-  if(op.col!=='pacientes'||!op.base)return op.body;
+  if(op.col!=='pacientes'||!op.base||!STANDALONE)return op.body;
   let srv;try{srv=await Promise.race([colRef(op.col).doc(op.id).get({source:'server'}),new Promise((_,e)=>setTimeout(()=>e(new Error('tempo')),7000))])}catch(e){return null}
   if(!srv.exists)return op.body;const sv=srv.data()||{};if(!(num(sv.atualizado)>op.base))return op.body;
   const out={...op.body};let juntou=0;
