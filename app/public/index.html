@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-I8OGhTPaV3E3Oz2lF+DTagaTS0PwV4TDCdylhn1mNoQ=' 'sha256-nNCZD3ftaJhjOCpvq1nBoiEYxu70suQByu29QQ/Mk4w=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-I8OGhTPaV3E3Oz2lF+DTagaTS0PwV4TDCdylhn1mNoQ=' 'sha256-gL84M7cT7+xmss641NaOft5HFH9lbCdUxJYynn5DGhU=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -505,6 +505,36 @@ html.letra-maior body{zoom:1.12}
 .hj{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;color:var(--ink)}.hj b{font-variant-numeric:tabular-nums;color:var(--brand)}.hj:hover{background:var(--panel)}
 @media(max-width:600px){.capa .hojel{text-align:left;width:100%}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}.pulso{animation:none}}
+/* nada sai da caixa: textos longos quebram, números grandes diminuem, tabelas rolam dentro do cartão */
+body .vit,body .count,body .box,body .item,body .card,body .hc,body .maisit,body .fdados div{min-width:0}
+body .vit b{white-space:normal;overflow-wrap:break-word;font-size:clamp(16px,4.8vw,22px);line-height:1.15}
+body .count b{white-space:nowrap;font-size:clamp(15px,4.4vw,26px);line-height:1.15}
+body .counts{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+body .btn{max-width:100%;white-space:normal;text-align:center;line-height:1.2}
+body .btn.sm{min-height:36px}
+body h2,body h3,body .meta,body p,body dd,body label{overflow-wrap:break-word}
+body td,body th{overflow-wrap:normal;word-break:normal}
+body td .btn,body th .btn{white-space:nowrap}
+body td.n,body th.n{white-space:nowrap}
+body .chips{flex-wrap:wrap}
+body .box table,body .item table,body #card table,body .tw table{max-width:100%}
+@media(max-width:760px){
+  body #view table,body #ficha table,body #card table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14px}
+  body #view td,body #ficha td,body #card td,body #view th,body #ficha th{padding-left:6px;padding-right:6px}
+  body .bar{flex-wrap:wrap;gap:8px}
+  body .bar .btns{flex-wrap:wrap}
+}
+body .count{container-type:inline-size}
+body .count b{white-space:nowrap;font-size:clamp(14px,12.5cqi,26px)}
+body .unid select{max-width:48%;min-width:0}
+/* computador: abas da ficha em várias linhas, nenhuma escondida */
+@media(min-width:1000px){
+  body #ficha .tabs{flex-wrap:wrap;overflow:visible;gap:6px;border-bottom:0;padding-bottom:4px}
+  body #ficha .tabs .tab{border:1px solid var(--line);border-radius:999px;min-height:38px;padding:0 14px;background:var(--card)}
+  body #ficha .tabs .tab[aria-selected=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
+}
+body table.rola{box-shadow:inset -14px 0 12px -12px rgb(0 0 0/.45)}
+body .vit.longo{grid-column:span 2}
 </style>
 
 <header class="top"><div class="topin">
@@ -2695,7 +2725,7 @@ function resumo(p){
   ${deb?`<div class="info">Saldo em aberto: <b>${R$(deb)}</b> <button class="btn sm" data-tab="fin">Ver financeiro</button></div>`:''}
   ${spOk('gr',p)&&Object.keys(ofi).length?`<div class="chips">${Object.values(ofi).map(x=>{const v=x.resultado==='Negativo'&&x.data&&+x.val?addD(x.data,+x.val):null;const c=x.resultado==='Positivo'?'internado':!v?'obito':dias(v)<0?'internado':dias(v)<=10?'tratamento':'alta';return`<span class="pill" style="--c:var(--s-${c})">${esc(x.tipo.split(' (')[0])}: ${esc(x.resultado)}${v?' · até '+br(v):''}</span>`}).join('')}</div>`:''}
   <div class="bar"><h3>Último exame${u.data?' · '+br(u.data):''}</h3><div class="btns">${STANDALONE&&db?'<button class="btn sm" data-linkcli>Link para o cliente</button>':''}<button class="btn sm" data-orcpac>Orçamento</button><button class="btn sm" data-protapl>Aplicar protocolo</button><button class="btn sm" data-add="agend">Agendar</button><button class="btn pri sm" data-add="consultas">+ Nova consulta</button></div></div>
-  ${u.data?`<div class="grid">${vit.map(([l,v,un,k])=>`<div class="vit${out(k,v)?' out':''}"><span>${l}</span><b>${v?esc(String(v).replace(/^(\d+)\.(\d+)$/,'$1,$2'))+(un?' '+un:''):'—'}</b>${k&&R[k]?`<small>ref. ${R[k][0]}–${R[k][1]}</small>`:''}</div>`).join('')}</div>`:'<div class="empty"><p>Nenhuma consulta registrada.</p></div>'}
+  ${u.data?`<div class="grid">${vit.map(([l,v,un,k])=>`<div class="vit${out(k,v)?' out':''}${v&&String(v).length>7&&isNaN(parseFloat(String(v).replace(',','.')))?' longo':''}"><span>${l}</span><b>${v?esc(String(v).replace(/^(\d+)\.(\d+)$/,'$1,$2'))+(un?' '+un:''):'—'}</b>${k&&R[k]?`<small>ref. ${R[k][0]}–${R[k][1]}</small>`:''}</div>`).join('')}</div>`:'<div class="empty"><p>Nenhuma consulta registrada.</p></div>'}
   ${u.diag?`<div class="box"><span class="lbl">Diagnóstico atual</span><p>${esc(u.diag)}</p>${u.trat?`<span class="lbl">Tratamento</span><p>${esc(u.trat)}</p>`:''}</div>`:''}
   ${meds.length?`<div class="box"><h3>Medicação em curso</h3>${meds.map(m=>{const n=proxMed(m);return`<p>${esc(m.med)} ${esc(m.dose||'')} ${esc(m.via||'')} a cada ${esc(m.freq||'?')} h · <span class="${n&&n<new Date()?'late':''}">${n?'próxima '+hora(n.toISOString()):'sem aplicação registrada'}</span></p>`}).join('')}</div>`:''}
   ${pend.length?`<div class="box"><h3>Próximas datas</h3>${pend.map(x=>`<p class="${dias(x.d)<0?'late':''}">${br(x.d)}${x.h?' '+esc(x.h):''} · ${esc(x.txt)} <span class="meta">(${quando(x.d)})</span></p>`).join('')}</div>`:''}
@@ -2711,7 +2741,7 @@ function modulo(m,p){
   let topo='';
   if(m.key!=='fin'&&!SEMVALOR.includes(m.key)){const ids=new Set(l.map(x=>x.id)),fl=(p.fin||[]).filter(f=>f.ref&&(ids.has(f.ref)||ids.has(String(f.ref).replace(/-km$/,''))));if(fl.length)topo=`<p class="info">Subtotal de ${esc(m.tab)}: <b>${R$(fl.reduce((s,f)=>s+num(f.total),0))}</b>${fl.some(f=>saldo(f))?` · em aberto <b class="late">${R$(fl.reduce((s,f)=>s+saldo(f),0))}</b>`:''}</p>`}
   if(m.key==='consultas'&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-repetir>Repetir última consulta</button></div>`;
-  if((m.key==='vacinas'||m.key==='meds')&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-repetir="${m.key}">↻ Repetir ${m.key==='meds'?'última medicação':'último registro'} (${esc(tituloIt(m,l[0]))})</button></div>`;
+  if((m.key==='vacinas'||m.key==='meds')&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-repetir="${m.key}">↻ Repetir ${m.key==='meds'?'a última medicação':'o último registro'}</button></div>`;
   if(m.key==='vacinas'&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm pri" data-carteira>Baixar carteira de sanidade (PDF)</button></div>`;
   if(m.key==='fin'){const t=l.reduce((s,x)=>s+(x.sit==='Orçamento'?0:num(x.total)),0),sd=l.reduce((s,x)=>s+saldo(x),0);topo=`${(S.cfg.servicos||[]).length?`<div class="chips"><span class="meta" style="align-self:center">Lançar rápido:</span>${S.cfg.servicos.map(x=>`<button class="btn sm" data-quick="${esc(x.id)}">${esc(x.nome)} · ${R$(x.valor)}</button>`).join('')}</div>`:`<p class="hint">Cadastre seus serviços em Preços para lançar com um toque.</p>`}<div class="counts"><div class="count"><b>${R$(t)}</b><span>Total lançado</span></div><div class="count" style="color:var(--warn)"><b>${R$(sd)}</b><span>Em aberto</span></div></div>`}
   return `<div class="bar"><h3>${tituloMod(m)}</h3><button class="btn pri sm" data-add="${m.key}">+ ${PROP()&&m.key==='agend'?'Lembrete':m.add}</button></div>${m.hint?`<p class="hint">${m.hint}</p>`:''}${topo}`+
@@ -3385,6 +3415,7 @@ const DICAS={pac:'Toque num animal para abrir a ficha. Lá dentro, o botão redo
   intern:'Registre cada dose aqui mesmo: o quadro avisa quando a próxima atrasar.',caixa:'Tudo o que você lança nas fichas aparece aqui. Toque num lançamento para receber ou cobrar.',
   ferr:'Atendimento em lote: vacine, vermifugue ou casqueie vários animais de uma vez e mande uma cobrança só para cada proprietário.'};
 function depoisRender(){
+  requestAnimationFrame(()=>document.querySelectorAll('#view table,#ficha table').forEach(t=>t.classList.toggle('rola',t.scrollWidth>t.clientWidth+2)));
   const k=S.sel?'ficha':S.vis,alvo=S.sel?$('ficha'):$('view');if(!alvo)return;
   if(k+(S.sel||'')!==telaAnt){telaAnt=k+(S.sel||'');alvo.classList.remove('entra');void alvo.offsetWidth;alvo.classList.add('entra')}
   // dica de primeira vez (uma linha, some para sempre no "Entendi")
