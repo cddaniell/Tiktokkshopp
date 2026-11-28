@@ -3419,7 +3419,8 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
   note(S.pac.length?'Mostrando os dados salvos neste aparelho enquanto conecta…':'Carregando pacientes…');
   timer=setTimeout(()=>note('Não foi possível carregar os dados ainda. Verifique a conexão.'),10000);
   const idle=()=>!$('sheet').classList.contains('on');
-  colRef('pacientes').onSnapshot(snap=>{
+  const ouvir=(ref,ok,erro)=>STANDALONE?ref.onSnapshot({includeMetadataChanges:true},ok,erro):ref.onSnapshot(ok,erro);
+  ouvir(colRef('pacientes'),snap=>{
     if(!snap.metadata.fromCache){clearTimeout(timer);note('');if(!dadosProntos){dadosProntos=true;setTimeout(checarPerfilNovo,400);setTimeout(()=>checarNotif(),3000);setTimeout(()=>{if(!$('sheet').classList.contains('on'))bannerNotif()},4500)}}
     S.pac=mesclarSnap('pacientes',snap.docs.map(d=>normPac({...d.data(),id:d.id})),S.pac);LS.set(PFX+'cache-pacientes',S.pac);avisoPend();
     if(S.sel&&!cur())S.sel=null;
