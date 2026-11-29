@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-Jwzk0FZ1+YgxYi7f6q6Wbg3qVhGKwfw2n5rI6kZV7o8=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-VVwUkgoIxuQQiM0tmcl6FsuPq4Tbv3rTQMFT+Ew38Gc=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -589,6 +589,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .atfil{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.atfil .search{flex:1 1 220px;margin:0}.atfil select{flex:0 1 auto;max-width:100%}
 .atlista{margin-top:10px}.atrow .atdx{display:block;margin-top:2px;overflow-wrap:break-word}.atrow h3 .meta{font-weight:500}
 @media(max-width:999px){.bnav .bnadd{position:fixed;right:16px;bottom:calc(var(--bnh) + 14px);margin:0;z-index:17;width:58px;height:58px;border:0}
+ body.semrede .bnav{z-index:20}body.semrede .bnav .bnadd{z-index:60;box-shadow:0 0 0 3px var(--bg),0 6px 16px rgb(0 0 0/.3)}
  .bnav button:not(.bnadd) span{font-size:10.5px;white-space:nowrap}}
 .proxat{margin:4px 0 14px}.proxat h3{margin:0 0 6px}.proxat .row .d{min-width:74px;font-size:.9em}
 .alts{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.alts summary{cursor:pointer;font-size:.85em;color:var(--mute)}.alts .meta{margin:4px 0;overflow-wrap:break-word}
@@ -3503,13 +3504,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){const f=$('fab');if(f&&f.cla
 
 /* modelos de atendimento: preenchem a consulta inteira de uma vez */
 const MODELOS_AT=[
- {nome:'Exame clínico geral',v:{tipo:'Consulta'},abre:['ausc','tpc','ecc','hidr','pulso','motSE','motSD','motIE','motID','sistemas','fezes']},
- {nome:'Exame locomotor',sp:'eq',v:{tipo:'Consulta',queixa:'Avaliação locomotora.',exame:'Inspeção em estação: \nInspeção ao passo e trote: \nPalpação: \nFlexões: \nBloqueios: '},abre:['regioes','pulso']},
- {nome:'Avaliação ginecológica',sp:'eq',v:{tipo:'Atendimento a campo',queixa:'Avaliação ginecológica.',exame:'Palpação retal: \nUltrassonografia (ovários e útero): \nVaginoscopia: '},abre:['palp']},
- {nome:'Ultrassonografia',v:{tipo:'Consulta',queixa:'Exame ultrassonográfico.',exame:'Região examinada: \nAchados: '},abre:['regioes']},
- {nome:'Avaliação nutricional',v:{tipo:'Consulta',queixa:'Avaliação nutricional.',exame:'Dieta atual (volumoso, concentrado, suplementos): \nCondição corporal: '},abre:['ecc','manejo','perim','comp']},
- {nome:'Exame esportivo',sp:'eq',v:{tipo:'Consulta',queixa:'Avaliação de atleta.',exame:'Repouso: \nApós esforço: \nRecuperação (minutos para normalizar FC): '},abre:['ausc','sistemas']},
- {nome:'Acompanhamento clínico',v:{tipo:'Retorno',queixa:'Acompanhamento. Evolução desde o último atendimento: '},abre:['hda','sistemas']},
  {nome:'Cólica',sp:'eq',v:{tipo:'Emergência',queixa:'Animal com sinais de dor abdominal (olhar o flanco, cavar, rolar). Início: ',dor:'Moderada',exame:'',diag:'Síndrome cólica — investigar ',trat:'Flunixin meglumina 1,1 mg/kg IV\nSondagem nasogástrica\nJejum e reavaliação em 2 h',orient:'Manter o animal em jejum, caminhar ao passo se estiver rolando e avisar imediatamente se a dor voltar.'}},
  {nome:'Claudicação',sp:'eq',v:{tipo:'Consulta',queixa:'Claudicação em membro ',exame:'Inspeção, palpação e teste de flexão.',diag:'Claudicação grau ',trat:'Repouso em baia; anti-inflamatório conforme prescrição',orient:'Repouso e reavaliação.'}},
  {nome:'Ferida / laceração',v:{tipo:'Atendimento a campo',queixa:'Ferida em ',exame:'Ferida com bordas ',trat:'Limpeza, tricotomia e antissepsia\nCurativo\nAntibiótico e anti-inflamatório conforme prescrição\nVacina antitetânica se não estiver em dia',orient:'Trocar o curativo a cada 24–48 h e manter a área limpa e seca.'}},
@@ -3523,7 +3517,15 @@ const MODELOS_AT=[
  {nome:'Gestação',v:{tipo:'Consulta',queixa:'Acompanhamento de gestação.',exame:'Ultrassonografia: ',diag:'Gestação em curso',trat:'',orient:'Manter o calendário de vacinas da égua gestante.'}},
  {nome:'Parto',v:{tipo:'Emergência',queixa:'Parto / pós-parto.',exame:'Égua: ; Potro(a): ',diag:'',trat:'',orient:'Observar mamada do colostro nas primeiras horas e eliminação de mecônio.'}},
  {nome:'Emergência',v:{tipo:'Emergência',queixa:'Atendimento de emergência: ',diag:'',trat:'',orient:''}},
- {nome:'Diarreia',v:{tipo:'Consulta',queixa:'Fezes diarreicas há ',fezes:'Diarreicas',hidr:'Desidratação leve',diag:'Diarreia — investigar causa',trat:'Fluidoterapia\nProtetor de mucosa',orient:'Oferecer água à vontade e isolar o animal se houver suspeita infecciosa.'}}];
+ {nome:'Diarreia',v:{tipo:'Consulta',queixa:'Fezes diarreicas há ',fezes:'Diarreicas',hidr:'Desidratação leve',diag:'Diarreia — investigar causa',trat:'Fluidoterapia\nProtetor de mucosa',orient:'Oferecer água à vontade e isolar o animal se houver suspeita infecciosa.'}},
+ {nome:'Exame clínico geral',v:{tipo:'Consulta'},abre:['ausc','tpc','ecc','hidr','pulso','motSE','motSD','motIE','motID','sistemas','fezes']},
+ {nome:'Exame locomotor',sp:'eq',v:{tipo:'Consulta',queixa:'Avaliação locomotora.',exame:'Inspeção em estação: \nInspeção ao passo e trote: \nPalpação: \nFlexões: \nBloqueios: '},abre:['regioes','pulso']},
+ {nome:'Avaliação ginecológica',sp:'eq',v:{tipo:'Atendimento a campo',queixa:'Avaliação ginecológica.',exame:'Palpação retal: \nUltrassonografia (ovários e útero): \nVaginoscopia: '},abre:['palp']},
+ {nome:'Ultrassonografia',v:{tipo:'Consulta',queixa:'Exame ultrassonográfico.',exame:'Região examinada: \nAchados: '},abre:['regioes']},
+ {nome:'Avaliação nutricional',v:{tipo:'Consulta',queixa:'Avaliação nutricional.',exame:'Dieta atual (volumoso, concentrado, suplementos): \nCondição corporal: '},abre:['ecc','manejo','perim','comp']},
+ {nome:'Exame esportivo',sp:'eq',v:{tipo:'Consulta',queixa:'Avaliação de atleta.',exame:'Repouso: \nApós esforço: \nRecuperação (minutos para normalizar FC): '},abre:['ausc','sistemas']},
+ {nome:'Acompanhamento clínico',v:{tipo:'Retorno',queixa:'Acompanhamento. Evolução desde o último atendimento: '},abre:['hda','sistemas']}
+];
 const modelosAt=()=>[...(S.cfg.modelosAt||[]),...MODELOS_AT];
 const CAMPOS_MOD=['tipo','queixa','exame','diag','trat','orient','dor','fezes','hidr','mucosas','sonda'];
 
