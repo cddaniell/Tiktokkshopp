@@ -536,6 +536,35 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .kpi{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;color:var(--ink);min-height:64px;container-type:inline-size}
 .kpi .icx,.kpi .icm{grid-row:1/3;width:26px;height:26px;color:var(--act)}.kpi b{font:800 clamp(15px,13cqi,24px) var(--display);white-space:nowrap}.kpi span{font-size:12.5px;color:var(--mute);line-height:1.2}
 .kpi.alerta{border-color:color-mix(in srgb,var(--warn,#b3242c) 50%,var(--line))}.kpi.alerta b{color:var(--warn,#b3242c)}
+.falhas{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}.falhas .meta{margin:2px 0}.dfst{margin:6px 0 12px;display:flex;gap:6px;flex-wrap:wrap}.dfst button[aria-pressed=true]{background:var(--brand);color:var(--brandink);border-color:var(--brand)}
+.cmpsel{display:flex;flex-direction:column;gap:4px;max-height:180px;overflow:auto;margin-bottom:10px}.ck1{display:flex;gap:8px;align-items:center}
+.cmpwrap{overflow-x:auto;margin:6px 0 10px}.cmptab{border-collapse:collapse;width:100%;font-size:.9em}.cmptab th,.cmptab td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.cmptab td.n{white-space:nowrap}
+.cmptab .up,.cmptab .dn{color:var(--brand);font-weight:700}
+.cmplado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}.cmplado article{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0;overflow-wrap:break-word}.cmplado h4{margin:0 0 4px}
+.agmodos{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin:4px 0 10px}
+.agmodos button{border:0;background:none;padding:6px 14px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;color:inherit}
+.agmodos button[aria-pressed=true]{background:var(--brand);color:var(--brandink)}
+.calnav{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:wrap}.calnav b{flex:1;font-size:1.05em;min-width:0}.calnav b::first-letter{text-transform:uppercase}
+.semana{display:grid;gap:8px}
+@media(min-width:1000px){.semana{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.semd{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);min-width:0}
+.semd.hoje{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.semd header{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font-size:.92em}
+.semd .meta{margin:2px 0}.diasel{margin-top:10px}
+.calnovo{border:1px solid var(--line);background:none;border-radius:8px;width:28px;height:28px;font-size:18px;line-height:1;cursor:pointer;color:inherit;flex:none}
+.calit{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--brand);background:var(--panel);border-radius:6px;padding:5px 7px;margin:4px 0;font:inherit;font-size:.86em;cursor:pointer;color:inherit;overflow-wrap:break-word}
+.calit.late{border-left-color:var(--warn)}.calit.feito{opacity:.6;border-left-color:var(--okc)}
+.mes{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.mescab,.mesgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mescab span{text-align:center;font-size:.78em;font-weight:700;padding:6px 0;opacity:.7}
+.cald{position:relative;min-height:54px;border:0;border-top:1px solid var(--line);border-left:1px solid var(--line);background:none;padding:4px;text-align:left;font:inherit;cursor:pointer;color:inherit;display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}
+.cald:nth-child(7n+1){border-left:0}.cald.fora{opacity:.4}
+.cald .n{font-weight:700;font-size:.9em}.cald.hoje .n{background:var(--brand);color:var(--brandink);border-radius:999px;padding:0 6px;align-self:flex-start}
+.cald.sel{background:var(--panel)}
+.cald .cnt{position:absolute;top:4px;right:4px;background:var(--brand);color:var(--brandink);border-radius:999px;font-size:.7em;min-width:18px;text-align:center;padding:0 4px}
+.cald.late .cnt{background:var(--warn)}
+.calmini{display:none;flex-direction:column;gap:1px;min-width:0}.calmini i{font-style:normal;font-size:.72em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:700px){.cald{min-height:86px}.calmini{display:flex}}
 </style>
 
 <header class="top"><div class="topin">
@@ -622,7 +651,7 @@ const F_PAC=[
  {k:'altura',l:'Altura na cernelha (cm)',t:'number',h:1,sp:'eq'},{k:'pai',l:'Pai',h:1,sp:'gr'},{k:'mae',l:'Mãe',h:1,sp:'gr'},
  {k:'resenha',l:'Resenha: marcas e particularidades',t:'ta',sp:'eq'},
  {sec:'Tutor e local'},
- {k:'clienteId',l:'Cliente cadastrado (tutor / haras)',t:'select',o:()=>[['','— nenhum, digitar abaixo —'],...[...S.cli].sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).map(c=>[c.id,c.nome])]},
+ {k:'clienteId',l:'Cliente cadastrado (tutor / haras)',t:'select',o:()=>[['','— nenhum, digitar abaixo —'],...[...CLIS()].sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).map(c=>[c.id,c.nome])]},
  {k:'tutor',l:'Tutor / proprietário',req:1,h:1},{k:'tel',l:'Telefone / WhatsApp',t:'tel',h:1},
  {k:'cpf',l:'CPF / CNPJ do tutor',h:1},{k:'email',l:'E-mail do tutor',t:'email',h:1},
  {k:'coprop',l:'Coproprietários / responsáveis (nome e telefone)',t:'ta'},
@@ -798,7 +827,7 @@ const ord=(l,k='data')=>[...(l||[])].sort((a,b)=>((b[k]||'')+(b.hora||'')).local
 const ult=p=>ord(p.consultas);
 const ativo=p=>!['alta','obito'].includes(p.status);
 const gestacao=p=>{const r=ord(p.repro).find(x=>x.resultado||['Parto','Aborto'].includes(x.evento));return r&&r.resultado==='Prenhe'&&r.parto?r:null};
-const proxMed=m=>{const a=m.aplic||[];if(!a.length)return null;return new Date(new Date(a[a.length-1]).getTime()+(+m.freq||0)*36e5)};
+const proxMed=m=>{const t=[...(m.aplic||[]).map(x=>String(x.d||x)),...(m.falhas||[]).map(x=>x.t)].map(x=>new Date(x).getTime()).filter(x=>x);if(!t.length)return null;return new Date(Math.max(...t)+(+m.freq||0)*36e5)};
 const medAtiva=m=>!['Encerrada','Suspensa'].includes(m.situacao)&&(!m.fim||m.fim>=hoje());
 const pesoAtual=p=>{const c=ult(p).find(c=>c.peso);return c?num(c.peso):0};
 const cliDe=p=>p&&p.clienteId?S.cli.find(c=>c.id===p.clienteId):null;
@@ -810,6 +839,7 @@ function moverEstoque(ref,q,motivo){const it=S.est.find(x=>x.id===ref)||estPorNo
 const meId=()=>me&&me.id||'';
 function vincCli(p){const c=cliDe(p);if(!c)return p;const o={...p,tutor:c.nome};if(!o.tel)o.tel=c.tel||'';if(!o.cpf)o.cpf=c.doc||'';if(!o.email)o.email=c.email||'';if(!o.prop&&c.tipo&&c.tipo!=='Pessoa física')o.prop=c.nome;return o}
 const salvarCli=c=>gravar('clientes',c,S.cli);
+const CLIS=()=>S.cli.filter(c=>c.ent!=='prop'),PROPS=()=>S.cli.filter(c=>c.ent==='prop');
 /* dados vindos do banco, do aparelho ou de backup: listas sempre como listas (dado adulterado não trava a tela) */
 const ARR=v=>Array.isArray(v)?v:(v==null||v===''?[]:[v]);
 function normPac(p){
@@ -1231,6 +1261,7 @@ function renderLista(){
 }
 function msgLembrete(x){const c=S.cfg.clinica||'VetCamp';return `Olá, ${x.p.tutor||''}! Aqui é da ${c}. Lembrete: ${x.txt} de ${x.p.nome} ${dias(x.d)===0?'hoje':'em '+br(x.d)}${x.h?' às '+x.h:''}. Podemos confirmar?`}
 function renderAgenda(){
+  const modo=S.agModo||LS.get('vetcamp-agmodo','lista');
   const lim=30,fr=CLIN?(S.agResp??LS.get('vetcamp-agresp','')):'',its=S.pac.filter(p=>p.status!=='obito').flatMap(pendencias).filter(x=>dias(x.d)<=lim).filter(x=>!fr||x.tab!=='agend'||x.resp===(fr==='eu'?meId():fr)).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
   let last='',html='';
   for(const x of its){
@@ -1239,9 +1270,40 @@ function renderAgenda(){
     html+=`<div class="ag${dias(x.d)<0?' late':''}"><button data-id="${esc(x.p.id)}" data-gotab="${x.tab}"><span class="d">${br(x.d).slice(0,5)}<small>${x.h?esc(x.h)+' · ':''}${quando(x.d)}</small></span><span><b>${esc(x.p.nome)}</b> · ${esc(x.txt)}${CLIN&&x.resp?' · <i>'+esc(nomeMembro(membroPor(x.resp)))+'</i>':''}<br><span class="meta">${esc(x.p.tutor||'')}${x.p.prop?' · '+esc(x.p.prop):''}</span></span></button>${waLink(x.p.tel,x.tab==='fin'?`Olá, ${x.p.tutor||''}! Aqui é da ${S.cfg.clinica||'VetCamp'}. ${x.txt.replace('Cobrança: ','Consta em aberto: ')}, referente a ${x.p.nome}. Chave Pix: ${S.cfg.pix||'—'}.`:msgLembrete(x))}</div>`;
   }
   const rot=roteiroHoje(its);
-  $('view').innerHTML=`<div class="bar"><h2>Agenda</h2><div class="btns">${CLIN?`<select id="ag_resp" class="minp" aria-label="Agenda de quem"><option value="">Toda a equipe</option><option value="eu"${fr==='eu'?' selected':''}>Só a minha agenda</option>${CLIN.membros.filter(x=>x.uid!==meId()&&x.papel!=='financeiro').map(x=>`<option value="${esc(x.uid)}"${fr===x.uid?' selected':''}>${esc(nomeMembro(x))}</option>`).join('')}</select>`:''}${(()=>{const e=rotaHoje();return e.length?`<a class="btn sm" href="${esc(rotaUrl(e))}" target="_blank" rel="noopener">Rota de hoje no mapa (${e.length})</a>`:''})()}${dl?'<button class="btn sm" data-ics>Exportar para o calendário</button>':''}<button class="btn pri sm" data-agendar>+ Agendar atendimento</button></div></div><p class="hint">Agendamentos, retornos, vacinas, vermífugos, casco, dentes, AIE/mormo, partos e cobranças vencidas e dos próximos ${lim} dias. O botão WhatsApp abre a mensagem de lembrete pronta.</p>`+(its.length?html:'<div class="empty"><p>Nada pendente nos próximos 30 dias.</p></div>')+(()=>{const e=S.est.filter(estAlerta);return e.length?`<h3 class="dayh">Estoque</h3>${e.map(x=>`<div class="ag"><button data-vis="estoque"><span class="d">${x.val&&dias(x.val)<=60?br(x.val).slice(0,5):'—'}<small>${x.val&&dias(x.val)<=60?quando(x.val):'mínimo'}</small></span><span><b>${esc(x.nome)}</b> · ${num(x.qtd)<=num(x.min)&&x.min!==''&&x.min!==undefined?'acabando: '+fx(num(x.qtd),2)+' '+esc(x.un||''):'validade próxima'}</span></button></div>`).join('')}`:''})();
-  if(rot){const bar=$('view').querySelector('.bar');if(bar)bar.insertAdjacentHTML('afterend',rot)}
+  $('view').innerHTML=`<div class="bar"><h2>Agenda</h2><div class="btns">${CLIN?`<select id="ag_resp" class="minp" aria-label="Agenda de quem"><option value="">Toda a equipe</option><option value="eu"${fr==='eu'?' selected':''}>Só a minha agenda</option>${CLIN.membros.filter(x=>x.uid!==meId()&&x.papel!=='financeiro').map(x=>`<option value="${esc(x.uid)}"${fr===x.uid?' selected':''}>${esc(nomeMembro(x))}</option>`).join('')}</select>`:''}${(()=>{const e=rotaHoje();return e.length?`<a class="btn sm" href="${esc(rotaUrl(e))}" target="_blank" rel="noopener">Rota de hoje no mapa (${e.length})</a>`:''})()}${dl?'<button class="btn sm" data-ics>Exportar para o calendário</button>':''}<button class="btn pri sm" data-agendar>+ Agendar atendimento</button></div></div><div class="agmodos" role="group" aria-label="Ver agenda como">${[['lista','Lista'],['semana','Semana'],['mes','Mês']].map(([k,l])=>`<button data-agmodo="${k}" aria-pressed="${modo===k}">${l}</button>`).join('')}</div>${modo==='lista'?`<p class="hint">Agendamentos, retornos, vacinas, vermífugos, casco, dentes, AIE/mormo, partos e cobranças vencidas e dos próximos ${lim} dias. O botão WhatsApp abre a mensagem de lembrete pronta.</p>`:''}`+(modo==='lista'?(its.length?html:'<div class="empty"><p>Nada pendente nos próximos 30 dias.</p></div>'):calAgenda(modo,fr))+(()=>{const e=S.est.filter(estAlerta);return e.length?`<h3 class="dayh">Estoque</h3>${e.map(x=>`<div class="ag"><button data-vis="estoque"><span class="d">${x.val&&dias(x.val)<=60?br(x.val).slice(0,5):'—'}<small>${x.val&&dias(x.val)<=60?quando(x.val):'mínimo'}</small></span><span><b>${esc(x.nome)}</b> · ${num(x.qtd)<=num(x.min)&&x.min!==''&&x.min!==undefined?'acabando: '+fx(num(x.qtd),2)+' '+esc(x.un||''):'validade próxima'}</span></button></div>`).join('')}`:''})();
+  if(rot){const bar=$('view').querySelector('.agmodos')||$('view').querySelector('.bar');if(bar)bar.insertAdjacentHTML('afterend',rot)}
   if($('ag_resp'))$('ag_resp').onchange=ev=>{S.agResp=ev.target.value;LS.set('vetcamp-agresp',ev.target.value);render()};
+  $('view').querySelectorAll('[data-agmodo]').forEach(b=>b.onclick=()=>{S.agModo=b.dataset.agmodo;S.agOff=0;LS.set('vetcamp-agmodo',S.agModo);render()});
+  $('view').querySelectorAll('[data-agnav]').forEach(b=>b.onclick=()=>{const n=+b.dataset.agnav;S.agOff=n?(S.agOff||0)+n:0;if(!n)S.agDia=hoje();render()});
+  $('view').querySelectorAll('[data-agdia]').forEach(b=>b.onclick=()=>{S.agDia=b.dataset.agdia;render()});
+  $('view').querySelectorAll('[data-agnovo]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();if(!pode('clinico'))return;const dia=b.dataset.agnovo;escolherPaciente('Agendar para qual paciente?',q=>{S.diaNovo=dia;editarItem(q,'agend',null)})});
+}
+/* agenda em semana e mês: tudo que tem data (pendências e atendimentos já realizados) */
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],SEM=['seg','ter','qua','qui','sex','sáb','dom'];
+function itensAgenda(fr){
+  const pend=S.pac.filter(p=>p.status!=='obito').flatMap(pendencias);
+  const feitos=S.pac.flatMap(p=>(p.agend||[]).filter(a=>a.situacao==='Realizado'&&a.data).map(a=>({d:a.data,h:a.hora||'',txt:a.tipo+(a.local?' · '+a.local:''),tab:'agend',p,feito:1,resp:a.resp||''})));
+  return [...pend,...feitos].filter(x=>!fr||x.tab!=='agend'||x.resp===(fr==='eu'?meId():fr)).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
+}
+const segunda=d=>{const x=new Date(d+'T12:00:00');return addD(d,-((x.getDay()+6)%7))};
+const itCal=x=>`<button class="calit${x.feito?' feito':dias(x.d)<0?' late':''}" data-id="${esc(x.p.id)}" data-gotab="${x.tab}">${x.h?`<b>${esc(x.h)}</b> `:''}${esc(x.p.nome)} · ${esc(x.txt)}${x.feito?' ✓':''}</button>`;
+function calAgenda(modo,fr){
+  const its=itensAgenda(fr),por={};for(const x of its)(por[x.d.slice(0,10)]=por[x.d.slice(0,10)]||[]).push(x);
+  const off=S.agOff||0,nav=t=>`<div class="calnav"><button class="btn sm" data-agnav="-1" aria-label="Anterior">‹</button><b>${t}</b><button class="btn sm" data-agnav="0">Hoje</button><button class="btn sm" data-agnav="1" aria-label="Próximo">›</button></div>`;
+  const novo=d=>pode('clinico')?`<button class="calnovo" data-agnovo="${d}" aria-label="Agendar em ${br(d)}">+</button>`:'';
+  if(modo==='semana'){
+    const ini=addD(segunda(hoje()),off*7),ds=[...Array(7)].map((_,i)=>addD(ini,i)),fim=ds[6];
+    const tit=`${br(ini).slice(0,5)} a ${br(fim).slice(0,5)}`;
+    return nav(tit)+`<div class="semana">${ds.map((d,i)=>`<section class="semd${d===hoje()?' hoje':''}"><header><span>${SEM[i]} <b>${br(d).slice(0,5)}</b></span>${novo(d)}</header>${(por[d]||[]).map(itCal).join('')||'<p class="meta">Livre</p>'}</section>`).join('')}</div>`;
+  }
+  const base=new Date(hoje()+'T12:00:00');base.setDate(1);base.setMonth(base.getMonth()+off);
+  const y=base.getFullYear(),m=base.getMonth(),pri=`${y}-${String(m+1).padStart(2,'0')}-01`,ini=segunda(pri);
+  const ult=new Date(y,m+1,0).getDate(),semanas=Math.ceil(((new Date(pri+'T12:00:00').getDay()+6)%7+ult)/7);
+  const sel=S.agDia&&S.agDia.slice(0,7)===pri.slice(0,7)?S.agDia:(hoje().slice(0,7)===pri.slice(0,7)?hoje():pri);
+  const cel=[...Array(semanas*7)].map((_,i)=>{const d=addD(ini,i),l=por[d]||[],fora=d.slice(0,7)!==pri.slice(0,7);
+    return `<button class="cald${fora?' fora':''}${d===hoje()?' hoje':''}${d===sel?' sel':''}${l.some(x=>!x.feito&&dias(x.d)<0)?' late':''}" data-agdia="${d}" aria-pressed="${d===sel}" aria-label="${br(d)}: ${l.length} item(ns)"><span class="n">${+d.slice(8)}</span>${l.length?`<span class="cnt">${l.length}</span><span class="calmini">${l.slice(0,2).map(x=>`<i>${esc(x.p.nome)}</i>`).join('')}${l.length>2?`<i>+${l.length-2}</i>`:''}</span>`:''}</button>`}).join('');
+  const lsel=por[sel]||[];
+  return nav(MESES[m]+' de '+y)+`<div class="mes"><div class="mescab">${SEM.map(x=>`<span>${x}</span>`).join('')}</div><div class="mesgrid">${cel}</div></div><section class="semd diasel"><header><span><b>${br(sel)}</b> · ${quando(sel)}</span>${novo(sel)}</header>${lsel.map(itCal).join('')||'<p class="meta">Nada neste dia.</p>'}</section>`;
 }
 function renderIntern(){
   const ps=S.pac.filter(p=>p.status==='internado');
@@ -1491,12 +1553,49 @@ function renderConta(){
 const F_CLI=[{k:'nome',l:'Nome / razão social',req:1},{k:'tipo',l:'Tipo',t:'select',o:['Pessoa física','Haras','Fazenda','Hípica / centro equestre','Empresa'],h:1},{k:'doc',l:'CPF / CNPJ',h:1},
  {k:'tel',l:'Telefone / WhatsApp',t:'tel',h:1},{k:'email',l:'E-mail',t:'email',h:1},{k:'contato',l:'Pessoa de contato',h:1},{k:'end',l:'Endereço',h:1},{k:'cidade',l:'Cidade / UF',h:1},{k:'km',l:'Distância da base (km)',t:'number',h:1},
  {k:'fech',l:'Cobrança',t:'select',o:['Por atendimento','Fechamento mensal'],h:1},{k:'diaVenc',l:'Dia de vencimento',t:'number',h:1},{k:'obs',l:'Observações',t:'ta'}];
+const abasCli=()=>`<div class="agmodos" role="group" aria-label="Ver"><button data-cliaba="cli" aria-pressed="${S.cliAba!=='props'}">Clientes</button><button data-cliaba="props" aria-pressed="${S.cliAba==='props'}">Propriedades</button></div>`;
+/* propriedades (haras, fazendas, hípicas): ficha própria com responsável, endereço, mapa e financeiro */
+const F_PROP=[{k:'nome',l:'Nome da propriedade',req:1},{k:'tipoP',l:'Tipo',t:'select',o:['Haras','Fazenda','Hípica / centro equestre','Jockey / centro de treinamento','Sítio / chácara','Outro'],h:1},
+ {k:'resp',l:'Responsável / gerente',h:1},{k:'tel',l:'Telefone / WhatsApp',t:'tel',h:1},{k:'end',l:'Endereço / como chegar',h:1},{k:'cidade',l:'Cidade / UF',h:1},
+ {k:'geo',l:'Localização (link do Maps ou "lat, long")',h:1},{k:'km',l:'Distância da base (km)',t:'number',h:1},{k:'ie',l:'Inscrição estadual / produtor rural',h:1},{k:'obs',l:'Observações (portaria, horários, cuidados)',t:'ta'}];
+const nomesProp=()=>[...new Set([...S.pac.filter(p=>p.status!=='obito').map(p=>(p.prop||'').trim()),...PROPS().map(c=>c.nome)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+const fichaProp=n=>PROPS().find(c=>c.nome===n);
+const mapaProp=f=>{if(!f)return'';const g=String(f.geo||'').trim();if(/^https:\/\//.test(g))return g;const q=g||[f.end,f.cidade].filter(Boolean).join(', ');return q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q):''};
+function resumoProp(n){const ans=S.pac.filter(p=>(p.prop||'').trim()===n),fin=ans.flatMap(p=>(p.fin||[]).filter(f=>f.sit!=='Orçamento').map(f=>({f,p})));
+  const ult=ans.flatMap(p=>(p.consultas||[]).map(c=>c.data)).filter(Boolean).sort().pop()||'';
+  return{ans,fin,ab:fin.reduce((s,x)=>s+saldo(x.f),0),fat:fin.reduce((s,x)=>s+num(x.f.total),0),ult,tut:[...new Set(ans.map(p=>p.tutor).filter(Boolean))]}}
+function renderPropriedades(){
+  const n=S.propSel;if(n)return renderPropriedade(n);
+  const q=semAcento(S.qprop||'').toLowerCase(),l=nomesProp().filter(x=>!q||semAcento(x+' '+((fichaProp(x)||{}).cidade||'')).toLowerCase().includes(q)).map(x=>({x,f:fichaProp(x),r:resumoProp(x)})).sort((a,b)=>b.r.ab-a.r.ab||a.x.localeCompare(b.x));
+  $('view').innerHTML=`<div class="bar"><h2>Clientes e haras</h2><button class="btn pri sm" data-propnova>+ Propriedade</button></div>${abasCli()}
+  <p class="hint">Cada haras ou fazenda com seus animais, responsável, localização e valores. As propriedades digitadas nas fichas dos animais aparecem aqui sozinhas.</p>
+  <input class="search" id="qprop" type="search" placeholder="Buscar propriedade ou cidade" aria-label="Buscar propriedade" value="${esc(S.qprop||'')}">
+  ${l.length?l.map(({x,f,r})=>`<button class="row" data-propver="${esc(x)}"><span class="av">${esc(x.slice(0,2).toUpperCase())}</span><span><h3>${esc(x)}</h3><span class="meta">${esc([f&&f.tipoP,f&&f.cidade,f&&f.resp].filter(Boolean).join(' · ')||(f?'':'sem ficha completa'))}<br>${r.ans.length} animal(is)${r.ult?' · última consulta '+br(r.ult):''}</span></span><span class="end">${r.ab?`<span class="pill" style="--c:var(--s-internado)">em aberto ${R$(r.ab)}</span>`:'<span class="pill" style="--c:var(--s-alta)">em dia</span>'}</span></button>`).join(''):'<div class="empty"><h2>Nenhuma propriedade</h2><p>Cadastre um haras ou fazenda, ou preencha o campo "Propriedade" na ficha do animal.</p></div>'}`;
+  $('qprop').oninput=e=>{S.qprop=e.target.value;const pos=e.target.selectionStart;renderPropriedades();$('qprop').focus();try{$('qprop').setSelectionRange(pos,pos)}catch(_){}};
+}
+function renderPropriedade(n){
+  const f=fichaProp(n),r=resumoProp(n),mp=mapaProp(f||{cidade:''});
+  const abertos=r.fin.filter(x=>saldo(x.f)>0).sort((a,b)=>String(a.f.data).localeCompare(String(b.f.data)));
+  $('view').innerHTML=`<div class="bar"><button class="btn sm" data-propvolta>‹ Propriedades</button><div class="btns"><button class="btn pri sm" data-propedit="${esc(n)}">${f?'Editar dados':'Completar ficha'}</button></div></div>
+  <div class="box"><h2 style="margin:0 0 4px">${esc(n)}</h2><p class="meta">${esc([f&&f.tipoP,f&&f.cidade].filter(Boolean).join(' · '))}</p>
+   ${f?`<div class="vl">${[['Responsável',f.resp],['Telefone',f.tel],['Endereço',f.end],['Distância',f.km?f.km+' km':''],['Inscrição',f.ie]].filter(x=>x[1]).map(([a,b])=>`<p><b>${a}:</b> ${esc(b)}</p>`).join('')}${f.obs?`<p class="meta">${esc(f.obs)}</p>`:''}</div>`:'<p class="meta">Ficha ainda sem dados. Toque em "Completar ficha" para guardar responsável, endereço e localização.</p>'}
+   <div class="btns" style="margin-top:8px">${mp?`<a class="btn sm" href="${esc(mp)}" target="_blank" rel="noopener">Abrir no mapa</a>`:''}${f&&f.tel?waLink(f.tel,'Olá, '+(f.resp||'')+'! Aqui é da '+(S.cfg.clinica||'VetCamp')+'.'):''}<button type="button" class="btn sm" data-prophist="${esc(n)}">Histórico</button>${visOk('ferr')?`<button type="button" class="btn sm" data-proplote="${esc(n)}">Atendimento em lote</button>`:''}<button type="button" class="btn sm" data-propanim="${esc(n)}">Ver animais</button></div></div>
+  <div class="counts"><div class="count"><b>${r.ans.length}</b><span>animais</span></div><div class="count"><b>${R$(r.fat)}</b><span>faturado (total)</span></div><div class="count"><b class="${r.ab?'late':''}">${R$(r.ab)}</b><span>em aberto</span></div><div class="count"><b>${r.ult?br(r.ult):'—'}</b><span>última consulta</span></div></div>
+  <div class="box"><h3>Animais</h3>${r.ans.map(p=>`<button class="row" data-id="${esc(p.id)}">${avatar(p)}<span><h3>${esc(p.nome)}</h3><span class="meta">${esc([p.raca,p.tutor].filter(Boolean).join(' · '))}</span></span></button>`).join('')||'<p class="meta">Nenhum animal com esta propriedade.</p>'}</div>
+  <div class="box"><h3>Em aberto</h3>${abertos.length?`<div class="tw"><table><tr><th>Animal</th><th>Descrição</th><th class="n">Data</th><th class="n">Saldo</th></tr>${abertos.map(x=>`<tr><td>${esc(x.p.nome)}</td><td>${esc(x.f.desc||'')}</td><td class="n">${br(x.f.data)}</td><td class="n late">${R$(saldo(x.f))}</td></tr>`).join('')}</table></div>`:'<p class="meta">Nada em aberto.</p>'}</div>
+  <p class="meta">Proprietários dos animais: ${esc(r.tut.join(', ')||'—')}</p>`;
+}
+function editarProp(n){const f=fichaProp(n)||{id:uid(),ent:'prop',nome:n||''};
+  abrirForm(n?'Propriedade · '+n:'Nova propriedade',F_PROP,f,{},o=>{const novo=String(o.nome||'').trim();if(!novo)return;
+    if(nomesProp().includes(novo)&&novo!==n&&fichaProp(novo)){toast('Já existe uma propriedade com esse nome');return}
+    salvarCli({...o,nome:novo,ent:'prop'});if(n&&novo!==n)for(const q of S.pac.filter(p=>(p.prop||'').trim()===n))salvar({...q,prop:novo});S.propSel=novo;},fichaProp(n)?()=>{apagar('clientes',f.id);S.propSel=null}:null)}
 function renderClientes(){
   const c=S.cliSel&&S.cli.find(x=>x.id===S.cliSel);if(c)return renderCliente(c);
   const q=(S.qc||'').toLowerCase();
-  const semCad=[...new Set(S.pac.filter(p=>!p.clienteId&&p.tutor&&!S.cli.some(c=>c.nome.trim().toLowerCase()===p.tutor.trim().toLowerCase())).map(p=>p.tutor.trim()))];
-  const l=S.cli.filter(c=>!q||[c.nome,c.doc,c.cidade,c.contato].join(' ').toLowerCase().includes(q)).map(c=>{const ps=pacsDoCli(c);return{c,ps,ab:ps.reduce((s,p)=>s+(p.fin||[]).reduce((t,x)=>t+saldo(x),0),0)}}).sort((a,b)=>b.ab-a.ab||String(a.c.nome).localeCompare(String(b.c.nome)));
-  $('view').innerHTML=`<div class="bar"><h2>Clientes e haras</h2><button class="btn pri sm" data-clinovo>+ Cliente</button></div>
+  const semCad=[...new Set(S.pac.filter(p=>!p.clienteId&&p.tutor&&!CLIS().some(c=>c.nome.trim().toLowerCase()===p.tutor.trim().toLowerCase())).map(p=>p.tutor.trim()))];
+  const l=CLIS().filter(c=>!q||[c.nome,c.doc,c.cidade,c.contato].join(' ').toLowerCase().includes(q)).map(c=>{const ps=pacsDoCli(c);return{c,ps,ab:ps.reduce((s,p)=>s+(p.fin||[]).reduce((t,x)=>t+saldo(x),0),0)}}).sort((a,b)=>b.ab-a.ab||String(a.c.nome).localeCompare(String(b.c.nome)));
+  if(S.cliAba==='props')return renderPropriedades();
+  $('view').innerHTML=`<div class="bar"><h2>Clientes e haras</h2><button class="btn pri sm" data-clinovo>+ Cliente</button></div>${abasCli()}
   <p class="hint">Um cliente pode ter vários animais. Abra o cliente para ver todos os animais e gerar a fatura do mês.</p>
   ${semCad.length?`<div class="note on"><span>${semCad.length} tutor(es) digitado(s) nas fichas ainda sem cadastro de cliente.</span><button class="btn sm" data-cliimport>Criar cadastros</button></div>`:''}
   <input class="search" id="qc" type="search" placeholder="Buscar cliente, haras, CPF/CNPJ ou cidade" aria-label="Buscar cliente" value="${esc(S.qc||'')}">
@@ -1547,6 +1646,9 @@ function renderRelat(){
   const meses=mesesAte(mes,12),serie=meses.map(m=>({m,v:L.filter(x=>(x.f.data||'').startsWith(m)).reduce((s,x)=>s+num(x.f.total),0)}));
   const grp=(arr,kf)=>{const g={};for(const x of arr){const k=kf(x);(g[k]=g[k]||{n:0,v:0});g[k].n++;g[k].v+=num(x.f.total)}return Object.entries(g).sort((a,b)=>b[1].v-a[1].v)};
   const porSec=grp(doMes,x=>secaoFin(x.f)),porCli=grp(doMes,x=>nomeCli(x.p)).slice(0,10);
+  const grp2=(arr,kf,vf,rf)=>{const g={};for(const x of arr){const k=kf(x);(g[k]=g[k]||{n:0,v:0,r:0});g[k].n++;g[k].v+=vf(x);g[k].r+=rf?rf(x):0}return Object.entries(g).sort((a,b)=>b[1].v-a[1].v)};
+  const nProp=x=>(x.p.prop||'').trim()||'Sem propriedade',emAb=L.filter(x=>saldo(x.f)>0);
+  const porProp=grp2(doMes,nProp,x=>num(x.f.total),x=>num(x.f.pago)).slice(0,15),abCli=grp2(emAb,x=>nomeCli(x.p),x=>saldo(x.f)).slice(0,15),abProp=grp2(emAb,nProp,x=>saldo(x.f)).slice(0,15);
   const porTipo={};for(const c of atend)porTipo[c.tipo||'Consulta']=(porTipo[c.tipo||'Consulta']||0)+1;
   const aging=[['Até 30 dias',0,30],['31 a 60 dias',31,60],['61 a 90 dias',61,90],['Mais de 90 dias',91,1e9]].map(([l,a,b])=>{const it=L.filter(x=>saldo(x.f)>0&&-dias(x.f.data||hoje())>=a&&-dias(x.f.data||hoje())<=b);return[l,it.length,it.reduce((s,x)=>s+saldo(x.f),0)]});
   const esp={};for(const p of S.pac.filter(ativo))esp[p.especie||'Outro']=(esp[p.especie||'Outro']||0)+1;
@@ -1557,6 +1659,8 @@ function renderRelat(){
   <div class="cols">
    <div class="box"><h3>Por seção</h3>${porSec.length?tbl(['Seção','Itens','Valor'],porSec.map(([k,v])=>[esc(k),v.n,R$(v.v)])):'<p class="meta">Sem lançamentos no mês.</p>'}</div>
    <div class="box"><h3>Por cliente</h3>${porCli.length?tbl(['Cliente','Itens','Valor'],porCli.map(([k,v])=>[esc(k),v.n,R$(v.v)])):'<p class="meta">Sem lançamentos no mês.</p>'}</div>
+   <div class="box"><h3>Por propriedade</h3>${porProp.length?tbl(['Propriedade','Itens','Faturado','Recebido'],porProp.map(([k,v])=>[esc(k),v.n,R$(v.v),R$(v.r)])):'<p class="meta">Sem lançamentos no mês.</p>'}</div>
+   <div class="box"><h3>Em aberto por cliente</h3>${abCli.length?tbl(['Cliente','Itens','Saldo'],abCli.map(([k,v])=>[esc(k),v.n,`<span class="late">${R$(v.v)}</span>`])):'<p class="meta">Nada em aberto.</p>'}<h3 style="margin-top:12px">Em aberto por propriedade</h3>${abProp.length?tbl(['Propriedade','Itens','Saldo'],abProp.map(([k,v])=>[esc(k),v.n,`<span class="late">${R$(v.v)}</span>`])):'<p class="meta">Nada em aberto.</p>'}</div>
    ${CLIN?(()=>{const g={};const ad=id=>g[id]=g[id]||{n:0,v:0,r:0};for(const x of doMes){const k=x.f.por||'';ad(k);g[k].v+=num(x.f.total);g[k].r+=num(x.f.pago)}for(const c of S.pac.flatMap(p=>(p.consultas||[]).filter(c=>(c.data||'').startsWith(mes))))ad(c.por||'').n++;const l=Object.entries(g).sort((a,b)=>b[1].v-a[1].v);return `<div class="box"><h3>Por veterinário(a)</h3>${l.length?tbl(['Quem atendeu','Consultas','Faturado','Recebido'],l.map(([k,v])=>[esc(k?nomeMembro(membroPor(k))||'Ex-membro':'Sem registro'),v.n,R$(v.v),R$(v.r)])):'<p class="meta">Sem lançamentos no mês.</p>'}</div>`})():''}
    <div class="box"><h3>Em aberto por tempo</h3>${tbl(['Atraso','Itens','Valor'],aging.map(([l,n,v])=>[l,n,`<span class="${v?'late':''}">${R$(v)}</span>`]))}</div>
    <div class="box"><h3>Atendimentos por tipo</h3>${Object.keys(porTipo).length?tbl(['Tipo','Qtd.'],Object.entries(porTipo).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[esc(k),n])):'<p class="meta">Nenhuma consulta no mês.</p>'}<h3 style="margin-top:12px">Pacientes ativos por espécie</h3>${tbl(['Espécie','Qtd.'],Object.entries(esp).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[esc(k),n]))}</div>
@@ -1700,7 +1804,7 @@ function editarOrc(o0,novo){
   const pacs=[...S.pac].sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
   $('card').innerHTML=`<h2>${novo?'Novo orçamento':'Editar orçamento'} · ${esc(o.numero)}</h2>
   <div class="f">
-   <div class="fld h"><label for="o_cli">Cliente cadastrado</label><select id="o_cli"><option value="">— digitar abaixo —</option>${[...S.cli].sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).map(c=>`<option value="${esc(c.id)}"${o.clienteId===c.id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>
+   <div class="fld h"><label for="o_cli">Cliente cadastrado</label><select id="o_cli"><option value="">— digitar abaixo —</option>${[...CLIS()].sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).map(c=>`<option value="${esc(c.id)}"${o.clienteId===c.id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>
    <div class="fld h"><label for="o_pac">Animal cadastrado</label><select id="o_pac"><option value="">— nenhum / digitar —</option>${pacs.map(p=>`<option value="${esc(p.id)}"${o.pacienteId===p.id?' selected':''}>${esc(p.nome)}${p.tutor?' · '+esc(p.tutor):''}</option>`).join('')}</select></div>
    <div class="fld h"><label for="o_cliente">Cliente *</label><input id="o_cliente" value="${esc(o.cliente||'')}"></div>
    <div class="fld h"><label for="o_tel">Telefone / WhatsApp</label><input id="o_tel" type="tel" value="${esc(o.tel||'')}"></div>
@@ -2203,10 +2307,10 @@ function proxData(d,rep){const x=new Date((d||hoje())+'T12:00');if(REP_DIAS[rep]
 function salvarLembretes(l,msg){salvarCfg({...S.cfg,lembretes:l.slice(0,300)},msg,1);render()}
 function renderPessoas(){
   const mes=new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-  const props=S.cli.map(c=>{const ps=pacsDoCli(c);return{c,ps,pen:ps.reduce((s,p)=>s+num(p.pensao),0)}}).sort((a,b)=>b.pen-a.pen||String(a.c.nome).localeCompare(String(b.c.nome)));
+  const props=CLIS().map(c=>{const ps=pacsDoCli(c);return{c,ps,pen:ps.reduce((s,p)=>s+num(p.pensao),0)}}).sort((a,b)=>b.pen-a.pen||String(a.c.nome).localeCompare(String(b.c.nome)));
   const totPen=props.reduce((s,x)=>s+x.pen,0),cs=[...contatos()].sort((a,b)=>String(a.papel).localeCompare(String(b.papel))||String(a.nome).localeCompare(String(b.nome)));
   $('view').innerHTML=`<div class="bar"><h2>Pessoas</h2><div class="btns"><button class="btn sm" data-contnovo>+ Contato</button><button class="btn pri sm" data-clinovo>+ Proprietário</button></div></div>
-  <div class="counts"><div class="count"><b>${S.cli.length}</b><span>proprietários</span></div><div class="count"><b>${R$(totPen)}</b><span>pensões por mês</span></div><div class="count"><b>${cs.length}</b><span>contatos</span></div></div>
+  <div class="counts"><div class="count"><b>${CLIS().length}</b><span>proprietários</span></div><div class="count"><b>${R$(totPen)}</b><span>pensões por mês</span></div><div class="count"><b>${cs.length}</b><span>contatos</span></div></div>
   <div class="box"><h3>Proprietários e pensões · ${esc(mes)}</h3><p class="hint" style="margin:0 0 8px">Donos dos animais que ficam no seu haras. A pensão de cada animal fica na ficha dele (Dados › Manejo e alimentação).</p>
   ${props.length?`<div class="tw"><table><tr><th>Proprietário</th><th>Animais</th><th class="n">Pensão</th><th></th></tr>${props.map(({c,ps,pen})=>`<tr><td><b>${esc(c.nome)}</b>${c.tel?`<br><span class="meta">${esc(c.tel)}</span>`:''}</td><td>${esc(ps.map(p=>p.nome).join(', ')||'—')}</td><td class="n">${pen?R$(pen):'—'}</td>
    <td><div class="btns">${pen?waLink(c.tel,`Olá, ${c.nome}! Aqui é do ${S.cfg.clinica||'haras'}. Segue a pensão de ${mes}: ${ps.filter(p=>num(p.pensao)).map(p=>p.nome+' '+R$(p.pensao)).join(', ')}. Total: ${R$(pen)}.${S.cfg.pix?' Chave Pix: '+S.cfg.pix:''}`)+`<button class="btn sm" data-pixpensao="${esc(c.id)}">Pix</button>`:''}<button class="btn sm" data-cliedit="${esc(c.id)}">Editar</button></div></td></tr>`).join('')}</table></div>`:'<p class="meta">Nenhum proprietário cadastrado. Se todos os animais são seus, pode deixar em branco.</p>'}</div>
@@ -2270,7 +2374,7 @@ function buscarTudo(q){
   const r=[],tem=(...v)=>semAcento(v.join(' ')).includes(t);
   for(const p of S.pac){if(tem(p.nome,p.tutor,p.raca,p.chip,p.registro,p.prop,p.pelagem))r.push({tipo:'Animal',tit:p.nome,sub:[p.especie,p.raca,p.tutor].filter(Boolean).join(' · '),abrir:{id:p.id}});
     for(const m of MODS)for(const it of (p[m.key]||[]))if(tem(...Object.values(it).filter(v=>typeof v==='string'&&v.length<400)))r.push({tipo:m.tab,tit:`${p.nome} · ${tituloIt(m,it)}`,sub:br(it[m.dateK||'data']),abrir:{id:p.id,tab:m.key}})}
-  for(const c of S.cli)if(tem(c.nome,c.doc,c.tel,c.cidade,c.contato))r.push({tipo:'Cliente',tit:c.nome,sub:[c.tipo,c.cidade,c.tel].filter(Boolean).join(' · '),abrir:{cli:c.id}});
+  for(const c of CLIS())if(tem(c.nome,c.doc,c.tel,c.cidade,c.contato))r.push({tipo:'Cliente',tit:c.nome,sub:[c.tipo,c.cidade,c.tel].filter(Boolean).join(' · '),abrir:{cli:c.id}});
   for(const o of S.orc)if(tem(o.numero,o.cliente,o.animal))r.push({tipo:'Orçamento',tit:`${o.numero} · ${o.cliente}`,sub:br(o.data)+' · '+R$(orcTotais(o).total),abrir:{orc:o.id}});
   for(const x of S.est)if(tem(x.nome,x.lote,x.forn))r.push({tipo:'Estoque',tit:x.nome,sub:fx(num(x.qtd),2)+' '+(x.un||''),abrir:{vis:'estoque'}});
   return r.slice(0,60);
@@ -2383,6 +2487,7 @@ function modulo(m,p){
   if(m.key!=='fin'&&!SEMVALOR.includes(m.key)){const ids=new Set(l.map(x=>x.id)),fl=(p.fin||[]).filter(f=>f.ref&&(ids.has(f.ref)||ids.has(String(f.ref).replace(/-km$/,''))));if(fl.length)topo=`<p class="info">Subtotal de ${esc(m.tab)}: <b>${R$(fl.reduce((s,f)=>s+num(f.total),0))}</b>${fl.some(f=>saldo(f))?` · em aberto <b class="late">${R$(fl.reduce((s,f)=>s+saldo(f),0))}</b>`:''}</p>`}
   if(m.key==='consultas'&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-repetir>Repetir última consulta</button></div>`;
   if((m.key==='vacinas'||m.key==='meds')&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-repetir="${m.key}">↻ Repetir ${m.key==='meds'?'a última medicação':'o último registro'}</button></div>`;
+  if(m.key==='exames'&&l.length>=2)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-compex>Comparar exames lado a lado</button></div>`;
   if(m.key==='vacinas'&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm pri" data-carteira>Baixar carteira de sanidade (PDF)</button></div>`;
   if(m.key==='fin'){const t=l.reduce((s,x)=>s+(x.sit==='Orçamento'?0:num(x.total)),0),sd=l.reduce((s,x)=>s+saldo(x),0);topo=`${(S.cfg.servicos||[]).length?`<div class="chips"><span class="meta" style="align-self:center">Lançar rápido:</span>${S.cfg.servicos.map(x=>`<button class="btn sm" data-quick="${esc(x.id)}">${esc(x.nome)} · ${R$(x.valor)}</button>`).join('')}</div>`:`<p class="hint">Cadastre seus serviços em Preços para lançar com um toque.</p>`}<div class="counts"><div class="count"><b>${R$(t)}</b><span>Total lançado</span></div><div class="count" style="color:var(--warn)"><b>${R$(sd)}</b><span>Em aberto</span></div></div>`}
   return `<div class="bar"><h3>${tituloMod(m)}</h3><button class="btn pri sm" data-add="${m.key}">+ ${PROP()&&m.key==='agend'?'Lembrete':m.add}</button></div>${m.hint?`<p class="hint">${m.hint}</p>`:''}${topo}`+
@@ -2390,7 +2495,7 @@ function modulo(m,p){
     const curto=fs.filter(f=>f.t!=='ta'&&![dk,m.titleK,'valor','valorAplic','kmrod'].includes(f.k)&&!vazio(it[f.k])).map(f=>`${f.l.replace(/ \(.*\)$/,'').replace(/^[A-Z](\s\/\s[A-Z])? · /,'')}: ${f.k==='unit'||f.k==='desconto'||f.k==='pago'||f.k==='valor'?R$(it[f.k]):fmt(f,it[f.k])}`);
     const longo=fs.filter(f=>f.t==='ta'&&!vazio(it[f.k]));
     let extra='';
-    if(m.key==='meds'){const n=proxMed(it),a=it.aplic||[];extra=`<p><b class="${n&&n<new Date()&&medAtiva(it)?'late':''}">${n?'Próxima dose: '+hora(n.toISOString()):'Nenhuma aplicação registrada'}</b><br><span class="meta">${a.length} aplicação(ões)${a.length?' · última '+hora(a[a.length-1]):''}</span></p><div class="btns">${medAtiva(it)?`<button class="btn pri sm" data-aplic="${esc(it.id)}">Registrar aplicação agora</button>`:''}${a.length?`<button class="btn sm" data-desfaz="${esc(it.id)}">Desfazer última</button>`:''}</div>`}
+    if(m.key==='meds'){const n=proxMed(it),a=it.aplic||[];extra=`<p><b class="${n&&n<new Date()&&medAtiva(it)?'late':''}">${n?'Próxima dose: '+hora(n.toISOString()):'Nenhuma aplicação registrada'}</b><br><span class="meta">${a.length} aplicação(ões)${a.length?' · última '+hora(a[a.length-1]):''}</span></p><div class="btns">${medAtiva(it)?`<button class="btn pri sm" data-aplic="${esc(it.id)}">Registrar aplicação agora</button>`:''}${medAtiva(it)?`<button class="btn sm" data-dosefalha="${esc(it.id)}">Dose não feita / cancelada</button>`:''}${a.length?`<button class="btn sm" data-desfaz="${esc(it.id)}">Desfazer última</button>`:''}</div>${(it.falhas||[]).length?`<div class="falhas"><b>Doses não feitas (${it.falhas.length})</b>${it.falhas.slice(-5).reverse().map(f=>`<p class="meta"><span class="${f.st==='Cancelada'?'':'late'}">${esc(f.st)}</span> · ${hora(f.t)}${f.mot?' · '+esc(f.mot):''}</p>`).join('')}</div>`:''}`}
     if(m.key==='oficiais'&&it.resultado==='Negativo'&&it.data&&+it.val){const v=addD(it.data,+it.val);extra=`<p class="${dias(v)<0?'late':''}">Válido até ${br(v)} (${quando(v)})</p>`}
     if(m.key==='fin')extra=`<p><b>Total ${R$(it.total)}</b> · <span class="${saldo(it)?'late':'ok'}">${saldo(it)?'em aberto '+R$(saldo(it)):it.sit==='Orçamento'?'orçamento':'pago'}</span></p>${saldo(it)?`<button class="btn sm" data-quitar="${esc(it.id)}" data-pid="${esc(p.id)}">Marcar como pago</button>`:''}`;
     if(m.key!=='fin'&&!SEMVALOR.includes(m.key)){const fl=(p.fin||[]).filter(f=>f.ref===it.id||f.ref===it.id+'-km');if(fl.length)extra+=`<p class="vl">${fl.map(f=>`${esc(f.tipo==='Deslocamento (km)'?'Deslocamento':'Valor')} <b>${R$(f.total)}</b> <span class="pill" style="--c:var(--s-${saldo(f)?'tratamento':'alta'})">${saldo(f)?'em aberto':'pago'}</span>`).join(' · ')}</p>`;else if(!num(it.valor)&&!num(it.valorAplic))extra+=`<p class="meta">Sem valor lançado.</p>`}
@@ -2521,7 +2626,7 @@ function faturaDe(c,mes){const ps=pacsDoCli(c),ids=new Set(ps.map(p=>p.id));
   const itens=[...pen,...ext];return{itens,total:itens.reduce((s,x)=>s+x.v,0),pago:!!faturasPagas()[c.id+'_'+mes]}}
 function renderFaturas(){
   const mes=S.fMes||hoje().slice(0,7),nm=new Date(mes+'-15').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
-  const l=S.cli.map(c=>({c,f:faturaDe(c,mes)})).filter(x=>x.f.total>0).sort((a,b)=>b.f.total-a.f.total);
+  const l=CLIS().map(c=>({c,f:faturaDe(c,mes)})).filter(x=>x.f.total>0).sort((a,b)=>b.f.total-a.f.total);
   const tot=l.reduce((s,x)=>s+x.f.total,0),rec=l.filter(x=>x.f.pago).reduce((s,x)=>s+x.f.total,0);
   $('view').innerHTML=`<div class="bar"><h2>Faturas dos proprietários</h2><div class="btns"><label class="meta" for="f_mesf">Mês</label><input id="f_mesf" type="month" class="minp" value="${esc(mes)}"></div></div>
   <div class="counts"><div class="count"><b>${R$(tot)}</b><span>a cobrar em ${esc(nm)}</span></div><div class="count" style="color:var(--okc)"><b>${R$(rec)}</b><span>recebido</span></div><div class="count" style="color:var(--warn)"><b>${R$(tot-rec)}</b><span>em aberto</span></div></div>
@@ -3274,6 +3379,7 @@ function pararMic(){if(dict&&micBtn)dict.stop().catch(()=>{})}
 function editarItem(p,key,id,base){
   const m=MODS.find(x=>x.key===key),lista=p[key]||[],dk=m.dateK||'data';
   const item=id?lista.find(x=>x.id===id):{...(m.def?m.def(p):{}),...(base?Object.fromEntries(Object.entries(base).filter(([k])=>!['id','por','editPor','aplic','aplicPor','retorno','semCobranca'].includes(k))):{}),id:uid(),[dk]:hoje()};if(!item)return;
+  if(!id&&S.diaNovo){item[dk]=S.diaNovo;S.diaNovo=null}
   if(!id&&key==='consultas'){const u=ult(p)[0];if(u&&u.retorno&&u.retorno<=hoje())item.tipo='Retorno'}
   if(!id&&!SEMVALOR.includes(key)){
     const jaDiaria=key==='evolucao'&&(p.evolucao||[]).some(x=>x.data===item.data&&num(x.valor));
@@ -3308,6 +3414,27 @@ function textoFicha(p){
 }
 function copiar(t,ok){navigator.clipboard.writeText(t).then(()=>toast(ok)).catch(()=>toast('Não foi possível copiar. Selecione o texto e copie manualmente.'))}
 function baixar(nome,data,tipo){if(!dl){toast('Download indisponível aqui.');return}dl.save({filename:nome,data:new Blob([data],{type:tipo})}).then(r=>{if(r&&r.status==='saved')toast('Arquivo salvo')}).catch(e=>{if(e&&e.code!=='cancelled'&&e.code!=='declined')toast('Não foi possível baixar.')})}
+/* comparação de exames: escolhe 2 ou mais e mostra em colunas; números "Nome: valor" viram tabela com ↑ ↓ */
+const valoresExame=t=>{const o={};for(const ln of String(t||'').split(/\n|;/)){const m=ln.match(/^\s*([A-Za-zÀ-ú][^:=\d]{0,40}?)\s*[:=]\s*(-?\d+(?:[.,]\d+)?)\s*(.{0,20})$/);if(m)o[m[1].trim()]={v:num(m[2]),txt:m[2]+(m[3]?' '+m[3].trim():'')}}return o};
+function compararExames(p){
+  const l=ord(p.exames).slice(0,30),pri=l[0],mesmo=l.filter(x=>x.nome===pri.nome);
+  const pre=new Set((mesmo.length>=2?mesmo:l).slice(0,2).map(x=>x.id));
+  $('card').innerHTML=`<h2>Comparar exames · ${esc(p.nome)}</h2><p class="hint">Marque os exames. Linhas do laudo no formato <b>Nome: valor</b> (ex.: Hematócrito: 32 %) viram uma tabela com a variação.</p><div class="cmpsel">${l.map(x=>`<label class="ck1"><input type="checkbox" value="${esc(x.id)}"${pre.has(x.id)?' checked':''}> ${esc(x.nome)} · ${br(x.data)}</label>`).join('')}</div><div id="cmpres"></div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
+  $('sheet').classList.add('on');$('cancel').onclick=fechar;
+  const desenha=()=>{const ids=[...$('card').querySelectorAll('.cmpsel input:checked')].map(i=>i.value),es=l.filter(x=>ids.includes(x.id)).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+    if(es.length<2){$('cmpres').innerHTML='<p class="meta">Marque pelo menos dois exames.</p>';return}
+    const vs=es.map(e=>valoresExame(e.res)),ks=[...new Set(vs.flatMap(o=>Object.keys(o)))];
+    const tab=ks.length?`<div class="cmpwrap"><table class="cmptab"><thead><tr><th>Parâmetro</th>${es.map(e=>`<th>${br(e.data)}<br><span class="meta">${esc(e.nome)}</span></th>`).join('')}</tr></thead><tbody>${ks.map(k=>`<tr><td><b>${esc(k)}</b></td>${vs.map((o,i)=>{const x=o[k];if(!x)return'<td class="meta">—</td>';let pv=null;for(let j=i-1;j>=0;j--)if(vs[j][k]){pv=vs[j][k].v;break}const seta=pv===null||pv===x.v?'':x.v>pv?' <span class="up" title="subiu">↑</span>':' <span class="dn" title="desceu">↓</span>';return`<td class="n">${esc(x.txt)}${seta}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="meta">Nenhum valor numérico reconhecido nos laudos. Veja os textos lado a lado abaixo.</p>';
+    $('cmpres').innerHTML=tab+`<div class="cmplado">${es.map(e=>`<article><h4>${esc(e.nome)} · ${br(e.data)}</h4><p>${esc(e.res||'Sem laudo').replace(/\n/g,'<br>')}</p></article>`).join('')}</div>`};
+  $('card').querySelectorAll('.cmpsel input').forEach(i=>i.onchange=desenha);desenha();
+}
+function registrarFalha(q,mid){const m=(q.meds||[]).find(x=>x.id===mid);if(!m)return;
+  $('card').innerHTML=`<h2>Dose não feita · ${esc(m.med)}</h2><p class="hint">Registra que a dose prevista não foi dada. Não cobra aplicação e não baixa estoque; a próxima dose passa a contar a partir de agora.</p><div class="sisb dfst" role="group" aria-label="Situação">${['Não administrada','Cancelada'].map((x,i)=>`<button type="button" data-dfst="${x}" aria-pressed="${!i}">${x}</button>`).join('')}</div><label>Motivo<input id="df_mot" maxlength="200" placeholder="Ex.: animal recusou, sem acesso venoso, suspensa pelo veterinário"></label><div class="acts"><button class="btn" id="cancel">Voltar</button><button class="btn pri" id="df_ok">Registrar</button></div>`;
+  $('sheet').classList.add('on');$('cancel').onclick=fechar;
+  $('card').querySelectorAll('[data-dfst]').forEach(b=>b.onclick=()=>$('card').querySelectorAll('[data-dfst]').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+  $('df_ok').onclick=()=>{const st=$('card').querySelector('[data-dfst][aria-pressed=true]').dataset.dfst,f={t:new Date().toISOString(),st,mot:$('df_mot').value.trim().slice(0,200),por:meId()};
+    salvar({...q,meds:q.meds.map(x=>x.id===mid?{...x,falhas:[...(x.falhas||[]),f]}:x)});toast('Dose registrada como '+st.toLowerCase());fechar()};
+}
 function aplicar(q,mid){const m=(q.meds||[]).find(x=>x.id===mid);if(!m)return;salvar({...q,meds:q.meds.map(x=>x.id===mid?{...x,aplic:[...(x.aplic||[]),new Date().toISOString()],aplicPor:[...(x.aplicPor||[]),meId()]}:x)});const b=num(m.consumo)&&moverEstoque(m.estId||m.med,num(m.consumo),'Aplicação · '+q.nome);toast('Aplicação registrada'+(b?' · baixa no estoque':''))}
 const novoPaciente=(pre={})=>{const b={especie:'Equino',sexo:'Macho',castrado:'Não',status:PROP()?'acompanhamento':'tratamento',...(PROP()?{tutor:S.cfg.clinica||(me&&me.name)||'Próprio'}:{}),...pre};abrirForm(PROP()?'Novo animal':'Novo paciente',F_PAC,b,b,o=>{const dup=S.pac.find(x=>semAcento(x.nome)===semAcento(o.nome)&&semAcento(x.tutor)===semAcento(o.tutor));o.id=uid();o.criado=Date.now();salvar(o);S.sel=o.id;S.tab='resumo';if(dup)setTimeout(()=>desfazivel(`Atenção: já existia ${dup.nome} de ${dup.tutor||'mesmo tutor'}. Cadastrado mesmo assim.`,()=>apagar('pacientes',o.id)),60)})};
 function escolherPaciente(titulo,cb){
@@ -3399,6 +3526,12 @@ document.addEventListener('click',e=>{
   else if(d.quitar){const q=S.pac.find(x=>x.id===d.pid);if(!q)return;const f=(q.fin||[]).find(x=>x.id===d.quitar);if(!f)return;
     abrirForm('Receber · '+f.desc,[{k:'pago',l:'Valor recebido (R$)',t:'number',h:1},{k:'forma',l:'Forma de pagamento',t:'select',o:FORMAS,h:1}],{pago:String(num(f.total)),forma:f.forma||'Pix'},q,o=>{const pago=num(o.pago);salvar({...q,fin:q.fin.map(x=>x.id===f.id?{...x,pago:String(pago),forma:o.forma,sit:pago>=num(x.total)?'Pago':'Parcial',dataPag:hoje()}:x)})})}
   else if(d.cli){S.cliSel=d.cli;render();scrollTo(0,0)}
+  else if(d.cliaba){S.cliAba=d.cliaba;S.propSel=null;S.cliSel=null;render()}
+  else if(d.propver){S.propSel=d.propver;render();scrollTo(0,0)}
+  else if('propvolta' in d){S.propSel=null;render()}
+  else if('propnova' in d)editarProp('');
+  else if(d.propedit)editarProp(d.propedit);
+  else if(d.propanim){const n=d.propanim;LS.set('vetcamp-filtcav',{...LS.get('vetcamp-filtcav',{}),prop:n});S.sel=null;S.vis='pac';S.pacModo='cavalos';LS.set('vetcamp-pacmodo','cavalos');if(LATERAL())S.q=n;render();scrollTo(0,0)}
   else if('clivolta' in d){S.cliSel=null;render()}
   else if('clinovo' in d)abrirForm('Novo cliente',F_CLI,{id:uid(),tipo:'Pessoa física',fech:'Por atendimento'},{},o=>{salvarCli(o);S.cliSel=o.id;render()});
   else if(d.cliedit){const c=S.cli.find(x=>x.id===d.cliedit);if(c)abrirForm('Editar cliente',F_CLI,c,{},o=>{salvarCli(o);for(const q of S.pac.filter(x=>x.clienteId===o.id))salvar(q)},()=>apagar('clientes',c.id))}
@@ -3494,6 +3627,8 @@ document.addEventListener('click',e=>{
   else if('fotopac' in d)escolherFoto({t:'pac',id:p.id});
   else if('fotopacrm' in d){const q={...p};delete q.foto;salvar(q);toast('Foto removida')}
   else if(d.anexoedit){const a=(p.anexos||[]).find(x=>x.id===d.anexoedit);if(a)abrirForm('Legenda do anexo',[{k:'desc',l:'Descrição'},{k:'regiao',l:'Região do corpo',h:1,list:[...REG_CORPO,...MEMB.flatMap(mb=>REG_MEMBRO.map(r=>mb+' · '+r))]},{k:'data',l:'Data',t:'date',h:1}],a,p,o=>salvar({...p,anexos:p.anexos.map(x=>x.id===a.id?o:x)}))}
+  else if(d.dosefalha)registrarFalha(p,d.dosefalha);
+  else if('compex' in d)compararExames(p);
   else if(d.desfaz){const m=p.meds.find(x=>x.id===d.desfaz);salvar({...p,meds:p.meds.map(x=>x.id===d.desfaz?{...x,aplic:(x.aplic||[]).slice(0,-1)}:x)});if(m&&num(m.consumo)&&moverEstoque(m.estId||m.med,-num(m.consumo),'Estorno · '+p.nome))toast('Aplicação desfeita · estoque devolvido')}
   else if('editp' in d)abrirForm('Dados do paciente',F_PAC,p,p,o=>salvar(o),!pode('excluir')?null:()=>{const velho=JSON.parse(JSON.stringify(p));apagar('pacientes',p.id);desfazivel(velho.nome+' excluído.',()=>salvar(velho))});
   else if('copy' in d)copiar(textoFicha(p),'Ficha copiada');

@@ -22,13 +22,20 @@ Arquivos: `vetcamp.html` (e o site gerado em `app/public/`).
 - Novo teste t43 (celular 390 px e computador 1366 px): 15 verificações, todas OK.
 - Regressão: suítes locais (t4–t24, t30, tp1, tp2, tf2, tmob) e suítes no simulador do Firebase (t16, t17, t40 offline, t41, t42 fotos) — ver resultado no chat.
 
-## 4. Ainda pendente
-- Agenda em visão semana/mês.
-- Estados de dose "não administrada / cancelada" na prescrição.
-- Comparação lado a lado de exames e biblioteca de documentos.
-- Portal do proprietário com login próprio (hoje: link de leitura).
-- Propriedade/haras como cadastro próprio; relatórios financeiros por propriedade e cliente.
+## 4. Segunda rodada (itens gratuitos)
+| Área | O que mudou |
+|---|---|
+| Agenda | Botões **Lista / Semana / Mês**. Semana com 7 dias (em colunas no computador); mês em grade com contador por dia; tocar no dia lista os itens; **+** em cada dia agenda já com a data; ‹ Hoje › para navegar; o modo escolhido fica lembrado |
+| Medicação | **Dose não feita / cancelada** com motivo: não cobra, não baixa estoque, fica no histórico e a próxima dose recalcula a partir dali |
+| Exames | **Comparar exames lado a lado**: escolhe 2 ou mais; linhas "Nome: valor" viram tabela com ↑ ↓; laudos em colunas |
+| Propriedades | Aba **Propriedades** em Clientes: ficha do haras/fazenda (responsável, telefone, endereço, localização, inscrição, observações), animais, em aberto, última consulta, abrir no mapa, WhatsApp, histórico, lote. Renomear atualiza os animais. As propriedades digitadas nas fichas aparecem sozinhas |
+| Relatórios | **Por propriedade** (faturado e recebido no mês), **Em aberto por cliente** e **Em aberto por propriedade** |
 
-## 5. Depende de serviço externo
+Teste t44: 24 verificações, celular e computador, todas OK.
+
+## 5. Ainda pendente
+- Portal do proprietário com login próprio (hoje: link de leitura). Dá para fazer de graça com o Firebase, mas exige regras novas de acesso no banco; fica para uma etapa própria.
+
+## 6. Depende de serviço externo
 - IA que transforma o áudio em ficha estruturada (precisa de chave de API paga).
 - Assinatura digital com validade jurídica (ICP-Brasil, provedor pago).
