@@ -590,6 +590,8 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .dcctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:center}.dcctl label{display:flex;flex-direction:column;font-size:.85em}.dcctl label.ck1{flex-direction:row}.dcinfo{overflow-wrap:break-word}
 @media(max-width:600px){.cpreco{display:none}.tw table tr>:first-child{min-width:96px}}
 @media(max-width:380px){.maisit span{font-size:12.5px;overflow-wrap:anywhere;hyphens:auto}}
+/* desempenho: listas longas só desenham o que está na tela */
+#rows>.row,.atlista>.row,#view>.ag,#tabc>article.item,.board>article.item,.hcs-grid>*,.tl{content-visibility:auto;contain-intrinsic-size:auto 96px}
 </style>
 
 <header class="top"><div class="topin">
@@ -624,16 +626,18 @@ const blobSrc=id=>/^https?:\/\//.test(String(id||''))?String(id):'/_blob/'+encod
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const hoje=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+let _hjV='',_hjT=0,_hjMs=0;const _diasC=new Map();
+const hoje=()=>{const n=Date.now();if(n-_hjT>20000){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());const v=d.toISOString().slice(0,10);if(v!==_hjV){_hjV=v;_hjMs=Date.parse(v+'T12:00:00');_diasC.clear()}_hjT=n}return _hjV};
 const agoraH=()=>new Date().toTimeString().slice(0,5);
 const br=d=>d?String(d).slice(0,10).replace(/[^0-9A-Za-z\/:. -]/g,'').split('-').reverse().join('/'):'—'; // só caracteres de data (nunca HTML)
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
-const dias=d=>Math.round((new Date(String(d).slice(0,10)+'T12:00:00')-new Date(hoje()+'T12:00:00'))/864e5);
+const dias=d=>{hoje();const k=String(d).slice(0,10);let v=_diasC.get(k);if(v===undefined){v=Math.round((Date.parse(k+'T12:00:00')-_hjMs)/864e5);if(_diasC.size>20000)_diasC.clear();_diasC.set(k,v)}return v};
 const quando=d=>{const n=dias(d);return n<0?`vencido há ${-n} d`:n===0?'hoje':n===1?'amanhã':`em ${n} d`};
 const hora=iso=>{const d=new Date(iso);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
-const R$=v=>num(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const fx=(v,d=1)=>isFinite(v)?(+v).toLocaleString('pt-BR',{maximumFractionDigits:d}):'—';
+const _fmtR=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}),_fmtN={};
+const R$=v=>_fmtR.format(num(v));
+const fx=(v,d=1)=>isFinite(v)?(_fmtN[d]||(_fmtN[d]=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:d}))).format(+v):'—';
 const telWa=t=>{let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.length<=11)d='55'+d.replace(/^0+/,'');return d};
 const waLink=(t,msg)=>{const n=telWa(t);return n?`<a class="btn sm wa" href="https://wa.me/${n}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>`:''};
 
@@ -986,12 +990,17 @@ function enviar(col,id,body,del,base){
     try{if(o.del)await colRef(col).doc(id).delete();else await colRef(col).doc(id).set(o.body)}catch(e){if(e&&PERM.includes(e.code))toast(errMsg(e));else enfileirar(o)}finally{if(!(k in ultimo))emVoo.delete(k)}});
   return queue[k];
 }
+/* cópia no aparelho: junta várias gravações numa só, logo depois da ação (e grava na hora se o app fechar) */
+const _cacheP={};let _cacheT=null;
+function flushCache(){clearTimeout(_cacheT);_cacheT=null;for(const k of Object.keys(_cacheP)){const v=_cacheP[k];delete _cacheP[k];LS.set(k,v)}}
+function cacheLater(k,v){_cacheP[k]=v;clearTimeout(_cacheT);_cacheT=setTimeout(flushCache,600)}
+addEventListener('pagehide',flushCache);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushCache()});
 function gravar(col,obj,arr){
   const i0=arr.findIndex(x=>x.id===obj.id),base=i0<0?0:(arr[i0].atualizado||0);
   obj.atualizado=Date.now();
   const i=arr.findIndex(x=>x.id===obj.id);i<0?arr.push(obj):arr[i]=obj;
   if(!db){LS.set(lsKey(col),arr);render();return Promise.resolve()}
-  LS.set(PFX+'cache-'+col,arr);render();
+  cacheLater(PFX+'cache-'+col,arr);render();
   const body=JSON.parse(JSON.stringify(obj));delete body.id;
   return enviar(col,obj.id,body,false,base);
 }
@@ -1296,13 +1305,13 @@ function renderAgenda(){
   const modo=S.agModo||LS.get('vetcamp-agmodo','lista');
   const lim=30,fr=CLIN?(S.agResp??LS.get('vetcamp-agresp','')):'',its=S.pac.filter(p=>p.status!=='obito').flatMap(pendencias).filter(x=>dias(x.d)<=lim).filter(x=>!fr||x.tab!=='agend'||x.resp===(fr==='eu'?meId():fr)).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
   let last='',html='';
-  for(const x of its){
+  for(const x of its.slice(0,S.limAg||150)){
     const g=dias(x.d)<0?'Vencidos':dias(x.d)===0?'Hoje':dias(x.d)===1?'Amanhã':dias(x.d)<=7?'Próximos 7 dias':'Até 30 dias';
     if(g!==last){html+=`<h3 class="dayh">${g}</h3>`;last=g}
     html+=`<div class="ag${dias(x.d)<0?' late':''}"><button data-id="${esc(x.p.id)}" data-gotab="${x.tab}"><span class="d">${br(x.d).slice(0,5)}<small>${x.h?esc(x.h)+' · ':''}${quando(x.d)}</small></span><span><b>${esc(x.p.nome)}</b> · ${esc(x.txt)}${CLIN&&x.resp?' · <i>'+esc(nomeMembro(membroPor(x.resp)))+'</i>':''}<br><span class="meta">${esc(x.p.tutor||'')}${x.p.prop?' · '+esc(x.p.prop):''}</span></span></button>${waLink(x.p.tel,x.tab==='fin'?`Olá, ${x.p.tutor||''}! Aqui é da ${S.cfg.clinica||'VetCamp'}. ${x.txt.replace('Cobrança: ','Consta em aberto: ')}, referente a ${x.p.nome}. Chave Pix: ${S.cfg.pix||'—'}.`:msgLembrete(x))}</div>`;
   }
   const rot=roteiroHoje(its);
-  $('view').innerHTML=`<div class="bar"><h2>Agenda</h2><div class="btns">${CLIN?`<select id="ag_resp" class="minp" aria-label="Agenda de quem"><option value="">Toda a equipe</option><option value="eu"${fr==='eu'?' selected':''}>Só a minha agenda</option>${CLIN.membros.filter(x=>x.uid!==meId()&&x.papel!=='financeiro').map(x=>`<option value="${esc(x.uid)}"${fr===x.uid?' selected':''}>${esc(nomeMembro(x))}</option>`).join('')}</select>`:''}${(()=>{const e=rotaHoje();return e.length?`<a class="btn sm" href="${esc(rotaUrl(e))}" target="_blank" rel="noopener">Rota de hoje no mapa (${e.length})</a>`:''})()}${dl?'<button class="btn sm" data-ics>Exportar para o calendário</button>':''}<button class="btn pri sm" data-agendar>+ Agendar atendimento</button></div></div><div class="agmodos" role="group" aria-label="Ver agenda como">${[['lista','Lista'],['semana','Semana'],['mes','Mês']].map(([k,l])=>`<button data-agmodo="${k}" aria-pressed="${modo===k}">${l}</button>`).join('')}</div>${modo==='lista'?`<p class="hint">Agendamentos, retornos, vacinas, vermífugos, casco, dentes, AIE/mormo, partos e cobranças vencidas e dos próximos ${lim} dias. O botão WhatsApp abre a mensagem de lembrete pronta.</p>`:''}`+(modo==='lista'?(its.length?html:'<div class="empty"><p>Nada pendente nos próximos 30 dias.</p></div>'):calAgenda(modo,fr))+(()=>{const e=S.est.filter(estAlerta);return e.length?`<h3 class="dayh">Estoque</h3>${e.map(x=>`<div class="ag"><button data-vis="estoque"><span class="d">${x.val&&dias(x.val)<=60?br(x.val).slice(0,5):'—'}<small>${x.val&&dias(x.val)<=60?quando(x.val):'mínimo'}</small></span><span><b>${esc(x.nome)}</b> · ${num(x.qtd)<=num(x.min)&&x.min!==''&&x.min!==undefined?'acabando: '+fx(num(x.qtd),2)+' '+esc(x.un||''):'validade próxima'}</span></button></div>`).join('')}`:''})();
+  $('view').innerHTML=`<div class="bar"><h2>Agenda</h2><div class="btns">${CLIN?`<select id="ag_resp" class="minp" aria-label="Agenda de quem"><option value="">Toda a equipe</option><option value="eu"${fr==='eu'?' selected':''}>Só a minha agenda</option>${CLIN.membros.filter(x=>x.uid!==meId()&&x.papel!=='financeiro').map(x=>`<option value="${esc(x.uid)}"${fr===x.uid?' selected':''}>${esc(nomeMembro(x))}</option>`).join('')}</select>`:''}${(()=>{const e=rotaHoje();return e.length?`<a class="btn sm" href="${esc(rotaUrl(e))}" target="_blank" rel="noopener">Rota de hoje no mapa (${e.length})</a>`:''})()}${dl?'<button class="btn sm" data-ics>Exportar para o calendário</button>':''}<button class="btn pri sm" data-agendar>+ Agendar atendimento</button></div></div><div class="agmodos" role="group" aria-label="Ver agenda como">${[['lista','Lista'],['semana','Semana'],['mes','Mês']].map(([k,l])=>`<button data-agmodo="${k}" aria-pressed="${modo===k}">${l}</button>`).join('')}</div>${modo==='lista'?`<p class="hint">Agendamentos, retornos, vacinas, vermífugos, casco, dentes, AIE/mormo, partos e cobranças vencidas e dos próximos ${lim} dias. O botão WhatsApp abre a mensagem de lembrete pronta.</p>`:''}`+(modo==='lista'?(its.length?html+(its.length>(S.limAg||150)?`<button class="btn" data-limag style="width:100%;margin-top:8px">Mostrar mais (${its.length-(S.limAg||150)} restantes)</button>`:''):'<div class="empty"><p>Nada pendente nos próximos 30 dias.</p></div>'):calAgenda(modo,fr))+(()=>{const e=S.est.filter(estAlerta);return e.length?`<h3 class="dayh">Estoque</h3>${e.map(x=>`<div class="ag"><button data-vis="estoque"><span class="d">${x.val&&dias(x.val)<=60?br(x.val).slice(0,5):'—'}<small>${x.val&&dias(x.val)<=60?quando(x.val):'mínimo'}</small></span><span><b>${esc(x.nome)}</b> · ${num(x.qtd)<=num(x.min)&&x.min!==''&&x.min!==undefined?'acabando: '+fx(num(x.qtd),2)+' '+esc(x.un||''):'validade próxima'}</span></button></div>`).join('')}`:''})();
   if(rot){const bar=$('view').querySelector('.agmodos')||$('view').querySelector('.bar');if(bar)bar.insertAdjacentHTML('afterend',rot)}
   if($('ag_resp'))$('ag_resp').onchange=ev=>{S.agResp=ev.target.value;LS.set('vetcamp-agresp',ev.target.value);render()};
   $('view').querySelectorAll('[data-agmodo]').forEach(b=>b.onclick=()=>{S.agModo=b.dataset.agmodo;S.agOff=0;LS.set('vetcamp-agmodo',S.agModo);render()});
@@ -1385,12 +1394,12 @@ function renderCaixa(){
   const ordL=[...fil].sort((a,b)=>(b.f.data||'').localeCompare(a.f.data||''));
   $('view').innerHTML=`<div class="bar"><h2>Caixa</h2><span class="meta">${new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</span></div>
   <div class="counts"><div class="count"><b>${R$(aRec)}</b><span>A receber</span></div><div class="count" style="color:var(--warn)"><b>${R$(venc)}</b><span>Vencido</span></div><div class="count"><b>${R$(fat)}</b><span>Faturado no mês</span></div><div class="count" style="color:var(--okc)"><b>${R$(rec)}</b><span>Recebido no mês</span></div></div>
-  ${tut.length?`<div class="box"><h3>Em aberto por tutor</h3><div class="tw"><table><tr><th>Tutor</th><th>Animais</th><th class="n">Saldo</th><th></th></tr>${tut.map(t=>`<tr><td><b>${esc(t.tutor)}</b></td><td>${esc([...new Set(t.itens.map(x=>x.p.nome))].join(', '))}</td><td class="n late">${R$(t.total)}</td><td>${t.itens.some(x=>x.f.enviado)?`<span class="meta">enviada ${br(t.itens.map(x=>x.f.enviado||'').sort().pop())}</span><br>`:''}${waLink(t.tel,`Olá, ${t.tutor}! Aqui é da ${S.cfg.clinica||'VetCamp'}. Segue o resumo em aberto:\n${t.itens.map(x=>`• ${x.p.nome}: ${x.f.desc} (${br(x.f.data)}) ${R$(saldo(x.f))}`).join('\n')}\nTotal: ${R$(t.total)}${S.cfg.pix?'\nChave Pix: '+S.cfg.pix:''}`).replace('<a ','<a data-cobenv="'+esc(t.tutor)+'" ')}</td></tr>`).join('')}</table></div></div>`:''}
+  ${tut.length?`<div class="box"><h3>Em aberto por tutor</h3><div class="tw"><table><tr><th>Tutor</th><th>Animais</th><th class="n">Saldo</th><th></th></tr>${tut.slice(0,S.limTut||40).map(t=>`<tr><td><b>${esc(t.tutor)}</b></td><td>${esc([...new Set(t.itens.map(x=>x.p.nome))].join(', '))}</td><td class="n late">${R$(t.total)}</td><td>${t.itens.some(x=>x.f.enviado)?`<span class="meta">enviada ${br(t.itens.map(x=>x.f.enviado||'').sort().pop())}</span><br>`:''}${waLink(t.tel,`Olá, ${t.tutor}! Aqui é da ${S.cfg.clinica||'VetCamp'}. Segue o resumo em aberto:\n${t.itens.map(x=>`• ${x.p.nome}: ${x.f.desc} (${br(x.f.data)}) ${R$(saldo(x.f))}`).join('\n')}\nTotal: ${R$(t.total)}${S.cfg.pix?'\nChave Pix: '+S.cfg.pix:''}`).replace('<a ','<a data-cobenv="'+esc(t.tutor)+'" ')}</td></tr>`).join('')}</table></div>${tut.length>(S.limTut||40)?`<button class="btn sm" data-limtut style="margin-top:6px">Ver todos os ${tut.length}</button>`:''}</div>`:''}
   ${esquecidasHtml()}
   ${despesasHtml(mes)}
   <div class="box"><h3>Resultado do mês</h3><p style="margin:0">Recebido ${R$(rec)} − despesas pagas ${R$(despMes(mes).filter(x=>x.sit!=='A pagar').reduce((s,x)=>s+num(x.valor),0))} = <b class="${rec-despMes(mes).filter(x=>x.sit!=='A pagar').reduce((s,x)=>s+num(x.valor),0)>=0?'ok':'late'}">${R$(rec-despMes(mes).filter(x=>x.sit!=='A pagar').reduce((s,x)=>s+num(x.valor),0))}</b></p></div>
   <div class="bar"><h3>Lançamentos</h3><div class="chips" style="margin:0">${[['pend','Em aberto'],['mes','Este mês'],['todos','Todos']].map(([k,l])=>`<button class="btn sm${S.finF===k?' pri':''}" data-finf="${k}">${l}</button>`).join('')}</div></div>
-  ${ordL.length?`<div class="tw"><table><tr><th>Data</th><th>Paciente</th><th>Descrição</th><th class="n">Total</th><th class="n">Saldo</th><th></th></tr>${ordL.map(({f,p})=>`<tr><td>${br(f.data)}</td><td>${esc(p.nome)}<br><span class="meta">${esc(p.tutor||'')}</span></td><td>${esc(f.desc)}<br><span class="meta">${esc(saldo(f)?(f.enviado?'Cobrança enviada '+br(f.enviado)+' · aguardando pagamento':f.sit==='Parcial'?'Pago em parte':'Cobrança criada · não enviada'):f.sit==='Orçamento'?'Orçamento':'Pagamento confirmado')}${f.forma?' · '+esc(f.forma):''}</span></td><td class="n">${R$(f.total)}</td><td class="n ${saldo(f)?'late':'ok'}">${R$(saldo(f))}</td><td>${saldo(f)?`<button class="btn sm" data-quitar="${esc(f.id)}" data-pid="${esc(p.id)}">Receber</button>`:''}</td></tr>`).join('')}</table></div>`:'<div class="empty"><p>Nenhum lançamento aqui. Lance pela aba Financeiro da ficha do paciente ou informe o valor ao salvar uma consulta.</p></div>'}`;
+  ${ordL.length?`<div class="tw"><table><tr><th>Data</th><th>Paciente</th><th>Descrição</th><th class="n">Total</th><th class="n">Saldo</th><th></th></tr>${ordL.slice(0,S.limCx||100).map(({f,p})=>`<tr><td>${br(f.data)}</td><td>${esc(p.nome)}<br><span class="meta">${esc(p.tutor||'')}</span></td><td>${esc(f.desc)}<br><span class="meta">${esc(saldo(f)?(f.enviado?'Cobrança enviada '+br(f.enviado)+' · aguardando pagamento':f.sit==='Parcial'?'Pago em parte':'Cobrança criada · não enviada'):f.sit==='Orçamento'?'Orçamento':'Pagamento confirmado')}${f.forma?' · '+esc(f.forma):''}</span></td><td class="n">${R$(f.total)}</td><td class="n ${saldo(f)?'late':'ok'}">${R$(saldo(f))}</td><td>${saldo(f)?`<button class="btn sm" data-quitar="${esc(f.id)}" data-pid="${esc(p.id)}">Receber</button>`:''}</td></tr>`).join('')}</table></div>${ordL.length>(S.limCx||100)?`<button class="btn" data-limcx style="width:100%;margin-top:8px">Mostrar mais (${ordL.length-(S.limCx||100)} restantes)</button>`:''}`:'<div class="empty"><p>Nenhum lançamento aqui. Lance pela aba Financeiro da ficha do paciente ou informe o valor ao salvar uma consulta.</p></div>'}`;
 }
 const estAlerta=it=>(it.min!==undefined&&it.min!==''&&num(it.qtd)<=num(it.min))||(it.val&&dias(it.val)<=60)||(PROP()&&ehAlim(it)&&diasRestam(it)!=null&&diasRestam(it)<7);
 const F_EST=[{k:'nome',l:'Produto',req:1},{k:'controlado',l:'Controlado (MAPA)',t:'select',o:['Não','Sim'],h:1,hint2:'entra no livro de controlados'},{k:'cat',l:'Categoria',t:'select',o:['Medicamento','Vacina','Vermífugo','Material','Ferradura / casco','Outro'],h:1},{k:'un',l:'Unidade',h:1,list:['frasco','ampola','mL','comprimido','dose','caixa','unidade','kg','bisnaga']},
@@ -3371,9 +3380,9 @@ const DICAS={pac:'Toque num animal para abrir a ficha. Lá dentro, o botão redo
   ferr:'Atendimento em lote: vacine, vermifugue ou casqueie vários animais de uma vez e mande uma cobrança só para cada proprietário.'};
 function depoisRender(){
   if(S.vis==='pac'&&!S.sel&&(S.compart||[]).length&&!$('view').querySelector('.compbox')){const a=$('view').querySelector('.painel')||$('view').querySelector('.proxat')||$('view').querySelector('.capa')||$('view').querySelector('.cavtop');if(a)a.insertAdjacentHTML('afterend',compartHtml());else $('view').insertAdjacentHTML('afterbegin',compartHtml())}
-  requestAnimationFrame(()=>document.querySelectorAll('#view table,#ficha table').forEach(t=>t.classList.toggle('rola',t.scrollWidth>t.clientWidth+2)));
+  requestAnimationFrame(()=>{const ts=[...document.querySelectorAll('#view .tw>table,#ficha .tw>table')].slice(0,40),r=ts.map(t=>t.scrollWidth>t.clientWidth+2);ts.forEach((t,i)=>t.classList.toggle('rola',r[i]))});
   const k=S.sel?'ficha':S.vis,alvo=S.sel?$('ficha'):$('view');if(!alvo)return;
-  if(k+(S.sel||'')!==telaAnt){telaAnt=k+(S.sel||'');alvo.classList.remove('entra');void alvo.offsetWidth;alvo.classList.add('entra')}
+  if(k+(S.sel||'')!==telaAnt){telaAnt=k+(S.sel||'');alvo.classList.remove('entra');requestAnimationFrame(()=>alvo.classList.add('entra'))}
   // dica de primeira vez (uma linha, some para sempre no "Entendi")
   const vistas=LS.get('vetcamp-dicas',{});if(DICAS[k]&&!vistas[k]&&!alvo.querySelector('.dica')){const d=document.createElement('div');d.className='dica';d.setAttribute('role','note');
     d.innerHTML=`${ico("luz","icodica")}<p></p><button type="button" class="btn sm" data-dicaok="${k}">Entendi</button>`;d.querySelector('p').textContent=DICAS[k];
@@ -3893,7 +3902,7 @@ document.addEventListener('click',e=>{
   else if(d.contedit){const x=contatos().find(y=>y.id===d.contedit);if(x)abrirForm('Editar contato',F_CONT,x,{},o=>{salvarCfg({...S.cfg,contatos:contatos().map(y=>y.id===o.id?o:y)},'Contato salvo',1);render()},()=>{salvarCfg({...S.cfg,contatos:contatos().filter(y=>y.id!==x.id)},'Contato apagado',1);render()})}
   else if(d.pixpensao){const c=S.cli.find(x=>x.id===d.pixpensao);if(c){const pen=pacsDoCli(c).reduce((s,q)=>s+num(q.pensao),0);cobrarPix(pen,{desc:'pensão '+new Date().toLocaleDateString('pt-BR',{month:'long'}),tel:c.tel,nome:c.nome,txid:'PEN'+c.id.slice(-8)})}}
   else if(d.despedit){const x=S.desp.find(y=>y.id===d.despedit);if(x)abrirForm('Editar despesa',F_DESP,x,{},o=>salvarDesp(o),()=>{apagar('despesas',x.id);desfazivel('Despesa excluída.',()=>salvarDesp(x))})}
-  else if('livroctr' in d)livroControlados();else if('estmovrel' in d)relMovEstoque();
+  else if('limag' in d){S.limAg=(S.limAg||150)+300;render()}else if('limcx' in d){S.limCx=(S.limCx||100)+200;render()}else if('limtut' in d){S.limTut=1e6;render()}else if('livroctr' in d)livroControlados();else if('estmovrel' in d)relMovEstoque();
   else if('modnovo' in d)abrirForm('Novo modelo de texto',F_MOD,{id:uid()},{},o=>salvarCfg({...S.cfg,modelos:[...modelos(),o]},'Modelo salvo'));
   else if(d.modedit){const m=modelos().find(x=>x.id===d.modedit);if(m)abrirForm('Editar modelo',F_MOD,m,{},o=>salvarCfg({...S.cfg,modelos:modelos().map(x=>x.id===o.id?o:x)},'Modelo salvo'),()=>salvarCfg({...S.cfg,modelos:modelos().filter(x=>x.id!==m.id)},'Modelo excluído'))}
   else if(d.pixcli){const c=S.cli.find(x=>x.id===d.pixcli);if(c){const ab=itensFatura(c,S.fatMes||hoje().slice(0,7),S.fatAnt!==false).reduce((s,x)=>s+saldo(x.f),0);cobrarPix(ab,{desc:'fatura de '+c.nome,tel:c.tel,nome:c.contato||c.nome,txid:'FAT'+String(S.fatMes||hoje().slice(0,7)).replace('-','')})}}
@@ -4029,15 +4038,15 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
   const ouvir=(ref,ok,erro)=>STANDALONE&&window.firebase&&firebase.firestore?ref.onSnapshot({includeMetadataChanges:true},ok,erro):ref.onSnapshot(ok,erro);
   ouvir(colRef('pacientes'),snap=>{
     if(!snap.metadata.fromCache){clearTimeout(timer);note('');if(!dadosProntos){dadosProntos=true;setTimeout(checarPerfilNovo,400);setTimeout(()=>checarNotif(),3000);setTimeout(()=>{if(!$('sheet').classList.contains('on'))bannerNotif()},4500)}}
-    S.pac=mesclarSnap('pacientes',snap.docs.map(d=>normPac({...d.data(),id:d.id})),S.pac);LS.set(PFX+'cache-pacientes',S.pac);avisoPend();
+    S.pac=mesclarSnap('pacientes',snap.docs.map(d=>normPac({...d.data(),id:d.id})),S.pac);cacheLater(PFX+'cache-pacientes',S.pac);avisoPend();
     if(S.sel&&!cur())S.sel=null;
     if(idle()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#view .calc,#view #cfgf,#view .box input')))renderLogo();
   },e=>{clearTimeout(timer);note('Erro ao carregar os dados ('+e.code+').')});
-  colRef('despesas').onSnapshot(snap=>{S.desp=mesclarSnap('despesas',snap.docs.map(d=>({...d.data(),id:d.id})),S.desp);LS.set(PFX+'cache-despesas',S.desp);if(idle()&&['caixa','relat'].includes(S.vis)&&!S.sel)renderLogo()},()=>{});
-  colRef('orcamentos').onSnapshot(snap=>{S.orc=mesclarSnap('orcamentos',snap.docs.map(d=>normOrc({...d.data(),id:d.id})),S.orc);LS.set(PFX+'cache-orcamentos',S.orc);if(idle()&&S.vis==='orc'&&!S.sel&&!(document.activeElement&&document.activeElement.id==='qo'))renderLogo()},()=>{});
+  colRef('despesas').onSnapshot(snap=>{S.desp=mesclarSnap('despesas',snap.docs.map(d=>({...d.data(),id:d.id})),S.desp);cacheLater(PFX+'cache-despesas',S.desp);if(idle()&&['caixa','relat'].includes(S.vis)&&!S.sel)renderLogo()},()=>{});
+  colRef('orcamentos').onSnapshot(snap=>{S.orc=mesclarSnap('orcamentos',snap.docs.map(d=>normOrc({...d.data(),id:d.id})),S.orc);cacheLater(PFX+'cache-orcamentos',S.orc);if(idle()&&S.vis==='orc'&&!S.sel&&!(document.activeElement&&document.activeElement.id==='qo'))renderLogo()},()=>{});
   try{ouvirCompart()}catch(e){}
-  colRef('clientes').onSnapshot(snap=>{S.cli=mesclarSnap('clientes',snap.docs.map(d=>({...d.data(),id:d.id})),S.cli);LS.set(PFX+'cache-clientes',S.cli);if(idle()&&S.vis==='clientes'&&!S.sel&&!(document.activeElement&&document.activeElement.id==='qc'))renderLogo()},()=>{});
-  colRef('estoque').onSnapshot(snap=>{S.est=mesclarSnap('estoque',snap.docs.map(d=>normEst({...d.data(),id:d.id})),S.est);LS.set(PFX+'cache-estoque',S.est);if(idle()&&S.vis==='estoque'&&!S.sel)renderLogo();else renderNav()},()=>{});
+  colRef('clientes').onSnapshot(snap=>{S.cli=mesclarSnap('clientes',snap.docs.map(d=>({...d.data(),id:d.id})),S.cli);cacheLater(PFX+'cache-clientes',S.cli);if(idle()&&S.vis==='clientes'&&!S.sel&&!(document.activeElement&&document.activeElement.id==='qc'))renderLogo()},()=>{});
+  colRef('estoque').onSnapshot(snap=>{S.est=mesclarSnap('estoque',snap.docs.map(d=>normEst({...d.data(),id:d.id})),S.est);cacheLater(PFX+'cache-estoque',S.est);if(idle()&&S.vis==='estoque'&&!S.sel)renderLogo();else renderNav()},()=>{});
   cfgRef().onSnapshot(s=>{S.cfg=cfgFinal(s.exists?(s.data()||{}):{});LS.set(PFX+'cache-config',S.cfg);if(idle()&&['conta','precos'].includes(S.vis)&&!S.sel&&!(document.activeElement&&document.activeElement.closest('#cfgf,#precosv')))renderLogo()},()=>{});
   setInterval(()=>{if(idle()&&['pac','agenda','intern'].includes(S.vis)||S.sel&&idle())render();if(pendentes().length&&navigator.onLine)reenviar()},60000);
   addEventListener('online',()=>{avisoPend();reenviar()});addEventListener('offline',avisoPend);
