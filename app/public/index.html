@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-kg0N+piQ8+b5vt8z3TOSjBfJ5VkBiDspr+Z01WpF0k0=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-xsqPkQ519Qmiy+cPZ1qsb0mKDlkLBPSV2aEgQXz3gLg=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -547,6 +547,16 @@ body .vit.longo{grid-column:span 2}
 .rfbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.rfbtns .btn{min-height:56px;justify-content:center;font-size:16px;cursor:pointer}.rfbtns .icx{width:22px;height:22px}
 .h2ic{width:26px;height:26px;vertical-align:-4px}
 body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-weight:600;line-height:1.4}
+.sist{display:grid;gap:4px}.sist .meta{margin:0 0 4px}
+.sisl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.sisl>span:first-child{font-weight:600;min-width:0}
+.sisb{display:flex;gap:6px;flex:none}.sisb button{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}
+.sisb button[data-sisv=Normal][aria-pressed=true]{background:#2e7d32;color:#fff;border-color:#2e7d32}.sisb button[data-sisv=Alterado][aria-pressed=true]{background:#b3242c;color:#fff;border-color:#b3242c}
+.rascbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;margin:0 0 12px;border-radius:12px;background:var(--note,#f3e1bf);color:var(--ink)}.rascbar span{flex:1 1 200px;font-weight:600}
+.rascst{margin:8px 0 0;font-size:13px;color:var(--mute);text-align:right;min-height:1em}
+.painel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:0 0 14px}
+.kpi{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;color:var(--ink);min-height:64px;container-type:inline-size}
+.kpi .icx,.kpi .icm{grid-row:1/3;width:26px;height:26px;color:var(--act)}.kpi b{font:800 clamp(15px,13cqi,24px) var(--display);white-space:nowrap}.kpi span{font-size:12.5px;color:var(--mute);line-height:1.2}
+.kpi.alerta{border-color:color-mix(in srgb,var(--warn,#b3242c) 50%,var(--line))}.kpi.alerta b{color:var(--warn,#b3242c)}
 </style>
 
 <header class="top"><div class="topin">
@@ -1032,7 +1042,7 @@ const MODS=[
  {key:'consultas',priceK:'tipo',tab:'Consultas',titulo:'Histórico clínico',add:'Nova consulta',titleK:'tipo',
   def:()=>({tipo:'Consulta'}),
   f:[{k:'data',l:'Data',t:'date',h:1},{k:'tipo',l:'Tipo',t:'select',o:['Consulta','Retorno','Emergência','Atendimento a campo','Cirurgia','Internação','Exame pré-compra','Teleorientação'],h:1},
-   {k:'queixa',l:'S · Queixa principal / anamnese',t:'ta'},
+   {k:'queixa',l:'S · Queixa principal / anamnese',t:'ta'},{k:'inicioSint',l:'Início dos sintomas',h:1},{k:'hda',l:'História da doença atual e evolução',t:'ta'},{k:'histMed',l:'Histórico médico, medicamentos em uso e alergias',t:'ta'},{k:'manejo',l:'Alimentação, manejo e atividade física',t:'ta'},
    {sec:'O · Parâmetros vitais'},
    {k:'peso',l:'Peso (kg)',t:'number',h:1},{k:'temp',l:'Temperatura (°C)',t:'number',h:1},
    {k:'fc',l:'FC (bpm)',t:'number',h:1},{k:'fr',l:'FR (mpm)',t:'number',h:1},
@@ -1052,7 +1062,8 @@ const MODS=[
    {k:'parac',l:'Paracentese (aspecto, proteína, lactato)',sp:'eq'},
    {sec:'A / P · Avaliação e plano'},
    {k:'regioes',l:'Mapa do corpo: regiões afetadas',t:'regioes'},
-   {k:'exame',l:'Exame físico: achados',t:'ta'},{k:'diag',l:'Diagnóstico / suspeita',t:'ta'},
+   {k:'sistemas',l:'Exame por sistemas',t:'sistemas'},
+   {k:'exame',l:'Exame físico: achados',t:'ta'},{k:'diag',l:'Diagnóstico / suspeita',t:'ta'},{k:'diagTipo',l:'O diagnóstico é',t:'select',o:['','Suspeita','Clínico','Confirmado'],h:1},{k:'difer',l:'Diagnóstico diferencial',t:'ta'},{k:'examesSol',l:'Exames solicitados',t:'ta'},
    {k:'trat',l:'Tratamento / prescrição',t:'ta'},{k:'orient',l:'Orientações ao tutor',t:'ta'},
    {k:'retorno',l:'Retorno marcado',t:'date',h:1},
    {sec:'Valor'},{k:'valor',l:'Valor do atendimento (R$)',t:'number',h:1,hint2:'entra no Financeiro'},{k:'kmrod',l:'Deslocamento (km rodados)',t:'number',h:1,hint2:'× valor do km'}],
@@ -1070,14 +1081,14 @@ const MODS=[
   hint:'Toque em "Registrar aplicação" a cada dose. O app avisa quando a próxima atrasar e mostra tudo no quadro de Internação.',
   def:()=>({inicio:hoje(),via:'IV',freq:'12'}),
   f:[{k:'med',l:'Medicamento (nome comercial)',req:1,listEst:1},{k:'principio',l:'Princípio ativo',h:1},{k:'conc',l:'Concentração (ex.: 50 mg/mL)',h:1},{k:'fab',l:'Fabricante',h:1},{k:'dose',l:'Dose (mg/kg, mL…)',h:1},{k:'via',l:'Via',t:'select',o:['IV','IM','SC','VO','Tópica','Intra-articular','Nebulização','Retal','Intrauterina','Oftálmica'],h:1},
-   {k:'freq',l:'A cada (horas)',t:'number',h:1},{k:'inicio',l:'Início',t:'date',h:1},{k:'dur',l:'Duração (dias)',t:'number',h:1,hint2:'calcula o término'},{k:'fim',l:'Término',t:'date',h:1},{k:'resp',l:'Responsável pela prescrição',h:1},{k:'obsMed',l:'Observações',t:'ta'},{k:'carencia',l:'Carência (dias, abate/leite/competição)',t:'number',h:1},{sec:'Estoque'},{k:'estId',l:'Produto do estoque (para dar baixa)',t:'select',o:()=>estOpts()},{k:'consumo',l:'Quantidade por dose',t:'number',h:1,hint2:'na unidade do produto'},{k:'obs',l:'Observações',t:'ta'},
+   {k:'freq',l:'A cada (horas)',t:'number',h:1},{k:'inicio',l:'Início',t:'date',h:1},{k:'dur',l:'Duração (dias)',t:'number',h:1,hint2:'calcula o término'},{k:'fim',l:'Término',t:'date',h:1},{k:'prescritor',l:'Responsável pela prescrição',h:1},{k:'situacao',l:'Situação',t:'select',o:['Em uso','Encerrada','Suspensa'],h:1},{k:'reacao',l:'Reação adversa',t:'ta'},{k:'obsMed',l:'Observações',t:'ta'},{k:'carencia',l:'Carência (dias, abate/leite/competição)',t:'number',h:1},{sec:'Estoque'},{k:'estId',l:'Produto do estoque (para dar baixa)',t:'select',o:()=>estOpts()},{k:'consumo',l:'Quantidade por dose',t:'number',h:1,hint2:'na unidade do produto'},{k:'obs',l:'Observações',t:'ta'},
    {sec:'Valor'},{k:'valor',l:'Valor do medicamento (R$)',t:'number',h:1,hint2:'fornecimento'},{k:'valorAplic',l:'Valor por aplicação (R$)',t:'number',h:1,hint2:'soma a cada dose'}]},
  {key:'agend',tab:'Agendamentos',titulo:'Agendamentos',add:'Agendar',titleK:'tipo',dateK:'data',
   hint:'Horários marcados aparecem na Agenda com botão de lembrete por WhatsApp.',
   def:()=>({tipo:'Consulta',situacao:'Agendado',hora:'08:00'}),
   f:[{k:'data',l:'Data',t:'date',h:1},{k:'hora',l:'Hora',t:'time',h:1},
    {k:'tipo',l:'Tipo',t:'select',o:['Consulta','Retorno','Visita a campo','Vacinação','Vermifugação','Cirurgia','Casqueamento','Odontologia','Reprodução','Exame pré-compra','Coleta AIE / mormo'],h:1},
-   {k:'situacao',l:'Situação',t:'select',o:['Agendado','Confirmado','Realizado','Faltou','Cancelado'],h:1},
+   {k:'situacao',l:'Situação',t:'select',o:['Agendado','Confirmado','Em deslocamento','Em atendimento','Realizado','Faltou','Cancelado'],h:1},
    {k:'local',l:'Local'},{k:'obs',l:'Observações',t:'ta'}]},
  {key:'locomotor',priceFix:'Exame de claudicação',tab:'Locomotor',titulo:'Exame de claudicação',add:'Nova avaliação',titleK:'grau',sp:'eq',
   hint:'Grau segundo a escala da AAEP (0 a 5).',
@@ -1111,7 +1122,7 @@ const MODS=[
   def:()=>({tipo:'Vacina',consumo:'1'}),
   f:[{k:'tipo',l:'Tipo',t:'select',o:['Vacina','Vermífugo','Exame de fezes (OPG)'],h:1},{k:'nome',l:'Produto / princípio ativo',req:1,h:1,list:p=>EQ.includes(p.especie)?VAC_EQ:RUM.includes(p.especie)?VAC_BOV:[]},
    {k:'data',l:'Data',t:'date',h:1},{k:'prox',l:'Próxima dose',t:'date',h:1},
-   {k:'opg',l:'OPG (ovos por grama)',t:'number',h:1},{k:'lote',l:'Lote / fabricante',h:1},{sec:'Estoque'},{k:'estId',l:'Produto do estoque (para dar baixa)',t:'select',o:()=>estOpts()},{k:'consumo',l:'Doses a baixar',t:'number',h:1},{k:'obs',l:'Observações',t:'ta'}]},
+   {k:'opg',l:'OPG (ovos por grama)',t:'number',h:1},{k:'lote',l:'Lote',h:1},{k:'fabV',l:'Fabricante',h:1},{k:'principio',l:'Princípio ativo',h:1},{k:'doseV',l:'Dose',h:1},{k:'viaV',l:'Via',t:'select',o:['','IM','SC','VO','IV','Intranasal'],h:1},{k:'localAp',l:'Local de aplicação',h:1},{k:'pesoRef',l:'Peso considerado (kg)',t:'number',h:1},{k:'aplicador',l:'Responsável pela aplicação',h:1},{sec:'Estoque'},{k:'estId',l:'Produto do estoque (para dar baixa)',t:'select',o:()=>estOpts()},{k:'consumo',l:'Doses a baixar',t:'number',h:1},{k:'obs',l:'Observações',t:'ta'}]},
  {key:'oficiais',priceK:'tipo',tab:'Exames oficiais',titulo:'Exames oficiais e GTA',add:'Novo exame',titleK:'tipo',sp:'gr',
   hint:'AIE e mormo valem 60 dias para trânsito na maioria dos estados; passaporte equestre pode ter outro prazo. Ajuste a validade conforme seu estado.',
   def:p=>({tipo:EQ.includes(p.especie)?'AIE (Anemia Infecciosa Equina)':'Brucelose',resultado:'Aguardando',val:'60'}),
@@ -1190,7 +1201,7 @@ const ult=p=>ord(p.consultas);
 const ativo=p=>!['alta','obito'].includes(p.status);
 const gestacao=p=>{const r=ord(p.repro).find(x=>x.resultado||['Parto','Aborto'].includes(x.evento));return r&&r.resultado==='Prenhe'&&r.parto?r:null};
 const proxMed=m=>{const a=m.aplic||[];if(!a.length)return null;return new Date(new Date(a[a.length-1]).getTime()+(+m.freq||0)*36e5)};
-const medAtiva=m=>!m.fim||m.fim>=hoje();
+const medAtiva=m=>!['Encerrada','Suspensa'].includes(m.situacao)&&(!m.fim||m.fim>=hoje());
 const pesoAtual=p=>{const c=ult(p).find(c=>c.peso);return c?num(c.peso):0};
 const cliDe=p=>p&&p.clienteId?S.cli.find(c=>c.id===p.clienteId):null;
 const nomeCli=p=>(cliDe(p)||{}).nome||p.tutor||'—';
@@ -1248,7 +1259,7 @@ const TIPOS_PROT=['Medicação','Vacina','Vermífugo','Exame','Serviço'];
 function pendencias(p){
   const out=[],add=(d,txt,tab,warn=0,h='',resp='')=>d&&out.push({d,txt,tab,warn,p,h,resp});
   if(ativo(p)){const r=ult(p)[0];if(r&&r.retorno)add(r.retorno,'Retorno','consultas')}
-  for(const a of (p.agend||[]))if(['Agendado','Confirmado'].includes(a.situacao))add(a.data,a.tipo+(a.situacao==='Confirmado'?' (confirmado)':'')+(a.local?' · '+a.local:''),'agend',0,a.hora||'',a.resp||'');
+  for(const a of (p.agend||[]))if(['Agendado','Confirmado','Em deslocamento','Em atendimento'].includes(a.situacao))add(a.data,a.tipo+(a.situacao!=='Agendado'?' ('+a.situacao.toLowerCase()+')':'')+(a.local?' · '+a.local:''),'agend',0,a.hora||'',a.resp||'');
   const ultPor=(l,k)=>{const m={};for(const x of ord(l))if(!m[x[k]])m[x[k]]=x;return Object.values(m)};
   for(const v of ultPor(p.vacinas,'nome'))if(v.prox)add(v.prox,(v.tipo==='Vacina'?'Vacina: ':v.tipo==='Vermífugo'?'Vermífugo: ':'OPG: ')+v.nome,'vacinas');
   for(const k of ['locomotor','odonto','casco']){const m=MODS.find(x=>x.key===k);if(!modVis(m,p))continue;const x=ord(p[k])[0];if(x&&x.prox)add(x.prox,{locomotor:'Reavaliação locomotora',odonto:'Revisão odontológica',casco:'Casco / ferrageamento'}[k],k)}
@@ -3243,7 +3254,10 @@ function anexos(p){
   ${imgs.length>1?`<div class="box"><h3>Antes e depois</h3><div class="cmp"><div><select id="cmpA" aria-label="Foto de antes">${imgs.map(a=>`<option value="${esc(a.id)}"${a===A?' selected':''}>${br(a.data)} · ${esc(a.desc||a.nome)}</option>`).join('')}</select><img src="${u(A)}" alt="Antes"></div><div><select id="cmpB" aria-label="Foto de depois">${imgs.map(a=>`<option value="${esc(a.id)}"${a===B?' selected':''}>${br(a.data)} · ${esc(a.desc||a.nome)}</option>`).join('')}</select><img src="${u(B)}" alt="Depois"></div></div>${A&&B&&A.data&&B.data?`<p class="meta" style="margin:6px 0 0">${Math.abs(dias(B.data)-dias(A.data))} dia(s) entre as fotos</p>`:''}</div>`:''}
   ${l.length?`<div class="thumbs">${l.map(a=>`<div class="thumb">${/^image\//.test(a.tipo)?`<a href="${u(a)}" target="_blank" rel="noopener"><img src="${u(a)}" alt="${esc(a.desc||a.nome)}" loading="lazy"></a>`:`<a href="${u(a)}" target="_blank" rel="noopener" class="ph">PDF</a>`}<div class="t"><b>${esc(a.desc||a.nome)}</b><br><span class="meta">${br(a.data)}${a.regiao?' · '+esc(a.regiao):''}</span><br><div class="btns"><button class="btn sm ghost" data-anexoedit="${esc(a.id)}">Legenda</button><button class="btn sm ghost" data-rmanexo="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`:'<div class="empty"><p>Nenhum anexo.</p></div>'}`;
 }
+const SISTEMAS=['Consciência e comportamento','Apetite','Hidratação','Cardiovascular','Respiratório','Digestório','Locomotor','Neurológico','Tegumentar (pele)','Oftálmico','Reprodutivo','Urinário'];
+const lerSistemas=v=>{const o={};for(const x of String(v||'').split('; ')){const i=x.indexOf(': ');if(i>0)o[x.slice(0,i)]=x.slice(i+2)}return o};
 function campoEspecial(f,v,id){
+  if(f.t==='sistemas'){const o=lerSistemas(v);return `<div class="sist" id="${id}"><p class="meta">Sem marcar = não avaliado (nunca é considerado normal).</p>${SISTEMAS.map(n=>`<div class="sisl" data-sis="${esc(n)}"><span>${esc(n)}</span><span class="sisb">${['Normal','Alterado'].map(e=>`<button type="button" data-sisv="${e}" aria-pressed="${o[n]===e}">${e}</button>`).join('')}</span></div>`).join('')}</div>`}
   if(f.t==='regioes'){const arr=Array.isArray(v)?v:[];const ch=o=>`<label><input type="checkbox" value="${esc(o)}"${arr.includes(o)?' checked':''}>${esc(o.includes(' · ')?o.split(' · ')[1]:o)}</label>`;
     return `<div class="mapa" id="${id}"><div class="mgrp"><b>Corpo</b><div class="ck">${REG_CORPO.map(ch).join('')}</div></div><div class="mlimbs">${MEMB.map(mb=>`<div class="mgrp"><b>${MEMB_NOME[mb]}</b><div class="ck">${REG_MEMBRO.map(r=>ch(mb+' · '+r)).join('')}</div></div>`).join('')}</div></div>`}
   if(f.t==='triadan'){const arr=Array.isArray(v)?v:String(v||'').split(/[\s,;]+/).filter(Boolean);const q=(c,rev)=>{const l=[];for(let i=1;i<=11;i++)l.push(String(c*100+i));if(rev)l.reverse();return l.map(t=>`<button type="button" class="dente" data-dente="${t}" aria-pressed="${arr.includes(t)}">${t}</button>`).join('')};
@@ -3275,7 +3289,7 @@ function abrirForm(titulo,todos,val,p,onSave,onDel){
     const v=val[f.k]??'',id='f_'+f.k;let inp;
     if(f.t==='select')inp=`<select id="${id}">${(typeof f.o==='function'?f.o(p):f.o).map(o=>{const[k,l]=Array.isArray(o)?o:[o,o||'—'];return`<option value="${esc(k)}"${String(v)===k?' selected':''}>${esc(l)}</option>`}).join('')}</select>`;
     else if(f.t==='ta')inp=`<textarea id="${id}">${esc(v)}</textarea>`;
-    else if(f.t==='regioes'||f.t==='triadan')inp=campoEspecial(f,v,id);
+    else if(f.t==='regioes'||f.t==='triadan'||f.t==='sistemas')inp=campoEspecial(f,v,id);
     else if(f.t==='checks')inp=`<div class="ck" id="${id}">${(typeof f.o==='function'?f.o(p):f.o).map(o=>`<label><input type="checkbox" value="${esc(o)}"${(Array.isArray(v)?v:[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`;
     else{const lst=f.listEst?S.est.map(x=>x.nome):typeof f.list==='function'?f.list(p):f.list;
       inp=`<input id="${id}" type="${f.t||'text'}" ${f.t==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(v)}"${lst&&lst.length?` list="dl_${f.k}"`:''}>${lst&&lst.length?`<datalist id="dl_${f.k}">${lst.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`}
@@ -3283,16 +3297,25 @@ function abrirForm(titulo,todos,val,p,onSave,onDel){
     return `<div class="fld${f.h?' h':''}"><label for="${id}">${f.l}${f.req?' *':''}${hint?` <span class="meta">${hint}</span>`:''}${f.t==='ta'?`<span class="lbtns"><button type="button" class="mic" data-modelos="${id}">Modelos</button>${dict?`<button type="button" class="mic" data-mic="${id}">Ditar</button>`:''}</span>`:''}</label>${inp}</div>`};
   $('card').innerHTML=`<h2>${esc(titulo)}</h2><form id="frm" novalidate><div class="f">${fs.map(fld).join('')}</div><div class="acts">${onDel?'<button type="button" class="btn ghost del" id="del">Excluir</button>':''}<button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri">Salvar</button></div></form>`;
   $('sheet').classList.add('on');$('card').scrollTop=0;ligarGeo();try{melhorarForm(fs,p,val)}catch(e){}
-  const ler=()=>{const o={...val};for(const f of fs){if(!f.k)continue;const el=$('f_'+f.k);o[f.k]=f.t==='checks'||f.t==='regioes'?[...el.querySelectorAll('input:checked')].map(c=>c.value):f.t==='triadan'?[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.dente):el.value.trim()}return o};
+  const ler=()=>{const o={...val};for(const f of fs){if(!f.k)continue;const el=$('f_'+f.k);if(f.t==='sistemas'){o[f.k]=[...el.querySelectorAll('[data-sis]')].map(r=>{const b=r.querySelector('[aria-pressed=true]');return b?r.dataset.sis+': '+b.dataset.sisv:''}).filter(Boolean).join('; ');continue}o[f.k]=f.t==='checks'||f.t==='regioes'?[...el.querySelectorAll('input:checked')].map(c=>c.value):f.t==='triadan'?[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.dente):el.value.trim()}return o};
   for(const f of fs.filter(f=>f.re))$('f_'+f.k).onchange=()=>{const o=ler();abrirForm(titulo,todos,o,{...p,...o},onSave,onDel)};
-  formSujo=false;$('frm').addEventListener('input',()=>{formSujo=true});$('frm').addEventListener('change',()=>{formSujo=true});
-  {let armC=0;$('cancel').onclick=()=>{if(formSujo&&!armC){armC=1;$('cancel').textContent='Descartar alterações?';return}fechar()}}
+  formSujo=false;
+  // rascunho automático: guarda no aparelho enquanto digita; volta se o app fechar ou a pessoa sair (não salva o registro sozinho)
+  const rk='vetcamp-rasc-'+((p&&p.id)||'novo')+'-'+titulo,rasc=LS.get(rk,null);let tRasc;
+  const guardaRasc=()=>{clearTimeout(tRasc);tRasc=setTimeout(()=>{try{LS.set(rk,{em:Date.now(),v:ler()});const st=$('rascst');if(st)st.textContent='Rascunho guardado neste aparelho · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}catch(e){}},600)};
+  $('frm').insertAdjacentHTML('beforeend','<p class="rascst" id="rascst" aria-live="polite"></p>');
+  if(rasc&&rasc.v&&!val.__rasc){const b=document.createElement('div');b.className='rascbar';b.innerHTML=`<span>Há um rascunho não salvo de ${new Date(rasc.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}.</span><button type="button" class="btn sm pri" id="rascok">Continuar rascunho</button><button type="button" class="btn sm ghost" id="rascno">Descartar</button>`;$('frm').prepend(b);
+    $('rascok').onclick=()=>abrirForm(titulo,todos,{...rasc.v,__rasc:1},p,onSave,onDel);$('rascno').onclick=()=>{LS.set(rk,null);b.remove()}}
+  if(val.__rasc){delete val.__rasc;formSujo=true;const st=$('rascst');if(st)st.textContent='Continuando o rascunho · ainda não salvo'}
+  $('frm').addEventListener('input',()=>{formSujo=true;guardaRasc()});$('frm').addEventListener('change',()=>{formSujo=true;guardaRasc()});
+  $('frm').addEventListener('click',e=>{const b=e.target.closest('[data-sisv]');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.parentNode.querySelectorAll('[data-sisv]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',String(on));formSujo=true;guardaRasc()});
+  {let armC=0;$('cancel').onclick=()=>{if(formSujo&&!armC){armC=1;$('cancel').textContent='Descartar alterações?';return}clearTimeout(tRasc);LS.set(rk,null);fechar()}}
   if(onDel){let arm=0;$('del').onclick=()=>{if(!arm){arm=1;$('del').textContent='Toque de novo para excluir';return}onDel();fechar()}}
   let salvando=false;
   $('frm').onsubmit=e=>{e.preventDefault();if(salvando)return;const o=ler();
     const falta=fs.find(f=>f.req&&!o[f.k]);if(falta){toast('Preencha: '+falta.l);$('f_'+falta.k).focus();return}
     const neg=fs.find(f=>f.t==='number'&&o[f.k]!==''&&o[f.k]!=null&&(num(o[f.k])<0||!isFinite(parseFloat(String(o[f.k]).replace(',','.')))));if(neg){toast(neg.l.replace(/ \(.*\)$/,'')+': use um número positivo');$('f_'+neg.k).focus();return}
-    salvando=true;const t0=Date.now();onSave(o);fechar();salvoAnim();if(lastToast<t0)toast('Salvo')};
+    salvando=true;clearTimeout(tRasc);LS.set(rk,null);delete o.__rasc;const t0=Date.now();onSave(o);fechar();salvoAnim();if(lastToast<t0)toast('Salvo')};
 }
 /* ---------- ficha rápida: botão +, repetir, datas com um toque, +/− nos números, modelos de atendimento, campos opcionais recolhidos ---------- */
 function baseRepetida(u,dk){const b={...u},h=hoje();
@@ -3340,9 +3363,9 @@ const modelosAt=()=>[...(S.cfg.modelosAt||[]),...MODELOS_AT];
 const CAMPOS_MOD=['tipo','queixa','exame','diag','trat','orient','dor','fezes','hidr','mucosas','sonda'];
 
 /* campos opcionais recolhidos e datas/números com um toque */
-const OPC={consultas:['tpc','ecc','hidr','pulso','rumen','perim','comp','sonda','refluxo','fezes','motSE','motSD','motIE','motID','palp','parac','regioes','orient','kmrod'],
+const OPC={consultas:['inicioSint','hda','histMed','manejo','sistemas','difer','examesSol','tpc','ecc','hidr','pulso','rumen','perim','comp','sonda','refluxo','fezes','motSE','motSD','motIE','motID','palp','parac','regioes','orient','kmrod'],
   paciente:['categoria','castrado','chip','registro','passaporte','finalidade','modalidade','altura','pai','mae','paiPai','paiMae','maePai','maeMae','resenha','cpf','email','coprop','treinador','seguro','lote','end','km','alertas','alertaObs','cronicas','dieta','status'],
-  meds:['principio','conc','fab','dur','resp','obsMed','carencia','estId','consumo','valorAplic'],vacinas:['opg','lote','estId','consumo','obs']};
+  meds:['principio','conc','fab','dur','prescritor','reacao','obsMed','carencia','estId','consumo','valorAplic'],vacinas:['opg','lote','fabV','principio','doseV','viaV','localAp','pesoRef','aplicador','estId','consumo','obs']};
 let formTudo={};
 const tipoForm=fs=>{const k=new Set(fs.map(f=>f.k));return k.has('queixa')?'consultas':k.has('tutor')&&k.has('especie')?'paciente':k.has('med')&&k.has('freq')?'meds':k.has('nome')&&k.has('prox')&&k.has('opg')?'vacinas':''};
 const FUT=/^(prox|fim|retorno|parto|venc)$/;
@@ -3407,7 +3430,7 @@ function roteiroHoje(its){
   const gs=Object.values(grupos).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99'));
   return `<section class="box roteiro"><div class="bar"><h3>Roteiro de hoje</h3><span class="meta">${gs.length} parada(s) · ${hj.length} tarefa(s)</span></div>
   <ol>${gs.map((g,i)=>`<li><div class="rnum">${i+1}</div><div class="rtx"><b>${esc(g.local)}</b>${g.h?` <span class="meta">· ${esc(g.h)}</span>`:''}<p class="meta">${g.itens.map(x=>esc(x.p.nome)+': '+esc(x.txt.replace(' · '+g.local,''))).join(' · ')}</p>
-  <div class="btns"><a class="btn sm" href="${esc(mapsUrl(g.end))}" target="_blank" rel="noopener">${ico("pin")}Maps</a><a class="btn sm" href="${esc(wazeUrl(g.end))}" target="_blank" rel="noopener">${ico("carro")}Waze</a>${g.tel?waLink(g.tel,`Olá, ${g.tutor||''}! Aqui é da ${S.cfg.clinica||'VetCamp'}. Estou a caminho para o atendimento de hoje${g.h?' ('+g.h+')':''}.`).replace('>WhatsApp<','>'+ico('msg')+'Estou a caminho<'):''}</div></div></li>`).join('')}</ol></section>`}
+  <div class="btns"><a class="btn sm" href="${esc(mapsUrl(g.end))}" target="_blank" rel="noopener">${ico("pin")}Maps</a><a class="btn sm" href="${esc(wazeUrl(g.end))}" target="_blank" rel="noopener">${ico("carro")}Waze</a>${g.tel?waLink(g.tel,`Olá, ${g.tutor||''}! Aqui é da ${S.cfg.clinica||'VetCamp'}. Estou a caminho para o atendimento de hoje${g.h?' ('+g.h+')':''}.`).replace('>WhatsApp<','>'+ico('msg')+'Estou a caminho<').replace('<a ','<a data-rotst="Em deslocamento" data-rotk="'+esc(g.local)+'" '):''}<button type="button" class="btn sm" data-rotst="Realizado" data-rotk="${esc(g.local)}">✓ Concluído</button></div></div></li>`).join('')}</ol></section>`}
 function cobrancaLote(ids,val,desc){
   const por={};for(const id of ids){const q=S.pac.find(x=>x.id===id);if(!q)continue;const k=(telWa(q.tel)||q.tutor||'?');(por[k]=por[k]||{tutor:q.tutor,tel:q.tel,an:[]}).an.push(q.nome)}
   const gs=Object.values(por);if(!gs.length)return;
@@ -3456,6 +3479,7 @@ function depoisRender(){
   const vistas=LS.get('vetcamp-dicas',{});if(DICAS[k]&&!vistas[k]&&!alvo.querySelector('.dica')){const d=document.createElement('div');d.className='dica';d.setAttribute('role','note');
     d.innerHTML=`${ico("luz","icodica")}<p></p><button type="button" class="btn sm" data-dicaok="${k}">Entendi</button>`;d.querySelector('p').textContent=DICAS[k];
     const ref=S.sel?alvo.querySelector('.head'):alvo.querySelector('.bar')||alvo.firstElementChild;if(ref&&S.sel)ref.insertAdjacentElement('afterend',d);else if(ref)ref.insertAdjacentElement(S.vis==='pac'?'afterend':'afterend',d);else alvo.prepend(d)}
+  if(!S.sel&&S.vis==='pac'&&!$('view').querySelector('.painel')){const cp=$('view').querySelector('.capa');if(cp)cp.insertAdjacentHTML('afterend',painelHtml())}
   if(!S.sel&&S.vis==='pac'){const c=$('view').querySelector('.capa>div:last-child');if(c&&!c.querySelector('.semana')){const t=semanaHtml();if(t)c.insertAdjacentHTML('beforeend',t)}}
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dicaok]');if(!b)return;const v=LS.get('vetcamp-dicas',{});v[b.dataset.dicaok]=1;LS.set('vetcamp-dicas',v);const d=b.closest('.dica');d.classList.add('sai');setTimeout(()=>d.remove(),250)});
@@ -3498,15 +3522,16 @@ function abrirMais(){
   $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
   $('card').onclick=e=>{const b=e.target.closest('[data-maisvis]');if(!b)return;$('sheet').classList.remove('on');$('card').classList.remove('maiscard');S.sel=null;S.vis=b.dataset.maisvis;render();scrollTo(0,0)}}
 function abrirAdicionar(){
-  const op=[['novo','pac',PROP()?'Novo animal':'Novo cavalo / animal'],['at','esteto',PROP()?'Registro de atendimento':'Atendimento (consulta)'],['vac','seringa','Vacina / vermífugo'],['med','pilula','Medicação'],['foto','camera','Foto do atendimento'],['peso','balanca','Pesagem'],['ag','calendario',PROP()?'Lembrete':'Agendamento'],['lote','prancheta','Atendimento em lote']];
+  const op=[['at','esteto',PROP()?'Registro de atendimento':'Novo atendimento'],['novo','pac',PROP()?'Novo animal':'Cadastrar cavalo'],['med','pilula','Medicação'],['vac','seringa','Vacina'],['verm','seringa','Vermifugação'],['ex','tubo','Exame'],['proc','prancheta','Procedimento'],['foto','camera','Foto do atendimento'],['peso','balanca','Pesagem'],['ag','calendario',PROP()?'Lembrete':'Agendamento'],['rec','cifrao','Recebimento / cobrança'],['desp','cifrao','Despesa'],['lote','prancheta','Atendimento em lote']];
   $('card').innerHTML=`<h2>Adicionar</h2><div class="maisg">${op.filter(([k])=>k!=='lote'||visOk('ferr')).map(([k,i,l])=>`<button type="button" class="maisit" data-addq="${k}">${i==='pac'?'<span class="nvm ic-pac nvi" aria-hidden="true"></span>':ico(i,'nvi')}<span>${esc(l)}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
   $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
   $('card').onclick=e=>{const b=e.target.closest('[data-addq]');if(!b)return;const k=b.dataset.addq;$('sheet').classList.remove('on');
-    const mod={at:'consultas',vac:'vacinas',med:'meds',peso:'pesagem',ag:'agend'}[k];
+    const mod={at:'consultas',vac:'vacinas',verm:'vacinas',med:'meds',peso:'pesagem',ag:'agend',ex:'exames',proc:'consultas',rec:'fin'}[k];
+    if(k==='desp'){S.sel=null;S.vis='caixa';render();setTimeout(()=>{const d=document.querySelector('[data-despnova]');if(d)d.click()},60);return}
     if(k==='novo'){render();const n=$('novo');if(n)n.click()}
     else if(k==='lote'){S.sel=null;S.vis='ferr';render();setTimeout(()=>{const x=$('lt_tipo');if(x)x.closest('.box').scrollIntoView({behavior:'smooth',block:'start'})},80)}
     else if(k==='foto')escolherPaciente('Foto de qual animal?',q=>pedirFotos(q));
-    else escolherPaciente('Para qual animal?',q=>{S.sel=q.id;render();editarItem(q,mod,null)})}}
+    else escolherPaciente('Para qual animal?',q=>{S.sel=q.id;S.tab=mod;render();editarItem(q,mod,null,k==='verm'?{tipo:'Vermífugo'}:k==='proc'?{tipo:'Atendimento a campo',queixa:'Procedimento: '}:undefined)})}}
 /* Meus cavalos: cartões com foto, busca, filtros e favoritos */
 function renderCavalos(){
   const f=LS.get('vetcamp-filtcav',{}),q=semAcento(S.q||'');
@@ -3631,6 +3656,19 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.recfotos){abrirFotosRegistro(p,b.dataset.recfotos,b.dataset.iid);return}
   if(b.dataset.fsec){S.fSec=b.dataset.fsec==='__todas'?null:b.dataset.fsec;S.fRot='';render();return}
   if(b.dataset.irreg){fechar();S.tab=b.dataset.irreg;render()}});
+/* roteiro: "Estou a caminho" e "Concluído" atualizam a situação dos agendamentos daquela parada */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rotst]');if(!b)return;const st=b.dataset.rotst,k=b.dataset.rotk,h=hoje();let n=0;
+  for(const p of S.pac){const loc=a=>(a.local||p.prop||p.end||p.tutor||'Sem local').trim();let mud=false;const ag=(p.agend||[]).map(a=>a.data===h&&loc(a)===k&&['Agendado','Confirmado','Em deslocamento','Em atendimento'].includes(a.situacao)&&a.situacao!==st?(mud=true,n++,{...a,situacao:st}):a);if(mud)salvar({...p,agend:ag})}
+  if(n)setTimeout(()=>toast(st==='Realizado'?`${n} atendimento(s) concluído(s) em ${k}`:`A caminho de ${k}`),200)},true);
+/* visão geral clicável (computador e Início do celular) */
+function painelHtml(){
+  if(PROP())return '';const at=S.pac.filter(ativo),pend=S.pac.filter(p=>p.status!=='obito').flatMap(pendencias);
+  const hojeAg=pend.filter(x=>x.tab==='agend'&&dias(x.d)===0).length,ret=pend.filter(x=>x.tab==='consultas'&&dias(x.d)<=0).length,
+    vac=pend.filter(x=>x.tab==='vacinas'&&dias(x.d)<=15).length,trat=S.pac.filter(p=>['tratamento','internado'].includes(p.status)).length,
+    alert=S.pac.filter(p=>ativo(p)&&(alertas(p).length||alertasDe(p).length)).length,
+    rec=S.pac.reduce((t,p)=>t+(p.fin||[]).reduce((s,f)=>s+saldo(f),0),0),mes=hoje().slice(0,7),desp=(S.desp||[]).filter(d=>String(d.data||'').startsWith(mes)).reduce((t,d)=>t+num(d.valor),0);
+  const c=(ico_,v,l,attr,cls='')=>`<button type="button" class="kpi${cls}" ${attr}>${ico(ico_)}<b>${v}</b><span>${l}</span></button>`;
+  return `<section class="painel" aria-label="Visão geral">${c('calendario',hojeAg,'Atendimentos hoje','data-vis="agenda"')}${c('esteto',ret,'Retornos pendentes','data-vis="agenda"',ret?' alerta':'')}${c('seringa',vac,'Vacinas e vermífugos em 15 dias','data-vis="agenda"',vac?' alerta':'')}${c('pilula',trat,'Em tratamento ou internados','data-f="tratamento"')}${c('luz',alert,'Animais com alertas','data-f="todos"',alert?' alerta':'')}${pode('financeiro')?c('cifrao',R$(rec),'A receber','data-vis="caixa"')+c('doc',R$(desp),'Despesas do mês','data-vis="caixa"'):''}</section>`}
 let formSujo=false;
 function fechar(){formSujo=false;pararMic();$('sheet').classList.remove('on');render()}
 function pararMic(){if(dict&&micBtn)dict.stop().catch(()=>{})}
