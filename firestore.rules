@@ -179,6 +179,29 @@ service cloud.firestore {
       allow delete: if logado() && resource.data.dono == request.auth.uid;
     }
 
+    // animal compartilhado com o proprietário: resumo só de leitura, ligado ao e-mail da conta dele.
+    // Quem compartilhou (ou um veterinário da mesma clínica) grava; o proprietário, com o e-mail
+    // confirmado, só lê e pode tirar da própria lista. O id é <email>__<quem compartilhou>__<animal>.
+    function compOk(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['email', 'dono', 'cid', 'pid', 'titulo', 'dados', 'vet', 'criado', 'atualizado'])
+        && texto(d.email, 200) && d.email == d.email.lower() && d.email.matches('^[^@/ ]+@[^@/ ]+[.][^@/ ]+$')
+        && texto(d.dono, 128) && texto(d.pid, 64) && d.pid.matches('^[A-Za-z0-9_-]{1,64}$')
+        && texto(d.titulo, 120) && d.dados is string && d.dados.size() <= 400000
+        && (!('vet' in d) || texto(d.vet, 120)) && (!('cid' in d) || texto(d.cid, 128))
+        && id == d.email + '__' + d.dono + '__' + d.pid;
+    }
+    function compVet(d) { return d.dono == request.auth.uid || ('cid' in d && ehVet(d.cid)); }
+    match /compart/{id} {
+      allow read: if logado() && ((emailConfirmado() && resource.data.email == meuEmail()) || compVet(resource.data));
+      allow create: if logado() && compOk(id) && request.resource.data.dono == request.auth.uid
+        && (!('cid' in request.resource.data) || ehVet(request.resource.data.cid));
+      allow update: if logado() && compOk(id) && compVet(resource.data)
+        && request.resource.data.email == resource.data.email && request.resource.data.dono == resource.data.dono
+        && request.resource.data.pid == resource.data.pid && request.resource.data.get('cid', '') == resource.data.get('cid', '');
+      allow delete: if logado() && (compVet(resource.data) || (emailConfirmado() && resource.data.email == meuEmail()));
+    }
+
     // agenda de avisos de cada conta (para o robô mandar notificações com o app fechado).
     // A pessoa grava a própria agenda e os códigos dos aparelhos; o "enviado" só o servidor muda.
     match /notif/{uid} {

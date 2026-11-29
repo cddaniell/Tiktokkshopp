@@ -578,6 +578,10 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .fld.ditok{outline:2px solid var(--okc);outline-offset:2px;border-radius:8px}
 .kpx{display:contents}.kpxbtn{display:none}
 @media(max-width:999px){.kpx{display:none}.kpx.aberto{display:contents}.kpxbtn{display:block;grid-column:1/-1;width:100%}}
+.compbox .row{margin-top:6px}.cprow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.cprow span{overflow-wrap:anywhere;min-width:0}
+.cpdet{border-top:1px solid var(--line);padding:6px 0}.cpdet summary{cursor:pointer}.cpdet p{white-space:pre-wrap;overflow-wrap:break-word;margin:4px 0}
+.cpwa .btns{margin-top:6px}.cpsub{margin:14px 0 4px}
+:is(#cp_tel,#cp_email,#tr_cli,#tr_nome,#tr_data,#tr_obs,#rg_data,#rg_hora,#rg_mot,#pv_data,#pv_hora,#pv_tipo,#pv_obs,#ev_q,#df_mot,#rh_txt){display:block;width:100%;margin:4px 0 10px;box-sizing:border-box}
 </style>
 
 <header class="top"><div class="topin">
@@ -986,7 +990,7 @@ function apagar(col,id){
   if(!db){LS.set(lsKey(col),S[a]);render();return}
   enviar(col,id,null,true);render();
 }
-const salvar=p=>gravar('pacientes',syncFin(vincCli(p)),S.pac);
+const salvar=p=>{const r=gravar('pacientes',syncFin(vincCli(p)),S.pac);try{atualizarCompart(p)}catch(e){}return r};
 const salvarEst=it=>gravar('estoque',it,S.est);
 function salvarCfg(c,msg='Dados da clínica salvos',quiet){if(CLIN)return salvarCfgClin(c,msg,quiet);S.cfg=c;if(!db){LS.set(cfgLsKey(),c);if(!quiet)render();toast(msg);return}LS.set(PFX+'cache-config',c);cfgRef().set(c).then(()=>toast(msg)).catch(e=>toast(errMsg(e)));if(!quiet)render()}
 
@@ -2508,7 +2512,7 @@ function resumo(p){
   ${g?`<div class="info"><b>Prenhe</b> · parto previsto ${br(g.parto)} (${quando(g.parto)})</div>`:''}
   ${deb?`<div class="info">Saldo em aberto: <b>${R$(deb)}</b> <button class="btn sm" data-tab="fin">Ver financeiro</button></div>`:''}
   ${spOk('gr',p)&&Object.keys(ofi).length?`<div class="chips">${Object.values(ofi).map(x=>{const v=x.resultado==='Negativo'&&x.data&&+x.val?addD(x.data,+x.val):null;const c=x.resultado==='Positivo'?'internado':!v?'obito':dias(v)<0?'internado':dias(v)<=10?'tratamento':'alta';return`<span class="pill" style="--c:var(--s-${c})">${esc(x.tipo.split(' (')[0])}: ${esc(x.resultado)}${v?' · até '+br(v):''}</span>`}).join('')}</div>`:''}
-  <div class="bar"><h3>Último exame${u.data?' · '+br(u.data):''}</h3><div class="btns"><button class="btn sm" data-reshist>Resumo do histórico</button>${STANDALONE&&db?'<button class="btn sm" data-linkcli>Link para o cliente</button>':''}<button class="btn sm" data-orcpac>Orçamento</button><button class="btn sm" data-protapl>Aplicar protocolo</button><button class="btn sm" data-add="agend">Agendar</button><button class="btn pri sm" data-add="consultas">+ Nova consulta</button></div></div>
+  <div class="bar"><h3>Último exame${u.data?' · '+br(u.data):''}</h3><div class="btns"><button class="btn sm" data-reshist>Resumo do histórico</button><button class="btn sm pri" data-compart>Enviar ao proprietário</button>${STANDALONE&&db?'<button class="btn sm" data-linkcli>Link para o cliente</button>':''}<button class="btn sm" data-orcpac>Orçamento</button><button class="btn sm" data-protapl>Aplicar protocolo</button><button class="btn sm" data-add="agend">Agendar</button><button class="btn pri sm" data-add="consultas">+ Nova consulta</button></div></div>
   ${u.data?`<div class="grid">${vit.map(([l,v,un,k])=>`<div class="vit${out(k,v)?' out':''}${v&&String(v).length>7&&isNaN(parseFloat(String(v).replace(',','.')))?' longo':''}"><span>${l}</span><b>${v?esc(String(v).replace(/^(\d+)\.(\d+)$/,'$1,$2'))+(un?' '+un:''):'—'}</b>${k&&R[k]?`<small>ref. ${R[k][0]}–${R[k][1]}</small>`:''}</div>`).join('')}</div>`:'<div class="empty"><p>Nenhuma consulta registrada.</p></div>'}
   ${u.diag?`<div class="box"><span class="lbl">Diagnóstico atual</span><p>${esc(u.diag)}</p>${u.trat?`<span class="lbl">Tratamento</span><p>${esc(u.trat)}</p>`:''}</div>`:''}
   ${meds.length?`<div class="box"><h3>Medicação em curso</h3>${meds.map(m=>{const n=proxMed(m);return`<p>${esc(m.med)} ${esc(m.dose||'')} ${esc(m.via||'')} a cada ${esc(m.freq||'?')} h · <span class="${n&&n<new Date()?'late':''}">${n?'próxima '+hora(n.toISOString()):'sem aplicação registrada'}</span></p>`}).join('')}</div>`:''}
@@ -2662,7 +2666,7 @@ const ult0=p=>ord(p.consultas)[0]||null;
 async function gerarLinkCliente(p){
   if(!STANDALONE||!db){toast('O link para o cliente funciona no site '+SITE_OFICIAL.replace('https://',''));return}
   const tok=(p.portal&&p.portal.token)||tokenNovo(),ate=Date.now()+90*864e5;
-  try{await db.doc('portal/'+tok).set({dono:meId(),ate,tipo:'animal',titulo:p.nome,dados:JSON.stringify(resumoPortal(p)),criado:Date.now()})}
+  try{await db.doc('portal/'+tok).set({dono:meId(),ate,tipo:'animal',titulo:p.nome,dados:dadosLink(p),criado:Date.now()})}
   catch(e){toast(errMsg(e));return}
   if(!p.portal||p.portal.token!==tok)salvar({...p,portal:{token:tok}});
   const url=location.origin+'/portal?t='+tok,msg=`Olá${p.tutor?', '+p.tutor:''}! Acompanhe ${p.nome} pelo link (vacinas, exames e próximos cuidados): ${url}`;
@@ -2671,6 +2675,101 @@ async function gerarLinkCliente(p){
   $('sheet').classList.add('on');$('cancel').onclick=fechar;$('lkcopy').onclick=()=>copiar(url,'Link copiado');
   $('lkdel').onclick=async()=>{try{await db.doc('portal/'+tok).delete();const q={...cur()};delete q.portal;salvar(q);fechar();toast('Link desativado')}catch(e){toast(errMsg(e))}};
 }
+
+/* ---------- compartilhar com o proprietário: a mesma conta VetCamp dele, no perfil Proprietário ----------
+   O veterinário grava um resumo (só leitura) ligado ao e-mail do dono; o dono nunca lê a ficha original. */
+function resumoCompart(p){const r=resumoPortal(p),cut=(v,n)=>String(v||'').slice(0,n);
+  r.consultas=ord(p.consultas).slice(0,40).map(c=>({d:c.data||'',h:c.hora||'',t:c.tipo||'',q:cut(c.queixa,600),diag:cut(c.diag,600),dt:c.diagTipo||'',trat:cut(c.trat,1500),orient:cut(c.orient,1500),ret:c.retorno||''}));
+  r.exames=ord(p.exames).slice(0,40).map(x=>({n:x.nome||'',d:x.data||'',s:x.situacaoEx||'',res:cut(x.res,3000)}));
+  r.meds=ord(p.meds,'inicio').slice(0,40).map(m=>({m:m.med||'',dose:m.dose||'',via:m.via||'',f:m.freq||'',i:m.inicio||'',fim:m.fim||'',s:m.situacao||'',o:cut(m.obsMed,600)}));
+  r.docs=ord(p.docs).slice(0,20).map(x=>({t:x.titulo||'',d:x.data||'',x:cut(x.texto,6000),ass:!!x.assinT}));
+  return r}
+function dadosLink(p,max=290000){const r=resumoCompart(p);let j=JSON.stringify(r);
+  if(j.length>max){r.docs=r.docs.map(x=>({...x,x:x.x.slice(0,800)}));j=JSON.stringify(r)}
+  if(j.length>max){r.foto='';j=JSON.stringify(r)}
+  while(j.length>max&&(r.consultas.length>5||r.exames.length>5)){r.consultas=r.consultas.slice(0,Math.ceil(r.consultas.length/2));r.exames=r.exames.slice(0,Math.ceil(r.exames.length/2));j=JSON.stringify(r)}
+  return j}
+async function garantirLink(p){const tok=(p.portal&&p.portal.token)||tokenNovo();
+  await db.doc('portal/'+tok).set({dono:meId(),ate:Date.now()+90*864e5,tipo:'animal',titulo:String(p.nome||'').slice(0,120),dados:dadosLink(p),criado:Date.now()});
+  if(!p.portal||p.portal.token!==tok){const q=S.pac.find(x=>x.id===p.id)||p;salvar({...q,portal:{token:tok}})}
+  return location.origin+'/portal?t='+tok}
+/* relatório do animal em PDF (mesmo conteúdo do link) */
+async function pdfRelatorio(p){const r=resumoCompart(p),L=[];
+  L.push('IDENTIFICAÇÃO',[r.nome,r.especie,r.raca,r.sexo,r.pelagem,r.nasc?'nasc. '+br(r.nasc):''].filter(Boolean).join(' · '));if(r.tutor||r.local)L.push('Proprietário: '+[r.tutor,r.local].filter(Boolean).join(' · '));if(p.alergias)L.push('Alergias: '+p.alergias);
+  if(r.gest)L.push('','GESTAÇÃO','Parto previsto: '+br(r.gest.parto));
+  if((r.carencia||[]).length){L.push('','CARÊNCIA');for(const c of r.carencia)L.push(`${c.m} até ${br(c.ate)}`)}
+  if(r.proximos.length){L.push('','PRÓXIMOS CUIDADOS');for(const x of r.proximos)L.push(`${br(x.d)}${x.h?' '+x.h:''} - ${x.t}`)}
+  if(r.consultas.length){L.push('','CONSULTAS');for(const x of r.consultas){L.push(`${br(x.d)} - ${x.t||'Consulta'}`);if(x.q)L.push('  Queixa: '+x.q);if(x.diag)L.push('  Diagnóstico'+(x.dt?' ('+x.dt.toLowerCase()+')':'')+': '+x.diag);if(x.trat)L.push('  Tratamento: '+x.trat);if(x.orient)L.push('  Orientações: '+x.orient);if(x.ret)L.push('  Retorno: '+br(x.ret));L.push('')}}
+  if(r.meds.length){L.push('','MEDICAÇÃO');for(const x of r.meds)L.push(`${x.m} ${[x.dose,x.via,x.f?'a cada '+x.f+' h':''].filter(Boolean).join(' · ')}${x.i?' · início '+br(x.i):''}${x.fim?' · até '+br(x.fim):''}${x.s?' · '+x.s:''}`)}
+  if(r.vacinas.length){L.push('','VACINAS E VERMÍFUGOS');for(const x of r.vacinas)L.push(`${br(x.d)} - ${[x.t,x.n].filter(Boolean).join(': ')}${x.prox?' · próxima '+br(x.prox):''}`)}
+  if(r.exames.length){L.push('','EXAMES');for(const x of r.exames){L.push(`${br(x.d)} - ${x.n}${x.s&&x.s!=='Concluído'?' ('+x.s+')':''}`);if(x.res)L.push('  '+x.res)}}
+  if(r.oficiais.length){L.push('','EXAMES OFICIAIS');for(const x of r.oficiais)L.push(`${br(x.d)} - ${x.t}: ${x.r}${x.val?' · válido até '+br(x.val):''}`)}
+  if(r.docs.length){L.push('','DOCUMENTOS');for(const x of r.docs){L.push(`${br(x.d)} - ${x.t}${x.ass?' (assinado)':''}`);if(x.x)L.push(x.x);L.push('')}}
+  return pdfTexto('Relatório do animal',L.join('\n'),{dir:[p.nome,'Emitido em '+br(hoje())]})}
+async function enviarPdf(p){toast('Gerando PDF…');try{const d=await pdfRelatorio(p),nome=`Relatório - ${p.nome}.pdf`.replace(/[\/\\:*?"<>|]/g,'-'),f=new File([d.output('blob')],nome,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nome,text:`Relatório de ${p.nome}`});return}
+    return baixarPdf(nome,async()=>d)}catch(e){if(e&&e.name==='AbortError')return;toast('Não foi possível gerar o PDF.')}}
+const compartId=(em,dono,pid)=>em+'__'+dono+'__'+pid;
+const _compT={};
+function atualizarCompart(p){if(!STANDALONE||!db||!p||!((p.compart||[]).length||(p.portal&&p.portal.token)))return;clearTimeout(_compT[p.id]);
+  _compT[p.id]=setTimeout(()=>{const q=S.pac.find(x=>x.id===p.id)||p,dados=JSON.stringify(resumoCompart(q));
+    for(const c of (q.compart||[]))Promise.resolve(db.doc('compart/'+c.id).update({dados,titulo:String(q.nome||'').slice(0,120),atualizado:Date.now()})).catch(()=>{});
+    if(q.portal&&q.portal.token)Promise.resolve(db.doc('portal/'+q.portal.token).set({dono:meId(),ate:Date.now()+90*864e5,tipo:'animal',titulo:String(q.nome||'').slice(0,120),dados:dadosLink(q),criado:Date.now()})).catch(()=>{})},2500)}
+function compartilharDono(p){
+  const l=p.compart||[],nuvem=STANDALONE&&!!db,podeFile=!!(navigator.canShare&&window.File);
+  const wa=`<div class="box cpwa"><h3>Pelo WhatsApp (sem precisar de aplicativo)</h3><p class="meta">O dono recebe no WhatsApp um link que abre direto no celular, com consultas, vacinas, exames, medicação e documentos, e um botão para salvar em PDF. O link se atualiza sozinho quando você salva a ficha.</p>
+    <label>WhatsApp do proprietário<input id="cp_tel" type="tel" inputmode="tel" maxlength="30" value="${esc(p.tel||'')}" placeholder="(11) 99999-9999"></label>
+    <div class="btns">${nuvem?'<button type="button" class="btn pri sm" id="cp_walink">Enviar link pelo WhatsApp</button>':''}<button type="button" class="btn sm" id="cp_pdf">Baixar relatório em PDF</button>${podeFile?'<button type="button" class="btn sm" id="cp_pdfwa">Enviar o PDF (WhatsApp…)</button>':''}</div></div>`;
+  if(!nuvem){$('card').innerHTML=`<h2>Relatório para o proprietário · ${esc(p.nome)}</h2>${wa}<p class="meta">O link e o compartilhamento com a conta do proprietário funcionam no site ${esc(SITE_OFICIAL.replace('https://',''))}.</p><div class="acts"><button type="button" class="btn" id="cancel">Fechar</button></div>`;
+    $('sheet').classList.add('on');$('cancel').onclick=fechar;ligarWaPdf(p);return}
+  $('card').innerHTML=`<h2>Compartilhar com o proprietário · ${esc(p.nome)}</h2>${wa}<h3 class="cpsub">Pela conta VetCamp do proprietário</h3><p class="hint">O proprietário entra no VetCamp com a conta dele e vê, só para ler, as consultas, vacinas, exames, medicação e documentos deste animal. Sem site e sem senha à parte: é a mesma conta, no perfil Proprietário. Ele precisa ter confirmado o e-mail. Tudo se atualiza sozinho quando você salva a ficha.</p>
+  ${l.length?`<div class="box"><h3>Compartilhado com</h3>${l.map((c,i)=>`<p class="cprow"><span>${esc(c.email)}</span><button type="button" class="btn sm ghost" data-cprm="${i}">Tirar acesso</button></p>`).join('')}</div>`:''}
+  <label>E-mail da conta VetCamp do proprietário<input id="cp_email" type="email" autocomplete="off" maxlength="200" value="${esc(l.some(c=>c.email===String(p.email||'').toLowerCase())?'':(p.email||''))}"></label>
+  <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button><button type="button" class="btn pri" id="cp_ok">Compartilhar</button></div>`;
+  $('sheet').classList.add('on');$('cancel').onclick=fechar;ligarWaPdf(p);
+  $('cp_ok').onclick=async()=>{const em=$('cp_email').value.trim().toLowerCase();
+    if(!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(em)){toast('Digite um e-mail válido');return}
+    if(l.some(c=>c.email===em)){toast('Já está compartilhado com este e-mail');return}
+    if(window.SAMVET_AUTH&&String(window.SAMVET_AUTH.email()||'').toLowerCase()===em){toast('Este é o seu próprio e-mail');return}
+    const dono=meId(),id=compartId(em,dono,p.id),doc={email:em,dono,pid:p.id,titulo:String(p.nome||'').slice(0,120),dados:JSON.stringify(resumoCompart(p)),vet:String(S.cfg.vet||S.cfg.clinica||'').slice(0,120),criado:Date.now(),atualizado:Date.now()};
+    if(CLIN)doc.cid=CLIN.cid;
+    $('cp_ok').disabled=true;try{await db.doc('compart/'+id).set(doc)}catch(e){$('cp_ok').disabled=false;toast(errMsg(e));return}
+    const q=S.pac.find(x=>x.id===p.id)||p;salvar({...q,compart:[...(q.compart||[]),{email:em,id}]});toast('Compartilhado com '+em);compartilharDono(S.pac.find(x=>x.id===p.id)||p)};
+  $('card').querySelectorAll('[data-cprm]').forEach(b=>b.onclick=async()=>{const c=l[+b.dataset.cprm];if(!c)return;
+    try{await db.doc('compart/'+c.id).delete()}catch(e){if(!/not.found/i.test(String(e&&e.code)))return toast(errMsg(e))}
+    const q=S.pac.find(x=>x.id===p.id)||p;salvar({...q,compart:(q.compart||[]).filter(x=>x.id!==c.id)});toast('Acesso retirado');compartilharDono(S.pac.find(x=>x.id===p.id)||p)});
+}
+function ligarWaPdf(p){
+  const pdf=$('cp_pdf');if(pdf)pdf.onclick=()=>baixarPdf(`Relatório - ${p.nome}.pdf`,()=>pdfRelatorio(S.pac.find(x=>x.id===p.id)||p));
+  const pw=$('cp_pdfwa');if(pw)pw.onclick=()=>enviarPdf(S.pac.find(x=>x.id===p.id)||p);
+  const lk=$('cp_walink');if(lk)lk.onclick=async()=>{const n=telWa($('cp_tel').value);if(n.length<12){toast('Digite o WhatsApp do proprietário com DDD');return}
+    const q0=S.pac.find(x=>x.id===p.id)||p;if(!q0.tel&&$('cp_tel').value.trim())salvar({...q0,tel:$('cp_tel').value.trim()});
+    const w=window.open('about:blank','_blank');lk.disabled=true;
+    try{const url=await garantirLink(S.pac.find(x=>x.id===p.id)||p),msg=`Olá${p.tutor?', '+p.tutor:''}! Aqui é ${S.cfg.vet||S.cfg.clinica||'do VetCamp'}. Segue o relatório de ${p.nome} (consultas, vacinas, exames e medicação). É só tocar no link, não precisa instalar nada: ${url}`,href=`https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
+      if(w)w.location.href=href;else location.href=href;toast('Link pronto · abrindo o WhatsApp')}
+    catch(e){if(w)w.close();toast(errMsg(e))}finally{lk.disabled=false}};
+}
+/* lado do proprietário: animais que veterinários compartilharam com o e-mail desta conta */
+S.compart=[];let compUnsub=null;
+function ouvirCompart(){if(!STANDALONE||!db||compUnsub)return;const A=window.SAMVET_AUTH;if(!A||!A.email()||!A.verificado())return;
+  try{compUnsub=db.collection('compart').where('email','==',String(A.email()).toLowerCase()).onSnapshot(snap=>{S.compart=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo)));if(!$('sheet').classList.contains('on')&&S.vis==='pac'&&!S.sel)render()},()=>{compUnsub=null})}catch(e){compUnsub=null}}
+function compartHtml(){const l=S.compart||[];if(!l.length)return '';
+  return `<section class="box compbox"><h3>Compartilhados pelo veterinário</h3><p class="meta">Fichas que o veterinário compartilhou com a sua conta. Só para consulta.</p>${l.map(c=>`<button type="button" class="row" data-compver="${esc(c.id)}"><span class="av">${esc(String(c.titulo||'?').slice(0,2).toUpperCase())}</span><span><h3>${esc(c.titulo)}</h3><span class="meta">${esc(c.vet||'Veterinário')} · atualizado ${hora(new Date(c.atualizado||c.criado||Date.now()).toISOString())}</span></span></button>`).join('')}</section>`}
+function verCompart(id){const c=(S.compart||[]).find(x=>x.id===id);if(!c)return;let r={};try{r=JSON.parse(c.dados||'{}')}catch(e){}
+  const sec=(t,h)=>h?`<div class="box"><h3>${t}</h3>${h}</div>`:'';const L=(a)=>(a||[]);
+  $('card').innerHTML=`<h2>${esc(r.nome||c.titulo)}</h2><p class="meta">${esc([r.especie,r.raca,r.sexo,r.pelagem].filter(Boolean).join(' · '))}${r.local?' · '+esc(r.local):''}</p><p class="hint">Compartilhado por <b>${esc(c.vet||'veterinário')}</b>${r.crmv?' · CRMV '+esc(r.crmv):''}. Só leitura · atualizado ${hora(new Date(c.atualizado||Date.now()).toISOString())}.</p>
+  ${r.gest?`<div class="info"><b>Prenhe</b> · parto previsto ${br(r.gest.parto)}</div>`:''}${L(r.carencia).map(x=>`<div class="alert">Em carência de <b>${esc(x.m)}</b> até ${br(x.ate)}</div>`).join('')}
+  ${sec('Próximos cuidados',L(r.proximos).map(x=>`<p>${br(x.d)}${x.h?' '+esc(x.h):''} · ${esc(x.t)}</p>`).join(''))}
+  ${sec('Consultas',L(r.consultas).map(x=>`<details class="cpdet"><summary><b>${br(x.d)}</b> · ${esc(x.t||'Consulta')}${x.diag?' · '+esc((x.dt?x.dt+': ':'')+x.diag.split('\n')[0]):''}</summary>${x.q?`<p><b>Queixa:</b> ${esc(x.q)}</p>`:''}${x.diag?`<p><b>Diagnóstico${x.dt?' ('+esc(x.dt.toLowerCase())+')':''}:</b> ${esc(x.diag)}</p>`:''}${x.trat?`<p><b>Tratamento:</b> ${esc(x.trat)}</p>`:''}${x.orient?`<p><b>Orientações:</b> ${esc(x.orient)}</p>`:''}${x.ret?`<p><b>Retorno:</b> ${br(x.ret)}</p>`:''}</details>`).join(''))}
+  ${sec('Medicação',L(r.meds).map(x=>`<p><b>${esc(x.m)}</b> ${esc([x.dose,x.via,x.f?'a cada '+x.f+' h':''].filter(Boolean).join(' · '))}<br><span class="meta">${x.i?'início '+br(x.i):''}${x.fim?' · até '+br(x.fim):''}${x.s?' · '+esc(x.s):''}</span>${x.o?`<br><span class="meta">${esc(x.o)}</span>`:''}</p>`).join(''))}
+  ${sec('Vacinas e vermífugos',L(r.vacinas).map(x=>`<p>${br(x.d)} · ${esc([x.t,x.n].filter(Boolean).join(': '))}${x.prox?` · próxima ${br(x.prox)}`:''}</p>`).join(''))}
+  ${sec('Exames',L(r.exames).map(x=>`<details class="cpdet"><summary><b>${br(x.d)}</b> · ${esc(x.n)}${x.s&&x.s!=='Concluído'?' · '+esc(x.s):''}</summary>${x.res?`<p>${esc(x.res)}</p>`:'<p class="meta">Sem laudo.</p>'}</details>`).join(''))}
+  ${sec('Exames oficiais',L(r.oficiais).map(x=>`<p>${br(x.d)} · ${esc(x.t)} · ${esc(x.r)}${x.val?' · válido até '+br(x.val):''}</p>`).join(''))}
+  ${sec('Documentos',L(r.docs).map(x=>`<details class="cpdet"><summary><b>${br(x.d)}</b> · ${esc(x.t)}${x.ass?' · assinado':''}</summary><p>${esc(x.x)}</p></details>`).join(''))}
+  <div class="acts"><button type="button" class="btn ghost" id="cp_sair">Tirar da minha lista</button><button type="button" class="btn" id="cancel">Fechar</button></div>`;
+  $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
+  $('cp_sair').onclick=async()=>{try{await db.doc('compart/'+c.id).delete();toast('Removido da sua lista');fechar()}catch(e){toast(errMsg(e))}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-compver]');if(b)verCompart(b.dataset.compver)});
 
 /* ---------- proprietário: faturas, tarefas, baias e piquetes ---------- */
 const faturasPagas=()=>S.cfg.faturas&&typeof S.cfg.faturas==='object'?S.cfg.faturas:{};
@@ -3241,6 +3340,7 @@ const DICAS={pac:'Toque num animal para abrir a ficha. Lá dentro, o botão redo
   intern:'Registre cada dose aqui mesmo: o quadro avisa quando a próxima atrasar.',caixa:'Tudo o que você lança nas fichas aparece aqui. Toque num lançamento para receber ou cobrar.',
   ferr:'Atendimento em lote: vacine, vermifugue ou casqueie vários animais de uma vez e mande uma cobrança só para cada proprietário.'};
 function depoisRender(){
+  if(S.vis==='pac'&&!S.sel&&(S.compart||[]).length&&!$('view').querySelector('.compbox')){const a=$('view').querySelector('.painel')||$('view').querySelector('.proxat')||$('view').querySelector('.capa')||$('view').querySelector('.cavtop');if(a)a.insertAdjacentHTML('afterend',compartHtml());else $('view').insertAdjacentHTML('afterbegin',compartHtml())}
   requestAnimationFrame(()=>document.querySelectorAll('#view table,#ficha table').forEach(t=>t.classList.toggle('rola',t.scrollWidth>t.clientWidth+2)));
   const k=S.sel?'ficha':S.vis,alvo=S.sel?$('ficha'):$('view');if(!alvo)return;
   if(k+(S.sel||'')!==telaAnt){telaAnt=k+(S.sel||'');alvo.classList.remove('entra');void alvo.offsetWidth;alvo.classList.add('entra')}
@@ -3622,6 +3722,7 @@ document.addEventListener('click',e=>{
   if(d.perfil){escolherPerfilModo(d.perfil);return}
   if('trocarperfil' in d){telaPerfil(false);return}
   if('linkcli' in d&&p){gerarLinkCliente(p);return}
+  if('compart' in d&&p){compartilharDono(p);return}
   if('fadd' in d&&p){pedirFotos(p);return}
   if(d.fver&&p){verFoto(p,d.fver);return}
   if('fcomp' in d&&p){compararFotos(p,d.fcomp||'');return}
@@ -3839,6 +3940,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
   },e=>{clearTimeout(timer);note('Erro ao carregar os dados ('+e.code+').')});
   colRef('despesas').onSnapshot(snap=>{S.desp=mesclarSnap('despesas',snap.docs.map(d=>({...d.data(),id:d.id})),S.desp);LS.set(PFX+'cache-despesas',S.desp);if(idle()&&['caixa','relat'].includes(S.vis)&&!S.sel)renderLogo()},()=>{});
   colRef('orcamentos').onSnapshot(snap=>{S.orc=mesclarSnap('orcamentos',snap.docs.map(d=>normOrc({...d.data(),id:d.id})),S.orc);LS.set(PFX+'cache-orcamentos',S.orc);if(idle()&&S.vis==='orc'&&!S.sel&&!(document.activeElement&&document.activeElement.id==='qo'))renderLogo()},()=>{});
+  try{ouvirCompart()}catch(e){}
   colRef('clientes').onSnapshot(snap=>{S.cli=mesclarSnap('clientes',snap.docs.map(d=>({...d.data(),id:d.id})),S.cli);LS.set(PFX+'cache-clientes',S.cli);if(idle()&&S.vis==='clientes'&&!S.sel&&!(document.activeElement&&document.activeElement.id==='qc'))renderLogo()},()=>{});
   colRef('estoque').onSnapshot(snap=>{S.est=mesclarSnap('estoque',snap.docs.map(d=>normEst({...d.data(),id:d.id})),S.est);LS.set(PFX+'cache-estoque',S.est);if(idle()&&S.vis==='estoque'&&!S.sel)renderLogo();else renderNav()},()=>{});
   cfgRef().onSnapshot(s=>{S.cfg=cfgFinal(s.exists?(s.data()||{}):{});LS.set(PFX+'cache-config',S.cfg);if(idle()&&['conta','precos'].includes(S.vis)&&!S.sel&&!(document.activeElement&&document.activeElement.closest('#cfgf,#precosv')))renderLogo()},()=>{});
