@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-uamfRj9g6QWNABKgMnsgBqczTIcy8LgYIGhNoxcvZok=' 'sha256-n7aGo+x8Cv1gCwzA3Ak00RfmQ/RaaUHV06Bs3dRj/NI=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-uamfRj9g6QWNABKgMnsgBqczTIcy8LgYIGhNoxcvZok=' 'sha256-PVpyQ7Xw2oWFvvuX5IdP7KeNMAIGrhly44NVubZMLbg=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -562,8 +562,8 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .cmpwrap{overflow-x:auto;margin:6px 0 10px}.cmptab{border-collapse:collapse;width:100%;font-size:.9em}.cmptab th,.cmptab td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.cmptab td.n{white-space:nowrap}
 .cmptab .up,.cmptab .dn{color:var(--brand);font-weight:700}
 .cmplado{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}.cmplado article{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0;overflow-wrap:break-word}.cmplado h4{margin:0 0 4px}
-.agmodos{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin:4px 0 10px}
-.agmodos button{border:0;background:none;padding:6px 14px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;color:inherit}
+.agmodos{display:inline-flex;max-width:100%;overflow-x:auto;scrollbar-width:none;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px;margin:4px 0 10px}
+.agmodos button{white-space:nowrap;flex:none;border:0;background:none;padding:6px 14px;border-radius:999px;font:inherit;font-weight:600;cursor:pointer;color:inherit}
 .agmodos button[aria-pressed=true]{background:var(--brand);color:var(--brandink)}
 .calnav{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:wrap}.calnav b{flex:1;font-size:1.05em;min-width:0}.calnav b::first-letter{text-transform:uppercase}
 .agsemana{display:grid;gap:8px}
@@ -613,6 +613,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 @media(max-width:380px){.maisit span{font-size:12.5px;overflow-wrap:anywhere;hyphens:auto}}
 /* desempenho: listas longas só desenham o que está na tela */
 #rows>.row,.atlista>.row,#view>.ag,#tabc>article.item,.board>article.item,.hcs-grid>*,.tl{content-visibility:auto;contain-intrinsic-size:auto 96px}
+.plantel .pl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(60px,1fr) auto auto;gap:8px;align-items:center;margin:6px 0;font-size:.92em}.plb{height:8px;border-radius:99px;background:var(--panel);overflow:hidden}.plb i{display:block;height:100%;background:var(--brand)}.plb i.ok{background:var(--okc)}.plb i.at{background:var(--warn)}.plantel b{min-width:2ch;text-align:right}
 </style>
 
 <header class="top"><div class="topin">
@@ -1125,8 +1126,9 @@ const MODS=[
    {sec:'A / P · Avaliação e plano'},
    {k:'regioes',l:'Mapa do corpo: regiões afetadas',t:'regioes'},
    {k:'sistemas',l:'Exame por sistemas',t:'sistemas'},
+   {k:'locoAv',l:'Avaliação locomotora (resumo)',t:'ta'},{k:'cascoAv',l:'Avaliação dos cascos (resumo)',t:'ta'},{k:'odontoAv',l:'Avaliação odontológica (resumo)',t:'ta'},
    {k:'exame',l:'Exame físico: achados',t:'ta'},{k:'diag',l:'Diagnóstico / suspeita',t:'ta'},{k:'diagTipo',l:'O diagnóstico é',t:'select',o:['','Suspeita','Clínico','Confirmado'],h:1},{k:'difer',l:'Diagnóstico diferencial',t:'ta'},{k:'examesSol',l:'Exames solicitados',t:'ta'},
-   {k:'trat',l:'Tratamento / prescrição',t:'ta'},{k:'orient',l:'Orientações ao tutor',t:'ta'},
+   {k:'trat',l:'Tratamento / prescrição',t:'ta'},{k:'prognostico',l:'Prognóstico',t:'select',o:['','Favorável','Reservado','Desfavorável'],h:1},{k:'orient',l:'Orientações ao tutor',t:'ta'},
    {k:'retorno',l:'Retorno marcado',t:'date',h:1},
    {sec:'Valor'},{k:'valor',l:'Valor do atendimento (R$)',t:'number',h:1,hint2:'entra no Financeiro'},{k:'kmrod',l:'Deslocamento (km rodados)',t:'number',h:1,hint2:'× valor do km'}],
   save:(o,p,novo)=>{if(!o.peso&&o.perim&&o.comp)o.peso=String(Math.round(o.perim*o.perim*o.comp/11880))}},
@@ -1140,7 +1142,7 @@ const MODS=[
    {k:'fluido',l:'Fluidoterapia (L no turno)',t:'number',h:1},{k:'curativo',l:'Curativo / feridas',h:1},
    {k:'obs',l:'Avaliação e plano',t:'ta'}]},
  {key:'meds',priceFix:'Aplicação (por dose)',tab:'Medicação',titulo:'Medicação e internação',add:'Nova medicação',titleK:'med',dateK:'inicio',
-  hint:'Toque em "Registrar aplicação" a cada dose. O app avisa quando a próxima atrasar e mostra tudo no quadro de Internação.',
+  hint:'Toque em "Registrar aplicação" a cada dose. O app avisa quando a próxima atrasar e mostra tudo no quadro de Internação. Cavalo de esporte: confira a substância e o prazo na lista oficial da FEI (Equine Prohibited Substances) e no regulamento da sua associação, e informe os dias em "Carência".',
   def:()=>({inicio:hoje(),via:'IV',freq:'12'}),
   f:[{k:'med',l:'Medicamento (nome comercial)',req:1,listEst:1},{k:'principio',l:'Princípio ativo',h:1},{k:'conc',l:'Concentração (ex.: 50 mg/mL)',h:1},{k:'fab',l:'Fabricante',h:1},{k:'apres',l:'Apresentação (frasco, comprimido, pasta…)',h:1},{k:'loteMed',l:'Lote',h:1},{k:'valMed',l:'Validade do produto',t:'date',h:1},{k:'qtdMed',l:'Quantidade prescrita / dispensada',h:1},{k:'dose',l:'Dose (mg/kg, mL…)',h:1},{k:'via',l:'Via',t:'select',o:['IV','IM','SC','VO','Tópica','Intra-articular','Nebulização','Retal','Intrauterina','Oftálmica'],h:1},
    {k:'freq',l:'A cada (horas)',t:'number',h:1},{k:'inicio',l:'Início',t:'date',h:1},{k:'dur',l:'Duração (dias)',t:'number',h:1,hint2:'calcula o término'},{k:'fim',l:'Término',t:'date',h:1},{k:'prescritor',l:'Responsável pela prescrição',h:1},{k:'situacao',l:'Situação',t:'select',o:['Em uso','Prescrita (a iniciar)','Dispensada ao proprietário','Encerrada','Suspensa'],h:1},{k:'reacao',l:'Reação adversa',t:'ta'},{k:'obsMed',l:'Observações',t:'ta'},{k:'carencia',l:'Carência (dias, abate/leite/competição)',t:'number',h:1},{sec:'Estoque'},{k:'estId',l:'Produto do estoque (para dar baixa)',t:'select',o:()=>estOpts()},{k:'consumo',l:'Quantidade por dose',t:'number',h:1,hint2:'na unidade do produto'},{k:'obs',l:'Observações',t:'ta'},
@@ -2029,6 +2031,14 @@ const mapaProp=f=>{if(!f)return'';const g=String(f.geo||'').trim();if(/^https:\/
 function resumoProp(n){const ans=S.pac.filter(p=>(p.prop||'').trim()===n),fin=ans.flatMap(p=>(p.fin||[]).filter(f=>f.sit!=='Orçamento').map(f=>({f,p})));
   const ult=ans.flatMap(p=>(p.consultas||[]).map(c=>c.data)).filter(Boolean).sort().pop()||'';
   return{ans,fin,ab:fin.reduce((s,x)=>s+saldo(x.f),0),fat:fin.reduce((s,x)=>s+num(x.f.total),0),ult,tut:[...new Set(ans.map(p=>p.tutor).filter(Boolean))]}}
+/* saúde do plantel: só conta o que está registrado */
+function plantelHtml(lista,tit='Saúde do plantel'){const ps=lista.filter(p=>p.status!=='obito');if(!ps.length)return '';const n=ps.length,h=hoje();
+  const ultPorNome=l=>{const m={};for(const x of ord(l))if(!m[x.nome])m[x.nome]=x;return Object.values(m)};
+  const vac=ps.filter(p=>{const v=ultPorNome((p.vacinas||[]).filter(x=>x.tipo==='Vacina'));return v.length&&!v.some(x=>x.prox&&x.prox<h)}).length;
+  const verm=ps.filter(p=>(p.vacinas||[]).some(x=>x.tipo==='Vermífugo'&&String(x.data||'')>=addD(h,-120))).length;
+  const aie=ps.filter(p=>(p.oficiais||[]).some(x=>/AIE/.test(x.tipo||'')&&x.resultado==='Negativo'&&x.data&&+x.val&&addD(x.data,+x.val)>=h)).length;
+  const lin=[['Vacinas em dia',vac,'ok'],['Vermifugados nos últimos 120 dias',verm,'ok'],['AIE negativo e válido',aie,'ok'],['Em tratamento',ps.filter(p=>p.status==='tratamento').length,'at'],['Internados',ps.filter(p=>p.status==='internado').length,'at'],['Éguas gestantes',ps.filter(p=>gestacao(p)).length,'nt'],['Com alerta',ps.filter(p=>alertas(p).length).length,'at']];
+  return `<div class="box plantel"><h3>${tit} <span class="meta">· ${n} animal(is)</span></h3>${lin.map(([l,v,c])=>`<div class="pl"><span>${l}</span><span class="plb"><i class="${c}" style="width:${Math.round(v/n*100)}%"></i></span><b>${v}</b><span class="meta">${Math.round(v/n*100)}%</span></div>`).join('')}<p class="meta">Conta só o que está registrado nas fichas (vacinas com próxima dose, vermífugos, exames oficiais e situação).</p></div>`}
 function renderPropriedades(){
   const n=S.propSel;if(n)return renderPropriedade(n);
   const q=semAcento(S.qprop||'').toLowerCase(),l=nomesProp().filter(x=>!q||semAcento(x+' '+((fichaProp(x)||{}).cidade||'')).toLowerCase().includes(q)).map(x=>({x,f:fichaProp(x),r:resumoProp(x)})).sort((a,b)=>b.r.ab-a.r.ab||a.x.localeCompare(b.x));
@@ -2046,9 +2056,11 @@ function renderPropriedade(n){
    ${f?`<div class="vl">${[['Responsável',f.resp],['Telefone',f.tel],['Endereço',f.end],['Distância',f.km?f.km+' km':''],['Baias / piquetes',f.baias],['Inscrição',f.ie],['Outros contatos',f.contatos]].filter(x=>x[1]).map(([a,b])=>`<p><b>${a}:</b> ${esc(b)}</p>`).join('')}${f.obs?`<p class="meta">${esc(f.obs)}</p>`:''}</div>`:'<p class="meta">Ficha ainda sem dados. Toque em "Completar ficha" para guardar responsável, endereço e localização.</p>'}
    <div class="btns" style="margin-top:8px">${mp?`<a class="btn sm" href="${esc(mp)}" target="_blank" rel="noopener">Abrir no mapa</a>`:''}${f&&f.tel?waLink(f.tel,'Olá, '+(f.resp||'')+'! Aqui é da '+(S.cfg.clinica||'VetCamp')+'.'):''}<button type="button" class="btn sm" data-prophist="${esc(n)}">Histórico</button>${visOk('ferr')?`<button type="button" class="btn sm" data-proplote="${esc(n)}">Atendimento em lote</button>`:''}<button type="button" class="btn sm" data-propanim="${esc(n)}">Ver animais</button>${pode('clinico')&&r.ans.length?`<button type="button" class="btn sm pri" data-propvisita="${esc(n)}">Agendar visita</button>`:''}</div></div>
   <div class="counts"><div class="count"><b>${r.ans.length}</b><span>animais</span></div><div class="count"><b>${R$(r.fat)}</b><span>faturado (total)</span></div><div class="count"><b class="${r.ab?'late':''}">${R$(r.ab)}</b><span>em aberto</span></div><div class="count"><b>${r.ult?br(r.ult):'—'}</b><span>última consulta</span></div></div>
-  <div class="box"><h3>Animais</h3>${r.ans.map(p=>`<button class="row" data-id="${esc(p.id)}">${avatar(p)}<span><h3>${esc(p.nome)}</h3><span class="meta">${esc([p.raca,p.tutor].filter(Boolean).join(' · '))}</span></span></button>`).join('')||'<p class="meta">Nenhum animal com esta propriedade.</p>'}</div>
+  ${plantelHtml(r.ans,'Saúde dos animais desta propriedade')}
+  <div class="box"><h3>Animais</h3><div class="agmodos" role="group" aria-label="Filtrar">${[['','Todos'],['tratamento','Em tratamento'],['internado','Internados'],['retorno','Com retorno'],['alerta','Com alerta']].map(([k,t])=>`<button data-propfil="${k}" aria-pressed="${(S.propFil||'')===k}">${t}</button>`).join('')}</div>${r.tut.length>1?`<select class="minp" data-proptut aria-label="Proprietário"><option value="">Todos os proprietários</option>${r.tut.map(t=>`<option${S.propTut===t?' selected':''}>${esc(t)}</option>`).join('')}</select>`:''}${r.ans.filter(p=>(!S.propTut||p.tutor===S.propTut)&&(!S.propFil||(S.propFil==='retorno'?pendencias(p).some(x=>x.tab==='consultas'&&dias(x.d)>=-30):S.propFil==='alerta'?alertas(p).length:p.status===S.propFil))).map(p=>`<button class="row" data-id="${esc(p.id)}">${avatar(p)}<span><h3>${esc(p.nome)}</h3><span class="meta">${esc([p.raca,p.tutor].filter(Boolean).join(' · '))}</span></span></button>`).join('')||'<p class="meta">Nenhum animal com esta propriedade.</p>'}</div>
   <div class="box"><h3>Em aberto</h3>${abertos.length?`<div class="tw"><table><tr><th>Animal</th><th>Descrição</th><th class="n">Data</th><th class="n">Saldo</th></tr>${abertos.map(x=>`<tr><td>${esc(x.p.nome)}</td><td>${esc(x.f.desc||'')}</td><td class="n">${br(x.f.data)}</td><td class="n late">${R$(saldo(x.f))}</td></tr>`).join('')}</table></div>`:'<p class="meta">Nada em aberto.</p>'}</div>
   <p class="meta">Proprietários dos animais: ${esc(r.tut.join(', ')||'—')}</p>`;
+  const st=$('view').querySelector('[data-proptut]');if(st)st.onchange=e=>{S.propTut=e.target.value;render()};
 }
 function editarProp(n){const f=fichaProp(n)||{id:uid(),ent:'prop',nome:n||''};
   abrirForm(n?'Propriedade · '+n:'Nova propriedade',F_PROP,f,{},o=>{const novo=String(o.nome||'').trim();if(!novo)return;
@@ -2120,6 +2132,7 @@ function renderRelat(){
   const tbl=(h,rows)=>`<div class="tw"><table><tr>${h.map((x,i)=>`<th${i?' class="n"':''}>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((x,i)=>`<td${i?' class="n"':''}>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
   $('view').innerHTML=`<div class="bar"><h2>Relatórios</h2><div class="btns"><label class="meta" for="rel_mes">Mês</label><input id="rel_mes" type="month" value="${esc(mes)}" class="minp">${dl?'<button class="btn sm" data-csv>Baixar lançamentos (.csv)</button>':''}</div></div>
   <div class="counts"><div class="count"><b>${R$(fat)}</b><span>Faturado</span></div><div class="count" style="color:var(--okc)"><b>${R$(rec)}</b><span>Recebido</span></div><div class="count"><b>${R$(custo)}</b><span>Custo de estoque usado</span></div><div class="count"><b>${R$(rec-despP)}</b><span>Resultado (recebido − despesas)</span></div><div class="count"><b>${R$(despP)}</b><span>Despesas pagas</span></div><div class="count"><b>${atend.length}</b><span>Atendimentos</span></div><div class="count"><b>${pacM.size}</b><span>Animais atendidos</span></div><div class="count"><b>${novos}</b><span>Novos cadastros</span></div></div>
+  ${plantelHtml(S.pac)}
   <div class="box"><h3>Faturamento nos últimos 12 meses</h3><div class="fig fig2"><svg id="relsvg" role="img" aria-label="Faturamento mensal dos últimos 12 meses"></svg></div></div>
   <div class="cols">
    <div class="box"><h3>Por seção</h3>${porSec.length?tbl(['Seção','Itens','Valor'],porSec.map(([k,v])=>[esc(k),v.n,R$(v.v)])):'<p class="meta">Sem lançamentos no mês.</p>'}</div>
@@ -2790,7 +2803,7 @@ function renderRelatProp(){
   const ano=mes.slice(0,4),daAno=S.desp.filter(x=>String(x.data||'').startsWith(ano)),pa=custoPorAnimal(daAno);
   const an=at.map(p=>[p,pa[p.id]||0]).sort((a,b)=>b[1]-a[1]);
   const pend=S.pac.filter(ativo).flatMap(pendencias).filter(x=>dias(x.d)<0&&x.tab!=='fin').length;
-  $('view').innerHTML=`<div class="bar"><h2>Relatórios</h2><div class="btns"><label class="meta" for="rel_mes">Mês</label><input id="rel_mes" type="month" value="${esc(mes)}" class="minp">${dl?'<button class="btn sm" data-gcsv>Gastos (.csv)</button>':''}</div></div>
+  $('view').innerHTML=`<div class="bar"><h2>Relatórios</h2><div class="btns"><label class="meta" for="rel_mes">Mês</label><input id="rel_mes" type="month" value="${esc(mes)}" class="minp">${dl?'<button class="btn sm" data-gcsv>Gastos (.csv)</button>':''}</div></div>${plantelHtml(S.pac,'Saúde dos animais')}
   <div class="counts"><div class="count"><b>${R$(gm)}</b><span>gastos no mês</span></div><div class="count"><b>${at.length?R$(gm/at.length):'—'}</b><span>custo médio por animal</span></div><div class="count"><b>${R$(pen)}</b><span>pensões por mês</span></div><div class="count" style="color:${pen-gm>=0?'var(--okc)':'var(--warn)'}"><b>${R$(pen-gm)}</b><span>pensões − gastos</span></div><div class="count"><b>${at.length}</b><span>animais ativos</span></div><div class="count" style="color:${pend?'var(--warn)':'inherit'}"><b>${pend}</b><span>cuidados atrasados</span></div></div>
   <div class="box"><h3>Gastos nos últimos 12 meses</h3><div class="tw"><table><tr><th>Mês</th><th class="n">Total</th><th class="n">Alimentação</th><th class="n">Por animal</th></tr>${[...linhas].reverse().map(x=>`<tr><td>${esc(x.m.slice(5)+'/'+x.m.slice(0,4))}${barra(x.t,max)}</td><td class="n">${R$(x.t)}</td><td class="n">${R$(x.al)}</td><td class="n">${at.length?R$(x.t/at.length):'—'}</td></tr>`).join('')}</table></div></div>
   <div class="box"><h3>Custo de cada animal em ${esc(ano)}</h3>${an.length?`<div class="tw"><table><tr><th>Animal</th><th class="n">Custo no ano</th><th class="n">Pensão/mês</th></tr>${an.map(([p,v])=>`<tr><td><button class="lnk2" data-id="${esc(p.id)}" data-gotab="gastos">${esc(p.nome)}</button>${barra(v,an[0][1]||1)}</td><td class="n">${R$(v)}</td><td class="n">${p.pensao?R$(p.pensao):'—'}</td></tr>`).join('')}</table></div>`:'<p class="meta">Nenhum animal ativo.</p>'}</div>`;
@@ -2876,7 +2889,7 @@ async function lerCodigo(ok){
   catch(e){fim();toast('Não foi possível usar a câmera. Libere a câmera para o VetCamp nas configurações do navegador.')}}
 /* linha do tempo do animal */
 function resumoTutor(p,it){const c=S.cfg;return `Olá, ${p.tutor||''}! Aqui é da ${c.clinica||'VetCamp'}. Resumo do atendimento de ${p.nome} em ${br(it.data)}:${it.diag?'\n\nDiagnóstico: '+it.diag:''}${it.trat?'\n\nTratamento: '+it.trat:''}${it.orient?'\n\nOrientações: '+it.orient:''}${it.retorno?'\n\nRetorno: '+br(it.retorno):''}\n\nQualquer dúvida, é só chamar.${c.vet?'\n'+c.vet+(c.crmv?' · CRMV '+c.crmv:''):''}`}
-const TL_IC={consultas:'esteto',evolucao:'prancheta',meds:'pilula',vacinas:'seringa',agend:'calendario',locomotor:'perna',odonto:'dente',casco:'ferradura',repro:'coracao',oficiais:'doc',exames:'tubo',fin:'cifrao',docs:'doc',anexos:'clipe',pesagem:'balanca',androl:'micro',provas:'trofeu',fotos:'camera'};
+const TL_IC={consultas:'esteto',evolucao:'prancheta',meds:'pilula',vacinas:'seringa',agend:'calendario',locomotor:'perna',odonto:'dente',casco:'ferradura',repro:'coracao',oficiais:'doc',exames:'tubo',fin:'cifrao',docs:'doc',anexos:'clipe',pesagem:'balanca',androl:'micro',provas:'trofeu',fotos:'camera',movim:'casa'};
 const ICX={"esteto": "<path d=\"M6 3v5a4 4 0 0 0 8 0V3\"/><path d=\"M10 12v3a5 5 0 0 0 10 0v-2\"/><circle cx=\"20\" cy=\"11\" r=\"2\"/>", "seringa": "<path d=\"M18 2l4 4M17 7l-9 9-3 1 1-3 9-9M14 4l6 6M11 7l2 2M8 10l2 2M3 21l3-3\"/>", "pilula": "<rect x=\"2.5\" y=\"8.5\" width=\"19\" height=\"7\" rx=\"3.5\" transform=\"rotate(-45 12 12)\"/><path d=\"M8.5 8.5l7 7\"/>", "prancheta": "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 10h6M9 14h6M9 18h3\"/>", "camera": "<path d=\"M4 7h3l2-3h6l2 3h3v12H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "balanca": "<path d=\"M12 3v18M7 21h10M5 7h14\"/><path d=\"M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z\"/>", "ferradura": "<path d=\"M6 21V11a6 6 0 0 1 12 0v10\"/><path d=\"M4 21h4M16 21h4M6 14h.01M18 14h.01M7.5 8h.01M16.5 8h.01\"/>", "coracao": "<path d=\"M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z\"/>", "tubo": "<path d=\"M9 3h6M10 3v13a2 2 0 0 0 4 0V3M10 10h4\"/>", "calendario": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/>", "cifrao": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2\"/>", "pin": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "carro": "<path d=\"M5 17H3v-5l2-5h14l2 5v5h-2\"/><circle cx=\"7.5\" cy=\"17\" r=\"2\"/><circle cx=\"16.5\" cy=\"17\" r=\"2\"/><path d=\"M9.5 17h5M3 12h18\"/>", "msg": "<path d=\"M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z\"/>", "luz": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "doc": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "clipe": "<path d=\"M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7\"/>", "trofeu": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6\"/>", "perna": "<path d=\"M9 3v8l-2 6v4h5v-3l2-5V3\"/>", "dente": "<path d=\"M7 3c-2 0-3.5 1.7-3.5 4 0 3 1.5 4.5 2 8 .3 2.5 1 5 2.5 5s1.7-3 2.2-5c.3-1 1.3-1 1.6 0 .5 2 .7 5 2.2 5s2.2-2.5 2.5-5c.5-3.5 2-5 2-8 0-2.3-1.5-4-3.5-4-2 0-3 1-5 1S9 3 7 3z\"/>", "micro": "<path d=\"M6 21h12M9 17h6M10 17l-2-6M8 11l6-6 3 3-6 6zM15 4l2-2 3 3-2 2\"/>", "scan": "<path d=\"M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3\"/><path d=\"M7 8v8M10 8v8M13 8v8M16 8v8\"/>"};
 const ICIMG=['tubo','seringa','ferradura'];
 Object.assign(ICX,{pessoas:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',casa:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'});if(!ICX.pac&&NAV_IC.pac)ICX.pac=NAV_IC.pac;
@@ -2974,7 +2987,7 @@ function modulo(m,p){
   if(m.key==='vacinas'&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm pri" data-carteira>Baixar carteira de sanidade (PDF)</button></div>`;
   if(m.key==='fin'){const t=l.reduce((s,x)=>s+(x.sit==='Orçamento'?0:num(x.total)),0),sd=l.reduce((s,x)=>s+saldo(x),0);topo=`${(S.cfg.servicos||[]).length?`<div class="chips"><span class="meta" style="align-self:center">Lançar rápido:</span>${S.cfg.servicos.map(x=>`<button class="btn sm" data-quick="${esc(x.id)}">${esc(x.nome)} · ${R$(x.valor)}</button>`).join('')}</div>`:`<p class="hint">Cadastre seus serviços em Preços para lançar com um toque.</p>`}<div class="counts"><div class="count"><b>${R$(t)}</b><span>Total lançado</span></div><div class="count" style="color:var(--warn)"><b>${R$(sd)}</b><span>Em aberto</span></div></div>`}
   return `<div class="bar"><h3>${tituloMod(m)}</h3><button class="btn pri sm" data-add="${m.key}">+ ${PROP()&&m.key==='agend'?'Lembrete':m.add}</button></div>${m.hint?`<p class="hint">${m.hint}</p>`:''}${topo}`+
-  (l.length?l.map(it=>{
+  (l.length?l.slice(0,(S.limMod||{})[m.key]||30).map(it=>{
     const curto=fs.filter(f=>f.t!=='ta'&&![dk,m.titleK,'valor','valorAplic','kmrod'].includes(f.k)&&!vazio(it[f.k])).map(f=>`${f.l.replace(/ \(.*\)$/,'').replace(/^[A-Z](\s\/\s[A-Z])? · /,'')}: ${f.k==='unit'||f.k==='desconto'||f.k==='pago'||f.k==='valor'?R$(it[f.k]):fmt(f,it[f.k])}`);
     const longo=fs.filter(f=>f.t==='ta'&&!vazio(it[f.k]));
     let extra='';
@@ -2993,7 +3006,7 @@ function modulo(m,p){
     const tit=m.key==='agend'?`${br(it.data)} ${esc(it.hora||'')} · ${esc(it.tipo)} <span class="pill" style="--c:var(--s-${it.situacao==='Realizado'?'alta':it.situacao==='Confirmado'?'acompanhamento':['Faltou','Cancelado'].includes(it.situacao)?'obito':'tratamento'})">${esc(it.situacao||'')}</span>`:m.key==='evolucao'?`${br(it.data)} ${esc(it.hora||'')} · ${esc(it.turno||'')}`:`${br(it[dk])} · ${m.titleK==='grau'&&it.grau?'Grau ':''}${esc(String(it[m.titleK]||'').split(' – ')[0]||m.tab)}`;
     return `<article class="item"><header><h3>${tit}</h3>${it.por?`<span class="meta" data-uid="${esc(it.por)}"></span>`:''}<span class="itbtns">${FOTO_SEC.includes(m.key)&&db?(()=>{const n=(FOTOS[p.id]||[]).filter(f=>f.ref===it.id).length;return `<button class="btn sm recfoto${n?' tem':''}" data-recfotos="${m.key}" data-iid="${esc(it.id)}" aria-label="Fotos deste registro">${ico('camera')}${n?n:'Fotos'}</button>`})():''}<button class="btn sm" data-edit="${m.key}" data-iid="${esc(it.id)}">Editar</button></span></header>
     ${m.titleK==='grau'&&it.grau?`<div class="vl">${esc(it.grau)}</div>`:''}${curto.length?`<div class="vl">${esc(curto.filter(s=>!/^(Hora|Turno|Situação|Tipo): /.test(s)||!['agend','evolucao'].includes(m.key)).join(' · '))}</div>`:''}
-    ${longo.map(f=>`<span class="lbl">${f.l}</span><p>${esc(it[f.k])}</p>`).join('')}${extra}${(it.alt||[]).length?`<details class="alts"><summary>Corrigido ${it.alt.length} vez(es) · última em ${hora(it.alt[it.alt.length-1].em)}</summary>${it.alt.slice().reverse().map(a=>`<p class="meta">${hora(a.em)}${a.por?` · <span data-uid="${esc(a.por)}"></span>`:''} · alterou: ${esc(a.campos.join(', '))}${a.antes?`<br>${Object.entries(a.antes).map(([k,v])=>`<i>${esc((m.f.find(f=>f.k===k)||{}).l||k)}</i> antes: ${esc(v||'(vazio)')}`).join(' · ')}`:''}</p>`).join('')}</details>`:''}</article>`}).join(''):'<div class="empty"><p>Nada registrado ainda.</p></div>');
+    ${longo.map(f=>`<span class="lbl">${f.l}</span><p>${esc(it[f.k])}</p>`).join('')}${extra}${(it.alt||[]).length?`<details class="alts"><summary>Corrigido ${it.alt.length} vez(es) · última em ${hora(it.alt[it.alt.length-1].em)}</summary>${it.alt.slice().reverse().map(a=>`<p class="meta">${hora(a.em)}${a.por?` · <span data-uid="${esc(a.por)}"></span>`:''} · alterou: ${esc(a.campos.join(', '))}${a.antes?`<br>${Object.entries(a.antes).map(([k,v])=>`<i>${esc((m.f.find(f=>f.k===k)||{}).l||k)}</i> antes: ${esc(v||'(vazio)')}`).join(' · ')}`:''}</p>`).join('')}</details>`:''}</article>`}).join('')+(l.length>((S.limMod||{})[m.key]||30)?`<button class="btn" data-limmod="${m.key}" style="width:100%;margin-top:8px">Mostrar mais (${l.length-((S.limMod||{})[m.key]||30)} anteriores)</button>`:''):'<div class="empty"><p>Nada registrado ainda.</p></div>');
 }
 function transferirProp(p){
   $('card').innerHTML=`<h2>Transferir proprietário · ${esc(p.nome)}</h2><p class="hint">Atual: <b>${esc(p.tutor||'—')}</b>. O histórico fica guardado na ficha; as cobranças já lançadas continuam com quem eram.</p>
@@ -3028,6 +3041,12 @@ MODS.push({key:'androl',tab:'Andrológico',titulo:'Exame andrológico',add:'Novo
   f:[{k:'data',l:'Data',t:'date',h:1},{k:'ce',l:'Circunferência escrotal (cm)',t:'number',h:1,sp:'rum'},{k:'motil',l:'Motilidade progressiva (%)',t:'number',h:1},{k:'vigor',l:'Vigor (0–5)',t:'select',o:['','0','1','2','3','4','5'],h:1},
    {k:'conc',l:'Concentração (milhões/mL)',t:'number',h:1},{k:'vol',l:'Volume (mL)',t:'number',h:1},{k:'defMaiores',l:'Defeitos maiores (%)',t:'number',h:1},{k:'defMenores',l:'Defeitos menores (%)',t:'number',h:1},
    {k:'libido',l:'Libido / comportamento',t:'select',o:['','Boa','Regular','Ruim','Não avaliada'],h:1},{k:'resultado',l:'Resultado',t:'select',o:['Apto','Apto com restrição','Inapto temporário','Inapto'],h:1},{k:'obs',l:'Observações',t:'ta'}]});
+/* movimentação: entrada e saída da propriedade, viagens e GTA (rastreabilidade) */
+MODS.push({key:'movim',tab:'Movimentação',titulo:'Movimentação e trânsito',add:'Registrar movimentação',titleK:'tipo',dateK:'data',
+  hint:'Entradas, saídas, viagens e GTA. Fica no histórico e na linha do tempo do animal.',def:()=>({tipo:'Entrada na propriedade'}),
+  f:[{k:'data',l:'Data',t:'date',h:1},{k:'tipo',l:'Tipo',t:'select',o:['Entrada na propriedade','Saída da propriedade','Mudança de baia / piquete','Viagem / prova','Retorno de viagem','Entrada em hospital','Alta hospitalar'],h:1},
+   {k:'origem',l:'Origem',h:1,list:()=>nomesProp()},{k:'destino',l:'Destino',h:1,list:()=>nomesProp()},{k:'gta',l:'Nº da GTA',h:1},{k:'motivo',l:'Motivo',h:1},{k:'obs',l:'Observações',t:'ta'}]});
+SEMVALOR.push('movim');
 /* pesagem e escore corporal (ganho de peso) e provas */
 MODS.push({key:'pesagem',tab:'Pesagens',titulo:'Pesagens e escore corporal',add:'Nova pesagem',titleK:'peso',dateK:'data',
   hint:'Pese pelo menos uma vez por mês para acompanhar o ganho de peso (GMD).',def:()=>({}),
@@ -3663,13 +3682,16 @@ const MODELOS_AT=[
  {nome:'Ultrassonografia',v:{tipo:'Consulta',queixa:'Exame ultrassonográfico.',exame:'Região examinada: \nAchados: '},abre:['regioes']},
  {nome:'Avaliação nutricional',v:{tipo:'Consulta',queixa:'Avaliação nutricional.',exame:'Dieta atual (volumoso, concentrado, suplementos): \nCondição corporal: '},abre:['ecc','manejo','perim','comp']},
  {nome:'Exame esportivo',sp:'eq',v:{tipo:'Consulta',queixa:'Avaliação de atleta.',exame:'Repouso: \nApós esforço: \nRecuperação (minutos para normalizar FC): '},abre:['ausc','sistemas']},
+ {nome:'Ortopedia',sp:'eq',v:{tipo:'Consulta',queixa:'Avaliação ortopédica.',exame:'Membro(s) acometido(s): \nGrau de claudicação (AAEP): \nPalpação / flexões: \nImagem (RX / US): '},abre:['locoAv','regioes','pulso','prognostico']},
+ {nome:'Exame preventivo (check-up)',v:{tipo:'Consulta',queixa:'Exame preventivo de rotina.'},abre:['ausc','tpc','ecc','hidr','sistemas','odontoAv','cascoAv']},
+ {nome:'Internação (admissão)',v:{tipo:'Internação',queixa:'Motivo da internação: '},abre:['ausc','tpc','hidr','dor','sistemas','prognostico']},
  {nome:'Acompanhamento clínico',v:{tipo:'Retorno',queixa:'Acompanhamento. Evolução desde o último atendimento: '},abre:['hda','sistemas']}
 ];
 const modelosAt=()=>[...(S.cfg.modelosAt||[]),...MODELOS_AT];
 const CAMPOS_MOD=['tipo','queixa','exame','diag','trat','orient','dor','fezes','hidr','mucosas','sonda'];
 
 /* campos opcionais recolhidos e datas/números com um toque */
-const OPC={repro:['hora','tonus','cervix','liquido','receptora'],exames:['catEx','labEx'],consultas:['ausc','inicioSint','hda','histMed','manejo','sistemas','difer','examesSol','tpc','ecc','hidr','pulso','rumen','perim','comp','sonda','refluxo','fezes','motSE','motSD','motIE','motID','palp','parac','regioes','orient','kmrod'],
+const OPC={repro:['hora','tonus','cervix','liquido','receptora'],exames:['catEx','labEx'],movim:['gta','obs'],consultas:['ausc','locoAv','cascoAv','odontoAv','prognostico','inicioSint','hda','histMed','manejo','sistemas','difer','examesSol','tpc','ecc','hidr','pulso','rumen','perim','comp','sonda','refluxo','fezes','motSE','motSD','motIE','motID','palp','parac','regioes','orient','kmrod'],
   paciente:['categoria','castrado','chip','registro','passaporte','finalidade','modalidade','altura','pai','mae','paiPai','paiMae','maePai','maeMae','resenha','cpf','email','coprop','treinador','seguro','lote','end','km','alertas','alertaObs','cronicas','dieta','status'],
   meds:['principio','conc','fab','apres','loteMed','valMed','qtdMed','dur','prescritor','reacao','obsMed','carencia','estId','consumo','valorAplic'],vacinas:['opg','lote','fabV','principio','doseV','viaV','localAp','pesoRef','aplicador','estId','consumo','obs']};
 let formTudo={};
@@ -4099,7 +4121,7 @@ function reproTopo(p){const l=ord(p.repro),g=gestacao(p),cob=l.find(r=>COB.inclu
   let st='Em controle';if(g)st=`Prenhe · ${Math.max(0,-dias(cob&&cob.data<=g.data?cob.data:g.data))} dias desde a cobertura · parto previsto ${br(g.parto)}`;else if(ult&&ult.resultado==='Vazia')st='Vazia (último diagnóstico)';else if(ult&&['Parto','Aborto'].includes(ult.evento))st=ult.evento+' em '+br(ult.data);
   const ciclo=l.filter(r=>dias(r.data)>=-45&&(mmFol(r.ovE)!==null||mmFol(r.ovD)!==null)).slice().reverse();
   let tab='';if(ciclo.length>=2){let ant=null;tab=`<div class="tw"><table><tr><th>Data</th><th class="n">OE (mm)</th><th class="n">OD (mm)</th><th class="n">Maior · mm/dia</th><th>Edema</th></tr>${ciclo.map(r=>{const e=mmFol(r.ovE),d=mmFol(r.ovD),mx=Math.max(e??0,d??0);let cr='';if(ant&&ant.mx&&mx){const dd=Math.max(.5,(new Date(r.data+'T'+(r.hora||'12:00'))-new Date(ant.d+'T'+(ant.h||'12:00')))/864e5);cr=(mx>=ant.mx?'+':'')+fx((mx-ant.mx)/dd,1)}ant={mx,d:r.data,h:r.hora};return`<tr><td>${br(r.data).slice(0,5)}${r.hora?' '+esc(r.hora):''}</td><td class="n">${e??'—'}</td><td class="n">${d??'—'}</td><td class="n">${mx||'—'}${cr?' · '+cr:''}</td><td>${esc(r.edema||'—')}</td></tr>`}).join('')}</table></div><p class="meta">Últimos 45 dias. O primeiro número escrito em cada ovário é lido como o tamanho do folículo (mm).</p>`}
-  return `<div class="box reprobox"><b>${esc(st)}</b>${cob?`<p class="meta">Última ${esc(cob.evento.toLowerCase())}: ${br(cob.data)}${cob.reprodutor?' · '+esc(cob.reprodutor):''}</p>`:''}${ult&&ult.prox?`<p class="meta">Próximo controle: ${br(ult.prox)} (${quando(ult.prox)})</p>`:''}${tab?`<h4 style="margin:10px 0 4px">Acompanhamento folicular</h4>${tab}`:''}</div>`}
+  return `<div class="box reprobox"><b>${esc(st)}</b>${cob?`<p class="meta">Última ${esc(cob.evento.toLowerCase())}: ${br(cob.data)}${cob.reprodutor?' · '+esc(cob.reprodutor):''}</p>`:''}${ult&&ult.prox?`<p class="meta">Próximo controle: ${br(ult.prox)} (${quando(ult.prox)})</p>`:''}${(()=>{const pr=l.filter(r=>r.evento==='Parto').map(r=>`${br(r.data)}${r.potro?' · '+esc(r.potro):''}${r.sexoCria?' ('+esc(r.sexoCria)+')':''}`);return pr.length?`<p class="meta"><b>Produtos (${pr.length}):</b> ${pr.join('; ')}</p>`:''})()}${tab?`<h4 style="margin:10px 0 4px">Acompanhamento folicular</h4>${tab}`:''}</div>`}
 /* ---------- visualizador DICOM (sem servidor): lê o arquivo no aparelho ----------
    Suporta: Explicit/Implicit VR Little Endian (8/16 bits, MONOCHROME1/2, RGB) e JPEG baseline encapsulado.
    Outros formatos comprimidos (JPEG 2000, JPEG-LS, lossless) mostram só os dados do exame. */
@@ -4256,7 +4278,8 @@ document.addEventListener('click',e=>{
     abrirForm('Receber · '+f.desc,[{k:'pago',l:'Valor recebido (R$)',t:'number',h:1},{k:'forma',l:'Forma de pagamento',t:'select',o:FORMAS,h:1}],{pago:String(num(f.total)),forma:f.forma||'Pix'},q,o=>{const pago=num(o.pago);salvar({...q,fin:q.fin.map(x=>x.id===f.id?{...x,pago:String(pago),forma:o.forma,sit:pago>=num(x.total)?'Pago':'Parcial',dataPag:hoje()}:x)})})}
   else if(d.cli){S.cliSel=d.cli;render();scrollTo(0,0)}
   else if(d.cliaba){S.cliAba=d.cliaba;S.propSel=null;S.cliSel=null;render()}
-  else if(d.propver){S.propSel=d.propver;render();scrollTo(0,0)}
+  else if(d.propver){S.propSel=d.propver;S.propFil='';S.propTut='';render();scrollTo(0,0)}
+  else if('propfil' in d){S.propFil=d.propfil;render()}
   else if('propvolta' in d){S.propSel=null;render()}
   else if('propnova' in d)editarProp('');
   else if(d.propedit)editarProp(d.propedit);
@@ -4385,6 +4408,7 @@ document.addEventListener('click',e=>{
   else if(d.exconc){salvar({...p,exames:(p.exames||[]).map(x=>x.id===d.exconc?{...x,situacaoEx:'Concluído'}:x)});toast('Exame concluído: inclua o resultado no laudo')}
   else if('transf' in d)transferirProp(p);
   else if('compex' in d)compararExames(p);
+  else if(d.limmod){S.limMod={...(S.limMod||{}),[d.limmod]:((S.limMod||{})[d.limmod]||30)+60};render()}
   else if(d.desfaz){const m=p.meds.find(x=>x.id===d.desfaz);salvar({...p,meds:p.meds.map(x=>x.id===d.desfaz?{...x,aplic:(x.aplic||[]).slice(0,-1)}:x)});if(m&&num(m.consumo)&&moverEstoque(m.estId||m.med,-num(m.consumo),'Estorno · '+p.nome))toast('Aplicação desfeita · estoque devolvido')}
   else if('editp' in d)abrirForm('Dados do paciente',F_PAC,p,p,o=>salvar(o),!pode('excluir')?null:()=>{const velho=JSON.parse(JSON.stringify(p));apagar('pacientes',p.id);desfazivel(velho.nome+' excluído.',()=>salvar(velho))});
   else if('copy' in d)copiar(textoFicha(p),'Ficha copiada');
