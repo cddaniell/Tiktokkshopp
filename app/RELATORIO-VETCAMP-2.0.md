@@ -142,3 +142,31 @@ O VetCamp já tinha a maior parte da base:
 | Imagens DICOM (raio-X, ultrassom) | Visualizador DICOM (biblioteca gratuita, por exemplo Cornerstone) e armazenamento maior. O Firebase Storage gratuito tem limite. Hoje radiografias entram como foto ou PDF. |
 | Portal do proprietário com login | Gratuito, mas exige novas regras de acesso no banco e testes de segurança próprios. Hoje existe o link de leitura para o cliente. |
 | Vídeos das telas | O pedido mencionava vídeos, mas eles ainda não foram enviados. A análise foi feita direto no código e com capturas de tela automáticas. |
+
+## 6. Rodada seguinte (autorizada para publicar)
+**Enviar ao proprietário** (na ficha, botão "Enviar ao proprietário"):
+- **Pelo WhatsApp:**
+  - envia ao número do dono um link que abre direto no celular, sem login nem aplicativo;
+  - a página mostra consultas, vacinas, exames, medicação, documentos e próximos cuidados, com um botão "Salvar em PDF / imprimir";
+  - o link se atualiza sozinho sempre que a ficha é salva e vale 90 dias, renovados a cada atualização.
+- **PDF:** o relatório completo em PDF para baixar e, no celular, "Enviar o PDF", que abre a lista de compartilhamento (WhatsApp etc.).
+- **Pela conta VetCamp do dono:**
+  - mesma conta, perfil Proprietário, sem site nem senha à parte;
+  - os animais compartilhados aparecem em "Compartilhados pelo veterinário", só para leitura, e se atualizam sozinhos;
+  - o veterinário pode tirar o acesso a qualquer momento.
+- **Segurança (regras do banco):**
+  - o dono só lê um resumo, nunca a ficha original;
+  - o e-mail precisa estar confirmado;
+  - ninguém lista o que é dos outros, e o intruso não lê nem cria nada;
+  - o dono não consegue alterar o que o veterinário escreveu.
+- **Teste:** t46, 19 verificações no simulador do Firebase, no celular e no computador.
+
+**Gestão:**
+- **Reprodução:**
+  - eventos Exame ginecológico, Ovulação detectada, Lavado / coleta de embrião, Inovulação na receptora e Acompanhamento de gestação;
+  - horário, tônus uterino, cérvix, líquido intrauterino e receptora / doadora;
+  - "Próximo controle", que entra na agenda;
+  - resumo da égua (prenhe há X dias, parto previsto, última cobertura ou inseminação);
+  - tabela de acompanhamento folicular dos últimos 45 dias, com o maior folículo e o crescimento em mm por dia.
+- **Financeiro:** aviso de lançamento duplicado (mesma descrição, data e valor). Só salva com um segundo toque.
+- **Teste:** t47, 8 verificações, no celular e no computador.
