@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-uamfRj9g6QWNABKgMnsgBqczTIcy8LgYIGhNoxcvZok=' 'sha256-PVpyQ7Xw2oWFvvuX5IdP7KeNMAIGrhly44NVubZMLbg=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-uamfRj9g6QWNABKgMnsgBqczTIcy8LgYIGhNoxcvZok=' 'sha256-OiQQIezOOmRs9FYzTgjG9C2T3jnJIDxqo0mvtWTl2ZI=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -3190,7 +3190,8 @@ function compartilharDono(p){
     if(!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(em)){toast('Digite um e-mail válido');return}
     if(l.some(c=>c.email===em)){toast('Já está compartilhado com este e-mail');return}
     if(window.SAMVET_AUTH&&String(window.SAMVET_AUTH.email()||'').toLowerCase()===em){toast('Este é o seu próprio e-mail');return}
-    const dono=meId(),id=compartId(em,dono,p.id),doc={email:em,dono,pid:p.id,titulo:String(p.nome||'').slice(0,120),dados:JSON.stringify(resumoCompart(p)),vet:String(S.cfg.vet||S.cfg.clinica||'').slice(0,120),criado:Date.now(),atualizado:Date.now()};
+    if(window.SAMVET_AUTH&&!window.SAMVET_AUTH.verificado()){toast('Confirme o seu e-mail antes de compartilhar (veja o aviso no topo da tela).');return}
+    const dono=meId(),id=compartId(em,dono,p.id),doc={email:em,dono,pid:p.id,vetEmail:String((window.SAMVET_AUTH&&window.SAMVET_AUTH.email())||'').toLowerCase(),titulo:String(p.nome||'').slice(0,120),dados:JSON.stringify(resumoCompart(p)),vet:String(S.cfg.vet||S.cfg.clinica||'').slice(0,120),criado:Date.now(),atualizado:Date.now()};
     if(CLIN)doc.cid=CLIN.cid;
     $('cp_ok').disabled=true;try{await db.doc('compart/'+id).set(doc)}catch(e){$('cp_ok').disabled=false;toast(errMsg(e));return}
     const q=S.pac.find(x=>x.id===p.id)||p;salvar({...q,compart:[...(q.compart||[]),{email:em,id}]});toast('Compartilhado com '+em);compartilharDono(S.pac.find(x=>x.id===p.id)||p)};
@@ -3213,10 +3214,10 @@ S.compart=[];let compUnsub=null;
 function ouvirCompart(){if(!STANDALONE||!db||compUnsub)return;const A=window.SAMVET_AUTH;if(!A||!A.email()||!A.verificado())return;
   try{compUnsub=db.collection('compart').where('email','==',String(A.email()).toLowerCase()).onSnapshot(snap=>{S.compart=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo)));if(!$('sheet').classList.contains('on')&&S.vis==='pac'&&!S.sel)render()},()=>{compUnsub=null})}catch(e){compUnsub=null}}
 function compartHtml(){const l=S.compart||[];if(!l.length)return '';
-  return `<section class="box compbox"><h3>Compartilhados pelo veterinário</h3><p class="meta">Fichas que o veterinário compartilhou com a sua conta. Só para consulta.</p>${l.map(c=>`<button type="button" class="row" data-compver="${esc(c.id)}"><span class="av">${esc(String(c.titulo||'?').slice(0,2).toUpperCase())}</span><span><h3>${esc(c.titulo)}</h3><span class="meta">${esc(c.vet||'Veterinário')} · atualizado ${hora(new Date(c.atualizado||c.criado||Date.now()).toISOString())}</span></span></button>`).join('')}</section>`}
+  return `<section class="box compbox"><h3>Compartilhados pelo veterinário</h3><p class="meta">Fichas que o veterinário compartilhou com a sua conta. Só para consulta.</p>${l.map(c=>`<button type="button" class="row" data-compver="${esc(c.id)}"><span class="av">${esc(String(c.titulo||'?').slice(0,2).toUpperCase())}</span><span><h3>${esc(c.titulo)}</h3><span class="meta">${esc(c.vet||'Veterinário')}${c.vetEmail?' · enviado por '+esc(c.vetEmail):''} · atualizado ${hora(new Date(c.atualizado||c.criado||Date.now()).toISOString())}</span></span></button>`).join('')}</section>`}
 function verCompart(id){const c=(S.compart||[]).find(x=>x.id===id);if(!c)return;let r={};try{r=JSON.parse(c.dados||'{}')}catch(e){}
   const sec=(t,h)=>h?`<div class="box"><h3>${t}</h3>${h}</div>`:'';const L=(a)=>(a||[]);
-  $('card').innerHTML=`<h2>${esc(r.nome||c.titulo)}</h2><p class="meta">${esc([r.especie,r.raca,r.sexo,r.pelagem].filter(Boolean).join(' · '))}${r.local?' · '+esc(r.local):''}</p><p class="hint">Compartilhado por <b>${esc(c.vet||'veterinário')}</b>${r.crmv?' · CRMV '+esc(r.crmv):''}. Só leitura · atualizado ${hora(new Date(c.atualizado||Date.now()).toISOString())}.</p>
+  $('card').innerHTML=`<h2>${esc(r.nome||c.titulo)}</h2><p class="meta">${esc([r.especie,r.raca,r.sexo,r.pelagem].filter(Boolean).join(' · '))}${r.local?' · '+esc(r.local):''}</p><p class="hint">Compartilhado por <b>${esc(c.vet||'veterinário')}</b>${r.crmv?' · CRMV '+esc(r.crmv):''}${c.vetEmail?` · enviado pela conta <b>${esc(c.vetEmail)}</b>`:' · remetente sem e-mail confirmado'}. Só leitura · atualizado ${hora(new Date(c.atualizado||Date.now()).toISOString())}.</p>
   ${r.gest?`<div class="info"><b>Prenhe</b> · parto previsto ${br(r.gest.parto)}</div>`:''}${L(r.carencia).map(x=>`<div class="alert">Em carência de <b>${esc(x.m)}</b> até ${br(x.ate)}</div>`).join('')}
   ${sec('Próximos cuidados',L(r.proximos).map(x=>`<p>${br(x.d)}${x.h?' '+esc(x.h):''} · ${esc(x.t)}</p>`).join(''))}
   ${sec('Consultas',L(r.consultas).map(x=>`<details class="cpdet"><summary><b>${br(x.d)}</b> · ${esc(x.t||'Consulta')}${x.diag?' · '+esc((x.dt?x.dt+': ':'')+x.diag.split('\n')[0]):''}</summary>${x.q?`<p><b>Queixa:</b> ${esc(x.q)}</p>`:''}${x.diag?`<p><b>Diagnóstico${x.dt?' ('+esc(x.dt.toLowerCase())+')':''}:</b> ${esc(x.diag)}</p>`:''}${x.trat?`<p><b>Tratamento:</b> ${esc(x.trat)}</p>`:''}${x.orient?`<p><b>Orientações:</b> ${esc(x.orient)}</p>`:''}${x.ret?`<p><b>Retorno:</b> ${br(x.ret)}</p>`:''}</details>`).join(''))}

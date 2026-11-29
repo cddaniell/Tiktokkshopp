@@ -184,7 +184,7 @@ service cloud.firestore {
     // confirmado, só lê e pode tirar da própria lista. O id é <email>__<quem compartilhou>__<animal>.
     function compOk(id) {
       let d = request.resource.data;
-      return d.keys().hasOnly(['email', 'dono', 'cid', 'pid', 'titulo', 'dados', 'vet', 'criado', 'atualizado'])
+      return d.keys().hasOnly(['email', 'dono', 'cid', 'pid', 'titulo', 'dados', 'vet', 'vetEmail', 'criado', 'atualizado'])
         && texto(d.email, 200) && d.email == d.email.lower() && d.email.matches('^[^@/ ]+@[^@/ ]+[.][^@/ ]+$')
         && texto(d.dono, 128) && texto(d.pid, 64) && d.pid.matches('^[A-Za-z0-9_-]{1,64}$')
         && texto(d.titulo, 120) && d.dados is string && d.dados.size() <= 400000
@@ -194,11 +194,14 @@ service cloud.firestore {
     function compVet(d) { return d.dono == request.auth.uid || ('cid' in d && ehVet(d.cid)); }
     match /compart/{id} {
       allow read: if logado() && ((emailConfirmado() && resource.data.email == meuEmail()) || compVet(resource.data));
-      allow create: if logado() && compOk(id) && request.resource.data.dono == request.auth.uid
+      // quem envia precisa ter o e-mail confirmado; o e-mail real de quem enviou fica gravado e não pode ser trocado
+      allow create: if logado() && emailConfirmado() && compOk(id) && request.resource.data.dono == request.auth.uid
+        && request.resource.data.get('vetEmail', '') == meuEmail()
         && (!('cid' in request.resource.data) || ehVet(request.resource.data.cid));
       allow update: if logado() && compOk(id) && compVet(resource.data)
         && request.resource.data.email == resource.data.email && request.resource.data.dono == resource.data.dono
-        && request.resource.data.pid == resource.data.pid && request.resource.data.get('cid', '') == resource.data.get('cid', '');
+        && request.resource.data.pid == resource.data.pid && request.resource.data.get('cid', '') == resource.data.get('cid', '')
+        && request.resource.data.get('vetEmail', '') == resource.data.get('vetEmail', '');
       allow delete: if logado() && (compVet(resource.data) || (emailConfirmado() && resource.data.email == meuEmail()));
     }
 
