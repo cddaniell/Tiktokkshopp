@@ -170,3 +170,20 @@ O VetCamp já tinha a maior parte da base:
   - tabela de acompanhamento folicular dos últimos 45 dias, com o maior folículo e o crescimento em mm por dia.
 - **Financeiro:** aviso de lançamento duplicado (mesma descrição, data e valor). Só salva com um segundo toque.
 - **Teste:** t47, 8 verificações, no celular e no computador.
+
+## 7. Pendentes gratuitos concluídos
+- **Perfis da equipe:**
+  - novos nomes na tela: Administrador · Dono, Veterinário(a), Assistente · Estagiário(a) e Funcionário · Financeiro;
+  - as permissões e os identificadores internos não mudaram.
+- **Estoque:**
+  - novo relatório "Movimentações", com mês, produto e tipo (Entrada, Uso / baixa, Saída manual, Transferência);
+  - totais de entradas e saídas, custo das saídas, quem fez e motivo;
+  - planilha .csv.
+- **Visualizador DICOM (raio-X e ultrassom), em Ferramentas e na aba Exames:**
+  - abre o arquivo .dcm direto no aparelho, sem servidor;
+  - mostra paciente, data, modalidade, região e descrição;
+  - tem brilho, contraste, zoom e inverter;
+  - baixa a imagem em PNG e, com a conta conectada, salva nas fotos do animal (seção Exames).
+  - Abre arquivos sem compressão (8 e 16 bits, MONOCHROME1/2 e RGB) e JPEG comum.
+  - Arquivos em JPEG 2000, JPEG-LS ou JPEG sem perda mostram só os dados do exame, com aviso.
+- **Teste:** t48, 12 verificações no celular e no computador, todas aprovadas. Regressão aprovada.

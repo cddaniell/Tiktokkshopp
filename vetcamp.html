@@ -582,6 +582,8 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .cpdet{border-top:1px solid var(--line);padding:6px 0}.cpdet summary{cursor:pointer}.cpdet p{white-space:pre-wrap;overflow-wrap:break-word;margin:4px 0}
 .cpwa .btns{margin-top:6px}.cpsub{margin:14px 0 4px}
 :is(#cp_tel,#cp_email,#tr_cli,#tr_nome,#tr_data,#tr_obs,#rg_data,#rg_hora,#rg_mot,#pv_data,#pv_hora,#pv_tipo,#pv_obs,#ev_q,#df_mot,#rh_txt){display:block;width:100%;margin:4px 0 10px;box-sizing:border-box}
+.dcwrap{overflow:auto;max-height:70vh;background:#000;border-radius:10px;margin:8px 0}.dcwrap canvas{display:block;width:100%;height:auto;image-rendering:auto}
+.dcctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:center}.dcctl label{display:flex;flex-direction:column;font-size:.85em}.dcctl label.ck1{flex-direction:row}.dcinfo{overflow-wrap:break-word}
 </style>
 
 <header class="top"><div class="topin">
@@ -999,7 +1001,7 @@ function salvarCfg(c,msg='Dados da clínica salvos',quiet){if(CLIN)return salvar
 /* ---------- equipe / clínica (só no site próprio) ---------- */
 /* Espaço pessoal: data/users/<id>/samvet. Clínica: clinicas/<cid>/app/samvet, com papéis conferidos também nas regras do banco. */
 let CLIN=null,CONVITES=[],armEq={k:'',t:0};
-const PAPEIS={dono:'Dono',veterinario:'Veterinário(a)',estagiario:'Estagiário(a)',financeiro:'Financeiro'};
+const PAPEIS={dono:'Administrador · Dono',veterinario:'Veterinário(a)',estagiario:'Assistente · Estagiário(a)',financeiro:'Funcionário · Financeiro'};
 const PAPEL_TXT={
   dono:'Tudo: atende como veterinário(a), convida e remove pessoas, altera dados da clínica, preços e modelos, vê o caixa.',
   veterinario:'Prontuário completo, receitas, documentos com o próprio CRMV e assinatura, agenda e estoque. Caixa e relatórios só se o dono liberar.',
@@ -1136,7 +1138,7 @@ async function criarClinica(nome,copiar){
 }
 function msgConvite(email,papel){return `Olá! Você foi convidado(a) para a equipe ${CLIN.nome} no VetCamp como ${PAPEIS[papel]}.\n1. Abra ${location.origin}\n2. Entre (ou crie a conta) com o e-mail ${email}\n3. Vá em Conta e toque em Aceitar no convite.`}
 function equipeHtml(){
-  if(!STANDALONE)return `<div class="box"><h3>Equipe e clínica</h3><p class="hint" style="margin:0">Para trabalhar em equipe (dono, veterinários, estagiários e financeiro na mesma clínica, cada um com o próprio login, CRMV e assinatura), use o site <a href="${SITE_OFICIAL}" target="_blank" rel="noopener">${SITE_OFICIAL.replace('https://','')}</a>.</p></div>`;
+  if(!STANDALONE)return `<div class="box"><h3>Equipe e clínica</h3><p class="hint" style="margin:0">Para trabalhar em equipe (administrador, veterinários, assistentes e funcionários do financeiro na mesma clínica, cada um com o próprio login, CRMV e assinatura), use o site <a href="${SITE_OFICIAL}" target="_blank" rel="noopener">${SITE_OFICIAL.replace('https://','')}</a>.</p></div>`;
   if(!db)return '';
   const dono=CLIN&&CLIN.papel==='dono';
   return `<div class="box" id="eqbox"><div class="bar"><h3>Equipe e clínica</h3><span class="pill" style="--c:var(--${CLIN?'act':'s-acompanhamento'})">${CLIN?esc(CLIN.nome)+' · '+PAPEIS[CLIN.papel]:'Espaço pessoal'}</span></div>
@@ -1145,7 +1147,7 @@ function equipeHtml(){
    <h3 class="sec">Seus espaços</h3><div id="eqesp"><p class="meta">Carregando…</p></div>
    ${dono?`<h3 class="sec">Membros da equipe</h3><div id="eqmem"></div>
    <h3 class="sec">Convidar pessoa</h3><form id="eqinv" class="f"><div class="fld h"><label for="eq_email">E-mail da pessoa</label><input id="eq_email" type="email" autocomplete="off" placeholder="nome@email.com"></div>
-    <div class="fld h"><label for="eq_papel">Papel</label><select id="eq_papel"><option value="veterinario">Veterinário(a)</option><option value="estagiario" selected>Estagiário(a)</option><option value="financeiro">Financeiro</option></select></div>
+    <div class="fld h"><label for="eq_papel">Papel</label><select id="eq_papel"><option value="veterinario">Veterinário(a)</option><option value="estagiario" selected>Assistente · Estagiário(a)</option><option value="financeiro">Funcionário · Financeiro</option></select></div>
     <div class="fld" id="eq_finw" hidden><label><input type="checkbox" id="eq_fin"> Pode ver caixa e relatórios</label></div>
     <div class="acts"><button class="btn pri" id="eqinvbtn">Convidar</button></div></form><p class="meta" id="eq_papeltxt">${PAPEL_TXT.estagiario}</p><div id="eqpend"></div>`:''}
    ${CLIN&&!dono?`<div class="btns" style="margin-top:10px"><button class="btn sm ghost" data-eqsair>Sair desta clínica</button></div>`:''}
@@ -1391,7 +1393,7 @@ const F_EST=[{k:'nome',l:'Produto',req:1},{k:'controlado',l:'Controlado (MAPA)',
 function renderEstoque(){
   const l=[...S.est].sort((a,b)=>(estAlerta(b)-estAlerta(a))||String(a.nome).localeCompare(String(b.nome)));
   const val=S.est.reduce((s,x)=>s+num(x.qtd)*num(x.custo),0);
-  $('view').innerHTML=`<div class="bar"><h2>Estoque e farmácia</h2><div class="btns"><button class="btn sm" data-livroctr>Livro de controlados</button><button class="btn pri sm" data-estnovo>+ Produto</button></div></div>
+  $('view').innerHTML=`<div class="bar"><h2>Estoque e farmácia</h2><div class="btns"><button class="btn sm" data-estmovrel>Movimentações</button><button class="btn sm" data-livroctr>Livro de controlados</button><button class="btn pri sm" data-estnovo>+ Produto</button></div></div>
   <p class="hint">Alerta quando a quantidade chega ao mínimo ou a validade vence em até 60 dias. Valor em estoque (custo): ${R$(val)}.</p>
   ${S.est.some(x=>num(x.qtdVeic))?`<div class="box"><h3>No veículo agora</h3><p class="vl">${S.est.filter(x=>num(x.qtdVeic)).map(x=>`${esc(x.nome)}: <b>${fx(num(x.qtdVeic),2)} ${esc(x.un||'')}</b>`).join(' · ')}</p><p class="meta">O que é usado nos atendimentos sai primeiro do veículo.</p></div>`:''}
   ${l.length?`<div class="tw"><table><tr><th>Produto</th><th class="n">Qtd.</th><th>Validade</th><th class="n">Preço</th><th></th></tr>${l.map(it=>`<tr><td><b>${esc(it.nome)}</b><br><span class="meta">${esc([it.cat,it.conc?it.conc+' mg/mL':'',it.lote?'lote '+it.lote:''].filter(Boolean).join(' · '))}</span></td><td class="n ${num(it.qtd)<=num(it.min)&&it.min!==''&&it.min!==undefined?'late':''}">${fx(num(it.qtd),2)} ${esc(it.un||'')}<br><span class="meta">mín. ${esc(it.min||'—')}</span></td><td class="${it.val&&dias(it.val)<=60?'late':''}">${br(it.val)}</td><td class="n">${it.preco?R$(it.preco):'—'}</td><td><div class="btns"><button class="btn sm" data-estmv="-1" data-eid="${esc(it.id)}" aria-label="Baixar 1">−1</button><button class="btn sm" data-estmv="1" data-eid="${esc(it.id)}" aria-label="Adicionar 1">+1</button><button class="btn sm" data-estveic="${esc(it.id)}">Veículo${num(it.qtdVeic)?' ('+fx(num(it.qtdVeic),2)+')':''}</button><button class="btn sm" data-estedit="${esc(it.id)}">Editar</button></div></td></tr>`).join('')}</table></div>`:'<div class="empty"><h2>Estoque vazio</h2><p>Cadastre medicamentos, vacinas e materiais para controlar quantidade, validade e preço.</p></div>'}`;
@@ -1400,6 +1402,7 @@ function renderFerr(){
   const pp=S.pac.filter(ativo);
   $('view').innerHTML=`<div class="bar"><h2>Ferramentas</h2></div>
   <div class="cols">
+   <div class="box"><h3>Raio-X e ultrassom (DICOM)</h3><p class="hint">Abra o arquivo .dcm do aparelho (pen drive, e-mail, WhatsApp) direto no celular ou no computador: brilho, contraste, zoom e os dados do exame.</p><button class="btn sm pri" data-dicom>Abrir arquivo DICOM</button></div>
    <div class="box calc"><h3>Calculadora de dose</h3><div class="f">
     <div class="fld h"><label for="c_peso">Peso (kg)</label><input id="c_peso" type="number" step="any" min="0" inputmode="decimal" placeholder="ex.: 450"></div>
     <div class="fld h"><label for="c_dose">Dose prescrita</label><div class="unid"><input id="c_dose" type="number" step="any" min="0" inputmode="decimal" placeholder="conforme prescrição"><select id="c_udose" aria-label="Unidade da dose"><option value="mg">mg/kg</option><option value="mcg">mcg/kg</option><option value="UI">UI/kg</option><option value="mL">mL/kg</option></select></div></div>
@@ -2391,6 +2394,21 @@ function rotaUrl(ends){if(!ends.length)return '';const dest=ends[ends.length-1],
 
 /* controlados */
 const ehControlado=it=>it&&it.controlado==='Sim';
+/* relatório de movimentações do estoque: entradas, saídas, uso em atendimento, transferências; por mês */
+const tipoMov=m=>m.q>0?'Entrada':m.q<0?(/manual/i.test(m.motivo||'')?'Saída manual':'Uso / baixa'):'Transferência';
+function relMovEstoque(){const mes=S.movMes||hoje().slice(0,7),pr=S.movProd||'',tp=S.movTipo||'';
+  const movs=S.est.flatMap(it=>(it.mov||[]).map(m=>({it,m}))).filter(({it,m})=>String(m.d).slice(0,7)===mes&&(!pr||it.id===pr)&&(!tp||tipoMov(m)===tp)).sort((a,b)=>String(b.m.d).localeCompare(String(a.m.d)));
+  const tot={};for(const {it,m} of movs){const k=it.id;(tot[k]=tot[k]||{it,ent:0,sai:0,custo:0});if(m.q>0)tot[k].ent+=m.q;else if(m.q<0){tot[k].sai+=-m.q;tot[k].custo+=-m.q*num(it.custo)}}
+  const custoTot=Object.values(tot).reduce((s,x)=>s+x.custo,0);
+  $('card').innerHTML=`<h2>Movimentações do estoque</h2><p class="hint">Cada entrada, saída, uso em atendimento e transferência para o veículo, com quem fez e o motivo.</p>
+  <div class="atfil"><input id="mv_mes" type="month" class="minp" value="${esc(mes)}" aria-label="Mês"><select id="mv_prod" class="minp" aria-label="Produto"><option value="">Todos os produtos</option>${[...S.est].sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).map(it=>`<option value="${esc(it.id)}"${it.id===pr?' selected':''}>${esc(it.nome)}</option>`).join('')}</select><select id="mv_tipo" class="minp" aria-label="Tipo"><option value="">Todos os tipos</option>${['Entrada','Uso / baixa','Saída manual','Transferência'].map(t=>`<option${t===tp?' selected':''}>${t}</option>`).join('')}</select></div>
+  ${Object.keys(tot).length?`<div class="tw"><table><tr><th>Produto</th><th class="n">Entradas</th><th class="n">Saídas</th><th class="n">Custo das saídas</th></tr>${Object.values(tot).map(x=>`<tr><td>${esc(x.it.nome)}</td><td class="n">${fx(x.ent,2)}</td><td class="n">${fx(x.sai,2)}</td><td class="n">${R$(x.custo)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td></td><td class="n"><b>${R$(custoTot)}</b></td></tr></table></div>`:''}
+  ${movs.length?`<div class="tw"><table><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="n">Qtd.</th><th>Motivo</th></tr>${movs.slice(0,300).map(({it,m})=>`<tr><td>${hora(m.d)}</td><td>${esc(it.nome)}</td><td>${tipoMov(m)}</td><td class="n ${m.q>0?'ok':m.q<0?'late':''}">${m.q>0?'+':m.q<0?'−':''}${m.q?fx(Math.abs(m.q),2):'—'}</td><td>${esc(m.motivo||'')}${m.por?` · <span data-uid="${esc(m.por)}"></span>`:''}</td></tr>`).join('')}</table></div>`:'<p class="meta">Nenhuma movimentação neste filtro.</p>'}
+  <div class="acts"><button class="btn" id="cancel">Fechar</button>${movs.length&&dl?'<button class="btn" id="mvcsv">Baixar planilha (.csv)</button>':''}</div>`;
+  $('sheet').classList.add('on');$('cancel').onclick=fechar;
+  $('mv_mes').onchange=e=>{S.movMes=e.target.value||hoje().slice(0,7);relMovEstoque()};$('mv_prod').onchange=e=>{S.movProd=e.target.value;relMovEstoque()};$('mv_tipo').onchange=e=>{S.movTipo=e.target.value;relMovEstoque()};
+  if($('mvcsv'))$('mvcsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';baixar(`vetcamp-estoque-${mes}.csv`,'\ufeff'+[['Data','Produto','Lote','Tipo','Entrada','Saída','Custo unitário','Motivo'],...movs.map(({it,m})=>[hora(m.d),it.nome,it.lote||'',tipoMov(m),m.q>0?fx(m.q,2):'',m.q<0?fx(-m.q,2):'',it.custo||'',m.motivo||''])].map(r=>r.map(q).join(';')).join('\r\n'),'text/csv')};
+}
 function livroControlados(){
   const its=S.est.filter(ehControlado);
   const movs=its.flatMap(it=>(it.mov||[]).map(m=>({it,m}))).sort((a,b)=>String(b.m.d).localeCompare(String(a.m.d)));
@@ -2533,6 +2551,7 @@ function modulo(m,p){
   if(m.key==='consultas'&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-repetir>Repetir última consulta</button></div>`;
   if((m.key==='vacinas'||m.key==='meds')&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-repetir="${m.key}">↻ Repetir ${m.key==='meds'?'a última medicação':'o último registro'}</button></div>`;
   if(m.key==='repro'&&l.length)topo+=reproTopo(p);
+  if(m.key==='exames')topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-dicom="${esc(p.id)}">Abrir raio-X / ultrassom (DICOM)</button></div>`;
   if(m.key==='exames'&&l.length>=2)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm" data-compex>Comparar exames lado a lado</button></div>`;
   if(m.key==='vacinas'&&l.length)topo+=`<div class="btns" style="margin-bottom:10px"><button class="btn sm pri" data-carteira>Baixar carteira de sanidade (PDF)</button></div>`;
   if(m.key==='fin'){const t=l.reduce((s,x)=>s+(x.sit==='Orçamento'?0:num(x.total)),0),sd=l.reduce((s,x)=>s+saldo(x),0);topo=`${(S.cfg.servicos||[]).length?`<div class="chips"><span class="meta" style="align-self:center">Lançar rápido:</span>${S.cfg.servicos.map(x=>`<button class="btn sm" data-quick="${esc(x.id)}">${esc(x.nome)} · ${R$(x.valor)}</button>`).join('')}</div>`:`<p class="hint">Cadastre seus serviços em Preços para lançar com um toque.</p>`}<div class="counts"><div class="count"><b>${R$(t)}</b><span>Total lançado</span></div><div class="count" style="color:var(--warn)"><b>${R$(sd)}</b><span>Em aberto</span></div></div>`}
@@ -3663,6 +3682,62 @@ function reproTopo(p){const l=ord(p.repro),g=gestacao(p),cob=l.find(r=>COB.inclu
   const ciclo=l.filter(r=>dias(r.data)>=-45&&(mmFol(r.ovE)!==null||mmFol(r.ovD)!==null)).slice().reverse();
   let tab='';if(ciclo.length>=2){let ant=null;tab=`<div class="tw"><table><tr><th>Data</th><th class="n">OE (mm)</th><th class="n">OD (mm)</th><th class="n">Maior · mm/dia</th><th>Edema</th></tr>${ciclo.map(r=>{const e=mmFol(r.ovE),d=mmFol(r.ovD),mx=Math.max(e??0,d??0);let cr='';if(ant&&ant.mx&&mx){const dd=Math.max(.5,(new Date(r.data+'T'+(r.hora||'12:00'))-new Date(ant.d+'T'+(ant.h||'12:00')))/864e5);cr=(mx>=ant.mx?'+':'')+fx((mx-ant.mx)/dd,1)}ant={mx,d:r.data,h:r.hora};return`<tr><td>${br(r.data).slice(0,5)}${r.hora?' '+esc(r.hora):''}</td><td class="n">${e??'—'}</td><td class="n">${d??'—'}</td><td class="n">${mx||'—'}${cr?' · '+cr:''}</td><td>${esc(r.edema||'—')}</td></tr>`}).join('')}</table></div><p class="meta">Últimos 45 dias. O primeiro número escrito em cada ovário é lido como o tamanho do folículo (mm).</p>`}
   return `<div class="box reprobox"><b>${esc(st)}</b>${cob?`<p class="meta">Última ${esc(cob.evento.toLowerCase())}: ${br(cob.data)}${cob.reprodutor?' · '+esc(cob.reprodutor):''}</p>`:''}${ult&&ult.prox?`<p class="meta">Próximo controle: ${br(ult.prox)} (${quando(ult.prox)})</p>`:''}${tab?`<h4 style="margin:10px 0 4px">Acompanhamento folicular</h4>${tab}`:''}</div>`}
+/* ---------- visualizador DICOM (sem servidor): lê o arquivo no aparelho ----------
+   Suporta: Explicit/Implicit VR Little Endian (8/16 bits, MONOCHROME1/2, RGB) e JPEG baseline encapsulado.
+   Outros formatos comprimidos (JPEG 2000, JPEG-LS, lossless) mostram só os dados do exame. */
+function lerDicom(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);if(buf.byteLength<132||String.fromCharCode(...u8.slice(128,132))!=='DICM')throw new Error('Não é um arquivo DICOM (.dcm).');
+  const T={},td=new TextDecoder('latin1');let ts='1.2.840.10008.1.2.1';
+  const LONG=['OB','OW','OF','SQ','UT','UN','OD','OL','UC','UR','OV','SV','UV'];
+  function ds(pos,end,expl,ate){while(pos+8<=end){const g=dv.getUint16(pos,true),e=dv.getUint16(pos+2,true),tag=g*65536+e;
+      if(g===0xFFFE){const len=dv.getUint32(pos+4,true);if(e===0xE00D||e===0xE0DD)return pos+8;pos+=8;continue}
+      let vr='',len,hd;const ex=g===2?true:expl;
+      if(ex){vr=String.fromCharCode(u8[pos+4],u8[pos+5]);if(LONG.includes(vr)){len=dv.getUint32(pos+8,true);hd=12}else{len=dv.getUint16(pos+6,true);hd=8}}else{len=dv.getUint32(pos+4,true);hd=8}
+      let p2=pos+hd;
+      if(tag===0x7FE00010){T.px={pos:p2,len,vr};if(len===0xFFFFFFFF){const fr=[];let q=p2;while(q+8<=buf.byteLength){const gg=dv.getUint16(q,true),ee=dv.getUint16(q+2,true),ll=dv.getUint32(q+4,true);q+=8;if(gg===0xFFFE&&ee===0xE0DD)break;if(gg===0xFFFE&&ee===0xE000){fr.push([q,ll]);q+=ll}else break}T.px.fr=fr.slice(1);return buf.byteLength}return p2+len}
+      if(len===0xFFFFFFFF){p2=ds(p2,end,expl,true);pos=p2;continue}
+      if(vr==='SQ'||(!ex&&[0x00081115,0x00081140].includes(tag))){pos=p2+len;continue}
+      if(p2+len>buf.byteLength)break;
+      if(g===2&&e===0x10)ts=td.decode(u8.slice(p2,p2+len)).replace(/\0/g,'').trim();
+      const k=tag.toString(16).padStart(8,'0');
+      if(['US'].includes(vr)||(!ex&&[0x00280010,0x00280011,0x00280100,0x00280103,0x00280002,0x00280006].includes(tag)))T[k]=len>=2?dv.getUint16(p2,true):0;
+      else if(len<=256)T[k]=td.decode(u8.slice(p2,p2+len)).replace(/\0/g,'').trim();
+      pos=p2+len;if(g===2&&e===0x10)expl=!['1.2.840.10008.1.2'].includes(ts)}
+    return pos}
+  let expl=true;ds(132,buf.byteLength,expl,false);
+  // depois do grupo 0002, o resto segue a sintaxe de transferência
+  if(ts==='1.2.840.10008.1.2'){for(const k of Object.keys(T))if(!k.startsWith('0002')&&k!=='px')delete T[k];delete T.px;let pos=132;while(pos+8<=buf.byteLength&&dv.getUint16(pos,true)===2){const len=dv.getUint16(pos+6,true);pos+=8+len}ds(pos,buf.byteLength,false,false)}
+  const num_=k=>{const v=T[k];return typeof v==='number'?v:parseFloat(String(v||'').split('\\')[0])};
+  return{T,ts,rows:num_('00280010'),cols:num_('00280011'),bits:num_('00280100')||8,signed:num_('00280103')===1,spp:num_('00280002')||1,photo:String(T['00280004']||'MONOCHROME2'),
+    wc:num_('00281050'),ww:num_('00281051'),slope:num_('00281053')||1,inter:num_('00281052')||0,
+    info:{Paciente:T['00100010'],Data:T['00080020'],Modalidade:T['00080060'],Região:T['00180015'],Descrição:T['00081030'],Local:T['00080080']}}}
+function abrirDicom(pid){
+  const p=pid?S.pac.find(x=>x.id===pid):null;
+  $('card').innerHTML=`<h2>Raio-X / ultrassom (DICOM)${p?' · '+esc(p.nome):''}</h2><p class="hint">O arquivo é lido só neste aparelho; nada é enviado sem você pedir.</p><input type="file" id="dc_file" accept=".dcm,application/dicom,*/*"><div id="dc_vw"></div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
+  $('sheet').classList.add('on');$('cancel').onclick=fechar;
+  $('dc_file').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;try{d=lerDicom(await f.arrayBuffer())}catch(err){$('dc_vw').innerHTML=`<p class="late">${esc(err.message||'Arquivo não reconhecido.')}</p>`;return}
+    const inf=Object.entries(d.info).filter(([k,v])=>v).map(([k,v])=>`<b>${esc(k)}:</b> ${esc(k==='Data'&&/^\d{8}$/.test(v)?v.slice(6,8)+'/'+v.slice(4,6)+'/'+v.slice(0,4):String(v).replace(/\^/g,' '))}`).join(' · ');
+    $('dc_vw').innerHTML=`<p class="meta dcinfo">${inf||'Sem dados de identificação no arquivo.'}</p><div class="dcwrap"><canvas id="dc_cv"></canvas></div><div class="dcctl"><label>Brilho<input type="range" id="dc_wc"></label><label>Contraste<input type="range" id="dc_ww"></label><label>Zoom<input type="range" id="dc_zm" min="1" max="4" step="0.25" value="1"></label><label class="ck1"><input type="checkbox" id="dc_inv"> Inverter</label></div><div class="btns"><button type="button" class="btn sm" id="dc_png">Baixar imagem</button>${p&&db?'<button type="button" class="btn sm pri" id="dc_salv">Salvar nas fotos do animal</button>':''}</div>`;
+    const cv=$('dc_cv'),cx=cv.getContext('2d');cv.width=d.cols;cv.height=d.rows;
+    const jpeg=d.T.px&&d.T.px.fr&&/^1\.2\.840\.10008\.1\.2\.4\.(50|51)$/.test(d.ts);
+    if(d.T.px&&d.T.px.fr&&!jpeg){$('dc_vw').insertAdjacentHTML('afterbegin',`<p class="late">Esta imagem usa uma compressão (${esc(d.ts)}) que o visualizador ainda não abre. Os dados do exame estão abaixo; peça ao aparelho para exportar sem compressão ou em JPEG.</p>`);cv.remove();return}
+    if(!d.T.px||!d.rows||!d.cols){$('dc_vw').insertAdjacentHTML('afterbegin','<p class="late">O arquivo não tem imagem.</p>');return}
+    let src=null,mn=0,mx=255;
+    if(jpeg){const [q,l]=d.T.px.fr[0];const img=new Image();img.src=URL.createObjectURL(new Blob([new Uint8Array(await f.arrayBuffer()).slice(q,q+l)],{type:'image/jpeg'}));await img.decode();cv.width=img.naturalWidth;cv.height=img.naturalHeight;cx.drawImage(img,0,0);const id=cx.getImageData(0,0,cv.width,cv.height);src=new Float32Array(cv.width*cv.height);for(let i=0;i<src.length;i++)src[i]=id.data[i*4]}
+    else{const buf=await f.arrayBuffer(),n=d.rows*d.cols*d.spp,o=d.T.px.pos;src=new Float32Array(n);const dv=new DataView(buf);
+      for(let i=0;i<n;i++){let v=d.bits>8?(d.signed?dv.getInt16(o+i*2,true):dv.getUint16(o+i*2,true)):dv.getUint8(o+i);src[i]=v*d.slope+d.inter}
+      mn=Infinity;mx=-Infinity;for(let i=0;i<n;i+=Math.max(1,d.spp)){if(src[i]<mn)mn=src[i];if(src[i]>mx)mx=src[i]}}
+    const rgb=!jpeg&&d.spp===3,wcI=$('dc_wc'),wwI=$('dc_ww'),rng=Math.max(1,mx-mn);
+    wcI.min=mn;wcI.max=mx;wcI.step=rng/200;wcI.value=isFinite(d.wc)?d.wc:(mn+mx)/2;wwI.min=1;wwI.max=rng*2;wwI.step=rng/200;wwI.value=isFinite(d.ww)?d.ww:rng;
+    const inv0=d.photo==='MONOCHROME1';$('dc_inv').checked=inv0;
+    const desenha=()=>{const c=+wcI.value,w=Math.max(1,+wwI.value),inv=$('dc_inv').checked,im=cx.createImageData(cv.width,cv.height),D=im.data,N=cv.width*cv.height;
+      for(let i=0;i<N;i++){if(rgb){for(let k=0;k<3;k++){let v=((src[i*3+k]-(c-.5))/(w-1)+.5)*255;v=v<0?0:v>255?255:v;D[i*4+k]=inv?255-v:v}}else{let v=((src[i]-(c-.5))/(w-1)+.5)*255;v=v<0?0:v>255?255:v;if(inv)v=255-v;D[i*4]=D[i*4+1]=D[i*4+2]=v}D[i*4+3]=255}
+      cx.putImageData(im,0,0)};
+    desenha();[wcI,wwI,$('dc_inv')].forEach(x=>x.oninput=desenha);$('dc_zm').oninput=e=>{cv.style.width=(+e.target.value*100)+'%'};
+    $('dc_png').onclick=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(f.name.replace(/\.dcm$/i,'')||'imagem')+'.png';document.body.appendChild(a);a.click();a.remove()},'image/png');
+    const sv=$('dc_salv');if(sv)sv.onclick=()=>cv.toBlob(async b=>{const im=new File([b],'dicom.jpg',{type:'image/jpeg'});await salvarFotos(S.pac.find(x=>x.id===p.id)||p,[im],{rotulo:[d.info.Modalidade,d.info.Região].filter(Boolean).join(' · ')||'Raio-X / ultrassom',obs:String(d.info.Descrição||''),secao:'exames',det:inf.replace(/<[^>]+>/g,'').slice(0,300)});toast('Imagem salva nas fotos do animal')},'image/jpeg',.9);
+  }}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dicom]');if(b){e.preventDefault();abrirDicom(b.dataset.dicom||'')}});
 function registrarFalha(q,mid){const m=(q.meds||[]).find(x=>x.id===mid);if(!m)return;
   $('card').innerHTML=`<h2>Dose não feita · ${esc(m.med)}</h2><p class="hint">Registra que a dose prevista não foi dada. Não cobra aplicação e não baixa estoque; a próxima dose passa a contar a partir de agora.</p><div class="sisb dfst" role="group" aria-label="Situação">${['Não administrada','Cancelada'].map((x,i)=>`<button type="button" data-dfst="${x}" aria-pressed="${!i}">${x}</button>`).join('')}</div><label>Motivo<input id="df_mot" maxlength="200" placeholder="Ex.: animal recusou, sem acesso venoso, suspensa pelo veterinário"></label><div class="acts"><button class="btn" id="cancel">Voltar</button><button class="btn pri" id="df_ok">Registrar</button></div>`;
   $('sheet').classList.add('on');$('cancel').onclick=fechar;
@@ -3812,7 +3887,7 @@ document.addEventListener('click',e=>{
   else if(d.contedit){const x=contatos().find(y=>y.id===d.contedit);if(x)abrirForm('Editar contato',F_CONT,x,{},o=>{salvarCfg({...S.cfg,contatos:contatos().map(y=>y.id===o.id?o:y)},'Contato salvo',1);render()},()=>{salvarCfg({...S.cfg,contatos:contatos().filter(y=>y.id!==x.id)},'Contato apagado',1);render()})}
   else if(d.pixpensao){const c=S.cli.find(x=>x.id===d.pixpensao);if(c){const pen=pacsDoCli(c).reduce((s,q)=>s+num(q.pensao),0);cobrarPix(pen,{desc:'pensão '+new Date().toLocaleDateString('pt-BR',{month:'long'}),tel:c.tel,nome:c.nome,txid:'PEN'+c.id.slice(-8)})}}
   else if(d.despedit){const x=S.desp.find(y=>y.id===d.despedit);if(x)abrirForm('Editar despesa',F_DESP,x,{},o=>salvarDesp(o),()=>{apagar('despesas',x.id);desfazivel('Despesa excluída.',()=>salvarDesp(x))})}
-  else if('livroctr' in d)livroControlados();
+  else if('livroctr' in d)livroControlados();else if('estmovrel' in d)relMovEstoque();
   else if('modnovo' in d)abrirForm('Novo modelo de texto',F_MOD,{id:uid()},{},o=>salvarCfg({...S.cfg,modelos:[...modelos(),o]},'Modelo salvo'));
   else if(d.modedit){const m=modelos().find(x=>x.id===d.modedit);if(m)abrirForm('Editar modelo',F_MOD,m,{},o=>salvarCfg({...S.cfg,modelos:modelos().map(x=>x.id===o.id?o:x)},'Modelo salvo'),()=>salvarCfg({...S.cfg,modelos:modelos().filter(x=>x.id!==m.id)},'Modelo excluído'))}
   else if(d.pixcli){const c=S.cli.find(x=>x.id===d.pixcli);if(c){const ab=itensFatura(c,S.fatMes||hoje().slice(0,7),S.fatAnt!==false).reduce((s,x)=>s+saldo(x.f),0);cobrarPix(ab,{desc:'fatura de '+c.nome,tel:c.tel,nome:c.contato||c.nome,txid:'FAT'+String(S.fatMes||hoje().slice(0,7)).replace('-','')})}}
