@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-hfrCwWOFqG2IGAqrAvpwRCVn8dSwdWKrSyKBt1dgiBs=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-Yri8ePhe5Jy5L4Kv3+hQ9dSRuBjEY0fTsDTeXhWbsVU=' 'sha256-gugmFgMbCRO0xuwyG8tOU0lVL0xzEH7h+t0G/RCdJ08=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -567,7 +567,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .agmodos button[aria-pressed=true]{background:var(--brand);color:var(--brandink)}
 .calnav{display:flex;align-items:center;gap:8px;margin:4px 0 10px;flex-wrap:wrap}.calnav b{flex:1;font-size:1.05em;min-width:0}.calnav b::first-letter{text-transform:uppercase}
 .agsemana{display:grid;gap:8px}
-@media(min-width:1000px){.agsemana{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(min-width:1000px){.agsemana{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}@media(min-width:1280px){.agsemana{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .semd{border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--card);min-width:0}
 .semd.hoje{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
 .semd header{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font-size:.92em}
@@ -598,6 +598,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .ditorg{background:var(--act);color:var(--actink);border-color:var(--act)}
 .fld.ditok{outline:2px solid var(--okc);outline-offset:2px;border-radius:8px}
 .kpi{container-type:inline-size}.kpi>*{min-width:0}
+.kpi b.kvl{font-size:clamp(11px,8.4cqi,22px);letter-spacing:-.01em}
 .kpx{display:contents}.kpxbtn{display:none}
 @media(max-width:999px){.kpx{display:none}.kpx.aberto{display:contents}.kpxbtn{display:block;grid-column:1/-1;width:100%}}
 .compbox .row{margin-top:6px}.cprow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.cprow span{overflow-wrap:anywhere;min-width:0}
@@ -608,7 +609,8 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 :is(#cp_tel,#cp_email,#tr_cli,#tr_nome,#tr_data,#tr_obs,#rg_data,#rg_hora,#rg_mot,#pv_data,#pv_hora,#pv_tipo,#pv_obs,#ev_q,#df_mot,#rh_txt){display:block;width:100%;margin:4px 0 10px;box-sizing:border-box}
 .dcwrap{overflow:auto;max-height:70vh;background:#000;border-radius:10px;margin:8px 0}.dcwrap canvas{display:block;width:100%;height:auto;image-rendering:auto}
 .dcctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:center}.dcctl label{display:flex;flex-direction:column;font-size:.85em}.dcctl label.ck1{flex-direction:row}.dcinfo{overflow-wrap:break-word}
-@media(max-width:600px){.cpreco{display:none}}
+@media(max-width:600px){.cpreco{display:none}.tw table tr>:first-child{min-width:96px}}
+@media(max-width:380px){.maisit span{font-size:12.5px;overflow-wrap:anywhere;hyphens:auto}}
 </style>
 
 <header class="top"><div class="topin">
@@ -3966,7 +3968,7 @@ function painelHtml(){
     vac=pend.filter(x=>x.tab==='vacinas'&&dias(x.d)<=15).length,trat=S.pac.filter(p=>['tratamento','internado'].includes(p.status)).length,
     alert=S.pac.filter(p=>ativo(p)&&(alertas(p).length||alertasDe(p).length)).length,
     rec=S.pac.reduce((t,p)=>t+(p.fin||[]).reduce((s,f)=>s+saldo(f),0),0),mes=hoje().slice(0,7),desp=(S.desp||[]).filter(d=>String(d.data||'').startsWith(mes)).reduce((t,d)=>t+num(d.valor),0);
-  const c=(ico_,v,l,attr,cls='')=>`<button type="button" class="kpi${cls}" ${attr}>${ico(ico_)}<b>${v}</b><span>${l}</span></button>`;
+  const c=(ico_,v,l,attr,cls='')=>`<button type="button" class="kpi${cls}" ${attr}>${ico(ico_)}<b${String(v).length>9?' class="kvl"':''}>${v}</b><span>${l}</span></button>`;
   const exP=S.pac.flatMap(p=>(p.exames||[]).filter(exPend)).length,gest=S.pac.filter(p=>p.status!=='obito'&&gestacao(p)).length,estB=S.est.filter(it=>it.min!==undefined&&it.min!==''&&num(it.qtd)<=num(it.min)).length,estV=S.est.filter(it=>it.val&&dias(it.val)<=60).length;
   const prox=pend.filter(x=>x.tab==='agend'&&dias(x.d)>=0).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h)).slice(0,5);
   const extra0=`${c('pac',S.pac.filter(p=>p.status!=='obito').length,'Cavalos cadastrados','data-kpi="cavalos"')}${visOk('clientes')?c('pessoas',CLIS().length,'Clientes','data-vis="clientes"')+c('casa',nomesProp().length,'Haras e propriedades','data-kpi="props"'):''}${c('tubo',exP,'Exames pendentes','data-kpi="exames"',exP?' alerta':'')}${c('coracao',gest,'Éguas gestantes','data-kpi="gest"')}${visOk('estoque')?c('pilula',estB,'Estoque baixo','data-vis="estoque"',estB?' alerta':'')+c('relogio',estV,'Produtos vencendo (60 dias)','data-vis="estoque"',estV?' alerta':''):''}`,extra=`<div class="kpx${S.kpxAberto?' aberto':''}">${extra0}</div><button type="button" class="btn sm ghost kpxbtn" data-kpxtg>${S.kpxAberto?'Menos indicadores':'Ver mais indicadores'}</button>`;
