@@ -26,7 +26,7 @@ PAGINA = """<!doctype html>
 __CSP__
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
-<meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
+<meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">

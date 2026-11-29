@@ -1,7 +1,7 @@
 {
   "name": "VetCamp · Prontuário veterinário",
   "short_name": "VetCamp",
-  "description": "Prontuário veterinário para equinos, grandes e pequenos animais.",
+  "description": "Prontuário veterinário para equinos e grandes animais.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
