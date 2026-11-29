@@ -125,7 +125,12 @@ O VetCamp já tinha a maior parte da base:
   - repetição, reagendamento e cancelamento;
   - visita à propriedade e estoque do veículo;
   - ausência de rolagem lateral.
-- **Regressão:** suítes anteriores (t4–t44, tp1, tp2, tf2, tmob) e, no simulador do Firebase, t17 (sincronização), t40 (offline) e t42 (fotos).
+- **Regressão:** suítes anteriores (t4–t44, tp1, tp2, tf2, tmob) e, no simulador do Firebase, t17 (sincronização), t40 (offline) e t42 (fotos) — todas aprovadas.
+- Problemas achados e corrigidos durante os testes:
+  - o aviso "sem rede" cobria o botão + no celular (agora o + fica por cima);
+  - o botão "Organizar" se confundia com "Salvar";
+  - os botões de reagendar eram apagados pelo botão de WhatsApp;
+  - os modelos novos tinham empurrado os antigos (agora vão para o fim da lista).
 
 ## 5. O que depende de serviço externo, credencial ou infraestrutura
 
