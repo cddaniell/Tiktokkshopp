@@ -1,6 +1,6 @@
 /* VetCamp · guarda a página para o aplicativo abrir mesmo com sinal fraco.
    Os dados em si ficam no banco do Firebase, que já funciona sem internet. */
-const CACHE = 'samvet-9678f65cb3';
+const CACHE = 'samvet-3e3e7c89ea';
 const BASICO = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png',
   'lib/firebase-app-compat.js', 'lib/firebase-app-check-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js',
   'lib/firebase-storage-compat.js', 'lib/firebase-messaging-compat.js'];
@@ -8,7 +8,9 @@ const BASICO = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest'
 const EXTRAS = ['lib/jspdf.umd.min.js', 'lib/jspdf.plugin.autotable.min.js', 'lib/qrcode.js', 'portal.html', 'portal.js', 'icons/icon-512.png', 'icons/icon-180.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASICO).then(() => Promise.all(EXTRAS.map(u => c.add(u).catch(() => {})))))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(BASICO).then(() => Promise.all(EXTRAS.map(u => c.add(u).catch(() => {}))))) 
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

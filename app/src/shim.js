@@ -367,5 +367,5 @@
   addEventListener('appinstalled',()=>{window.__instalarApp=null});
 
   /* aplicativo instalável (funciona aberto mesmo com sinal fraco) */
-  if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){const reg=()=>setTimeout(()=>navigator.serviceWorker.register('sw.js').catch(()=>{}),300);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reg,{once:true});else reg()}
 })();

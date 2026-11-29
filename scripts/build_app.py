@@ -77,6 +77,13 @@ def main() -> None:
     versao = hashlib.sha256(html.encode()).hexdigest()[:10]
     sw = (RAIZ / "app" / "src" / "sw.js").read_text(encoding="utf-8").replace("__VERSAO__", versao)
     (SAIDA / "sw.js").write_text(sw, encoding="utf-8")
+    # confere a sintaxe do service worker e dos scripts do link do cliente: um erro aqui faria o app não abrir sem internet
+    import shutil, subprocess
+    if shutil.which("node"):
+        for arq in ("sw.js", "portal.js"):
+            r = subprocess.run(["node", "--check", str(SAIDA / arq)], capture_output=True, text=True)
+            if r.returncode != 0:
+                raise SystemExit(f"Erro de sintaxe em app/public/{arq}:\n{r.stderr}")
     print(f"Gerado app/public/index.html ({len(html)//1024} KB) · versão {versao}")
 
 
