@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-uamfRj9g6QWNABKgMnsgBqczTIcy8LgYIGhNoxcvZok=' 'sha256-BfUWpITehqIeoT2fhyxHcycE5G81+sRAA+Wz88tZwrI=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-uamfRj9g6QWNABKgMnsgBqczTIcy8LgYIGhNoxcvZok=' 'sha256-n7aGo+x8Cv1gCwzA3Ak00RfmQ/RaaUHV06Bs3dRj/NI=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos, grandes e pequenos animais.">
@@ -22,7 +22,7 @@ location.replace('https://vetcamp.web.app'+location.pathname+location.search+loc
 <body>
 <title>VetCamp</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" media="print" id="gfonts"><noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* LAYOUT: barra de couro fixa com abas de seção; lista, agenda, quadro de internação, caixa, estoque, ferramentas e conta; ficha com abas roláveis; formulários em painel.
    COLOUR: marrom couro (marca), marrom claro (fundo, painéis), caramelo para ação. TYPE: Archivo + Atkinson Hyperlegible. */
@@ -1020,6 +1020,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 
 </script>
 <script>
+(()=>{const l=document.getElementById('gfonts');if(!l)return;const on=()=>{l.media='all'};if(l.sheet)on();else l.addEventListener('load',on,{once:true})})();
 {
 const VERSAO='2026.11.25';
 const STANDALONE=!!window.SAMVET_STANDALONE,AUTH=window.SAMVET_AUTH||null;

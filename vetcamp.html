@@ -1,7 +1,7 @@
 <title>VetCamp</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" media="print" id="gfonts"><noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* LAYOUT: barra de couro fixa com abas de seção; lista, agenda, quadro de internação, caixa, estoque, ferramentas e conta; ficha com abas roláveis; formulários em painel.
    COLOUR: marrom couro (marca), marrom claro (fundo, painéis), caramelo para ação. TYPE: Archivo + Atkinson Hyperlegible. */
@@ -618,6 +618,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 <input type="file" id="fotoup" hidden accept="image/*">
 
 <script>
+(()=>{const l=document.getElementById('gfonts');if(!l)return;const on=()=>{l.media='all'};if(l.sheet)on();else l.addEventListener('load',on,{once:true})})();
 {
 const VERSAO='2026.11.25';
 const STANDALONE=!!window.SAMVET_STANDALONE,AUTH=window.SAMVET_AUTH||null;
