@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-2hXgtvWWzXv5E0dbw83H1mCx0AyeuUyrrvKss5P4ojA=' 'sha256-pYa4/a7Yr/Go/bOKbqjd7DZkURMQCzGXlTQZgjK7kT8=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-2hXgtvWWzXv5E0dbw83H1mCx0AyeuUyrrvKss5P4ojA=' 'sha256-PBE2kWx1aGzr4AMzWrxMT5G2albne0ZrzOrHPMO0EKQ=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -321,6 +321,8 @@ body:has(.sheet.on) .fab{display:none}
 .fld.h.solo{grid-column:span 2}
 .f>h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:4px 0 0;padding:8px 0 0;font-size:14px}
 .combotx{margin-top:6px;width:100%}
+/* sem zoom: toque duplo (ex.: + e − do peso) não amplia a tela */
+html,body{touch-action:manipulation}button,a,input,select,textarea,label,summary{touch-action:manipulation}
 .modat.mini{padding:0;border:0;background:none;margin:0 0 8px;display:block;width:auto}.modat.mini .lbl{display:none}.modat.mini .chips{display:flex;justify-content:flex-end}.modat.mini .chips button{flex:none;width:auto;white-space:nowrap;min-height:32px}
 @media(max-width:600px){.fld textarea{min-height:64px}}
 .dch button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;min-height:32px;padding:0 12px;font-size:13px;font-weight:700}
@@ -3884,6 +3886,8 @@ function atualizaMais(){const card=$('card');if(!card)return;const b=card.queryS
   // títulos de seção ficam escondidos quando todos os campos dela estão recolhidos
   card.querySelectorAll('.f > h3.sec').forEach(h=>{let el=h.nextElementSibling,vis=0;while(el&&!(el.tagName==='H3'&&el.classList.contains('sec'))){if(el.classList.contains('fld')&&!el.classList.contains('opc')&&el.offsetParent!==null||el.classList.contains('fld')&&!el.classList.contains('opc')&&getComputedStyle(el).display!=='none')vis=1;el=el.nextElementSibling}h.classList.toggle('opc',!vis)});
   const n=card.querySelectorAll('.fld.opc').length;if(b){b.hidden=!n;b.textContent=`Mostrar mais campos (${n})`}parear()}
+// sem zoom no iPhone: bloqueia o gesto de pinça e o toque duplo
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('change',e=>{const s=e.target;if(!s.matches||!s.matches('select[data-combo]'))return;const t=$(s.id+'_outra');if(!t)return;t.hidden=s.value!=='__outra';if(!t.hidden)t.focus()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mais]');if(!b)return;formTudo[b.dataset.mais]=1;$('card').querySelectorAll('.opc').forEach(x=>x.classList.remove('opc'));b.hidden=true;parear()});
 /* ---------- campo: roteiro do dia, cobrança única da visita, ações depois de salvar ---------- */

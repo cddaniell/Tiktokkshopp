@@ -24,7 +24,7 @@ PAGINA = """<!doctype html>
 <head>
 <meta charset="utf-8">
 __CSP__
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
 <link rel="manifest" href="manifest.webmanifest">
