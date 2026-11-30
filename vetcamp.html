@@ -205,7 +205,7 @@ textarea.doc{width:100%;min-height:340px;font:15px/1.5 var(--body);padding:12px;
 .ck{display:flex;flex-wrap:wrap;gap:6px}
 .ck label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px;font-size:14px;background:var(--card)}
 .ck input{width:18px;height:18px;accent-color:var(--act)}
-.mic{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:32px;padding:0 10px;font-size:13px;font-weight:700}
+.mic{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:32px;padding:0 10px;font-size:13px;font-weight:700;white-space:nowrap;flex:none}
 .mic.on{background:var(--act);color:var(--actink)}
 .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .acts .del{margin-right:auto;color:var(--warn)}
@@ -987,7 +987,7 @@ const PROT_BASE=[
  {id:'p_vac',nome:'Vacinação anual (equino)',itens:[{t:'Vacina',nome:'Influenza equina'},{t:'Vacina',nome:'Tétano'},{t:'Vacina',nome:'Encefalomielite (leste/oeste)'},{t:'Vacina',nome:'Raiva'},{t:'Vacina',nome:'Herpesvírus EHV-1/4 (rinopneumonite)'}]},
  {id:'p_colica',nome:'Cólica: atendimento inicial',itens:[{t:'Medicação',nome:'Flunixin meglumina',dose:'1,1 mg/kg',via:'IV',freq:'12',dias:'3'},{t:'Serviço',nome:'Sondagem nasogástrica'},{t:'Exame',nome:'Hemograma'},{t:'Exame',nome:'Lactato'}]},
  {id:'p_verm',nome:'Vermifugação com OPG',itens:[{t:'Exame',nome:'Coproparasitológico'},{t:'Vermífugo',nome:'Ivermectina',dose:'0,2 mg/kg'}]}];
-const protocolos=()=>S.cfg.protocolos||PROT_BASE;
+const protocolos=()=>S.cfg.protocolos||[];
 const TIPOS_PROT=['Medicação','Vacina','Vermífugo','Exame','Serviço'];
 
 function pendencias(p){
@@ -1513,7 +1513,6 @@ function renderFerr(){
     <div class="fld h"><label for="gs_esp">Espécie</label><select id="gs_esp">${Object.keys(GEST).map(k=>`<option>${k}</option>`).join('')}</select></div>
    </div><div class="res" id="r_gs"></div></div>
   </div>
-  <div class="box"><div class="bar"><h3>Modelos de texto</h3><button class="btn pri sm" data-modnovo>+ Modelo</button></div><p class="hint" style="margin:0 0 10px">Frases prontas para consultas, orientações e laudos. Nos campos de texto, toque em <b>Modelos</b> para inserir.</p>${modelos().map(m=>`<div class="prow2"><span><b>${esc(m.nome)}</b><br><span class="meta">${esc(m.texto.slice(0,90))}${m.texto.length>90?'…':''}</span></span><button class="btn sm" data-modedit="${esc(m.id)}">Editar</button></div>`).join('')}</div>
   <div class="box"><div class="bar"><h3>Protocolos</h3><button class="btn pri sm" data-protnovo>+ Protocolo</button></div><p class="hint" style="margin:0 0 10px">Pacotes prontos de medicação, vacinas, exames e serviços, com valores. Aplique pelo botão "Aplicar protocolo" no Resumo do animal.</p>${protocolos().map(x=>`<div class="prow2"><span><b>${esc(x.nome)}</b><br><span class="meta">${esc(x.itens.map(i=>i.nome).join(' · '))}</span></span><button class="btn sm" data-protedit="${esc(x.id)}">Editar</button></div>`).join('')}</div>
   <div class="box"><h3>Tabela de doses · equinos adultos</h3><p class="hint" style="margin:0 0 10px">Referências usuais de literatura. Confira sempre a bula, a concentração do frasco e o estado do paciente. "Usar" leva a dose para a calculadora.</p><div class="tw"><table><tr><th>Fármaco</th><th>Dose</th><th>Via</th><th>Intervalo</th><th></th></tr>${DOSES_BASE.map((d,i)=>`<tr><td><b>${esc(d[0])}</b>${d[5]?`<br><span class="meta">frasco comum ${d[5]} mg/mL</span>`:''}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td><td>${esc(d[3])}</td><td><button class="btn sm" data-dose="${i}">Usar</button></td></tr>`).join('')}</table></div></div>
   <div class="box"><h3>Atendimento em lote</h3><p class="hint" style="margin:0 0 10px">Vacina, vermífugo, OPG, casqueamento, coleta de exame ou diagnóstico de gestação para vários animais numa visita só. Cada animal recebe o registro na ficha.</p>
@@ -2638,7 +2637,7 @@ function resumo(p){
   const prox=pend.length?`<div class="box hprox"><h3>Próximas datas</h3>${pend.map(x=>`<p class="${dias(x.d)<0?'late':''}">${br(x.d)}${x.h?' '+esc(x.h):''} · ${esc(x.txt)} <span class="meta">(${quando(x.d)})</span></p>`).join('')}</div>`:'';
   return `${avisos}<div class="fhist"><section class="fh-r" aria-label="Adicionar"><h3>Adicionar</h3>${atalhosFicha(p)}${prox}${evolucaoHtml(p)}${p.cronicas?`<div class="box"><h3>Observações gerais</h3><p>${esc(p.cronicas)}</p></div>`:''}</section>
   <section class="fh-l" aria-label="Histórico">${historicoHtml(p)}</section></div>
-  <div class="btns hacoes"><button class="btn sm pri" data-fichaexp>Abrir / exportar ficha</button><button class="btn sm" data-compart>Enviar ao proprietário</button><button class="btn sm" data-orcpac>Orçamento</button><button class="btn sm" data-protapl>Aplicar protocolo</button></div>`;
+  <div class="btns hacoes"><button class="btn sm pri" data-fichaexp>Abrir / exportar ficha</button><button class="btn sm" data-compart>Enviar ao proprietário</button><button class="btn sm" data-orcpac>Orçamento</button>${protocolos().length?'<button class="btn sm" data-protapl>Aplicar protocolo</button>':''}</div>`;
 }
 /* atalhos coloridos, sempre à vista */
 function atalhosFicha(p){
@@ -3331,7 +3330,7 @@ function abrirForm(titulo,todos,val,p,onSave,onDel){
     else{const lst=f.listEst?S.est.map(x=>x.nome):typeof f.list==='function'?f.list(p):f.list;
       inp=`<input id="${id}" type="${f.t||'text'}" ${f.t==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(v)}"${lst&&lst.length?` list="dl_${f.k}"`:''}>${lst&&lst.length?`<datalist id="dl_${f.k}">${lst.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`}
     const hint=f.hint2||(f.hint?(f.hint.eq&&spOk('eq',p)?f.hint.eq:f.hint.rum&&spOk('rum',p)?f.hint.rum:''):'');
-    return `<div class="fld${f.h?' h':''}"><label for="${id}">${f.l}${f.req?' *':''}${hint?` <span class="meta">${hint}</span>`:''}${f.t==='ta'?`<span class="lbtns"><button type="button" class="mic" data-modelos="${id}">Modelos</button>${dict?`<button type="button" class="mic" data-mic="${id}">Ditar</button>`:''}</span>`:''}</label>${inp}</div>`};
+    return `<div class="fld${f.h?' h':''}"><label for="${id}">${f.l}${f.req?' *':''}${hint?` <span class="meta">${hint}</span>`:''}${f.t==='ta'?`<span class="lbtns">${dict?`<button type="button" class="mic" data-mic="${id}">Ditar</button>`:''}</span>`:''}</label>${inp}</div>`};
   $('card').innerHTML=`<h2>${esc(titulo)}</h2><form id="frm" novalidate><div class="f">${fs.map(fld).join('')}</div><div class="acts">${onDel?'<button type="button" class="btn ghost del" id="del">Excluir</button>':''}<button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri">Salvar</button></div></form>`;
   $('sheet').classList.add('on');$('card').scrollTop=0;ligarGeo();try{melhorarForm(fs,p,val)}catch(e){}
   const ler=()=>{const o={...val};for(const f of fs){if(!f.k)continue;const el=$('f_'+f.k);if(f.t==='sistemas'){o[f.k]=[...el.querySelectorAll('[data-sis]')].map(r=>{const b=r.querySelector('[aria-pressed=true]');return b?r.dataset.sis+': '+b.dataset.sisv:''}).filter(Boolean).join('; ');continue}o[f.k]=f.t==='combo'?(el.value==='__outra'?(($('f_'+f.k+'_outra')||{}).value||'').trim():el.value):f.t==='checks'||f.t==='regioes'?[...el.querySelectorAll('input:checked')].map(c=>c.value):f.t==='triadan'?[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.dente):el.value.trim()}return o};
@@ -3412,7 +3411,8 @@ const modelosAt=()=>[...(S.cfg.modelosAt||[])];
 const CAMPOS_MOD=['tipo','queixa','exame','diag','trat','orient','dor','fezes','hidr','mucosas','sonda'];
 
 /* campos opcionais recolhidos e datas/números com um toque */
-const DITADO_INTEIRO=false; // caixa "Ditar o atendimento inteiro": desligada até a IA ajudar a organizar
+const DITADO_INTEIRO=false,MODELOS_AT_ON=false; // modelos de atendimento: fora (o veterinário escreve e prescreve tudo)
+const _x0=0; // caixa "Ditar o atendimento inteiro": desligada até a IA ajudar a organizar
 const OPC={repro:['hora','tonus','cervix','liquido','receptora'],exames:['catEx','labEx'],movim:['gta','obs'],consultas:['ausc','locoAv','cascoAv','odontoAv','prognostico','inicioSint','hda','histMed','manejo','sistemas','difer','examesSol','tpc','ecc','hidr','pulso','rumen','perim','comp','sonda','refluxo','fezes','motSE','motSD','motIE','motID','palp','parac','regioes','orient','kmrod'],
   paciente:['categoria','chip','registro','passaporte','finalidade','modalidade','altura','pai','mae','paiPai','paiMae','maePai','maeMae','resenha','cpf','email','coprop','treinador','seguro','lote','end','km','alertas','alertaObs','cronicas','dieta'],
   meds:['principio','conc','fab','apres','loteMed','valMed','qtdMed','dur','prescritor','reacao','obsMed','carencia','estId','consumo','valorAplic'],vacinas:['opg','lote','fabV','principio','doseV','viaV','localAp','pesoRef','aplicador','estId','consumo','obs']};
@@ -3443,7 +3443,7 @@ function melhorarForm(fs,p,val){
     w.innerHTML=`<span class="lbl">Ditar o atendimento inteiro</span><p class="meta">Fale à vontade (ex.: "temperatura 38,2, frequência cardíaca 44, mucosas normocoradas… diagnóstico suspeita de cólica… tratamento…"). Depois toque em <b>Organizar nos campos</b>: você revisa antes de qualquer coisa ir para a ficha.</p><textarea id="f_dit" rows="3" placeholder="O texto ditado aparece aqui. Também dá para digitar ou colar."></textarea><div class="btns">${dict?'<button type="button" class="mic" data-mic="f_dit">Ditar</button>':''}<button type="button" class="btn sm ditorg" data-ditorg>Organizar nos campos</button></div>`;
     frm.querySelector('.f').insertAdjacentElement('beforebegin',w);
     w.querySelector('[data-ditorg]').onclick=()=>revisarDitado($('f_dit').value)}
-  if(tf==='consultas'&&!card.querySelector('.modat')){const ms=modelosAt().filter(m=>!m.sp||spOk(m.sp,p||{}));
+  if(MODELOS_AT_ON&&tf==='consultas'&&!card.querySelector('.modat')){const ms=modelosAt().filter(m=>!m.sp||spOk(m.sp,p||{}));
     const w=document.createElement('div');w.className='modat'+(ms.length?'':' mini');
     w.innerHTML=`<span class="lbl">${ms.length?'Começar de um modelo seu':'Modelos'}</span><div class="chips">${ms.map((m,i)=>`<button type="button" class="btn sm" data-modat="${i}">${esc(m.nome)}</button>`).join('')}<button type="button" class="btn sm ghost" data-salvamodat>+ Salvar este como modelo</button></div>`;
     frm.querySelector('.f').insertAdjacentElement('beforebegin',w);
