@@ -490,11 +490,12 @@ body.semrede .wrap{padding-bottom:200px}
 .fhist{display:grid;gap:14px;margin-top:8px}
 @media(min-width:1000px){.fhist{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.fh-l{order:-1}}
 .fh-r>h3{margin:0 0 8px}
-.atls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media(max-width:420px){.atls{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
-.atl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;padding:8px 4px;border:0;border-radius:12px;background:var(--c);color:#fff;font:700 13px/1.2 var(--body,inherit);text-align:center;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:filter .15s,transform .1s}
-.atl:hover{filter:brightness(1.08)}.atl:active{transform:scale(.97)}.atl:focus-visible{outline:3px solid var(--act);outline-offset:2px}
-.atli .icx{width:22px;height:22px;stroke:#fff}
+.atls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(min-width:1000px){.atls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.atl{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px 6px 6px;border:1px solid color-mix(in srgb,var(--c) 30%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--c) 10%,var(--card));color:var(--ink);font:700 14px/1.15 var(--body,inherit);text-align:left;cursor:pointer;transition:background .15s,transform .1s}
+.atl:hover{background:color-mix(in srgb,var(--c) 18%,var(--card))}.atl:active{transform:scale(.98)}.atl:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.atli{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--c)}
+.atli .icx{width:19px;height:19px;stroke:#fff}
 .hprox{margin-top:12px}
 .hlist{display:grid;gap:4px;max-height:70vh;overflow:auto;padding-right:4px}
 @media(max-width:999px){.hlist{max-height:none;overflow:visible}}
@@ -505,7 +506,17 @@ body.semrede .wrap{padding-bottom:200px}
 .ftabs .tab{border:1px solid var(--line);border-radius:999px;min-height:40px;padding:4px 14px;background:var(--card);white-space:nowrap}
 .ftabs .tab[aria-selected=true]{background:var(--act);color:var(--actink);border-color:var(--act)}
 .ftabs .tabmais{font-weight:700;background:var(--panel)}
-.fsecs{padding:8px;border:1px dashed var(--line);border-radius:14px;margin-top:4px}
+.fxtxt{display:block;width:100%;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:14px/1.45 var(--body,inherit);resize:vertical}
+@media(max-width:600px){.ftabs{gap:5px}.ftabs .tab{min-height:36px;padding:3px 11px;font-size:14px}}
+.fsecs{border:1px solid var(--line);border-radius:14px;margin-top:4px;background:var(--card);overflow:hidden}
+.fgrp{border-top:1px solid var(--line)}.fgrp:first-child{border-top:0}
+.fgrp>summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:800;display:flex;align-items:center;gap:6px;min-height:44px}
+.fgrp>summary::-webkit-details-marker{display:none}.fgrp>summary::after{content:'▾';margin-left:auto;color:var(--muted,inherit);transition:transform .15s}.fgrp[open]>summary::after{transform:rotate(180deg)}
+.fsecl{display:block;border:0;margin:0;padding:0 6px 6px;overflow:visible}
+.fsecl .tab.fsec{display:block;width:100%;text-align:left;border:0;border-radius:10px;background:none;padding:10px 12px;min-height:42px;white-space:normal;font-weight:600}
+.fsecs .fsecl .tab.fsec{border:0!important;box-shadow:none!important}
+@media(min-width:1000px){.fsecl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}}
+.fsecl .tab.fsec:hover{background:var(--panel)}.fsecl .tab.fsec[aria-selected=true]{background:var(--act);color:var(--actink)}
 .hacoes{margin-top:14px}
 .rlist{margin:6px 0 0}.rrow{display:grid;grid-template-columns:minmax(110px,35%) minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .rrow dt{font-weight:700;color:var(--brand);font-size:13px}.rrow dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -2622,12 +2633,11 @@ function resumo(p){
   const avisos=[...alertas(p).map(a=>`<div class="alert"><b>${esc(a)}</b></div>`),
     ...car.map(x=>`<div class="alert">${x.tipo==='leite'?'Leite em carência':'Em carência (abate / competição)'} de <b>${esc(x.med)}</b> até ${br(x.ate)}</div>`),
     g?`<div class="info"><b>Prenhe</b> · parto previsto ${br(g.parto)} (${quando(g.parto)})</div>`:'',
-    deb?`<div class="info">Saldo em aberto: <b>${R$(deb)}</b> <button class="btn sm" data-tab="fin">Ver financeiro</button></div>`:'',
     meds.length?`<div class="info"><b>Em uso:</b> ${meds.map(m=>{const n=proxMed(m);return esc(m.med)+(n?` <span class="${n<new Date()?'late':'meta'}">(próxima ${hora(n)})</span>`:'')}).join(' · ')}</div>`:''].join('');
   const prox=pend.length?`<div class="box hprox"><h3>Próximas datas</h3>${pend.map(x=>`<p class="${dias(x.d)<0?'late':''}">${br(x.d)}${x.h?' '+esc(x.h):''} · ${esc(x.txt)} <span class="meta">(${quando(x.d)})</span></p>`).join('')}</div>`:'';
   return `${avisos}<div class="fhist"><section class="fh-r" aria-label="Adicionar"><h3>Adicionar</h3>${atalhosFicha(p)}${prox}${evolucaoHtml(p)}${p.cronicas?`<div class="box"><h3>Observações gerais</h3><p>${esc(p.cronicas)}</p></div>`:''}</section>
   <section class="fh-l" aria-label="Histórico">${historicoHtml(p)}</section></div>
-  <div class="btns hacoes"><button class="btn sm" data-reshist>Resumo do histórico</button><button class="btn sm" data-compart>Enviar ao proprietário</button>${STANDALONE&&db?'<button class="btn sm" data-linkcli>Link para o cliente</button>':''}<button class="btn sm" data-orcpac>Orçamento</button><button class="btn sm" data-protapl>Aplicar protocolo</button><button class="btn sm" data-copy>Copiar ficha completa</button><button class="btn sm" data-baixarficha>Baixar ficha</button>${waLink(p.tel,`Olá, ${p.tutor||''}! Aqui é da ${S.cfg.clinica||'VetCamp'}, sobre ${p.nome}.`)}</div>`;
+  <div class="btns hacoes"><button class="btn sm pri" data-fichaexp>Abrir / exportar ficha</button><button class="btn sm" data-compart>Enviar ao proprietário</button><button class="btn sm" data-orcpac>Orçamento</button><button class="btn sm" data-protapl>Aplicar protocolo</button></div>`;
 }
 /* atalhos coloridos, sempre à vista */
 function atalhosFicha(p){
@@ -2883,7 +2893,7 @@ function compartilharDono(p){
   const l=p.compart||[],nuvem=STANDALONE&&!!db,podeFile=!!(navigator.canShare&&window.File);
   const wa=`<div class="box cpwa"><h3>Pelo WhatsApp (sem precisar de aplicativo)</h3><p class="meta">O dono recebe no WhatsApp um link que abre direto no celular, com consultas, vacinas, exames, medicação e documentos, e um botão para salvar em PDF. O link se atualiza sozinho quando você salva a ficha.</p>
     <label>WhatsApp do proprietário<input id="cp_tel" type="tel" inputmode="tel" maxlength="30" value="${esc(p.tel||'')}" placeholder="(11) 99999-9999"></label>
-    <div class="btns">${nuvem?'<button type="button" class="btn pri sm" id="cp_walink">Enviar link pelo WhatsApp</button>':''}<button type="button" class="btn sm" id="cp_pdf">Baixar relatório em PDF</button>${podeFile?'<button type="button" class="btn sm" id="cp_pdfwa">Enviar o PDF (WhatsApp…)</button>':''}</div></div>`;
+    <div class="btns">${nuvem?'<button type="button" class="btn pri sm" id="cp_walink">Enviar link pelo WhatsApp</button><button type="button" class="btn sm" id="cp_link">Ver ou desligar o link</button>':''}<button type="button" class="btn sm" id="cp_pdf">Baixar relatório em PDF</button>${podeFile?'<button type="button" class="btn sm" id="cp_pdfwa">Enviar o PDF (WhatsApp…)</button>':''}${p.tel?waLink(p.tel,`Olá, ${p.tutor||''}! Aqui é da ${S.cfg.clinica||'VetCamp'}, sobre ${p.nome}.`).replace('>WhatsApp<','>Só conversar no WhatsApp<'):''}</div></div>`;
   if(!nuvem){$('card').innerHTML=`<h2>Relatório para o proprietário · ${esc(p.nome)}</h2>${wa}<p class="meta">O link funciona no site ${esc(SITE_OFICIAL.replace('https://',''))}.</p><div class="acts"><button type="button" class="btn" id="cancel">Fechar</button></div>`;
     $('sheet').classList.add('on');$('cancel').onclick=fechar;ligarWaPdf(p);return}
   if(!l.length){$('card').innerHTML=`<h2>Relatório para o proprietário · ${esc(p.nome)}</h2>${wa}<div class="acts"><button type="button" class="btn" id="cancel">Fechar</button></div>`;
@@ -2908,6 +2918,7 @@ function compartilharDono(p){
 function ligarWaPdf(p){
   const pdf=$('cp_pdf');if(pdf)pdf.onclick=()=>baixarPdf(`Relatório - ${p.nome}.pdf`,()=>pdfRelatorio(S.pac.find(x=>x.id===p.id)||p));
   const pw=$('cp_pdfwa');if(pw)pw.onclick=()=>enviarPdf(S.pac.find(x=>x.id===p.id)||p);
+  if($('cp_link'))$('cp_link').onclick=()=>gerarLinkCliente(p);
   const lk=$('cp_walink');if(lk)lk.onclick=async()=>{const n=telWa($('cp_tel').value);if(n.length<12){toast('Digite o WhatsApp do proprietário com DDD');return}
     const q0=S.pac.find(x=>x.id===p.id)||p;if(!q0.tel&&$('cp_tel').value.trim())salvar({...q0,tel:$('cp_tel').value.trim()});
     const w=window.open('about:blank','_blank');lk.disabled=true;
@@ -3009,7 +3020,7 @@ function indicadoresHtml(){
 const NOTIF_K='vetcamp-notif';
 const notifCfg=()=>({on:false,hora:7,dia:true,motiv:true,...LS.get(NOTIF_K,{})});
 const MSG_VET=['Prepare-se para o próximo atendimento: confira vacinas, vermífugos e o kit de campo.','Que tal revisar as fichas dos animais internados e as medicações do turno?','Dica: mande o resumo do atendimento ao proprietário pelo WhatsApp. O cliente adora.','Revise os retornos da semana e confirme os horários com os clientes.','Lance os valores dos atendimentos de ontem para o caixa ficar em dia.','Tem AIE ou mormo vencendo? Confira a Agenda antes da próxima visita.','Faça um backup do VetCamp: Conta › Backup.','Confira o estoque: nada pior que faltar medicamento no campo.'];
-const MSG_PROP=['Hora de conferir o feno e a ração: quantos dias ainda duram?','Prepare-se: confira as vacinas e os vermífugos do plantel.','Que tal pesar os animais e acompanhar o ganho de peso?','Revise as tarefas do tratador para hoje.','Confira se as faturas e pensões do mês já foram cobradas.','Tire uma foto atualizada dos seus cavalos para a ficha.','Vai viajar com algum animal? Confira a validade do AIE e do mormo.'];
+const MSG_PROP=['Hora de conferir o feno e a ração: quantos dias ainda duram?','Prepare-se: confira as vacinas e os vermífugos do plantel.','Que tal pesar os animais e acompanhar o ganho de peso?','Revise as tarefas do tratador para hoje.','Confira se as faturas e pensões do mês já foram cobradas.','Tire uma foto atualizada dos seus animais para a ficha.','Vai viajar com algum animal? Confira a validade do AIE e do mormo.'];
 function itensDoDia(d){
   const its=[];for(const p of S.pac.filter(x=>x.status!=='obito'))for(const x of pendencias(p))if(x.tab!=='fin'&&x.d<=d&&dias(x.d)>=-30)its.push((x.h?x.h+' ':'')+p.nome+': '+x.txt);
   if(PROP()){for(const l of lembretesG())if(l.data<=d)its.push(l.txt);const n=tarefas().filter(tarefaHoje).length-feitasHoje().length;if(d===hoje()&&n>0)its.push(n+' tarefa(s) do tratador')}
@@ -3557,7 +3568,7 @@ function renderBnav(){const el=$('bnav');if(!el)return;
   const it=(k,l)=>`<button type="button" data-bn="${k}" aria-current="${at===k?'page':'false'}">${ic(k)}<span>${l}</span></button>`;
   const nAg=S.pac.filter(p=>p.status!=='obito').flatMap(pendencias).filter(x=>dias(x.d)<=0&&x.tab!=='fin').length;
   el.innerHTML=it('inicio','Início')+it('cavalos','Animais')+(visOk('atend')?it('atend','Atendimentos'):'')+`<button type="button" class="bnadd" data-bn="add" aria-label="Adicionar"><span aria-hidden="true">+</span></button>`+it('agenda',PROP()?'Lembretes':'Agenda').replace('</span></button>',`</span>${nAg?`<b class="bnbadge">${nAg}</b>`:''}</button>`)+it('mais','Mais')}
-const nomeAnimais=()=>S.pac.length&&S.pac.every(p=>EQ.includes(p.especie))?'Cavalos':'Animais';
+const nomeAnimais=()=>'Animais';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bn]');if(!b)return;const k=b.dataset.bn;e.preventDefault();
   if(k==='inicio'||k==='cavalos'){S.sel=null;S.vis='pac';S.pacModo=k;LS.set('vetcamp-pacmodo',k);render();scrollTo(0,0)}
   else if(k==='agenda'||k==='atend'){S.sel=null;S.vis=k;render();scrollTo(0,0)}
@@ -3575,7 +3586,7 @@ function abrirMais(){
   $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
   $('card').onclick=e=>{const b=e.target.closest('[data-maisvis]');if(!b)return;$('sheet').classList.remove('on');$('card').classList.remove('maiscard');S.sel=null;S.vis=b.dataset.maisvis;render();scrollTo(0,0)}}
 function abrirAdicionar(){
-  const op=[['at','esteto',PROP()?'Registro de atendimento':'Novo atendimento'],['novo','pac',PROP()?'Novo animal':'Cadastrar cavalo'],['med','pilula','Medicação'],['vac','seringa','Vacina'],['verm','seringa','Vermifugação'],['ex','tubo','Exame'],['proc','prancheta','Procedimento'],['foto','camera','Foto do atendimento'],['peso','balanca','Pesagem'],['ag','calendario',PROP()?'Lembrete':'Agendamento'],['rec','cifrao','Recebimento / cobrança'],['desp','cifrao','Despesa'],['lote','prancheta','Atendimento em lote']];
+  const op=[['at','esteto',PROP()?'Registro de atendimento':'Novo atendimento'],['novo','pac',PROP()?'Novo animal':'Cadastrar animal'],['med','pilula','Medicação'],['vac','seringa','Vacina'],['verm','seringa','Vermifugação'],['ex','tubo','Exame'],['proc','prancheta','Procedimento'],['foto','camera','Foto do atendimento'],['peso','balanca','Pesagem'],['ag','calendario',PROP()?'Lembrete':'Agendamento'],['rec','cifrao','Recebimento / cobrança'],['desp','cifrao','Despesa'],['lote','prancheta','Atendimento em lote']];
   $('card').innerHTML=`<h2>Adicionar</h2><div class="maisg">${op.filter(([k])=>k!=='lote'||visOk('ferr')).map(([k,i,l])=>`<button type="button" class="maisit" data-addq="${k}">${i==='pac'?'<span class="nvm ic-pac nvi" aria-hidden="true"></span>':ico(i,'nvi')}<span>${esc(l)}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
   $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
   $('card').onclick=e=>{const b=e.target.closest('[data-addq]');if(!b)return;const k=b.dataset.addq;$('sheet').classList.remove('on');
@@ -3629,7 +3640,11 @@ function tabsHtml(tabs){
   const pri=tabs.filter(t=>TAB_PRI.includes(t[0])).sort((a,b)=>TAB_PRI.indexOf(a[0])-TAB_PRI.indexOf(b[0])),sec=tabs.filter(t=>!TAB_PRI.includes(t[0]));
   const abre=(S.tabMais??LS.get('vetcamp-secoes',false))||sec.some(t=>t[0]===S.tab);
   const b=([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${esc((TAB_NOME[k]?l.replace(/^[^(]+/,TAB_NOME[k]+' '):l).trim())}</button>`;
-  return `<div class="tabs ftabs" role="tablist">${pri.map(b).join('')}${sec.length?`<button type="button" class="tab tabmais" data-tabmais aria-expanded="${abre}">${abre?'Menos seções ▴':'Todas as seções ▾'}</button>`:''}</div>${abre?`<div class="tabs ftabs fsecs" role="tablist" aria-label="Seções">${sec.map(b).join('')}</div>`:''}`}
+  const grp=[['Clínico',['consultas','evolucao','meds','exames','oficiais','locomotor','odonto','casco']],['Manejo e saúde',['vacinas','pesagem','repro','androl','provas','movim','agend']],['Financeiro e documentos',['fin','docs','anexos','gastos']]];
+  const usado=new Set(),gp=grp.map(([t,ks])=>[t,sec.filter(x=>ks.includes(x[0])&&!usado.has(x[0])&&usado.add(x[0]))]);const resto=sec.filter(x=>!usado.has(x[0]));if(resto.length)gp.push(['Outros',resto]);
+  const li=([k,l])=>`<button class="tab fsec" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${esc((TAB_NOME[k]?l.replace(/^[^(]+/,TAB_NOME[k]+' '):l).trim())}</button>`;
+  return `<div class="tabs ftabs" role="tablist">${pri.map(b).join('')}${sec.length?`<button type="button" class="tab tabmais" data-tabmais aria-expanded="${abre}">Seções ${abre?'▴':'▾'}</button>`:''}</div>${abre?`<div class="fsecs" aria-label="Seções">${gp.filter(g=>g[1].length).map(([t,l])=>{const at=l.some(x=>x[0]===S.tab)||LS.get('vetcamp-secgrp',[]).includes(t);return`<details class="fgrp" data-grp="${esc(t)}"${at?' open':''}><summary>${esc(t)} <span class="meta">(${l.length})</span></summary><div class="tabs fsecl" role="tablist">${l.map(li).join('')}</div></details>`}).join('')}</div>`:''}`}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.matches||!d.matches('details.fgrp'))return;const g=d.dataset.grp,l=LS.get('vetcamp-secgrp',[]).filter(x=>x!==g);if(d.open)l.push(g);LS.set('vetcamp-secgrp',l)},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-tabmais]');if(!t)return;S.tabMais=!(t.getAttribute('aria-expanded')==='true');LS.set('vetcamp-secoes',S.tabMais);render()});
 /* ---------- sincronização: estado visível, fotos pendentes e junção de alterações de dois aparelhos ---------- */
 let syncEst='ok',fotosPendN=0;
@@ -4122,6 +4137,14 @@ document.addEventListener('click',e=>{
     $('rg_ok').onclick=()=>{const mot=$('rg_mot').value.trim().slice(0,160);let nv;
       if(canc)nv={...a,situacao:'Cancelado',motCanc:mot||'sem motivo informado'};else{const dt=$('rg_data').value;if(!dt){toast('Escolha a nova data');return}nv={...a,data:dt,hora:$('rg_hora').value,situacao:'Agendado',reag:[...(a.reag||[]),{de:a.data,deH:a.hora||'',para:dt,mot,em:new Date().toISOString(),por:meId()}].slice(-20)}}
       salvar({...p,agend:p.agend.map(x=>x.id===a.id?nv:x)});toast(canc?'Agendamento cancelado':'Reagendado para '+br(nv.data));fechar()}}
+  else if('fichaexp' in d){const tx={c:textoFicha(p),r:resumoHistorico(p)};let k='c';
+    $('card').innerHTML=`<h2>Ficha de ${esc(p.nome)}</h2><div class="agmodos" role="group" aria-label="Mostrar"><button type="button" data-fxk="c" aria-pressed="true">Completa</button><button type="button" data-fxk="r" aria-pressed="false">Resumo</button></div>
+    <textarea id="fx_txt" class="fxtxt" rows="14" readonly aria-label="Texto da ficha">${esc(tx.c)}</textarea>
+    <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button><button type="button" class="btn" id="fx_cp">Copiar</button><button type="button" class="btn pri" id="fx_pdf">Baixar PDF</button></div>`;
+    $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
+    $('card').querySelectorAll('[data-fxk]').forEach(b=>b.onclick=()=>{k=b.dataset.fxk;$('fx_txt').value=tx[k];$('card').querySelectorAll('[data-fxk]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+    $('fx_cp').onclick=()=>copiar($('fx_txt').value,k==='c'?'Ficha copiada':'Resumo copiado');
+    $('fx_pdf').onclick=()=>baixarPdf(`${k==='c'?'Ficha clinica':'Resumo do historico'} - ${p.nome}.pdf`,()=>pdfTexto(k==='c'?'Ficha clínica':'Resumo do histórico',tx[k],{dir:[p.nome,'Emitida em '+br(hoje())]}))}
   else if('reshist' in d){const t=resumoHistorico(p);
     $('card').innerHTML=`<h2>Resumo do histórico · ${esc(p.nome)}</h2><p class="hint">Montado só com o que está registrado na ficha. Revise antes de enviar.</p><textarea id="rh_txt" rows="14">${esc(t)}</textarea><div class="acts"><button class="btn" id="cancel">Fechar</button><button class="btn" id="rh_cp">Copiar</button>${p.tel?waLink(p.tel,'').replace('href=','data-rhwa href='):''}</div>`;
     $('sheet').classList.add('on');$('cancel').onclick=fechar;
