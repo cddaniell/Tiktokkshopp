@@ -299,6 +299,7 @@ body:has(.sheet.on) .fab{display:none}
 .fld input::-webkit-date-and-time-value{text-align:left}
 .fld.h.solo{grid-column:span 2}
 .f>h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:4px 0 0;padding:8px 0 0;font-size:14px}
+.combotx{margin-top:6px;width:100%}
 .modat.mini{padding:0;border:0;background:none;margin:0 0 8px;display:block;width:auto}.modat.mini .lbl{display:none}.modat.mini .chips{display:flex;justify-content:flex-end}.modat.mini .chips button{flex:none;width:auto;white-space:nowrap;min-height:32px}
 @media(max-width:600px){.fld textarea{min-height:64px}}
 .dch button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;min-height:32px;padding:0 12px;font-size:13px;font-weight:700}
@@ -706,7 +707,7 @@ const RACAS={
  Caprino:['Boer','Anglo-Nubiano','Saanen','Toggenburg','Parda Alpina','Alpina Americana','Murciana','LaMancha','Kalahari Red','Savana','Moxotó','Canindé','Repartida','Marota','Azul','Graúna','Mestiço','Sem raça definida (SRD)','Outra'],
  'Suíno':['Landrace','Large White','Duroc','Pietrain','Hampshire','Berkshire','Wessex','Mangalitsa','Moura','Piau','Canastra','Pirapetinga','Caruncho','Cruzado comercial','Sem raça definida (SRD)','Outra']};
 const racasDe=e=>RACAS[e]||[...new Set([...Object.values(RACAS).flat(),'Outra'])];
-const PEL_EQ=['Alazão','Alazão claro','Alazão tostado','Castanho','Castanho claro','Castanho escuro','Zaino','Preto','Preto zaino','Tordilho','Tordilho negro','Tordilho pedrês','Tordilho rodado','Tordilho sujo','Tordilho vinagre','Rosilho','Rosilho mouro','Mouro','Lobuno','Lobuno rato (pelo de rato)','Baio','Baio amarilho','Baio cebruno','Gateado','Palomino','Isabel','Cremelo','Perlino','Champanhe','Prateado (silver)','Ruão','Melado','Branco','Pampa','Pampa tobiano','Pampa overo','Pampa de preto','Pampa de alazão','Pampa de castanho','Pampa de baio','Appaloosa (manchado)','Leopardo','Manta branca','Outra'];
+const PEL_EQ=['Alazão','Alazão claro','Alazão comum','Alazão tostado','Alazão sangue de boi','Alazão amarilho','Castanho','Castanho claro','Castanho comum','Castanho escuro','Castanho pinhão','Zaino','Preto','Preto zaino','Preto azeviche','Tordilho','Tordilho negro','Tordilho pedrês','Tordilho rodado','Tordilho mosqueado','Tordilho sujo','Tordilho vinagre','Tordilho perolado','Rosilho','Rosilho mouro','Rosilho colorado','Mouro','Lobuno','Lobuno claro','Lobuno escuro','Lobuno rato (pelo de rato)','Baio','Baio amarilho','Baio cebruno','Baio encerado','Baio ruano','Gateado','Palomino','Isabel','Cremelo','Perlino','Champanhe','Prateado (silver)','Ruão','Melado','Branco','Pampa','Pampa tobiano','Pampa overo','Pampa tovero','Pampa de preto','Pampa de alazão','Pampa de castanho','Pampa de baio','Pampa de tordilho','Pampa de lobuno','Sabino','Splash (malhado de branco)','Appaloosa (manchado)','Appaloosa manta','Appaloosa leopardo','Appaloosa floco de neve','Leopardo','Manta branca','Outra'];
 const PEL_OUT=['Branca','Preta','Vermelha','Amarela','Marrom','Cinza','Moura','Baia','Fumaça','Barrosa','Rajada (tigrada)','Chitada','Pintada','Malhada preta e branca','Malhada vermelha e branca','Gargantilha','Cara preta','Cara branca','Pelagem mista','Outra'];
 const pelagensDe=e=>EQ.includes(e)?PEL_EQ:e?PEL_OUT:[...PEL_EQ,...PEL_OUT];
 const GRUPO={eq:EQ,rum:RUM,gr:GR,cas:[...EQ,'Bovino','Bubalino']};
@@ -732,9 +733,9 @@ const queue={};
 const F_PAC=[
  {sec:'Identificação'},
  {k:'nome',l:'Nome do animal',req:1,h:1},{k:'especie',l:'Espécie',t:'select',o:p=>p&&p.especie&&!ESP_UI.includes(p.especie)?[...ESP_UI,p.especie]:ESP_UI,h:1,re:1},
- {k:'raca',l:'Raça',h:1,list:p=>racasDe(p&&p.especie)},{k:'sexo',l:'Sexo',t:'select',o:['Macho','Fêmea'],h:1,re:1},
+ {k:'raca',l:'Raça',t:'combo',h:1,o:p=>racasDe(p&&p.especie)},{k:'sexo',l:'Sexo',t:'select',o:['Macho','Fêmea'],h:1,re:1},
  {k:'categoria',l:'Categoria',h:1,list:['Potro(a)','Égua','Garanhão','Castrado','Vaca','Novilha','Touro','Bezerro(a)','Filhote','Adulto']},{k:'nasc',l:'Nascimento',t:'date',h:1},
- {k:'castrado',l:'Castrado / esterilizado',t:'select',o:['Não','Sim'],h:1},{k:'pelagem',l:'Pelagem',h:1,list:p=>pelagensDe(p&&p.especie)},
+ {k:'castrado',l:'Castrado / esterilizado',t:'select',o:['Não','Sim'],h:1},{k:'pelagem',l:'Pelagem',t:'combo',h:1,o:p=>pelagensDe(p&&p.especie)},
  {k:'chip',l:'Microchip / brinco / tatuagem',h:1},{k:'registro',l:'Registro / associação',h:1,sp:'gr'},
  {k:'passaporte',l:'Passaporte equestre / GTA',h:1,sp:'eq'},
  {k:'finalidade',l:'Finalidade',t:'select',o:['','Esporte','Trabalho','Reprodução','Lazer','Corte','Leite','Companhia'],h:1},
@@ -3324,6 +3325,8 @@ function abrirForm(titulo,todos,val,p,onSave,onDel){
     if(f.t==='select')inp=`<select id="${id}">${(typeof f.o==='function'?f.o(p):f.o).map(o=>{const[k,l]=Array.isArray(o)?o:[o,o||'—'];return`<option value="${esc(k)}"${String(v)===k?' selected':''}>${esc(l)}</option>`}).join('')}</select>`;
     else if(f.t==='ta')inp=`<textarea id="${id}">${esc(v)}</textarea>`;
     else if(f.t==='regioes'||f.t==='triadan'||f.t==='sistemas')inp=campoEspecial(f,v,id);
+    else if(f.t==='combo'){const l=(typeof f.o==='function'?f.o(p):f.o).filter(o=>o!=='Outra');const sv=String(v||''),fora=sv&&!l.includes(sv);
+      inp=`<select id="${id}" data-combo><option value="">— escolher —</option>${l.map(o=>`<option${o===sv?' selected':''}>${esc(o)}</option>`).join('')}<option value="__outra"${fora?' selected':''}>Outra (digitar)</option></select><input id="${id}_outra" class="combotx" placeholder="Digite ${esc(f.l.toLowerCase())}" value="${fora?esc(sv):''}" maxlength="80"${fora?'':' hidden'} aria-label="${esc(f.l)} (digitar)">`}
     else if(f.t==='checks')inp=`<div class="ck" id="${id}">${(typeof f.o==='function'?f.o(p):f.o).map(o=>`<label><input type="checkbox" value="${esc(o)}"${(Array.isArray(v)?v:[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`;
     else{const lst=f.listEst?S.est.map(x=>x.nome):typeof f.list==='function'?f.list(p):f.list;
       inp=`<input id="${id}" type="${f.t||'text'}" ${f.t==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(v)}"${lst&&lst.length?` list="dl_${f.k}"`:''}>${lst&&lst.length?`<datalist id="dl_${f.k}">${lst.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`}
@@ -3331,7 +3334,7 @@ function abrirForm(titulo,todos,val,p,onSave,onDel){
     return `<div class="fld${f.h?' h':''}"><label for="${id}">${f.l}${f.req?' *':''}${hint?` <span class="meta">${hint}</span>`:''}${f.t==='ta'?`<span class="lbtns"><button type="button" class="mic" data-modelos="${id}">Modelos</button>${dict?`<button type="button" class="mic" data-mic="${id}">Ditar</button>`:''}</span>`:''}</label>${inp}</div>`};
   $('card').innerHTML=`<h2>${esc(titulo)}</h2><form id="frm" novalidate><div class="f">${fs.map(fld).join('')}</div><div class="acts">${onDel?'<button type="button" class="btn ghost del" id="del">Excluir</button>':''}<button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri">Salvar</button></div></form>`;
   $('sheet').classList.add('on');$('card').scrollTop=0;ligarGeo();try{melhorarForm(fs,p,val)}catch(e){}
-  const ler=()=>{const o={...val};for(const f of fs){if(!f.k)continue;const el=$('f_'+f.k);if(f.t==='sistemas'){o[f.k]=[...el.querySelectorAll('[data-sis]')].map(r=>{const b=r.querySelector('[aria-pressed=true]');return b?r.dataset.sis+': '+b.dataset.sisv:''}).filter(Boolean).join('; ');continue}o[f.k]=f.t==='checks'||f.t==='regioes'?[...el.querySelectorAll('input:checked')].map(c=>c.value):f.t==='triadan'?[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.dente):el.value.trim()}return o};
+  const ler=()=>{const o={...val};for(const f of fs){if(!f.k)continue;const el=$('f_'+f.k);if(f.t==='sistemas'){o[f.k]=[...el.querySelectorAll('[data-sis]')].map(r=>{const b=r.querySelector('[aria-pressed=true]');return b?r.dataset.sis+': '+b.dataset.sisv:''}).filter(Boolean).join('; ');continue}o[f.k]=f.t==='combo'?(el.value==='__outra'?(($('f_'+f.k+'_outra')||{}).value||'').trim():el.value):f.t==='checks'||f.t==='regioes'?[...el.querySelectorAll('input:checked')].map(c=>c.value):f.t==='triadan'?[...el.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.dente):el.value.trim()}return o};
   for(const f of fs.filter(f=>f.re))$('f_'+f.k).onchange=()=>{const o=ler();S.formAntes=antes;abrirForm(titulo,todos,o,{...p,...o},onSave,onDel)};
   formSujo=false;
   // rascunho automático: guarda no aparelho enquanto digita; volta se o app fechar ou a pessoa sair (não salva o registro sozinho)
@@ -3479,6 +3482,7 @@ function atualizaMais(){const card=$('card');if(!card)return;const b=card.queryS
   // títulos de seção ficam escondidos quando todos os campos dela estão recolhidos
   card.querySelectorAll('.f > h3.sec').forEach(h=>{let el=h.nextElementSibling,vis=0;while(el&&!(el.tagName==='H3'&&el.classList.contains('sec'))){if(el.classList.contains('fld')&&!el.classList.contains('opc')&&el.offsetParent!==null||el.classList.contains('fld')&&!el.classList.contains('opc')&&getComputedStyle(el).display!=='none')vis=1;el=el.nextElementSibling}h.classList.toggle('opc',!vis)});
   const n=card.querySelectorAll('.fld.opc').length;if(b){b.hidden=!n;b.textContent=`Mostrar mais campos (${n})`}parear()}
+document.addEventListener('change',e=>{const s=e.target;if(!s.matches||!s.matches('select[data-combo]'))return;const t=$(s.id+'_outra');if(!t)return;t.hidden=s.value!=='__outra';if(!t.hidden)t.focus()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mais]');if(!b)return;formTudo[b.dataset.mais]=1;$('card').querySelectorAll('.opc').forEach(x=>x.classList.remove('opc'));b.hidden=true;parear()});
 /* ---------- campo: roteiro do dia, cobrança única da visita, ações depois de salvar ---------- */
 const mapsUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
