@@ -765,8 +765,8 @@ const MODS=[
  {key:'consultas',priceK:'tipo',tab:'Consultas',titulo:'Histórico clínico',add:'Nova consulta',titleK:'tipo',
   def:()=>({tipo:'Consulta',hora:agoraH()}),
   f:[{k:'data',l:'Data',t:'date',h:1},{k:'hora',l:'Horário',t:'time',h:1},{k:'tipo',l:'Tipo',t:'select',o:['Consulta na clínica','Consulta a campo','Retorno','Emergência','Cirurgia','Internação','Exame pré-compra','Teleorientação'],h:1},
-   {k:'queixa',l:'S · Queixa principal / anamnese',t:'ta'},{k:'inicioSint',l:'Início dos sintomas',h:1},{k:'hda',l:'História da doença atual e evolução',t:'ta'},{k:'histMed',l:'Histórico médico e medicamentos em uso',t:'ta'},{k:'manejo',l:'Alimentação, manejo e atividade física',t:'ta'},
-   {sec:'O · Parâmetros vitais'},
+   {k:'queixa',l:'Queixa / histórico',t:'ta'},{k:'inicioSint',l:'Início dos sintomas',h:1},{k:'hda',l:'História da doença atual e evolução',t:'ta'},{k:'histMed',l:'Histórico médico e medicamentos em uso',t:'ta'},{k:'manejo',l:'Alimentação, manejo e atividade física',t:'ta'},
+   {sec:'Sinais vitais'},
    {k:'peso',l:'Peso (kg)',t:'number',h:1},{k:'temp',l:'Temperatura (°C)',t:'number',h:1},
    {k:'fc',l:'FC (bpm)',t:'number',h:1},{k:'fr',l:'FR (mpm)',t:'number',h:1},
    {k:'tpc',l:'TPC (s)',t:'number',h:1},{k:'ecc',l:'Escore corporal',h:1,hint:{eq:'1 a 9 (Henneke)',rum:'1 a 5'}},
@@ -784,12 +784,12 @@ const MODS=[
    {k:'motIE',l:'Motilidade inf. esq.',t:'select',o:MOT,h:1,sp:'eq'},{k:'motID',l:'Motilidade inf. dir.',t:'select',o:MOT,h:1,sp:'eq'},
    {k:'palp',l:'Palpação retal',t:'ta',sp:'gr'},
    {k:'parac',l:'Paracentese (aspecto, proteína, lactato)',sp:'eq'},
-   {sec:'A / P · Avaliação e plano'},
+   {sec:'Avaliação'},
    {k:'regioes',l:'Mapa do corpo: regiões afetadas',t:'regioes'},
    {k:'sistemas',l:'Exame por sistemas',t:'sistemas'},
    {k:'locoAv',l:'Avaliação locomotora (resumo)',t:'ta'},{k:'cascoAv',l:'Avaliação dos cascos (resumo)',t:'ta'},{k:'odontoAv',l:'Avaliação odontológica (resumo)',t:'ta'},
-   {k:'exame',l:'Exame físico: achados',t:'ta'},{k:'diag',l:'Diagnóstico / suspeita',t:'ta'},{k:'diagTipo',l:'O diagnóstico é',t:'select',o:['','Suspeita','Clínico','Confirmado'],h:1},{k:'difer',l:'Diagnóstico diferencial',t:'ta'},{k:'examesSol',l:'Exames solicitados',t:'ta'},
-   {k:'trat',l:'Tratamento / prescrição',t:'ta'},{k:'prognostico',l:'Prognóstico',t:'select',o:['','Favorável','Reservado','Desfavorável'],h:1},{k:'orient',l:'Orientações ao proprietário',t:'ta'},
+   {k:'exame',l:'Exame físico',t:'ta'},{k:'diag',l:'Diagnóstico',t:'ta'},{k:'diagTipo',l:'O diagnóstico é',t:'select',o:['','Suspeita','Clínico','Confirmado'],h:1},{k:'difer',l:'Diagnóstico diferencial',t:'ta'},{k:'examesSol',l:'Exames solicitados',t:'ta'},
+   {k:'trat',l:'Tratamento',t:'ta'},{k:'prognostico',l:'Prognóstico',t:'select',o:['','Favorável','Reservado','Desfavorável'],h:1},{k:'orient',l:'Orientações ao proprietário',t:'ta'},
    {k:'retorno',l:'Retorno marcado',t:'date',h:1},
    {sec:'Valor'},{k:'valor',l:'Valor do atendimento (R$)',t:'number',h:1,hint2:'entra no Financeiro'},{k:'kmrod',l:'Deslocamento (km rodados)',t:'number',h:1,hint2:'× valor do km'}],
   save:(o,p,novo)=>{if(!o.peso&&o.perim&&o.comp)o.peso=String(Math.round(o.perim*o.perim*o.comp/11880))}},
@@ -3415,7 +3415,7 @@ const CAMPOS_MOD=['tipo','queixa','exame','diag','trat','orient','dor','fezes','
 /* campos opcionais recolhidos e datas/números com um toque */
 const DITADO_INTEIRO=false,MODELOS_AT_ON=false; // modelos de atendimento: fora (o veterinário escreve e prescreve tudo)
 const _x0=0; // caixa "Ditar o atendimento inteiro": desligada até a IA ajudar a organizar
-const OPC={repro:['hora','tonus','cervix','liquido','receptora'],exames:['catEx','labEx'],movim:['gta','obs'],consultas:['ausc','locoAv','cascoAv','odontoAv','prognostico','inicioSint','hda','histMed','manejo','sistemas','difer','examesSol','tpc','ecc','hidr','pulso','rumen','perim','comp','sonda','refluxo','fezes','motSE','motSD','motIE','motID','palp','parac','regioes','orient','kmrod'],
+const OPC={repro:['hora','tonus','cervix','liquido','receptora'],exames:['catEx','labEx'],movim:['gta','obs'],consultas:['dor','diagTipo','ausc','locoAv','cascoAv','odontoAv','prognostico','inicioSint','hda','histMed','manejo','sistemas','difer','examesSol','tpc','ecc','hidr','pulso','rumen','perim','comp','sonda','refluxo','fezes','motSE','motSD','motIE','motID','palp','parac','regioes','orient','kmrod'],
   paciente:['categoria','chip','registro','passaporte','finalidade','modalidade','altura','pai','mae','paiPai','paiMae','maePai','maeMae','resenha','cpf','email','coprop','treinador','seguro','lote','end','km','alertas','alertaObs','cronicas','dieta'],
   meds:['principio','conc','fab','apres','loteMed','valMed','qtdMed','dur','prescritor','reacao','obsMed','carencia','estId','consumo','valorAplic'],vacinas:['opg','lote','fabV','principio','doseV','viaV','localAp','pesoRef','aplicador','estId','consumo','obs']};
 let formTudo={};
