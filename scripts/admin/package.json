@@ -1,0 +1,8 @@
+{
+  "name": "vetcamp-admin",
+  "private": true,
+  "description": "VetCamp: robô da administração (lista de contas, pedidos do painel e administradores)",
+  "type": "module",
+  "main": "admin.mjs",
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}

@@ -260,3 +260,20 @@ O teste `t23` ataca o site no simulador com cada truque. Resultado: 43 de 43 blo
 - **Lojas**: Google Play (taxa única de US$ 25) e App Store (US$ 99/ano).
 - **Planos pagos do VetCamp (cobrar dos usuários)**: precisa de plano Blaze, de um meio de pagamento (ex.: Mercado Pago, Stripe ou Asaas) e de CNPJ. Pode ser feito depois: a separação por clínica e por papel já está pronta para limitar recursos por plano.
 - **E-mail de convite enviado sozinho**: hoje o dono avisa pelo WhatsApp ou pelo próprio e-mail. O envio automático precisa de Blaze e de um serviço de e-mail (ex.: a extensão "Trigger Email" do Firebase com SendGrid ou Brevo).
+
+## Painel de administração (/admin)
+
+Página só do dono do VetCamp em https://vetcamp.web.app/admin: visão geral (receita, pagantes, contas ativas,
+cancelamento, lucro estimado), usuários (plano, suspender, desativar login, apagar conta, planilha CSV),
+plano de crescimento (metas mês a mês × real, canais, funil), financeiro (custos e lucro), avisos para todos
+os usuários e configurações (preços dos planos).
+
+Como liberar o seu acesso (uma vez só):
+1. GitHub › Settings › Secrets and variables › Actions › New secret: nome `ADMIN_EMAIL`, valor = o e-mail da sua conta do VetCamp.
+2. GitHub › Actions › "Administração do VetCamp" › Run workflow.
+(Ou, no Console do Firebase › Firestore, crie a coleção `admins` com um documento cujo ID é o código mostrado em /admin.)
+
+Segurança: as regras do Firestore só deixam quem está em `admins/<id>` ler as contas, mudar planos, suspender,
+publicar avisos e pedir ações ao servidor. O painel não lê dados clínicos: só o resumo que cada conta grava em
+`contas/<id>`. O robô (`scripts/admin/admin.mjs`, de hora em hora) completa a lista com as contas do login e
+executa os pedidos de desativar, reativar e apagar conta.

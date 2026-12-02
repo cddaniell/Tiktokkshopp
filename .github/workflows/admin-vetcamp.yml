@@ -1,0 +1,44 @@
+name: Administração do VetCamp
+
+# Robô do painel /admin: libera os administradores (segredo ADMIN_EMAIL), completa a lista de contas com os dados
+# do login e executa os pedidos do painel (desativar, reativar ou apagar conta). Roda de hora em hora e também
+# pode ser rodado na hora em Actions › Administração do VetCamp › Run workflow.
+# Segredos usados: FIREBASE_SERVICE_ACCOUNT (o mesmo da publicação) e ADMIN_EMAIL (o seu e-mail; vários separados por vírgula).
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: admin-vetcamp
+  cancel-in-progress: false
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Conferir segredos
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::warning::Sem FIREBASE_SERVICE_ACCOUNT: robô da administração desligado."; echo "PULAR=1" >> "$GITHUB_ENV"; fi
+      - name: Instalar
+        if: env.PULAR != '1'
+        run: cd scripts/admin && npm install --no-audit --no-fund
+      - name: Rodar o robô
+        if: env.PULAR != '1'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          node scripts/admin/admin.mjs
+      - name: Apagar a chave do servidor
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

@@ -300,6 +300,8 @@ body:has(.sheet.on) .fab{display:none}
 .fld.h.solo{grid-column:span 2}
 .f>h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:4px 0 0;padding:8px 0 0;font-size:14px}
 .combotx{margin-top:6px;width:100%}
+.bloqtela{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}.bloqtela>div{max-width:420px}
+.avisogeral{position:sticky;top:0;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:var(--note,#f3e1bf);color:var(--ink);font-size:14px;border-bottom:1px solid var(--line)}.avisogeral.alerta{background:#b3242c;color:#fff}.avisogeral .agtx{flex:1 1 240px}.avisogeral .agbt{display:flex;gap:6px}
 .sisl{flex-wrap:wrap}.sisobs{flex:1 1 100%;width:100%;margin:6px 0 2px;min-height:48px;padding:8px 12px;border:1px solid #b3242c;border-radius:10px;background:var(--card);color:var(--ink);font:15px/1.4 var(--body,inherit);resize:vertical}
 .mdesc{display:block;width:100%;margin-top:8px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:15px/1.4 var(--body,inherit);resize:vertical}
 /* sem zoom: toque duplo (ex.: + e − do peso) não amplia a tela */
@@ -3226,6 +3228,32 @@ async function sincronizarPush(porDia){
 }
 async function desligarPush(){try{LS.set('vetcamp-push-ok',0);LS.set('vetcamp-push-assin','');if(STANDALONE&&db&&meId())await db.doc('notif/'+meId()).set({on:false,atualizado:Date.now()},{merge:true})}catch(e){}}
 /* faixa no topo: pede autorização, ensina a instalar no iPhone e pede de novo quando a permissão some */
+/* ---------- ligação com o painel de administração (só no site próprio) ----------
+   Registra um resumo da conta (sem dados clínicos), respeita a suspensão feita pelo administrador,
+   mostra o aviso geral e, para quem é administrador, um atalho para /admin na Conta. */
+let souAdmin=false,_admOuv=false;
+async function ladoAdmin(){
+  if(!STANDALONE||!db||!meId()||typeof db.doc!=='function')return;const uid=meId();
+  try{const ult=LS.get('vetcamp-conta-reg-'+uid,0),agora=Date.now();
+    if(agora-ult>6*3600e3){const ref=db.doc('contas/'+uid),d={email:String((AUTH&&AUTH.email&&AUTH.email())||'').toLowerCase().slice(0,200),
+      nome:String((me&&me.name)||S.cfg.vet||'').slice(0,120),ultimo:agora,nPac:S.pac.length,nCli:CLIS().length,
+      nCons:S.pac.reduce((t,p)=>t+(p.consultas||[]).length,0),plataforma:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'celular':'computador',
+      versao:String(window.VETCAMP_VERSAO||'').slice(0,20),clinica:String(S.cfg.clinica||'').slice(0,120)};if(!d.email)delete d.email;
+      const sn=await ref.get();if(!sn.exists)d.criado=agora;await ref.set(d,{merge:true});LS.set('vetcamp-conta-reg-'+uid,agora)}}catch(e){}
+  if(_admOuv)return;_admOuv=true;
+  try{db.doc('bloqueios/'+uid).onSnapshot(sn=>{let b=$('bloqtela');if(sn.exists){const m=(sn.data()||{}).motivo||'';if(!b){b=document.createElement('div');b.id='bloqtela';b.className='bloqtela';document.body.appendChild(b)}
+      b.innerHTML='<div><h2>Conta suspensa</h2><p></p><p class="meta">Fale com o suporte do VetCamp para regularizar.</p><button type="button" class="btn">Sair</button></div>';b.querySelector('p').textContent=m||'Esta conta foi suspensa.';b.querySelector('button').onclick=()=>AUTH&&AUTH.sair&&AUTH.sair()}
+    else if(b)b.remove()},()=>{})}catch(e){}
+  try{db.doc('avisos/geral').onSnapshot(sn=>{const a=sn.exists?sn.data():null;let b=$('avisogeral');
+    const vale=a&&a.ativo&&a.texto&&(!a.ate||a.ate>Date.now())&&LS.get('vetcamp-aviso-visto','')!==String(a.id||'');
+    if(!vale){if(b)b.remove();return}
+    if(!b){b=document.createElement('div');b.id='avisogeral';document.body.prepend(b)}
+    b.className='avisogeral '+(a.tipo==='alerta'?'alerta':'');b.innerHTML='<span class="agtx"></span><span class="agbt"></span><button type="button" class="btn sm ghost">Entendi</button>';
+    b.querySelector('.agtx').textContent=a.texto;
+    if(a.link&&/^https:\/\//.test(a.link)){const l=document.createElement('a');l.href=a.link;l.target='_blank';l.rel='noopener';l.className='btn sm';l.textContent='Saiba mais';b.querySelector('.agbt').appendChild(l)}
+    b.querySelector('button').onclick=()=>{LS.set('vetcamp-aviso-visto',String(a.id||''));b.remove()}},()=>{})}catch(e){}
+  try{const sn=await db.doc('admins/'+uid).get();souAdmin=sn.exists;if(souAdmin&&S.vis==='conta')render()}catch(e){}
+}
 function bannerNotif(){
   const velho=$('notifbar');if(velho)velho.remove();
   if(!STANDALONE||!db||!me)return;
@@ -3556,6 +3584,7 @@ const DICAS={pac:'Toque num animal para abrir a ficha. Lá dentro, o botão redo
   intern:'Registre cada dose aqui mesmo: o quadro avisa quando a próxima atrasar.',caixa:'Tudo o que você lança nas fichas aparece aqui. Toque num lançamento para receber ou cobrar.',
   ferr:'Atendimento em lote: vacine, vermifugue ou casqueie vários animais de uma vez e mande uma cobrança só para cada proprietário.'};
 function depoisRender(){
+  if(souAdmin&&S.vis==='conta'&&!S.sel&&!$('admlink')){const v=$('view');if(v){const d=document.createElement('div');d.id='admlink';d.className='box';d.innerHTML='<div class="bar"><h3>Painel de administração</h3><a class="btn pri sm" href="admin" target="_blank" rel="noopener">Abrir painel</a></div><p class="meta" style="margin:0">Só você vê isto: relatórios, usuários, planos, metas e avisos do VetCamp.</p>';v.prepend(d)}}
   if(S.vis==='pac'&&!S.sel&&(S.compart||[]).length&&!$('view').querySelector('.compbox')){const a=$('view').querySelector('.painel')||$('view').querySelector('.proxat')||$('view').querySelector('.capa')||$('view').querySelector('.cavtop');if(a)a.insertAdjacentHTML('afterend',compartHtml());else $('view').insertAdjacentHTML('afterbegin',compartHtml())}
   requestAnimationFrame(()=>{const ts=[...document.querySelectorAll('#view .tw>table,#ficha .tw>table')].slice(0,40),r=ts.map(t=>t.scrollWidth>t.clientWidth+2);ts.forEach((t,i)=>t.classList.toggle('rola',r[i]))});
   const k=S.sel?'ficha':S.vis,alvo=S.sel?$('ficha'):$('view');if(!alvo)return;
@@ -4230,7 +4259,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
   const idle=()=>!$('sheet').classList.contains('on');
   const ouvir=(ref,ok,erro)=>STANDALONE&&window.firebase&&firebase.firestore?ref.onSnapshot({includeMetadataChanges:true},ok,erro):ref.onSnapshot(ok,erro);
   ouvir(colRef('pacientes'),snap=>{
-    if(!snap.metadata.fromCache){clearTimeout(timer);note('');if(!dadosProntos){dadosProntos=true;setTimeout(checarPerfilNovo,400);setTimeout(()=>checarNotif(),3000);setTimeout(()=>{if(!$('sheet').classList.contains('on'))bannerNotif()},4500)}}
+    if(!snap.metadata.fromCache){clearTimeout(timer);note('');if(!dadosProntos){dadosProntos=true;setTimeout(checarPerfilNovo,400);setTimeout(ladoAdmin,2500);setTimeout(()=>checarNotif(),3000);setTimeout(()=>{if(!$('sheet').classList.contains('on'))bannerNotif()},4500)}}
     S.pac=mesclarSnap('pacientes',snap.docs.map(d=>normPac({...d.data(),id:d.id})),S.pac);cacheLater(PFX+'cache-pacientes',S.pac);avisoPend();
     if(S.sel&&!cur())S.sel=null;
     if(idle()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#view .calc,#view #cfgf,#view .box input')))renderLogo();

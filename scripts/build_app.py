@@ -80,7 +80,7 @@ def main() -> None:
     # confere a sintaxe do service worker e dos scripts do link do cliente: um erro aqui faria o app não abrir sem internet
     import shutil, subprocess
     if shutil.which("node"):
-        for arq in ("sw.js", "portal.js"):
+        for arq in ("sw.js", "portal.js", "admin.js"):
             r = subprocess.run(["node", "--check", str(SAIDA / arq)], capture_output=True, text=True)
             if r.returncode != 0:
                 raise SystemExit(f"Erro de sintaxe em app/public/{arq}:\n{r.stderr}")

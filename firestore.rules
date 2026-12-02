@@ -217,11 +217,66 @@ service cloud.firestore {
         && (!('tz' in request.resource.data) || texto(request.resource.data.tz, 60));
     }
 
-    // plano e assinatura de cada conta: a pessoa só lê. Quem grava é o servidor, depois que a
-    // empresa de pagamento confirma o pagamento (Pix falso, preço trocado ou cupom repetido não liberam nada)
+    // ---------- administração (painel /admin, só do dono do VetCamp) ----------
+    // Quem é administrador fica em admins/<id>. Ninguém cria isso pelo site: só pelo Console do
+    // Firebase ou pelo robô do GitHub (segredo ADMIN_EMAIL). O painel não lê dados clínicos.
+    function admin() { return logado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    match /admins/{uid} {
+      allow get: if dono(uid);
+      allow list, write: if false;
+    }
+    // resumo de cada conta (sem dados clínicos): a própria pessoa atualiza os campos dela; o administrador lê
+    function contaOk() {
+      let d = request.resource.data;
+      let antes = resource == null ? {} : resource.data;
+      return d.keys().hasOnly(['email', 'nome', 'criado', 'ultimo', 'nPac', 'nCli', 'nCons', 'plataforma', 'versao', 'clinica',
+          'authCriado', 'authUltimo', 'desativado', 'provedor'])
+        && d.diff(antes).affectedKeys().hasOnly(['email', 'nome', 'criado', 'ultimo', 'nPac', 'nCli', 'nCons', 'plataforma', 'versao', 'clinica'])
+        && (!('email' in d) || d.email == meuEmail())
+        && (!('nome' in d) || texto(d.nome, 120)) && (!('clinica' in d) || texto(d.clinica, 120))
+        && (!('plataforma' in d) || texto(d.plataforma, 20)) && (!('versao' in d) || texto(d.versao, 20))
+        && (!('ultimo' in d) || d.ultimo is int) && (!('criado' in d) || d.criado is int)
+        && (!('nPac' in d) || d.nPac is int) && (!('nCli' in d) || d.nCli is int) && (!('nCons' in d) || d.nCons is int);
+    }
+    match /contas/{uid} {
+      allow read: if dono(uid) || admin();
+      allow create, update: if dono(uid) && contaOk();
+      allow delete: if admin();
+    }
+    // plano e assinatura de cada conta: a pessoa só lê. Grava o administrador (painel) ou o servidor,
+    // depois que a empresa de pagamento confirma (Pix falso, preço trocado ou cupom repetido não liberam nada)
     match /planos/{uid} {
-      allow read: if dono(uid);
-      allow write: if false;
+      allow read: if dono(uid) || admin();
+      allow write: if admin() && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['plano', 'valor', 'status', 'ate', 'desde', 'ciclo', 'nota', 'atualizado', 'canceladoEm'])
+        && request.resource.data.plano in ['teste', 'pro', 'clinica', 'cortesia', 'cancelado']
+        && request.resource.data.get('valor', 0) is number
+        && texto(request.resource.data.get('nota', ''), 1000)));
+    }
+    // conta suspensa pelo administrador: o app mostra o aviso e não abre
+    match /bloqueios/{uid} {
+      allow read: if dono(uid) || admin();
+      allow write: if admin() && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['motivo', 'em', 'por']) && texto(request.resource.data.get('motivo', ''), 500)));
+    }
+    // aviso para todos os usuários (faixa no topo do app)
+    match /avisos/{id} {
+      allow read: if logado();
+      allow write: if admin() && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['id', 'texto', 'tipo', 'ativo', 'ate', 'link', 'criado'])
+        && texto(request.resource.data.get('texto', ''), 600) && texto(request.resource.data.get('link', ''), 300)));
+    }
+    // dados do painel (metas, funil, custos, anotações): só o administrador
+    match /admin/{doc} {
+      allow read, write: if admin();
+    }
+    // pedidos que só o servidor faz (desativar ou reativar login, apagar conta): o robô do GitHub executa
+    match /adminAcoes/{id} {
+      allow read, delete: if admin();
+      allow create: if admin() && request.resource.data.keys().hasOnly(['tipo', 'uid', 'email', 'criado', 'por', 'estado'])
+        && request.resource.data.tipo in ['desativar', 'reativar', 'apagar']
+        && request.resource.data.estado == 'pendente' && texto(request.resource.data.uid, 128);
+      allow update: if false;
     }
     match /cupons/{codigo} {
       allow read, write: if false;
