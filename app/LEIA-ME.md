@@ -222,7 +222,7 @@ O teste `t23` ataca o site no simulador com cada truque. Resultado: 43 de 43 blo
 
 | # | Ataque | Como o VetCamp se protege |
 |---|---|---|
-| 1 | Digitar /admin | Não existe painel escondido. /admin, /.env, /.git, regras e código-fonte respondem 404 |
+| 1 | Digitar /admin | O /admin só abre para a equipe cadastrada em `admins/<id>`; cada leitura e gravação é conferida de novo pelas regras do servidor. /.env, /.git, regras e código-fonte respondem 404 |
 | 2 | Trocar o ID na URL | O acesso é decidido no banco pela conta logada. Trocar o ID de outra pessoa ou clínica é recusado |
 | 3 | Chave de API no navegador | A chave do Firebase é pública por natureza e não dá acesso a nada sozinha (as regras mandam). Brevo e Asaas ficam só no servidor, nos segredos do GitHub. Falta você restringir a chave ao domínio (abaixo) |
 | 4 | Mudar o preço | Valores negativos são recusados; desconto limitado a 100%. O preço dos planos pagos será definido no servidor, nunca pelo navegador |
@@ -261,19 +261,50 @@ O teste `t23` ataca o site no simulador com cada truque. Resultado: 43 de 43 blo
 - **Planos pagos do VetCamp (cobrar dos usuários)**: precisa de plano Blaze, de um meio de pagamento (ex.: Mercado Pago, Stripe ou Asaas) e de CNPJ. Pode ser feito depois: a separação por clínica e por papel já está pronta para limitar recursos por plano.
 - **E-mail de convite enviado sozinho**: hoje o dono avisa pelo WhatsApp ou pelo próprio e-mail. O envio automático precisa de Blaze e de um serviço de e-mail (ex.: a extensão "Trigger Email" do Firebase com SendGrid ou Brevo).
 
-## Painel de administração (/admin)
+## Centro de comando (/admin)
 
-Página só do dono do VetCamp em https://vetcamp.web.app/admin: visão geral (receita, pagantes, contas ativas,
-cancelamento, lucro estimado), usuários (plano, suspender, desativar login, apagar conta, planilha CSV),
-plano de crescimento (metas mês a mês × real, canais, funil), financeiro (custos e lucro), avisos para todos
-os usuários e configurações (preços dos planos).
+Painel da equipe do VetCamp em https://vetcamp.web.app/admin. No computador tem menu lateral; no celular, barra
+inferior (Início, Usuários, Assinaturas, Financeiro, Menu) e listas em cartões. Módulos:
+
+| Grupo | Módulos |
+|---|---|
+| Visão geral | Dashboard com filtros (hoje, 7, 30, 90 dias, este mês, mês anterior, este ano, período), Relatórios, Metas de crescimento |
+| Clientes | Usuários: busca por nome, e-mail ou telefone, filtros, ordem, páginas de 40, CSV e perfil completo com ações |
+| Comercial | Assinaturas, Planos (catálogo e comparação), Cupons e promoções, Testes grátis (conversão) |
+| Financeiro | Receitas e despesas da empresa (comprovante, fluxo de caixa, relatório em PDF e CSV), Cobrança e inadimplência |
+| Relacionamento | Suporte (chamados abertos pelos usuários em Conta › Ajuda e suporte, resposta e anotações internas), Avisos, Notificações |
+| Sistema | Equipe e permissões, Configurações, Auditoria (registro de toda ação, que ninguém altera nem apaga) |
+
+Papéis (conferidos no servidor, em `firestore.rules`):
+
+| Papel | Pode |
+|---|---|
+| Superadministrador | Tudo, inclusive a equipe e apagar contas. Não consegue mudar o próprio papel (evita se trancar fora) |
+| Administrador | Tudo menos a equipe e apagar contas |
+| Financeiro | Assinaturas, pagamentos manuais, financeiro da empresa e cupons. Não apaga lançamento nem suspende conta |
+| Suporte | Responde chamados; consulta usuários e assinaturas |
+| Visualizador | Só consulta, inclusive o financeiro |
+
+Usuário comum nunca lê nada do painel. Nenhuma ação do painel mexe em animais, consultas ou fotos: o painel lê só
+o resumo que cada conta grava em `contas/<id>` (quantidades, uso por módulo, dias de acesso, cidade/UF).
+
+Pagamentos: nada aparece como pago sem confirmação. Pagamento manual (Pix direto, transferência) só vira "pago"
+quando alguém da equipe confirma, e fica gravado quem confirmou e quando; pagamento não pode ser apagado.
+Pagamento do Asaas entra sozinho pelo aviso (webhook) `pagamentoAsaas`, que confere o token, processa cada evento
+uma vez só e nunca desfaz um pagamento confirmado.
 
 Como liberar o seu acesso (uma vez só):
 1. GitHub › Settings › Secrets and variables › Actions › New secret: nome `ADMIN_EMAIL`, valor = o e-mail da sua conta do VetCamp.
 2. GitHub › Actions › "Administração do VetCamp" › Run workflow.
-(Ou, no Console do Firebase › Firestore, crie a coleção `admins` com um documento cujo ID é o código mostrado em /admin.)
+Depois, em Equipe e permissões, você adiciona outras pessoas (elas precisam ter conta no VetCamp).
 
-Segurança: as regras do Firestore só deixam quem está em `admins/<id>` ler as contas, mudar planos, suspender,
-publicar avisos e pedir ações ao servidor. O painel não lê dados clínicos: só o resumo que cada conta grava em
-`contas/<id>`. O robô (`scripts/admin/admin.mjs`, de hora em hora) completa a lista com as contas do login e
-executa os pedidos de desativar, reativar e apagar conta.
+O robô (`scripts/admin/admin.mjs`, de hora em hora): libera o ADMIN_EMAIL, executa os pedidos de desativar,
+reativar e apagar conta, completa as contas com os dados do login, marca assinaturas vencidas, calcula as
+métricas (admin/metricas, com uma série por dia) e cria as notificações da equipe.
+
+### Ligar o pagamento online (Asaas), quando quiser
+1. Firebase no plano Blaze (necessário para o aviso do Asaas chegar).
+2. Crie a conta no Asaas. Em Integrações › Webhooks: URL
+   `https://southamerica-east1-vetcamp-1704e.cloudfunctions.net/pagamentoAsaas` e um token de autenticação inventado por você.
+3. GitHub › Secrets: `ASAAS_WEBHOOK_TOKEN` = esse mesmo token. A próxima publicação liga a função.
+4. Nas cobranças do Asaas, preencha "externalReference" com o código da conta do VetCamp (aparece no perfil do usuário).

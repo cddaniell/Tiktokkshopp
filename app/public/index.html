@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-2hXgtvWWzXv5E0dbw83H1mCx0AyeuUyrrvKss5P4ojA=' 'sha256-SF8Bka8z0kgtQ5VPij4oOHADYjC78yAASmv2MmWJoEg=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-2hXgtvWWzXv5E0dbw83H1mCx0AyeuUyrrvKss5P4ojA=' 'sha256-3RBcKu5DNNbxpbh/tKC9Vq/iwTVXxfkscJs1SpoTVGM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -321,6 +321,7 @@ body:has(.sheet.on) .fab{display:none}
 .fld.h.solo{grid-column:span 2}
 .f>h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:4px 0 0;padding:8px 0 0;font-size:14px}
 .combotx{margin-top:6px;width:100%}
+.supmsgs{display:grid;gap:8px;margin:8px 0 12px}.supm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}.supm.eq{border-color:var(--act);background:var(--panel)}.supm p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .bloqtela{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}.bloqtela>div{max-width:420px}
 .avisogeral{position:sticky;top:0;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:var(--note,#f3e1bf);color:var(--ink);font-size:14px;border-bottom:1px solid var(--line)}.avisogeral.alerta{background:#b3242c;color:#fff}.avisogeral .agtx{flex:1 1 240px}.avisogeral .agbt{display:flex;gap:6px}
 .sisl{flex-wrap:wrap}.sisobs{flex:1 1 100%;width:100%;margin:6px 0 2px;min-height:48px;padding:8px 12px;border:1px solid #b3242c;border-radius:10px;background:var(--card);color:var(--ink);font:15px/1.4 var(--body,inherit);resize:vertical}
@@ -3630,6 +3631,38 @@ async function sincronizarPush(porDia){
 }
 async function desligarPush(){try{LS.set('vetcamp-push-ok',0);LS.set('vetcamp-push-assin','');if(STANDALONE&&db&&meId())await db.doc('notif/'+meId()).set({on:false,atualizado:Date.now()},{merge:true})}catch(e){}}
 /* faixa no topo: pede autorização, ensina a instalar no iPhone e pede de novo quando a permissão some */
+/* ---------- suporte: chamados da própria conta (site próprio) ---------- */
+const CAT_SUP=[['tecnico','Problema técnico'],['pagamento','Pagamento'],['assinatura','Assinatura e plano'],['uso','Dúvida de uso'],['sugestao','Sugestão'],['outro','Outro']];
+const ST_SUP={aberto:'Aberto',andamento:'Em andamento',aguardando:'Aguardando você',resolvido:'Resolvido',fechado:'Fechado'};
+async function abrirSuporte(){if(!db||!meId())return;const uid=meId();
+  $('card').innerHTML='<h2>Ajuda e suporte</h2><p class="meta">Carregando…</p>';$('sheet').classList.add('on');
+  let l=[];try{l=(await db.collection('chamados').where('uid','==',uid).limit(50).get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.atualizado||0)-(a.atualizado||0))}catch(e){}
+  $('card').innerHTML=`<h2>Ajuda e suporte</h2><p class="hint">Conte o que aconteceu. A equipe do VetCamp responde por aqui.</p>
+   <div class="fld"><label for="sp_cat">Assunto</label><select id="sp_cat">${CAT_SUP.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>
+   <div class="fld"><label for="sp_tit">Resumo (uma linha)</label><input id="sp_tit" maxlength="140" placeholder="Ex.: não consigo salvar a foto"></div>
+   <div class="fld"><label for="sp_txt">Mensagem</label><textarea id="sp_txt" rows="4" maxlength="4000"></textarea></div>
+   <div class="acts" style="justify-content:flex-start"><button type="button" class="btn pri" id="sp_env">Enviar chamado</button></div>
+   ${l.length?`<h3 style="margin-top:14px">Seus chamados</h3>${l.map(c=>`<button type="button" class="row" data-chamado="${esc(c.id)}" style="width:100%"><span><h3>${esc(c.assunto||'')}</h3><span class="meta">${br(new Date(c.criado||0).toISOString().slice(0,10))} · ${esc(ST_SUP[c.status]||c.status||'')}${c.ultimaDe==='equipe'?' · <b>nova resposta</b>':''}</span></span></button>`).join('')}`:''}
+   <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button></div>`;
+  $('cancel').onclick=fechar;
+  $('sp_env').onclick=async()=>{const tit=$('sp_tit').value.trim(),txt=$('sp_txt').value.trim();if(!tit||!txt){toast('Preencha o resumo e a mensagem');return}
+    $('sp_env').disabled=true;const agora=Date.now(),id=uid.slice(0,20)+'-'+agora.toString(36);
+    try{await db.doc('chamados/'+id).set({uid,email:String((AUTH&&AUTH.email&&AUTH.email())||'').slice(0,200),nome:String((me&&me.name)||S.cfg.vet||'').slice(0,120),categoria:$('sp_cat').value,assunto:tit.slice(0,140),prioridade:'normal',status:'aberto',criado:agora,atualizado:agora,ultimaDe:'usuario'});
+      await db.collection('chamados/'+id+'/msgs').add({texto:txt.slice(0,4000),de:'usuario',autor:uid,autorNome:String((me&&me.name)||'').slice(0,120),em:Date.now()});
+      toast('Chamado enviado. A resposta aparece aqui em Conta › Ajuda e suporte.');abrirSuporte()}catch(e){$('sp_env').disabled=false;toast('Não foi possível enviar: '+errMsg(e))}};
+  $('card').querySelectorAll('[data-chamado]').forEach(b=>b.onclick=()=>verChamado(l.find(c=>c.id===b.dataset.chamado)))}
+async function verChamado(c){if(!c)return;const uid=meId();let ms=[];try{ms=(await db.collection('chamados/'+c.id+'/msgs').orderBy('em').limit(200).get()).docs.map(d=>d.data())}catch(e){}
+  $('card').innerHTML=`<h2>${esc(c.assunto||'Chamado')}</h2><p class="meta">${esc((CAT_SUP.find(x=>x[0]===c.categoria)||[,''])[1])} · ${esc(ST_SUP[c.status]||'')}</p>
+   <div class="supmsgs">${ms.map(m=>`<div class="supm ${m.de==='equipe'?'eq':''}"><b>${m.de==='equipe'?'Equipe VetCamp':'Você'}</b> <span class="meta">${new Date(m.em||0).toLocaleString('pt-BR')}</span><p></p></div>`).join('')}</div>
+   ${['resolvido','fechado'].includes(c.status)?'<p class="meta">Este chamado foi encerrado. Se precisar, responda para reabrir.</p>':''}
+   <div class="fld"><label for="sp_resp">Responder</label><textarea id="sp_resp" rows="3" maxlength="4000"></textarea></div>
+   <div class="acts"><button type="button" class="btn" id="sp_volta">Voltar</button><button type="button" class="btn pri" id="sp_ok">Enviar</button></div>`;
+  $('card').querySelectorAll('.supm p').forEach((p,i)=>p.textContent=ms[i].texto||'');
+  $('sp_volta').onclick=abrirSuporte;
+  $('sp_ok').onclick=async()=>{const t=$('sp_resp').value.trim();if(!t)return;$('sp_ok').disabled=true;
+    try{await db.collection('chamados/'+c.id+'/msgs').add({texto:t.slice(0,4000),de:'usuario',autor:uid,autorNome:String((me&&me.name)||'').slice(0,120),em:Date.now()});
+      await db.doc('chamados/'+c.id).update({atualizado:Date.now(),ultimaDe:'usuario',status:'aberto'});c.status='aberto';toast('Resposta enviada');verChamado(c)}catch(e){$('sp_ok').disabled=false;toast('Não foi possível enviar: '+errMsg(e))}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-suporte]');if(b)abrirSuporte()});
 /* ---------- ligação com o painel de administração (só no site próprio) ----------
    Registra um resumo da conta (sem dados clínicos), respeita a suspensão feita pelo administrador,
    mostra o aviso geral e, para quem é administrador, um atalho para /admin na Conta. */
@@ -3641,7 +3674,14 @@ async function ladoAdmin(){
       nome:String((me&&me.name)||S.cfg.vet||'').slice(0,120),ultimo:agora,nPac:S.pac.length,nCli:CLIS().length,
       nCons:S.pac.reduce((t,p)=>t+(p.consultas||[]).length,0),plataforma:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'celular':'computador',
       versao:String(window.VETCAMP_VERSAO||'').slice(0,20),clinica:String(S.cfg.clinica||'').slice(0,120)};if(!d.email)delete d.email;
-      const sn=await ref.get();if(!sn.exists)d.criado=agora;await ref.set(d,{merge:true});LS.set('vetcamp-conta-reg-'+uid,agora)}}catch(e){}
+      const cid=String(S.cfg.cidade||''),mUf=cid.match(/(?:^|[\s\/,-])([A-Za-z]{2})\s*$/);
+      d.tel=String(S.cfg.telc||'').slice(0,30);d.cidade=cid.replace(/[\s\/,-]+[A-Za-z]{2}\s*$/,'').trim().slice(0,80);d.uf=mUf?mUf[1].toUpperCase():'';d.crmv=String(S.cfg.crmv||'').slice(0,40);d.tipo=CLIN?'clinica':'autonomo';
+      const n=k=>S.pac.reduce((t,p)=>t+((p[k]||[]).length),0);
+      d.usoMods={consultas:n('consultas'),meds:n('meds'),vacinas:n('vacinas'),exames:n('exames'),agenda:n('agend'),financeiro:n('fin'),docs:n('docs'),repro:n('repro'),casco:n('casco'),odonto:n('odonto'),evolucao:n('evolucao'),orcamentos:(S.orc||[]).length,estoque:(S.est||[]).length,despesas:(S.desp||[]).length};
+      const sn=await ref.get();if(!sn.exists)d.criado=agora;
+      const hoje0=new Date(agora-new Date(agora).getTimezoneOffset()*6e4).toISOString().slice(0,10),ac=sn.exists&&Array.isArray(sn.data().acessos)?sn.data().acessos.filter(x=>typeof x==='string'):[];
+      d.acessos=[...new Set([hoje0,...ac])].slice(0,30);
+      await ref.set(d,{merge:true});LS.set('vetcamp-conta-reg-'+uid,agora)}}catch(e){}
   if(_admOuv)return;_admOuv=true;
   try{db.doc('bloqueios/'+uid).onSnapshot(sn=>{let b=$('bloqtela');if(sn.exists){const m=(sn.data()||{}).motivo||'';if(!b){b=document.createElement('div');b.id='bloqtela';b.className='bloqtela';document.body.appendChild(b)}
       b.innerHTML='<div><h2>Conta suspensa</h2><p></p><p class="meta">Fale com o suporte do VetCamp para regularizar.</p><button type="button" class="btn">Sair</button></div>';b.querySelector('p').textContent=m||'Esta conta foi suspensa.';b.querySelector('button').onclick=()=>AUTH&&AUTH.sair&&AUTH.sair()}
@@ -3986,6 +4026,7 @@ const DICAS={pac:'Toque num animal para abrir a ficha. Lá dentro, o botão redo
   intern:'Registre cada dose aqui mesmo: o quadro avisa quando a próxima atrasar.',caixa:'Tudo o que você lança nas fichas aparece aqui. Toque num lançamento para receber ou cobrar.',
   ferr:'Atendimento em lote: vacine, vermifugue ou casqueie vários animais de uma vez e mande uma cobrança só para cada proprietário.'};
 function depoisRender(){
+  if(STANDALONE&&db&&typeof db.doc==='function'&&S.vis==='conta'&&!S.sel&&!$('suplink')){const v=$('view');if(v){const d=document.createElement('div');d.id='suplink';d.className='box';d.innerHTML='<div class="bar"><h3>Ajuda e suporte</h3><button class="btn sm" data-suporte>Falar com o suporte</button></div><p class="meta" style="margin:0">Dúvida, problema, pagamento ou sugestão: abra um chamado e acompanhe a resposta por aqui.</p>';v.appendChild(d)}}
   if(souAdmin&&S.vis==='conta'&&!S.sel&&!$('admlink')){const v=$('view');if(v){const d=document.createElement('div');d.id='admlink';d.className='box';d.innerHTML='<div class="bar"><h3>Painel de administração</h3><a class="btn pri sm" href="admin" target="_blank" rel="noopener">Abrir painel</a></div><p class="meta" style="margin:0">Só você vê isto: relatórios, usuários, planos, metas e avisos do VetCamp.</p>';v.prepend(d)}}
   if(S.vis==='pac'&&!S.sel&&(S.compart||[]).length&&!$('view').querySelector('.compbox')){const a=$('view').querySelector('.painel')||$('view').querySelector('.proxat')||$('view').querySelector('.capa')||$('view').querySelector('.cavtop');if(a)a.insertAdjacentHTML('afterend',compartHtml());else $('view').insertAdjacentHTML('afterbegin',compartHtml())}
   requestAnimationFrame(()=>{const ts=[...document.querySelectorAll('#view .tw>table,#ficha .tw>table')].slice(0,40),r=ts.map(t=>t.scrollWidth>t.clientWidth+2);ts.forEach((t,i)=>t.classList.toggle('rola',r[i]))});

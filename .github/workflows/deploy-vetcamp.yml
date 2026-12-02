@@ -93,13 +93,14 @@ jobs:
           PROJ: ${{ secrets.FIREBASE_PROJECT_ID }}
           BREVO: ${{ secrets.BREVO_API_KEY }}
           REMET: ${{ secrets.EMAIL_REMETENTE }}
+          ASAAS: ${{ secrets.ASAAS_WEBHOOK_TOKEN }}
         run: |
-          if [ -z "$BREVO" ] || [ -z "$REMET" ]; then
-            echo "E-mail de boas-vindas desligado: cadastre BREVO_API_KEY e EMAIL_REMETENTE nos segredos para ligar."
+          if { [ -z "$BREVO" ] || [ -z "$REMET" ]; } && [ -z "$ASAAS" ]; then
+            echo "Funções do servidor desligadas: cadastre BREVO_API_KEY e EMAIL_REMETENTE (boas-vindas) ou ASAAS_WEBHOOK_TOKEN (pagamentos) nos segredos para ligar."
             exit 0
           fi
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          printf 'BREVO_API_KEY=%s\nEMAIL_REMETENTE=%s\nSITE_URL=https://vetcamp.web.app\n' "$BREVO" "$REMET" > functions/.env
+          printf 'BREVO_API_KEY=%s\nEMAIL_REMETENTE=%s\nSITE_URL=https://vetcamp.web.app\nASAAS_WEBHOOK_TOKEN=%s\n' "$BREVO" "$REMET" "$ASAAS" > functions/.env
           (cd functions && npm install --no-audit --no-fund)
           if ! npx --yes firebase-tools@13.29.1 deploy --project "$PROJ" --only functions --non-interactive --force; then
             echo "::warning::Não foi possível publicar o e-mail de boas-vindas. Confira se o projeto está no plano Blaze e se a chave tem o papel Administrador do Cloud Functions."

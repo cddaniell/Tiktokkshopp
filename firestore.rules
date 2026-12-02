@@ -217,47 +217,195 @@ service cloud.firestore {
         && (!('tz' in request.resource.data) || texto(request.resource.data.tz, 60));
     }
 
-    // ---------- administração (painel /admin, só do dono do VetCamp) ----------
-    // Quem é administrador fica em admins/<id>. Ninguém cria isso pelo site: só pelo Console do
-    // Firebase ou pelo robô do GitHub (segredo ADMIN_EMAIL). O painel não lê dados clínicos.
-    function admin() { return logado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    // ---------- centro de comando (painel /admin) ----------
+    // Equipe interna em admins/<id> com um papel: super, admin, financeiro, suporte ou leitura.
+    // Ninguém entra na equipe pelo site comum: só pelo robô do GitHub (segredo ADMIN_EMAIL, vira super)
+    // ou pelo próprio painel, por um super. Tudo é conferido aqui no servidor, não só escondendo botões.
+    // O painel nunca lê dados clínicos (pacientes, consultas, fotos): só o resumo em contas/<id>.
+    function equipeDoc() { return get(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function equipe() { return logado() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && equipeDoc().data.get('ativo', true) == true; }
+    function papelAdm() { return equipeDoc().data.get('papel', 'super'); }
+    function admin() { return equipe() && papelAdm() in ['super', 'admin']; }
+    function superAdm() { return equipe() && papelAdm() == 'super'; }
+    function fin() { return equipe() && papelAdm() in ['super', 'admin', 'financeiro']; }
+    function suporte() { return equipe() && papelAdm() in ['super', 'admin', 'suporte']; }
+    function idOk(id) { return id.matches('^[A-Za-z0-9_-]{1,80}$'); }
+    function agoraOk(v) { return v is int && v > request.time.toMillis() - 600000 && v < request.time.toMillis() + 600000; }
+
     match /admins/{uid} {
-      allow get: if dono(uid);
-      allow list, write: if false;
+      allow get: if dono(uid) || equipe();
+      allow list: if equipe();
+      // só o super inclui, muda o papel ou tira alguém; ninguém mexe no próprio cadastro (evita se promover)
+      allow create, update: if superAdm() && !dono(uid)
+        && request.resource.data.keys().hasOnly(['papel', 'nome', 'email', 'desde', 'ativo', 'por'])
+        && request.resource.data.papel in ['super', 'admin', 'financeiro', 'suporte', 'leitura']
+        && texto(request.resource.data.get('email', ''), 200) && texto(request.resource.data.get('nome', ''), 120);
+      allow delete: if superAdm() && !dono(uid);
     }
-    // resumo de cada conta (sem dados clínicos): a própria pessoa atualiza os campos dela; o administrador lê
+
+    // resumo de cada conta (sem dados clínicos): a própria pessoa atualiza os campos dela; a equipe lê;
+    // o administrador só mexe nos campos de gestão (plano e situação resumidos, anotação interna)
     function contaOk() {
       let d = request.resource.data;
       let antes = resource == null ? {} : resource.data;
       return d.keys().hasOnly(['email', 'nome', 'criado', 'ultimo', 'nPac', 'nCli', 'nCons', 'plataforma', 'versao', 'clinica',
-          'authCriado', 'authUltimo', 'desativado', 'provedor'])
-        && d.diff(antes).affectedKeys().hasOnly(['email', 'nome', 'criado', 'ultimo', 'nPac', 'nCli', 'nCons', 'plataforma', 'versao', 'clinica'])
+          'tel', 'cidade', 'uf', 'crmv', 'tipo', 'usoMods', 'acessos',
+          'authCriado', 'authUltimo', 'desativado', 'provedor', 'cadastro', 'pl', 'st', 'obsAdm'])
+        && d.diff(antes).affectedKeys().hasOnly(['email', 'nome', 'criado', 'ultimo', 'nPac', 'nCli', 'nCons', 'plataforma', 'versao', 'clinica',
+          'tel', 'cidade', 'uf', 'crmv', 'tipo', 'usoMods', 'acessos'])
         && (!('email' in d) || d.email == meuEmail())
         && (!('nome' in d) || texto(d.nome, 120)) && (!('clinica' in d) || texto(d.clinica, 120))
+        && (!('tel' in d) || texto(d.tel, 30)) && (!('cidade' in d) || texto(d.cidade, 80)) && (!('uf' in d) || texto(d.uf, 2))
+        && (!('crmv' in d) || texto(d.crmv, 40)) && (!('tipo' in d) || texto(d.tipo, 30))
         && (!('plataforma' in d) || texto(d.plataforma, 20)) && (!('versao' in d) || texto(d.versao, 20))
+        && (!('usoMods' in d) || (d.usoMods is map && d.usoMods.size() <= 40))
+        && (!('acessos' in d) || (d.acessos is list && d.acessos.size() <= 30))
         && (!('ultimo' in d) || d.ultimo is int) && (!('criado' in d) || d.criado is int)
         && (!('nPac' in d) || d.nPac is int) && (!('nCli' in d) || d.nCli is int) && (!('nCons' in d) || d.nCons is int);
     }
     match /contas/{uid} {
-      allow read: if dono(uid) || admin();
-      allow create, update: if dono(uid) && contaOk();
+      allow read: if dono(uid) || equipe();
+      allow create: if dono(uid) && contaOk();
+      allow update: if (dono(uid) && contaOk())
+        || (fin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pl', 'st', 'obsAdm'])
+          && texto(request.resource.data.get('obsAdm', ''), 2000));
+      allow delete: if superAdm();
+    }
+
+    // assinatura de cada conta (uma por conta). A pessoa só lê a dela. Grava o financeiro/administrador
+    // (pagamento manual, como Pix direto) ou o servidor, quando a empresa de pagamento confirma.
+    function assinOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['plano', 'valor', 'status', 'ate', 'desde', 'inicio', 'ciclo', 'nota', 'atualizado', 'canceladoEm',
+          'proxCobranca', 'forma', 'cupom', 'desconto', 'motivoCancel', 'gateway', 'gatewayId', 'por'])
+        && texto(d.plano, 40) && d.get('valor', 0) is number && d.get('valor', 0) >= 0 && d.get('valor', 0) <= 100000
+        && (!('status' in d) || d.status in ['teste', 'ativa', 'pendente', 'vencida', 'cancelada', 'suspensa', 'cortesia'])
+        && texto(d.get('nota', ''), 1000) && texto(d.get('forma', ''), 30) && texto(d.get('motivoCancel', ''), 300);
+    }
+    match /planos/{uid} {
+      allow read: if dono(uid) || equipe();
+      allow create, update: if fin() && assinOk();
+      allow delete: if superAdm();
+      // histórico da assinatura: só acrescenta, nunca apaga nem muda
+      match /hist/{h} {
+        allow read: if dono(uid) || equipe();
+        allow create: if fin() && request.resource.data.keys().hasOnly(['acao', 'de', 'para', 'valor', 'em', 'por', 'porEmail', 'obs'])
+          && request.resource.data.por == request.auth.uid && agoraOk(request.resource.data.em) && texto(request.resource.data.acao, 60);
+        allow update, delete: if false;
+      }
+    }
+
+    // catálogo de planos à venda (o app pode ler para mostrar preços)
+    match /catalogo/{id} {
+      allow read: if logado();
+      allow write: if admin() && idOk(id) && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['nome', 'descricao', 'mensal', 'anual', 'testeDias', 'limUsuarios', 'limAnimais',
+          'limArmazenamentoMb', 'recursos', 'restricoes', 'ativo', 'ordem', 'destaque', 'atualizado'])
+        && texto(request.resource.data.nome, 60) && texto(request.resource.data.get('descricao', ''), 600)
+        && request.resource.data.get('mensal', 0) is number && request.resource.data.get('anual', 0) is number
+        && request.resource.data.get('recursos', []) is list && request.resource.data.get('recursos', []).size() <= 40));
+    }
+
+    // pagamentos das assinaturas. Nunca são apagados (estorno e reembolso mudam a situação).
+    // "pago" exige quem confirmou e quando; pagamento da empresa de pagamento só o servidor grava (id = id do provedor).
+    function pagOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'email', 'valor', 'venc', 'status', 'forma', 'origem', 'plano', 'ref', 'obs', 'criado', 'criadoPor',
+          'pagoEm', 'confirmadoPor', 'atualizado', 'tentativas', 'proxTentativa', 'motivo'])
+        && texto(d.uid, 128) && d.valor is number && d.valor > 0 && d.valor <= 100000
+        && d.status in ['pendente', 'pago', 'recusado', 'reembolsado', 'estornado', 'cancelado']
+        && d.origem == 'manual' && texto(d.get('obs', ''), 500) && texto(d.get('forma', ''), 30)
+        && (d.status != 'pago' || (d.pagoEm is int && d.confirmadoPor == request.auth.uid));
+    }
+    match /pagamentos/{id} {
+      allow read: if equipe() || (logado() && resource.data.uid == request.auth.uid);
+      allow create: if fin() && idOk(id) && pagOk() && request.resource.data.criadoPor == request.auth.uid;
+      allow update: if fin() && resource.data.origem == 'manual' && pagOk() && request.resource.data.uid == resource.data.uid
+        && request.resource.data.criado == resource.data.criado;
+      allow delete: if false;
+    }
+
+    // finanças da própria empresa VetCamp (receitas e despesas), separadas do financeiro dos usuários
+    match /financeiro/{id} {
+      allow read: if fin() || (equipe() && papelAdm() == 'leitura');
+      allow create, update: if fin() && idOk(id)
+        && request.resource.data.keys().hasOnly(['tipo', 'categoria', 'descricao', 'valor', 'data', 'forma', 'status', 'obs',
+          'comprovante', 'compNome', 'criado', 'por', 'atualizado'])
+        && request.resource.data.tipo in ['receita', 'despesa']
+        && request.resource.data.status in ['pago', 'pendente', 'cancelado']
+        && request.resource.data.valor is number && request.resource.data.valor >= 0 && request.resource.data.valor <= 10000000
+        && texto(request.resource.data.descricao, 200) && texto(request.resource.data.categoria, 60)
+        && texto(request.resource.data.get('obs', ''), 1000)
+        && (!('comprovante' in request.resource.data) || (request.resource.data.comprovante is string && request.resource.data.comprovante.size() < 900000
+          && request.resource.data.comprovante.matches('^data:(image/(jpeg|png|webp)|application/pdf);base64,.*')));
       allow delete: if admin();
     }
-    // plano e assinatura de cada conta: a pessoa só lê. Grava o administrador (painel) ou o servidor,
-    // depois que a empresa de pagamento confirma (Pix falso, preço trocado ou cupom repetido não liberam nada)
-    match /planos/{uid} {
-      allow read: if dono(uid) || admin();
-      allow write: if admin() && (request.resource == null || (
-        request.resource.data.keys().hasOnly(['plano', 'valor', 'status', 'ate', 'desde', 'ciclo', 'nota', 'atualizado', 'canceladoEm'])
-        && request.resource.data.plano in ['teste', 'pro', 'clinica', 'cortesia', 'cancelado']
-        && request.resource.data.get('valor', 0) is number
-        && texto(request.resource.data.get('nota', ''), 1000)));
+
+    // cupons e promoções (a pessoa comum não lê: a validação na compra é feita pelo servidor)
+    match /cupons/{codigo} {
+      allow read: if fin();
+      allow write: if fin() && codigo.matches('^[A-Z0-9_-]{3,30}$') && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['tipo', 'valor', 'inicio', 'fim', 'maxUsos', 'usos', 'planos', 'regras', 'ativo', 'criado', 'atualizado'])
+        && request.resource.data.tipo in ['pct', 'fixo'] && request.resource.data.valor is number && request.resource.data.valor > 0
+        && (request.resource.data.tipo != 'pct' || request.resource.data.valor <= 100)
+        && texto(request.resource.data.get('regras', ''), 500) && request.resource.data.get('planos', []) is list));
     }
+
+    // suporte: a pessoa abre e acompanha os próprios chamados; a equipe de suporte responde.
+    // Anotações internas ficam em outra pasta, que a pessoa não lê.
+    match /chamados/{id} {
+      allow read: if equipe() || (logado() && resource.data.uid == request.auth.uid);
+      allow create: if logado() && idOk(id) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'nome', 'categoria', 'assunto', 'prioridade', 'status', 'criado', 'atualizado', 'ultimaDe'])
+        && request.resource.data.status == 'aberto' && request.resource.data.categoria in ['tecnico', 'pagamento', 'assinatura', 'uso', 'sugestao', 'outro']
+        && texto(request.resource.data.assunto, 140) && request.resource.data.prioridade == 'normal';
+      allow update: if (suporte() && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'prioridade', 'responsavel', 'respNome', 'atualizado', 'ultimaDe', 'categoria'])
+            && request.resource.data.status in ['aberto', 'andamento', 'aguardando', 'resolvido', 'fechado']
+            && request.resource.data.prioridade in ['baixa', 'normal', 'alta', 'urgente'])
+        || (logado() && resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['atualizado', 'ultimaDe', 'status'])
+            && request.resource.data.status in ['aberto', resource.data.status]);
+      allow delete: if false;
+      match /msgs/{m} {
+        allow read: if equipe() || (logado() && get(/databases/$(database)/documents/chamados/$(id)).data.uid == request.auth.uid);
+        allow create: if logado() && request.resource.data.keys().hasOnly(['texto', 'de', 'autor', 'autorNome', 'em'])
+          && texto(request.resource.data.texto, 4000) && request.resource.data.autor == request.auth.uid && agoraOk(request.resource.data.em)
+          && ((request.resource.data.de == 'usuario' && get(/databases/$(database)/documents/chamados/$(id)).data.uid == request.auth.uid)
+            || (request.resource.data.de == 'equipe' && suporte()));
+        allow update, delete: if false;
+      }
+      match /notas/{n} {
+        allow read: if equipe();
+        allow create: if suporte() && request.resource.data.keys().hasOnly(['texto', 'autor', 'autorNome', 'em'])
+          && texto(request.resource.data.texto, 4000) && request.resource.data.autor == request.auth.uid && agoraOk(request.resource.data.em);
+        allow update, delete: if false;
+      }
+    }
+
+    // trilha de auditoria: toda ação da equipe grava aqui; ninguém muda nem apaga
+    match /auditoria/{id} {
+      allow read: if admin();
+      allow create: if equipe() && request.resource.data.keys().hasOnly(['acao', 'alvo', 'alvoEmail', 'detalhe', 'antes', 'depois', 'por', 'porEmail', 'papel', 'em'])
+        && request.resource.data.por == request.auth.uid && agoraOk(request.resource.data.em)
+        && texto(request.resource.data.acao, 80) && texto(request.resource.data.get('detalhe', ''), 1000);
+      allow update, delete: if false;
+    }
+
+    // notificações da equipe (o robô cria); cada pessoa da equipe marca como lida
+    match /notifAdmin/{id} {
+      allow read: if equipe();
+      allow update: if equipe() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lidas'])
+        && request.resource.data.lidas is map
+        && request.resource.data.lidas.diff(resource.data.get('lidas', {})).affectedKeys().hasOnly([request.auth.uid]);
+      allow create, delete: if false;
+    }
+
     // conta suspensa pelo administrador: o app mostra o aviso e não abre
     match /bloqueios/{uid} {
-      allow read: if dono(uid) || admin();
+      allow read: if dono(uid) || equipe();
       allow write: if admin() && (request.resource == null || (
-        request.resource.data.keys().hasOnly(['motivo', 'em', 'por']) && texto(request.resource.data.get('motivo', ''), 500)));
+        request.resource.data.keys().hasOnly(['motivo', 'em', 'por', 'ate']) && texto(request.resource.data.get('motivo', ''), 500)));
     }
     // aviso para todos os usuários (faixa no topo do app)
     match /avisos/{id} {
@@ -266,20 +414,20 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['id', 'texto', 'tipo', 'ativo', 'ate', 'link', 'criado'])
         && texto(request.resource.data.get('texto', ''), 600) && texto(request.resource.data.get('link', ''), 300)));
     }
-    // dados do painel (metas, funil, custos, anotações): só o administrador
+    // dados do painel (configurações, metas, funil, custos, métricas calculadas pelo robô)
     match /admin/{doc} {
-      allow read, write: if admin();
+      allow read: if equipe();
+      allow write: if admin() && doc != 'metricas';
     }
     // pedidos que só o servidor faz (desativar ou reativar login, apagar conta): o robô do GitHub executa
     match /adminAcoes/{id} {
-      allow read, delete: if admin();
+      allow read: if admin();
+      allow delete: if admin() && resource.data.estado == 'pendente';
       allow create: if admin() && request.resource.data.keys().hasOnly(['tipo', 'uid', 'email', 'criado', 'por', 'estado'])
         && request.resource.data.tipo in ['desativar', 'reativar', 'apagar']
-        && request.resource.data.estado == 'pendente' && texto(request.resource.data.uid, 128);
+        && (request.resource.data.tipo != 'apagar' || superAdm())
+        && request.resource.data.estado == 'pendente' && request.resource.data.por == request.auth.uid && texto(request.resource.data.uid, 128);
       allow update: if false;
-    }
-    match /cupons/{codigo} {
-      allow read, write: if false;
     }
 
     // qualquer outro caminho fica fechado

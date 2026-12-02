@@ -66,4 +66,7 @@ async function enviarBoasVindas(user, deps = {}) {
 
 exports.boasVindas = functions.region('southamerica-east1').runWith({ maxInstances: 5, timeoutSeconds: 60 })
   .auth.user().onCreate(user => enviarBoasVindas(user));
+// pagamentos das assinaturas pelo Asaas (só responde quando ASAAS_WEBHOOK_TOKEN está configurado)
+const pagamentos = require('./pagamentos');
+exports.pagamentoAsaas = pagamentos.criarFuncao(functions, admin);
 exports._teste = { montarEmail, enviarBoasVindas, primeiroNome };
