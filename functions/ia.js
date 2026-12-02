@@ -22,9 +22,9 @@ const CONFIG_PADRAO = {
   maxSegAudio: 180,
   maxBytesAudio: 6 * 1024 * 1024,
   porMinuto: 8,
-  alertaPct: 80,
+  alertaPct: 70,
   // limites por plano (minutos de áudio e mensagens por mês); "sem" = conta sem plano (fase de testes)
-  limites: { sem: { min: 30, msgs: 300 }, teste: { min: 30, msgs: 300 }, pro: { min: 90, msgs: 900 }, clinica: { min: 180, msgs: 1800 } },
+  limites: { sem: { min: 15, msgs: 150 }, gratuito: { min: 15, msgs: 150 }, teste: { min: 90, msgs: 900 }, pro: { min: 90, msgs: 900 }, clinica: { min: 300, msgs: 3000 } },
   // 'aparelho': o celular transcreve de graça (reconhecimento de voz do sistema) e só o texto vem para cá;
   // 'servidor': grava o áudio e transcreve aqui (pago por minuto). audioReserva: usa o servidor quando o aparelho não transcreve.
   modoAudio: 'aparelho',
@@ -284,9 +284,21 @@ function saldoDe(cfg, plano, uso, extra) {
 
 function erroHttp(status, codigo, msg) { const e = new Error(msg); e.status = status; e.codigo = codigo; return e; }
 
-async function saldo(db, uid, agora = Date.now()) {
+// conta que paga a IA: a própria pessoa, ou a clínica (franquia compartilhada) quando ela é membro de uma clínica com plano Clínica
+async function contaIA(db, uid, org, agora) {
+  if (typeof org === 'string' && /^[A-Za-z0-9_-]{6,40}$/.test(org)) {
+    const [m, c] = await Promise.all([db.doc('clinicas/' + org + '/membros/' + uid).get(), db.doc('clinicas/' + org).get()]);
+    if (m.exists && c.exists && c.data().dono) {
+      const pd = await db.doc('planos/' + c.data().dono).get();
+      if (chavePlano(pd.exists ? pd.data() : null, agora) === 'clinica') return { chave: 'org_' + org, plRef: db.doc('planos/' + c.data().dono), org };
+    }
+  }
+  return { chave: uid, plRef: db.doc('planos/' + uid), org: null };
+}
+async function saldo(db, uid, agora = Date.now(), org) {
+  const ct = await contaIA(db, uid, org, agora);
   const cfg = await lerConfig(db);
-  const [pl, uso, ex] = await Promise.all([db.doc('planos/' + uid).get(), db.doc('iaUso/' + uid + '_' + mesBR(agora)).get(), db.doc('iaCreditos/' + uid).get()]);
+  const [pl, uso, ex] = await Promise.all([ct.plRef.get(), db.doc('iaUso/' + ct.chave + '_' + mesBR(agora)).get(), db.doc('iaCreditos/' + uid).get()]);
   const plano = chavePlano(pl.exists ? pl.data() : null, agora);
   return { ativo: !!cfg.ativo, maxSegAudio: cfg.maxSegAudio, compraCreditos: !!cfg.compraCreditos, modoAudio: cfg.modoAudio === 'servidor' ? 'servidor' : 'aparelho', audioReserva: cfg.audioReserva !== false, ...saldoDe(cfg, plano, uso.exists ? uso.data() : {}, ex.exists ? ex.data() : {}) };
 }
@@ -323,8 +335,9 @@ async function processar(db, uid, corpo, deps) {
   // o áudio é cobrado pelo maior entre o tempo informado e o estimado pelo tamanho (evita informar menos)
   const segEstim = buf ? Math.max(durInf, Math.ceil(buf.length / 16000)) : 0;
 
-  const reqRef = db.doc('iaReq/' + uid + '_' + reqId), mes = mesBR(agora), usoRef = db.doc('iaUso/' + uid + '_' + mes), exRef = db.doc('iaCreditos/' + uid);
-  const plRef = db.doc('planos/' + uid);
+  const ct = await contaIA(db, uid, corpo.org, agora);
+  const reqRef = db.doc('iaReq/' + uid + '_' + reqId), mes = mesBR(agora), usoRef = db.doc('iaUso/' + ct.chave + '_' + mes), exRef = db.doc('iaCreditos/' + uid);
+  const plRef = ct.plRef;
   // 1) reserva: idempotência, limite por minuto e créditos
   const pre = await db.runTransaction(async tx => {
     const [r, u, e, p] = await Promise.all([tx.get(reqRef), tx.get(usoRef), tx.get(exRef), tx.get(plRef)]);
@@ -340,7 +353,7 @@ async function processar(db, uid, corpo, deps) {
     const janela = Math.floor(agora / 60000);
     const nJ = uso.janela === janela ? (uso.nJanela || 0) : 0;
     if (nJ >= cfg.porMinuto) throw erroHttp(429, 'muitos', 'Muitos pedidos seguidos. Espere um minuto.');
-    tx.set(usoRef, { uid, mes, janela, nJanela: nJ + 1 }, { merge: true });
+    tx.set(usoRef, { uid: ct.chave, ...(ct.org ? { org: ct.org, pool: true } : {}), mes, janela, nJanela: nJ + 1 }, { merge: true });
     tx.set(reqRef, { uid, status: 'processando', em: agora, tipo });
     return { plano };
   });
@@ -395,7 +408,7 @@ async function processar(db, uid, corpo, deps) {
     const sobraSeg = Math.max(0, sd.limSeg - sd.usoSeg), sobraMsgs = Math.max(0, sd.limMsgs - sd.usoMsgs);
     const tiraSeg = Math.max(0, segAudio - sobraSeg), tiraMsgs = Math.max(0, 1 - sobraMsgs);
     if ((tiraSeg || tiraMsgs) && e.exists) tx.set(exRef, { saldoSeg: Math.max(0, sd.extraSeg - tiraSeg), saldoMsgs: Math.max(0, sd.extraMsgs - tiraMsgs), atualizado: agora }, { merge: true });
-    tx.set(usoRef, { uid, mes, plano: pre.plano, seg: inc(deps, segAudio), msgs: inc(deps, 1), audios: inc(deps, buf ? 1 : 0), tokIn: inc(deps, tokIn), tokOut: inc(deps, tokOut),
+    tx.set(usoRef, { uid: ct.chave, ...(ct.org ? { org: ct.org, pool: true } : {}), mes, plano: pre.plano, seg: inc(deps, segAudio), msgs: inc(deps, 1), audios: inc(deps, buf ? 1 : 0), tokIn: inc(deps, tokIn), tokOut: inc(deps, tokOut),
       custoTransUsd: inc(deps, custoTransUsd), custoTextoUsd: inc(deps, custoTextoUsd), custoUsd: inc(deps, custoUsd), custoBrl: inc(deps, custoUsd * (+cfg.dolar || 0)),
       modeloTexto: cfg.modeloTexto, modeloTranscricao: cfg.modeloTranscricao, atualizado: agora }, { merge: true });
     tx.set(db.doc('iaDia/' + diaBR(agora)), { dia: diaBR(agora), seg: inc(deps, segAudio), msgs: inc(deps, 1), audios: inc(deps, buf ? 1 : 0), tokIn: inc(deps, tokIn), tokOut: inc(deps, tokOut),
@@ -403,7 +416,7 @@ async function processar(db, uid, corpo, deps) {
     tx.set(reqRef, { uid, status: 'ok', em: agora, tipo, resultado, segAudio, custoUsd });
   });
   await db.doc('admin/iaStatus').set({ ultimoUso: agora, temChave: true }, { merge: true }).catch(() => {});
-  const sd = await saldo(db, uid, agora);
+  const sd = await saldo(db, uid, agora, corpo.org);
   return { ...resultado, saldo: sd };
 }
 // incremento atômico do Firestore (deps.inc permite testar sem o SDK do servidor)
@@ -431,7 +444,7 @@ function criarFuncao(functions, admin) {
       if (!u.email_verified && !provGoogle) throw erroHttp(403, 'email', 'Confirme seu e-mail para usar a VetCamp IA.');
       if ((await db.doc('bloqueios/' + u.uid).get()).exists) throw erroHttp(403, 'suspensa', 'Conta suspensa.');
       const corpo = typeof req.body === 'object' && req.body ? req.body : {};
-      if (corpo.acao === 'saldo') { res.json(await saldo(db, u.uid)); return; }
+      if (corpo.acao === 'saldo') { res.json(await saldo(db, u.uid, Date.now(), corpo.org)); return; }
       const chave = process.env.OPENAI_API_KEY || '';
       const provedor = chave ? provedorOpenAI(chave, process.env.OPENAI_BASE_URL || undefined) : null;
       const r = await processar(db, u.uid, corpo, { provedor, inc: n => admin.firestore.FieldValue.increment(n) });

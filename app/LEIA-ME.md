@@ -337,3 +337,9 @@ toda resposta é validada campo a campo; reenvio não cobra duas vezes; o áudio
 3. Publique (a função `vetcampIA` sobe sozinha).
 4. Centro de comando › Estagiário IA › marque "ligado" e salve. Ali ficam os modelos, preços, limites por plano,
    custos por usuário, falhas e a liberação de créditos extras.
+
+## Planos e contratação (Gratuito, Pro, Clínica)
+Preços, limites, vagas extras e franquia de IA: Centro de comando › Planos (botão "Aplicar os preços recomendados").
+Para cobrar de verdade: crie a conta no Asaas e cadastre no GitHub › Secrets `ASAAS_API_KEY`, `ASAAS_URL`
+(sandbox `https://api-sandbox.asaas.com/v3`; produção `https://api.asaas.com/v3`) e `ASAAS_WEBHOOK_TOKEN`. Depois, em Centro de
+comando › Configurações, escolha "Asaas" e marque "Cobrança de planos ligada". O plano só é liberado quando o Asaas confirma.

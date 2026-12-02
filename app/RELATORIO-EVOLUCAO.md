@@ -1,41 +1,73 @@
-# VetCamp — Relatório da Evolução Profissional
+# VetCamp · auditoria, concorrência e evolução (dez/2026)
 
-## 1. Auditoria (o que já existia)
-Ficha do cavalo, consultas com 14 modelos, ditado por voz, vacinas, medicação, internação, exames, casco, fotos por registro, agenda com roteiro, caixa, cobranças, modo offline real com fila e mescla, link de leitura para o proprietário, PDF/impressão, clínica com papéis, notificações.
-
-## 2. Implementado nesta fase
-| Área | O que mudou |
+## A. Auditoria (o que já existia e funciona)
+| Área | Situação |
 |---|---|
-| Menu + (celular) | Atendimento, Novo cavalo, Medicação, Vacina, **Vermifugação**, Exame, Procedimento, Foto, Peso, Agenda, **Recebimento**, **Despesa**, Lote |
-| Anamnese | Início dos sintomas, história da doença atual, histórico médico, manejo/alimentação |
-| Exame por sistemas | 12 sistemas com **Normal / Alterado**; sem marcar = **não avaliado** (nunca salvo como normal) |
-| Diagnóstico | Tipo (Suspeita / Clínico / Confirmado), diferenciais, exames solicitados |
-| Rascunho | Atendimento salvo sozinho enquanto digita; ao reabrir oferece **Continuar** ou **Descartar**; apagado ao salvar |
-| Medicação | Prescritor, situação (Em uso / Encerrada / Suspensa), reação adversa; suspensa/encerrada sai de "em curso" |
-| Vacina e vermífugo | Fabricante, princípio ativo, dose, via, local de aplicação, peso de referência, aplicador |
-| Agenda | Novos estados **Em deslocamento** e **Em atendimento**; "Estou a caminho" e "Concluído" no roteiro mudam o estado |
-| Painel (início) | Indicadores clicáveis: atendimentos hoje, retornos pendentes, vacinas/vermífugos em 15 dias, em tratamento, alertas, a receber, despesas do mês |
+| Prontuário (anamnese, exame físico, sistemas, diagnóstico suspeita/confirmado, tratamento, retorno, linha do tempo, fotos, anexos) | Funciona |
+| Histórico de alterações (quem mudou, quando, valor anterior) | Funciona: edição não é silenciosa |
+| Reprodução (cio, coberturas, IA, TE, ultrassom, OE/OD em mm, CL, edema, gestação, parto previsto, parto/aborto) | Funciona; faltava gráfico |
+| Casco/ferrageamento, odonto, locomotor, sanidade, exames oficiais, andrológico, pesagens, movimentação | Funciona |
+| Medicação (prescrita × em uso × suspensa, doses aplicadas, carência, baixa de estoque) | Funciona |
+| Agenda (dia/semana/mês, retornos, WhatsApp), lembretes, tarefas | Funciona |
+| Financeiro, caixa, orçamentos (PDF), estoque (lote, validade, mínimo), despesas | Funciona |
+| Clínica (multiusuário, papéis dono/veterinário/estagiário/financeiro, convite, isolamento por regras) | Funciona |
+| Offline (banco local + fila de pendências + aviso de sincronização) | Funciona |
+| Estagiário IA, Centro de comando, webhook Asaas | Funciona (IA e Asaas dependem de chaves) |
+| Planos comerciais, contratação, limite do Gratuito, franquia de IA por plano | **Faltava**: implementado agora |
+| Assinatura eletrônica com validade jurídica | Não implementada (depende de provedor externo) |
 
-Arquivos: `vetcamp.html` (e o site gerado em `app/public/`).
+## B. Concorrência (consulta em 02/12/2026)
+| Recurso | VetCamp | Equinovet | SimplesVet | SodiVet / Canivet / BEVET / BoiCerto |
+|---|---|---|---|---|
+| Plano grátis | Sim (10 animais) | Sim (10 animais, 1 usuário) | Não verificado | Não verificado |
+| Preço Pro | R$ 79,90 | R$ 69,90 | ~R$ 299 (agregador) | Não verificado |
+| Clínica | R$ 299,90 (10 usuários) | R$ 269,90 (10 usuários) | Não verificado | Não verificado |
+| Reprodução e controle folicular | Sim + gráfico | Sim | Não identificado | Não verificado |
+| Estoque | Sim | Sim | Sim | Não verificado |
+| Offline | Sim | Não verificado | Não verificado | Não verificado |
+| IA por voz | Sim (Estagiário) | Não identificado | Não identificado | Não verificado |
 
-## 3. Testes
-- Novo teste t43 (celular 390 px e computador 1366 px): 15 verificações, todas OK.
-- Regressão: suítes locais (t4–t24, t30, tp1, tp2, tf2, tmob) e suítes no simulador do Firebase (t16, t17, t40 offline, t41, t42 fotos) — ver resultado no chat.
+Fontes: [equinovet.com.br](https://equinovet.com.br/), [Google Play Equinovet](https://play.google.com/store/apps/details?id=br.com.equinovet), [Capterra SimplesVet](https://www.capterra.com/p/216166/SimplesVet/), [GetApp AtendeVet](https://www.getapp.com/all-software/a/atendevet/). SodiVet, Canivet, BEVET e BoiCerto Clínica: nenhuma fonte pública encontrada.
 
-## 4. Segunda rodada (itens gratuitos)
-| Área | O que mudou |
+Leitura: o Equinovet é o concorrente direto (mesmo formato: grátis com 10 animais, Pro e Clínica). O VetCamp custa R$ 10 a mais no Pro e R$ 30 a mais na Clínica, compensados por estes diferenciais: Estagiário IA, offline, gráfico folicular, casco/odonto/locomotor e WhatsApp.
+
+## C. Implementado nesta etapa
+- **Planos** (Gratuito, Pro e Clínica, mensal e anual, vagas extras, franquia de IA), configuráveis em Centro de comando › Planos.
+- **Contratação no app** (Conta › Plano e assinatura):
+  - comparação dos planos e economia do anual;
+  - resumo antes de pagar;
+  - Pix com QR Code e copia e cola, que atualiza sozinho;
+  - cartão pela página segura do Asaas;
+  - cancelamento mostrando as consequências.
+- **Função `vetcampAssinatura`** (`functions/assinaturas.js`):
+  - o valor é calculado só no servidor, contando as vagas ocupadas da clínica (convite não aceito não conta);
+  - um clique repetido não gera segunda cobrança;
+  - o plano só é ativado pelo webhook depois do pagamento confirmado;
+  - o adaptador do Asaas pode ser trocado por outro gateway.
+- **Limite do Gratuito:** bloqueia só novos cadastros acima de 10 animais, quando a cobrança estiver ligada no painel. Os dados nunca são bloqueados.
+- **Tolerância de atraso:** 5 dias, configurável.
+- **Franquia do Estagiário:** 15, 90 e 300 minutos (este compartilhado pela clínica), com avisos em 70% e 90% e bloqueio em 100%.
+- **Gráfico do crescimento folicular** (OE/OD) na reprodução.
+- **Regras do banco:**
+  - `publico/comercial`: o app lê, só a administração altera;
+  - o catálogo ganhou os campos de vagas e franquia;
+  - o usuário não consegue se dar um plano nem mudar preços.
+
+## D. Testes (emulador e gateway falso; nenhuma cobrança real)
+| Teste | Resultado |
 |---|---|
-| Agenda | Botões **Lista / Semana / Mês**. Semana com 7 dias (em colunas no computador); mês em grade com contador por dia; tocar no dia lista os itens; **+** em cada dia agenda já com a data; ‹ Hoje › para navegar; o modo escolhido fica lembrado |
-| Medicação | **Dose não feita / cancelada** com motivo: não cobra, não baixa estoque, fica no histórico e a próxima dose recalcula a partir dali |
-| Exames | **Comparar exames lado a lado**: escolhe 2 ou mais; linhas "Nome: valor" viram tabela com ↑ ↓; laudos em colunas |
-| Propriedades | Aba **Propriedades** em Clientes: ficha do haras/fazenda (responsável, telefone, endereço, localização, inscrição, observações), animais, em aberto, última consulta, abrir no mapa, WhatsApp, histórico, lote. Renomear atualiza os animais. As propriedades digitadas nas fichas aparecem sozinhas |
-| Relatórios | **Por propriedade** (faturado e recebido no mês), **Em aberto por cliente** e **Em aberto por propriedade** |
+| Assinaturas no servidor | 11 de 11 (preço, vagas extras, CPF, clique repetido, ativação só pelo webhook, cancelamento) |
+| Planos no app, celular e computador | 13 de 13 cada |
+| Estagiário IA (servidor) | 47 de 47 |
+| Gráfico folicular | OK, sem erros |
 
-Teste t44: 24 verificações, celular e computador, todas OK.
-
-## 5. Ainda pendente
-- Portal do proprietário com login próprio (hoje: link de leitura). Dá para fazer de graça com o Firebase, mas exige regras novas de acesso no banco; fica para uma etapa própria.
-
-## 6. Depende de serviço externo
-- IA que transforma o áudio em ficha estruturada (precisa de chave de API paga).
-- Assinatura digital com validade jurídica (ICP-Brasil, provedor pago).
+## E. Pendências (dependem de você ou de terceiros)
+1. **Asaas:**
+   - criar a conta e gerar a chave da API (comece pelo sandbox);
+   - cadastrar no GitHub os segredos `ASAAS_API_KEY` e `ASAAS_URL` (sandbox: `https://api-sandbox.asaas.com/v3`) e `ASAAS_WEBHOOK_TOKEN`;
+   - no Centro de comando › Configurações, escolher Asaas e ligar a cobrança.
+2. **Plano Blaze** do Firebase, necessário para as funções do servidor.
+3. **`OPENAI_API_KEY`**, para o Estagiário IA.
+4. **Pacotes extras de IA:** a estrutura existe (créditos extras), mas o preço só deve ser definido depois de conhecer o custo real.
+5. **Assinatura eletrônica com validade jurídica** (ICP-Brasil ou similar): precisa de um provedor, como D4Sign, Clicksign ou ZapSign. Hoje o termo é registrado com data e participantes, sem valor de certificado.
+6. **Fila de atendimento da clínica com tempo de espera:** não implementada (a agenda e o status do atendimento já existem).

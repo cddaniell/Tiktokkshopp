@@ -71,4 +71,6 @@ const pagamentos = require('./pagamentos');
 exports.pagamentoAsaas = pagamentos.criarFuncao(functions, admin);
 const ia = require('./ia');
 exports.vetcampIA = ia.criarFuncao(functions, admin);
+const assinaturas = require('./assinaturas');
+exports.vetcampAssinatura = assinaturas.criarFuncao(functions, admin);
 exports._teste = { montarEmail, enviarBoasVindas, primeiroNome };

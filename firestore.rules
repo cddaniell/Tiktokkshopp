@@ -277,7 +277,7 @@ service cloud.firestore {
     function assinOk() {
       let d = request.resource.data;
       return d.keys().hasOnly(['plano', 'valor', 'status', 'ate', 'desde', 'inicio', 'ciclo', 'nota', 'atualizado', 'canceladoEm',
-          'proxCobranca', 'forma', 'cupom', 'desconto', 'motivoCancel', 'gateway', 'gatewayId', 'por'])
+          'proxCobranca', 'forma', 'cupom', 'desconto', 'motivoCancel', 'gateway', 'gatewayId', 'por', 'checkout'])
         && texto(d.plano, 40) && d.get('valor', 0) is number && d.get('valor', 0) >= 0 && d.get('valor', 0) <= 100000
         && (!('status' in d) || d.status in ['teste', 'ativa', 'pendente', 'vencida', 'cancelada', 'suspensa', 'cortesia'])
         && texto(d.get('nota', ''), 1000) && texto(d.get('forma', ''), 30) && texto(d.get('motivoCancel', ''), 300);
@@ -296,11 +296,17 @@ service cloud.firestore {
     }
 
     // catálogo de planos à venda (o app pode ler para mostrar preços)
+    // regras comerciais públicas (cobrança ligada, tolerância, gateway): o app lê; só a administração muda
+    match /publico/{doc} {
+      allow read: if logado();
+      allow write: if admin() && request.resource.data.keys().hasOnly(['cobranca', 'tolerancia', 'gateway', 'atualizado'])
+        && request.resource.data.get('cobranca', false) is bool && request.resource.data.get('tolerancia', 5) is number;
+    }
     match /catalogo/{id} {
       allow read: if logado();
       allow write: if admin() && idOk(id) && (request.resource == null || (
         request.resource.data.keys().hasOnly(['nome', 'descricao', 'mensal', 'anual', 'testeDias', 'limUsuarios', 'limAnimais',
-          'limArmazenamentoMb', 'recursos', 'restricoes', 'ativo', 'ordem', 'destaque', 'atualizado'])
+          'limArmazenamentoMb', 'recursos', 'restricoes', 'ativo', 'ordem', 'destaque', 'atualizado', 'vagasVet', 'vagasAux', 'precoVetExtra', 'precoAuxExtra', 'iaMin'])
         && texto(request.resource.data.nome, 60) && texto(request.resource.data.get('descricao', ''), 600)
         && request.resource.data.get('mensal', 0) is number && request.resource.data.get('anual', 0) is number
         && request.resource.data.get('recursos', []) is list && request.resource.data.get('recursos', []).size() <= 40));
