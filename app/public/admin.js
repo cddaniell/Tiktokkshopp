@@ -30,6 +30,7 @@ const IC={
  relat:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',suporte:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>',aviso:'<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
  notif:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',equipe:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
  config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ ia:'<rect x="4.5" y="5" width="12.5" height="16" rx="2.2"/><path d="M8 3.5h5.5v3H8zM7.5 10.5l1.2 1.2 2-2.2M7.5 15.5l1.2 1.2 2-2.2"/><circle cx="18" cy="18" r="4.2"/><path d="M18 16v4M16 18h4"/>',
  audit:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 13h6M9 17h4"/>',
  meta:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
@@ -86,7 +87,7 @@ const MODS=[
   ['Comercial',[['assinaturas','Assinaturas','assin','ver'],['planos','Planos','planos','ver'],['cupons','Cupons e promoções','cupom','cupons.editar'],['testes','Testes grátis','teste','ver']]],
   ['Financeiro',[['financeiro','Receitas e despesas','fin','fin.ver'],['cobranca','Cobrança e inadimplência','cobranca','ver']]],
   ['Relacionamento',[['suporte','Suporte','suporte','ver'],['avisos','Avisos aos usuários','aviso','avisos'],['notificacoes','Notificações','notif','ver']]],
-  ['Sistema',[['equipe','Equipe e permissões','equipe','ver'],['config','Configurações','config','config'],['auditoria','Auditoria','audit','auditoria']]]];
+  ['Sistema',[['ia','Estagiário IA','ia','relatorios'],['equipe','Equipe e permissões','equipe','ver'],['config','Configurações','config','config'],['auditoria','Auditoria','audit','auditoria']]]];
 const BNAV=[['dashboard','Início','inicio'],['usuarios','Usuários','usuarios'],['assinaturas','Assinaturas','assin'],['financeiro','Financeiro','fin'],['menu','Menu','menu']];
 function montarMoldura(){
   $('side').hidden=false;$('bnav').hidden=false;$('b_busca').hidden=false;$('b_notif').hidden=false;
@@ -104,7 +105,7 @@ function marcar(k){const base=k.split('/')[0];document.querySelectorAll('[data-i
   document.querySelectorAll(`[data-ir="${base}"]`).forEach(b=>b.setAttribute('aria-current','page'));
   if(!document.querySelector(`.bnav [data-ir="${base}"]`)){const m=document.querySelector('.bnav [data-ir="menu"]');if(m)m.setAttribute('aria-current','page')}}
 function rota(){const h=(location.hash||'#/dashboard').slice(2)||'dashboard',[k,arg]=h.split('/');marcar(h);scrollTo(0,0);fecharFolha();
-  const f={dashboard,usuarios,usuario:()=>perfil(arg),assinaturas,planos,cupons,testes,financeiro,cobranca,suporte,chamado:()=>verChamado(arg),avisos,notificacoes,relatorios,crescimento,equipe,config,auditoria}[k]||dashboard;
+  const f={ia:iaMod,dashboard,usuarios,usuario:()=>perfil(arg),assinaturas,planos,cupons,testes,financeiro,cobranca,suporte,chamado:()=>verChamado(arg),avisos,notificacoes,relatorios,crescimento,equipe,config,auditoria}[k]||dashboard;
   const m=MODS.flatMap(x=>x[1]).find(x=>x[0]===k);if(m&&!pode(m[3])){app.innerHTML='<div class="centro card"><h1>Sem acesso</h1><p>O seu papel não inclui este módulo.</p></div>';return}
   try{const r=f();if(r&&r.catch)r.catch(e=>{console.error(e);app.innerHTML='<div class="card aviso ruim">Erro ao carregar: '+esc(e.message||e)+'</div>'})}catch(e){console.error(e)}}
 function abrirMenu(){folha('Menu',`<div class="mais">${MODS.map(([g,l])=>{const v=l.filter(m=>pode(m[3]));return v.length?`<h4>${g}</h4>`+v.map(([k,t,i])=>`<button data-ir="${k}">${icon(i)}${t}</button>`).join(''):''}).join('')}
@@ -313,6 +314,7 @@ async function perfil(uid){
     <div class="card"><h2>Atividade na plataforma</h2><dl class="dl" style="margin-bottom:10px"><dt>Animais</dt><dd>${C.nPac||0}</dd><dt>Clientes</dt><dd>${C.nCli||0}</dd><dt>Consultas</dt><dd>${C.nCons||0}</dd></dl>
       <h3>Uso por módulo</h3>${barrasH(mods.slice(0,8).map(([k,v])=>[MODN[k]||k,v]))}
       <h3 style="margin-top:12px">Dias de acesso recentes</h3><p class="meta">${(C.acessos||[]).length?(C.acessos||[]).slice(0,14).map(d=>esc(d.split('-').reverse().slice(0,2).join('/'))).join(' · '):'Ainda sem registro (aparece quando a pessoa abrir o app novo).'}</p></div></div>
+   <div class="card" id="p_ia"><h2>Estagiário IA</h2><p class="meta">Carregando…</p></div>
    <div class="card"><h2>Observações internas</h2>${pode('assin.editar')?`<textarea class="inp" id="obsAdm" rows="3" maxlength="2000" style="min-height:80px">${esc(C.obsAdm||'')}</textarea><div class="btns" style="margin-top:8px"><button class="btn sm" id="obsSalvar">Salvar observação</button></div>`:`<p>${esc(C.obsAdm||'—')}</p>`}<p class="meta">Só a equipe vê.</p></div>
    <div class="grid g2"><div class="card"><h2>Histórico da assinatura</h2>${hist.length?hist.map(h=>`<p style="margin:6px 0"><b>${esc(h.acao)}</b> <span class="meta">${dth(h.em)} · ${esc(h.porEmail||h.por||'')}</span><br><span class="meta">${esc(nomePlano(h.de)||h.de||'')} → ${esc(nomePlano(h.para)||h.para||'')}${h.valor!=null?' · '+R$(h.valor):''}${h.obs?' · '+esc(h.obs):''}</span></p>`).join(''):'<p class="meta">Sem alterações registradas.</p>'}</div>
     <div class="card"><h2>Suporte</h2>${cham.length?cham.sort((a,b)=>(b.atualizado||0)-(a.atualizado||0)).map(x=>`<p style="margin:6px 0"><a href="#/chamado/${esc(x.id)}">${esc(x.assunto)}</a> <span class="meta">· ${esc(x.status)} · ${dt(x.criado)}</span></p>`).join(''):'<p class="meta">Nenhum chamado.</p>'}</div></div>
@@ -320,6 +322,10 @@ async function perfil(uid){
   app.querySelectorAll('[data-pag]').forEach(b=>b.onclick=()=>verPagamento(pags.find(p=>p.id===b.dataset.pag),()=>perfil(uid)));
   if($('obsSalvar'))$('obsSalvar').onclick=e=>uma(e.target,async()=>{const v=$('obsAdm').value.slice(0,2000);await db.doc('contas/'+uid).update({obsAdm:v});await audit('observação interna',uid,C.email,v.slice(0,200));toast('Observação salva')});
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>acaoConta(b.dataset.a,uid,C,pl,bl));
+  const mes=isoDia(Date.now()).slice(0,7);Promise.all([db.doc('iaUso/'+uid+'_'+mes).get().catch(()=>null),db.doc('iaCreditos/'+uid).get().catch(()=>null)]).then(([u,x])=>{const el=$('p_ia');if(!el)return;const us=u&&u.exists?u.data():{},ex=x&&x.exists?x.data():{};
+    el.innerHTML=`<h2>Estagiário IA</h2><dl class="dl"><dt>Mensagens no mês</dt><dd>${us.msgs||0}</dd><dt>Áudio no servidor</dt><dd>${Math.round((us.seg||0)/60)} min</dd><dt>Custo no mês</dt><dd>${R$(us.custoBrl||0)}</dd><dt>Créditos extras</dt><dd>${Math.round((ex.saldoSeg||0)/60)} min · ${ex.saldoMsgs||0} mensagens</dd></dl>${pode('assin.editar')?'<button class="btn sm" id="p_iacred" style="margin-top:8px">Liberar créditos de IA</button>':''}`;
+    if($('p_iacred'))$('p_iacred').onclick=()=>folha('Liberar créditos de IA',`<div class="fgrid"><div class="fld"><label for="pc_m">Minutos de áudio a mais</label><input id="pc_m" inputmode="numeric" value="0"></div><div class="fld"><label for="pc_n">Mensagens a mais</label><input id="pc_n" inputmode="numeric" value="100"></div></div><div class="fld"><label for="pc_o">Motivo</label><input id="pc_o" maxlength="200"></div><button class="btn pri" id="pc_ok" style="width:100%">Liberar</button>`,()=>{
+      $('pc_ok').onclick=e=>uma(e.target,async()=>{const m=Math.max(0,nIn($('pc_m').value)),n=Math.max(0,nIn($('pc_n').value));if(!(m||n)){toast('Informe a quantidade',true);return}await iaLiberar(uid,C.email,m,n,$('pc_o').value);fecharFolha();perfil(uid)})})}).catch(()=>{});
 }
 
 // grava a assinatura + histórico + resumo da conta + auditoria (tudo junto)
@@ -736,6 +742,62 @@ function editarMembro(a){const novo=!a;a=a||{papel:'suporte',ativo:true};
 // ======================================================================
 // CONFIGURAÇÕES
 // ======================================================================
+// ======================================================================
+// INTELIGÊNCIA ARTIFICIAL (VetCamp IA): ligar, modelos, preços, limites, custos, falhas e créditos
+// A chave do provedor (OPENAI_API_KEY) nunca passa por aqui: fica só nos segredos do servidor.
+// ======================================================================
+const IA_PADRAO={ativo:false,provedor:'openai',modeloTranscricao:'gpt-4o-mini-transcribe',modeloTexto:'gpt-4o-mini',precoTranscricaoMin:0.003,precoEntradaM:0.15,precoSaidaM:0.6,dolar:5.5,maxSegAudio:180,porMinuto:8,alertaPct:80,modoAudio:'aparelho',audioReserva:true,compraCreditos:false,limites:{sem:{min:30,msgs:300},teste:{min:30,msgs:300},pro:{min:90,msgs:900},clinica:{min:180,msgs:1800}}};
+async function iaMod(){const doc=async p=>{try{const s=await db.doc(p).get();return s.exists?s.data():null}catch(e){return null}};
+  const mes=isoDia(Date.now()).slice(0,7);
+  const [cfg0,st,usos,dias,falhas,extras]=await Promise.all([doc('admin/ia'),doc('admin/iaStatus'),q(db.collection('iaUso').where('mes','==',mes).limit(2000)).catch(()=>[]),
+    q(db.collection('iaDia').where('dia','>=',isoDia(Date.now()-29*DIA)).limit(40)).catch(()=>[]),q(db.collection('iaFalhas').orderBy('em','desc').limit(30)).catch(()=>[]),
+    pode('fin.ver')?q(db.collection('pagamentos').where('plano','==','creditos-ia').where('status','==','pago').limit(500)).catch(()=>[]):Promise.resolve([])]);
+  const c={...IA_PADRAO,...(cfg0||{}),limites:{...IA_PADRAO.limites,...((cfg0&&cfg0.limites)||{})}},ed=pode('config');
+  const tot=k=>usos.reduce((t,u)=>t+(+u[k]||0),0),custo=tot('custoBrl'),nU=usos.length,dolar=+c.dolar||0;
+  const porPl={};for(const u of usos){const k=nomePlano(u.plano==='sem'?'':u.plano)||'Sem plano';porPl[k]=(porPl[k]||0)+(+u.custoBrl||0)}
+  const recAd=extras.filter(p=>String(isoDia(p.pagoEm||0)).startsWith(mes)).reduce((t,p)=>t+(+p.valor||0),0),mrr=(S.met&&S.met.fin&&S.met.fin.mrr)||0;
+  const bs=baldes(Date.now()-29*DIA,Date.now()),dmap=Object.fromEntries(dias.map(d=>[d.dia,d]));
+  const top=[...usos].sort((a,b)=>(b.custoUsd||0)-(a.custoUsd||0)).slice(0,15),cs=await contasDe(top.map(u=>u.uid));
+  const planosLim=[...new Set(['sem','teste',...S.cat.map(x=>x.id),...Object.keys(c.limites)])];
+  app.innerHTML=`<div class="cab"><div><h1>Estagiário IA</h1><p class="sub">Gestão da inteligência artificial: o auxiliar por voz e texto que organiza o atendimento. Custos calculados com os preços configurados abaixo.</p></div></div>
+   <div class="card"><h2>Situação</h2><dl class="dl"><dt>IA no app</dt><dd>${c.ativo?'<span class="tag t-ok">Ligada</span>':'<span class="tag t-warn">Desligada</span>'}</dd>
+    <dt>Chave do provedor no servidor</dt><dd>${st&&st.temChave?'<span class="tag t-ok">configurada</span>':'<span class="tag t-al">ainda não usada</span> <span class="meta">(segredo OPENAI_API_KEY no GitHub; o painel nunca mostra a chave)</span>'}</dd>
+    <dt>Último uso</dt><dd>${st&&st.ultimoUso?dth(st.ultimoUso):'—'}</dd><dt>Último erro</dt><dd>${st&&st.ultimoErro?esc(st.ultimoErro)+' · '+dth(st.emErro):'—'}</dd>
+    <dt>Voz</dt><dd>${c.modoAudio==='servidor'?'Áudio transcrito no servidor (pago por minuto)':'Transcrita no próprio celular (grátis)'+(c.audioReserva?'; servidor só quando o aparelho não transcreve':'')}</dd></dl></div>
+   <div class="sec-t">Consumo de ${esc(MESES[+mes.slice(5)-1]+'/'+mes.slice(2,4))}</div>
+   <div class="kpis">${kpi(R$(custo),'Custo total da IA')}${kpi(nU?R$(custo/nU):'—','Custo médio por usuário')}${kpi(Math.round(tot('seg')/60)+' min','Áudio no servidor')}${kpi(tot('msgs'),'Mensagens processadas')}
+    ${kpi(nU,'Usuários que usaram')}${kpi(Math.round((tot('tokIn')+tot('tokOut'))/1000)+' mil','Tokens (entrada + saída)')}${kpi(pode('fin.ver')?R$(recAd):'—','Receita com créditos extras')}${kpi(mrr?((custo/mrr)*100).toFixed(1)+'%':'—','Custo da IA sobre o MRR',{cls:mrr&&custo/mrr>.15?'ruim':''})}</div>
+   ${pode('fin.ver')?`<p class="meta">Margem da IA no mês (receita com créditos − custo): <b>${R$(recAd-custo)}</b>. Custo em dólar: US$ ${tot('custoUsd').toFixed(4)} (transcrição US$ ${tot('custoTransUsd').toFixed(4)} · texto US$ ${tot('custoTextoUsd').toFixed(4)}).</p>`:''}
+   <div class="card"><h2>Consumo diário (30 dias)</h2>${dias.length?grafico(bs,[{nome:'Custo (R$)',v:bs.map(x=>+((dmap[x.k]||{}).custoBrl||0))},{nome:'Mensagens',v:bs.map(x=>+((dmap[x.k]||{}).msgs||0)),tipo:'linha'}],{fmt:v=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:2})}):semDados('Ainda não houve uso da IA.')}</div>
+   <div class="grid g2"><div class="card"><h2>Custo por plano</h2>${barrasH(Object.entries(porPl).sort((a,b)=>b[1]-a[1]),R$)}</div>
+    <div class="card"><h2>Quem mais usa</h2>${top.length?`<div class="lista">${top.map((u,i)=>liConta(cs[i],`<b>${R$(u.custoBrl)}</b><span class="meta" style="display:block">${u.msgs||0} msg · ${Math.round((u.seg||0)/60)} min</span>`)).join('')}</div>`:semDados('Ninguém usou ainda neste mês.')}</div></div>
+   <div class="card"><h2>Falhas de processamento</h2>${falhas.length?falhas.map(f=>`<p style="margin:6px 0"><b>${esc(f.etapa)}</b> <span class="meta">${dth(f.em)}</span><br><span class="meta">${esc(f.erro)}</span></p>`).join(''):'<p class="meta">Nenhuma falha registrada.</p>'}<p class="meta">Falha antes de transcrever não é cobrada do usuário.</p></div>
+   ${pode('assin.editar')?`<div class="card"><h2>Liberar créditos extras</h2><div class="fgrid"><div class="fld"><label for="ic_e">E-mail da conta</label><input id="ic_e" type="email" autocomplete="off"></div><div class="fld"><label for="ic_m">Minutos de áudio a mais</label><input id="ic_m" inputmode="numeric" value="0"></div><div class="fld"><label for="ic_n">Mensagens a mais</label><input id="ic_n" inputmode="numeric" value="100"></div><div class="fld"><label for="ic_o">Motivo</label><input id="ic_o" maxlength="200"></div></div><button class="btn" id="ic_ok">Liberar créditos</button><p class="meta">Os extras são usados depois que a franquia do mês do plano acaba, e não vencem na virada do mês.</p></div>`:''}
+   <div class="card"><h2>Configuração</h2>${ed?'':'<p class="meta">Só a administração altera.</p>'}
+    <label class="chk"><input type="checkbox" id="ia_at"${c.ativo?' checked':''}${ed?'':' disabled'}> Estagiário IA ligado para os usuários</label>
+    <div class="fgrid"><div class="fld"><label for="ia_ma">Voz</label><select id="ia_ma"${ed?'':' disabled'}><option value="aparelho">Transcrever no celular (grátis, recomendado)</option><option value="servidor"${c.modoAudio==='servidor'?' selected':''}>Gravar e transcrever no servidor (pago)</option></select></div>
+     <div class="fld"><label for="ia_mt">Modelo de texto</label><input id="ia_mt" value="${esc(c.modeloTexto)}"${ed?'':' disabled'}></div><div class="fld"><label for="ia_mtr">Modelo de transcrição</label><input id="ia_mtr" value="${esc(c.modeloTranscricao)}"${ed?'':' disabled'}></div>
+     <div class="fld"><label for="ia_pt">Transcrição (US$ por minuto)</label><input id="ia_pt" inputmode="decimal" value="${esc(c.precoTranscricaoMin)}"${ed?'':' disabled'}></div><div class="fld"><label for="ia_pe">Entrada (US$ por milhão de tokens)</label><input id="ia_pe" inputmode="decimal" value="${esc(c.precoEntradaM)}"${ed?'':' disabled'}></div><div class="fld"><label for="ia_ps">Saída (US$ por milhão de tokens)</label><input id="ia_ps" inputmode="decimal" value="${esc(c.precoSaidaM)}"${ed?'':' disabled'}></div>
+     <div class="fld"><label for="ia_do">Dólar (R$)</label><input id="ia_do" inputmode="decimal" value="${esc(c.dolar)}"${ed?'':' disabled'}></div><div class="fld"><label for="ia_mx">Duração máxima de um áudio (segundos)</label><input id="ia_mx" inputmode="numeric" value="${esc(c.maxSegAudio)}"${ed?'':' disabled'}></div>
+     <div class="fld"><label for="ia_pm">Pedidos por minuto (por usuário)</label><input id="ia_pm" inputmode="numeric" value="${esc(c.porMinuto)}"${ed?'':' disabled'}></div><div class="fld"><label for="ia_al">Avisar ao atingir (%)</label><input id="ia_al" inputmode="numeric" value="${esc(c.alertaPct)}"${ed?'':' disabled'}></div></div>
+    <label class="chk"><input type="checkbox" id="ia_res"${c.audioReserva?' checked':''}${ed?'':' disabled'}> Usar o servidor quando o celular não transcrever (custa por minuto)</label>
+    <label class="chk"><input type="checkbox" id="ia_cc"${c.compraCreditos?' checked':''}${ed?'':' disabled'}> Mostrar aos usuários que dá para comprar créditos extras (pelo suporte)</label>
+    <h3 style="margin-top:14px">Limites por plano (por mês)</h3><div class="tw"><table><tr><th>Plano</th><th class="n">Minutos de áudio (servidor)</th><th class="n">Mensagens</th></tr>${planosLim.map(k=>{const l=c.limites[k]||{min:0,msgs:0};return `<tr><td>${esc(k==='sem'?'Sem plano (fase de testes)':k==='teste'?'Teste grátis':nomePlano(k))}</td><td class="n"><input class="cel" data-lim="${esc(k)}" data-k="min" value="${esc(l.min)}" inputmode="numeric"${ed?'':' disabled'} aria-label="minutos"></td><td class="n"><input class="cel" data-lim="${esc(k)}" data-k="msgs" value="${esc(l.msgs)}" inputmode="numeric"${ed?'':' disabled'} aria-label="mensagens"></td></tr>`}).join('')}</table></div>
+    <p class="meta">Retenção: o áudio é processado em memória e descartado no servidor; no aparelho, fica guardado só até o envio dar certo. Pedidos ficam 2 dias (para reenvio sem cobrar de novo) e as falhas 90 dias.</p>
+    ${ed?'<button class="btn pri" id="ia_ok" style="width:100%;margin-top:8px">Salvar configuração da IA</button>':''}</div>`;
+  ligarContas(app);
+  if($('ia_ok'))$('ia_ok').onclick=e=>{const lig=$('ia_at').checked;if(lig&&!c.ativo&&!confirma('Ligar o Estagiário IA para todos os usuários? O uso passa a gerar custo com o provedor.'))return;
+    uma(e.target,async()=>{const lim={};app.querySelectorAll('[data-lim]').forEach(i=>{lim[i.dataset.lim]=lim[i.dataset.lim]||{};lim[i.dataset.lim][i.dataset.k]=Math.max(0,nIn(i.value))});
+      const d={ativo:lig,provedor:'openai',modoAudio:$('ia_ma').value,audioReserva:$('ia_res').checked,compraCreditos:$('ia_cc').checked,modeloTexto:$('ia_mt').value.trim().slice(0,60)||IA_PADRAO.modeloTexto,modeloTranscricao:$('ia_mtr').value.trim().slice(0,60)||IA_PADRAO.modeloTranscricao,
+        precoTranscricaoMin:nIn($('ia_pt').value),precoEntradaM:nIn($('ia_pe').value),precoSaidaM:nIn($('ia_ps').value),dolar:nIn($('ia_do').value),maxSegAudio:Math.max(10,Math.min(600,nIn($('ia_mx').value))),porMinuto:Math.max(1,Math.min(60,nIn($('ia_pm').value))),alertaPct:Math.max(10,Math.min(100,nIn($('ia_al').value))),limites:lim,atualizado:Date.now()};
+      await db.doc('admin/ia').set(d);await audit('configuração da IA alterada','admin/ia','',(d.ativo?'ligada':'desligada')+' · '+d.modeloTexto+' · voz '+d.modoAudio,cfg0||null,d);toast('Configuração do Estagiário IA salva');iaMod()})};
+  if($('ic_ok'))$('ic_ok').onclick=e=>uma(e.target,async()=>{const em=$('ic_e').value.trim().toLowerCase(),m=Math.max(0,nIn($('ic_m').value)),n=Math.max(0,nIn($('ic_n').value));if(!em||!(m||n)){toast('Informe o e-mail e a quantidade',true);return}
+    const r=await q(db.collection('contas').where('email','==',em).limit(1));if(!r.length){toast('Nenhuma conta com esse e-mail',true);return}await iaLiberar(r[0].id,em,m,n,$('ic_o').value);iaMod()});
+}
+async function iaLiberar(uid,email,min,msgs,obs){const ref=db.doc('iaCreditos/'+uid);
+  await db.runTransaction(async tx=>{const s=await tx.get(ref),a=s.exists?s.data():{};tx.set(ref,{saldoSeg:Math.min(600000,(+a.saldoSeg||0)+Math.round(min*60)),saldoMsgs:Math.min(100000,(+a.saldoMsgs||0)+Math.round(msgs)),atualizado:Date.now(),por:U.uid,obs:String(obs||'').slice(0,200)})});
+  await audit('créditos de IA liberados',uid,email,`+${min} min de áudio, +${msgs} mensagens${obs?' · '+obs:''}`);toast('Créditos liberados')}
+
 function config(){const c=S.cfg,n=c.notif||{};
   app.innerHTML=`<div class="cab"><div><h1>Configurações</h1><p class="sub">Dados da empresa, parâmetros comerciais, notificações, pagamentos e segurança.</p></div></div>
    <div class="card"><h2>Empresa</h2><div class="fgrid"><div class="fld"><label for="cf_emp">Nome da empresa</label><input id="cf_emp" maxlength="120" value="${esc(c.empresa||'')}"></div><div class="fld"><label for="cf_cnpj">CNPJ</label><input id="cf_cnpj" maxlength="20" value="${esc(c.cnpj||'')}"></div>

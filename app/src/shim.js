@@ -348,7 +348,7 @@
     if(nome==='assets')return assetsNs()||null;if(nome==='dictation')return dictationNs();return null}};
 
   window.SAMVET_AUTH={
-    email:()=>usuario&&usuario.email,verificado:()=>!!(usuario&&(usuario.emailVerified||DEMO)),
+    email:()=>usuario&&usuario.email,token:async()=>usuario?usuario.getIdToken():'',projeto:()=>CFG.projectId||'',demo:()=>DEMO,verificado:()=>!!(usuario&&(usuario.emailVerified||DEMO)),
     async sair(){
       if(!navigator.onLine&&!confirm2())return;
       try{await Promise.race([fs.waitForPendingWrites(),new Promise(r=>setTimeout(r,4000))])}catch(e){}

@@ -301,6 +301,62 @@ body:has(.sheet.on) .fab{display:none}
 .f>h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none;margin:4px 0 0;padding:8px 0 0;font-size:14px}
 .combotx{margin-top:6px;width:100%}
 .supmsgs{display:grid;gap:8px;margin:8px 0 12px}.supm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}.supm.eq{border-color:var(--act);background:var(--panel)}.supm p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* VetCamp IA: balão e chat */
+.iabolha{position:fixed;z-index:24;width:54px;height:54px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#c98a4b,var(--act) 55%,var(--brand));color:#fff;box-shadow:0 6px 18px rgb(60 35 15/.35),0 0 0 3px var(--card);cursor:grab;touch-action:none;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.iabolha .iasvg{width:32px;height:32px}.iabolha{color:#f6e8d4;background:radial-gradient(circle at 32% 26%,#8a5a2e,var(--brand,#5b381b) 70%);box-shadow:0 6px 18px rgb(60 35 15/.35),0 0 0 2px #e8c9a0,0 0 0 4px var(--card)}.iabolha:hover .iasvg{animation:iamexe .6s ease}@keyframes iamexe{30%{transform:rotate(-8deg)}60%{transform:rotate(6deg)}}.iabolha:active{transform:scale(.94)}.iabolha.arr{cursor:grabbing;transform:scale(1.08);transition:none;box-shadow:0 10px 26px rgb(60 35 15/.45),0 0 0 3px var(--card)}
+.iabolha .iadot{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:var(--warn);border:2px solid var(--card)}
+.iaxzona{position:fixed;left:50%;bottom:calc(var(--bnh,0px) + 26px);transform:translateX(-50%) scale(.8);z-index:23;display:grid;justify-items:center;gap:4px;opacity:0;pointer-events:none;transition:.15s}
+.iaxzona span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:rgb(30 20 10/.75);color:#fff}.iaxzona small{background:rgb(30 20 10/.75);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px}
+.iaxzona.on{opacity:1;transform:translateX(-50%) scale(1)}.iaxzona.sobre span{background:var(--warn);transform:scale(1.15)}
+.iap{position:fixed;inset:0;z-index:26;background:rgb(30 20 10/.35);display:flex;justify-content:flex-end}
+.iacx{background:var(--bg);width:100%;height:100%;display:flex;flex-direction:column;min-height:0}
+@media(min-width:760px){.iacx{width:440px;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgb(0 0 0/.18)}}
+.iah{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--bar);color:var(--barink)}
+.iaic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--brand);border:2px solid #e8c9a0;color:#f6e8d4;flex:none}.iaic .iasvg{width:24px;height:24px}
+.ialogo{width:72px;height:72px;flex:none;border-radius:50%;background:radial-gradient(circle at 32% 26%,#8a5a2e,var(--brand) 70%);border:2px solid #e8c9a0;color:#f6e8d4;display:grid;place-items:center;align-content:center;gap:0}.ialogo .iasvg{width:34px;height:34px}.ialogo b{font-family:var(--display);font-size:10.5px;line-height:1;letter-spacing:.01em}.ialogo i{width:34px;height:1.5px;background:#e8c9a0;border-radius:2px;margin-top:3px}
+.iaolat{display:flex;gap:12px;align-items:center}.iaolat p{margin:4px 0 0}
+.iatar{display:grid;gap:6px;margin-top:8px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}.iatk{display:flex;gap:8px;align-items:flex-start;font-size:14.5px}.iatk input{margin-top:3px;width:18px;height:18px;accent-color:var(--act)}
+.iadig{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}.iadots{display:inline-flex;gap:3px}.iadots i{width:7px;height:7px;border-radius:50%;background:var(--act);animation:iapul 1s infinite}.iadots i:nth-child(2){animation-delay:.2s}.iadots i:nth-child(3){animation-delay:.4s}
+.iacorr{display:block;margin:4px 0 0 auto;border:0;background:none;color:inherit;opacity:.85;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:2px 0}
+.iam.nova{animation:iaentra .2s ease-out}@keyframes iaentra{from{opacity:0;transform:translateY(6px)}}
+.iatit{flex:1;min-width:0;display:grid}.iatit b{font-family:var(--display);font-size:18px}.iatit span{font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iab{width:40px;height:40px;border-radius:10px;border:0;background:rgb(255 255 255/.12);color:inherit;font-size:22px;line-height:1;cursor:pointer}
+.iamenu{display:grid;background:var(--card);border-bottom:1px solid var(--line);padding:6px}.iamenu button{text-align:left;border:0;background:none;padding:11px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}.iamenu button:hover{background:var(--panel)}.iamenu .meta{padding:4px 10px;margin:0}
+.iatabs{display:flex;gap:4px;padding:8px 10px 0;border-bottom:1px solid var(--line);background:var(--card)}
+.iatabs button{flex:1;border:0;background:none;padding:9px 6px 10px;font:inherit;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;cursor:pointer}.iatabs [aria-selected=true]{color:var(--brand);border-bottom-color:var(--act)}
+.iaav{margin:8px 10px 0;padding:8px 12px;border-radius:10px;background:var(--note);font-size:14px}.iaav.ruim{background:#f6d9d6;color:#7d1d1d}
+.iacorpo{flex:1;overflow-y:auto;padding:12px 12px 6px;display:flex;flex-direction:column;gap:10px;min-height:0;overscroll-behavior:contain}
+.iam{max-width:88%;padding:9px 12px;border-radius:16px;line-height:1.4;font-size:15.5px;overflow-wrap:anywhere}
+.iam.eu{align-self:flex-end;background:var(--act);color:var(--actink);border-bottom-right-radius:4px}.iam.ia{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.iam p{margin:0;white-space:pre-wrap}.iam .btn{margin-top:6px}
+.iavz{display:block;font-size:11.5px;opacity:.85;margin-bottom:2px}.iast{display:block;font-size:12px;margin-top:4px;opacity:.9}.iast.ruim{font-weight:700}
+.iaaud{font-weight:700}.iatr{margin-top:6px;background:rgb(255 255 255/.14);border-radius:10px;padding:6px 8px}.iatr span{font-size:11.5px;opacity:.85}
+.iaq{margin:6px 0 0;padding-left:18px;font-size:14.5px}.iaq.av{color:var(--warn)}
+.ialem{display:grid;gap:3px;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--note)}
+.iaola{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.iaola p{margin:6px 0}
+.iaex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.iaex button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer;text-align:left}
+.iapend{margin:0 10px 8px;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--act);display:grid;gap:8px;max-height:45vh;overflow:auto}
+.iaani{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font:inherit;color:var(--ink);cursor:pointer}.iaani span{display:grid;min-width:0}.iaani small{color:var(--mute);font-size:12.5px}
+.ialista{display:grid;gap:6px}.iabusca{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)}
+.iacomp{display:flex;align-items:flex-end;gap:8px;padding:8px 10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.iacomp textarea{flex:1;min-height:46px;max-height:120px;resize:none;border:1px solid var(--line);border-radius:23px;padding:12px 16px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.iaenv{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--act);font-size:18px;cursor:pointer;flex:none}
+.iamic{width:58px;height:58px;border-radius:50%;border:0;background:var(--act);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;box-shadow:0 4px 12px rgb(60 35 15/.3)}.iamic svg{width:28px;height:28px;fill:currentColor}
+.iagrav{display:flex;align-items:center;gap:10px;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.iarec{width:16px;height:16px;border-radius:50%;background:var(--warn);flex:none;animation:iapul 1s infinite}@keyframes iapul{50%{opacity:.3;transform:scale(.8)}}
+.iagt{flex:1;min-width:0;display:grid}.iavivo{font-size:14.5px;max-height:66px;overflow:auto;color:var(--ink)}
+.iagrav .btn{min-height:48px}
+.iasec{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--brand);font-size:14px;text-transform:uppercase;letter-spacing:.03em}
+.iapr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.iapl{grid-column:1;font-size:12.5px;color:var(--mute)}.iapv{grid-column:1;white-space:pre-wrap;overflow-wrap:anywhere}.iapv.ruim{color:var(--warn);font-weight:700}
+.iapb{grid-column:2;grid-row:1/3;display:flex;gap:2px;align-items:center}.iapb .btn{min-height:36px;padding:0 10px}
+.iapr.ed{grid-template-columns:1fr}.iapr.ed input,.iapr.ed select,.iapr.ed textarea{width:100%;min-height:42px;border:1px solid var(--act);border-radius:8px;padding:6px 10px;font:inherit;background:var(--bg);color:var(--ink)}
+.iatag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--note);color:var(--ink);margin-left:4px}.iatag.cin{background:var(--panel)}
+.iafalta{margin-top:8px}.iafalta summary{cursor:pointer;font-weight:700;color:var(--mute)}
+.iaapl{padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}.iaapl .btn{width:100%;min-height:50px}
+.iaconv{display:flex;gap:6px;align-items:center}.iaconv>button:first-child{flex:1;display:grid;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;font:inherit;color:var(--ink);cursor:pointer}.iaconv>button span{font-size:12.5px;color:var(--mute)}.iaconv.at>button:first-child{border-color:var(--act)}
+@media(prefers-reduced-motion:reduce){.iarec,.iam.nova,.iadots i,.iabolha:hover .iasvg{animation:none}.iabolha{transition:none}}
+
 .bloqtela{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;padding:24px;text-align:center}.bloqtela>div{max-width:420px}
 .avisogeral{position:sticky;top:0;z-index:8;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 16px;background:var(--note,#f3e1bf);color:var(--ink);font-size:14px;border-bottom:1px solid var(--line)}.avisogeral.alerta{background:#b3242c;color:#fff}.avisogeral .agtx{flex:1 1 240px}.avisogeral .agbt{display:flex;gap:6px}
 .sisl{flex-wrap:wrap}.sisobs{flex:1 1 100%;width:100%;margin:6px 0 2px;min-height:48px;padding:8px 12px;border:1px solid #b3242c;border-radius:10px;background:var(--card);color:var(--ink);font:15px/1.4 var(--body,inherit);resize:vertical}
@@ -3229,6 +3285,334 @@ async function sincronizarPush(porDia){
 }
 async function desligarPush(){try{LS.set('vetcamp-push-ok',0);LS.set('vetcamp-push-assin','');if(STANDALONE&&db&&meId())await db.doc('notif/'+meId()).set({on:false,atualizado:Date.now()},{merge:true})}catch(e){}}
 /* faixa no topo: pede autorização, ensina a instalar no iPhone e pede de novo quando a permissão some */
+/* ---------- Estagiário IA (VetCamp IA): balão flutuante + chat (só no site próprio; chave, créditos e custos ficam no servidor) ----------
+   Voz: o próprio aparelho transcreve (grátis) e só o texto vai ao servidor; sem reconhecimento de voz no aparelho, grava o áudio e o servidor transcreve.
+   Nada vai para a ficha sem o veterinário conferir: a IA abre o formulário "Nova consulta" (ou "Novo lembrete") já preenchido e ele salva. */
+const IA_ICONE='<svg class="iasvg" viewBox="0 0 32 32" aria-hidden="true"><rect x="5.5" y="6.5" width="17" height="21" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.3"/><rect x="10" y="3.6" width="8" height="5.2" rx="1.8" fill="currentColor"/><circle cx="14" cy="5.6" r="1" fill="var(--brand,#5b381b)"/><path d="M9 13.2l1.6 1.6 2.7-2.9M9 19.6l1.6 1.6 2.7-2.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 13.4h3.6M15.8 19.8h2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="23.8" cy="23.6" r="6.6" fill="currentColor" stroke="var(--brand,#5b381b)" stroke-width="1.4"/><path d="M23.8 20.4v6.4M20.6 23.6H27" stroke="var(--brand,#5b381b)" stroke-width="2.3" stroke-linecap="round"/></svg>';
+const IA_LOGO='<span class="ialogo">'+IA_ICONE+'<b>Estagiário</b><i></i></span>';
+const IA={saldo:null,fila:Promise.resolve(),rec:null,aba:'chat',edit:null,busca:'',menu:false,ops:null,vistos:new Set()};
+const iaPode=()=>!!(STANDALONE&&db&&typeof db.doc==='function'&&AUTH&&AUTH.token&&meId());
+const iaUrl=()=>window.SAMVET_IA_URL||('https://southamerica-east1-'+((AUTH&&AUTH.projeto&&AUTH.projeto())||'')+'.cloudfunctions.net/vetcampIA');
+const iaK=()=>PFX+'ia-sessoes';
+const iaSessoes=()=>LS.get(iaK(),[]).filter(x=>x&&x.id&&Array.isArray(x.msgs));
+function iaGuardar(l){const lim=Date.now()-30*864e5;LS.set(iaK(),l.filter(s=>s.status==='aberto'||s.atualizado>lim).sort((a,b)=>b.atualizado-a.atualizado).slice(0,30))}
+function iaSess(){const id=LS.get(PFX+'ia-atual','');return iaSessoes().find(s=>s.id===id)||null}
+function iaSalvar(s,naoAtual){s.atualizado=Date.now();iaGuardar([...iaSessoes().filter(x=>x.id!==s.id),s]);if(!naoAtual)LS.set(PFX+'ia-atual',s.id)}
+function iaNova(){const s={id:'s'+uid(),criado:Date.now(),atualizado:Date.now(),status:'aberto',pacId:'',pacNome:'',pend:null,msgs:[],campos:{},sistemas:{},meds:[],animal:{}};iaSalvar(s);return s}
+const iaAtual=()=>iaSess()||iaNova();
+const iaRid=()=>'r'+uid()+Math.random().toString(36).slice(2,6);
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function iaRot(){const m=MODS.find(x=>x.key==='consultas'),o={};for(const f of m.f)if(f.k)o[f.k]=f;o.realizados={k:'realizados',l:'Procedimentos realizados',t:'ta'};o.conduta={k:'conduta',l:'Conduta e recomendações',t:'ta'};return o}
+const IA_GR=[['Atendimento',['data','hora','tipo']],['Anamnese',['queixa','inicioSint','hda','histMed','manejo']],['Exame físico',['fc','fr','tpc','turgor','motGI','mucosas','temp','peso','ecc','hidr','ausc','pulso','rumen','dor','sonda','refluxo','fezes','palp','parac']],['Avaliação',['locoAv','cascoAv','odontoAv','exame','diag','diagTipo','difer','examesSol','prognostico']],['Conduta',['realizados','conduta','trat','retorno','valor']]];
+/* áudio guardado no aparelho até o servidor confirmar (sinal fraco no campo) */
+function iaIDB(){return new Promise((ok,er)=>{const r=indexedDB.open('vetcamp-ia',1);r.onupgradeneeded=()=>r.result.createObjectStore('audios',{keyPath:'reqId'});r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
+async function iaAudio(modo,v){const d=await iaIDB();return new Promise((ok,er)=>{const t=d.transaction('audios',modo==='get'?'readonly':'readwrite'),st=t.objectStore('audios');const r=modo==='get'?st.get(v):modo==='put'?st.put(v):st.delete(v);t.oncomplete=()=>ok(r.result);t.onerror=()=>er(t.error)})}
+const b64=blob=>new Promise((ok,er)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>er(f.error);f.readAsDataURL(blob)});
+async function iaChamar(corpo){const tok=await AUTH.token();const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),110000);
+  try{const r=await fetch(iaUrl(),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(corpo),signal:ctl.signal});let j={};try{j=await r.json()}catch(e){}
+    if(!r.ok){const e=new Error(j.mensagem||('Erro '+r.status));e.status=r.status;e.codigo=j.erro;throw e}return j}finally{clearTimeout(t)}}
+async function iaAtualizaSaldo(){try{IA.saldo=await iaChamar({acao:'saldo'})}catch(e){IA.saldo={erro:e.status?e.message:'O Estagiário IA não respondeu. Confira a internet ou tente mais tarde.',offline:!e.status}}iaPinta()}
+const iaVozAparelho=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+const iaUsaAparelho=()=>iaVozAparelho()&&!(IA.saldo&&IA.saldo.modoAudio==='servidor');
+const iaBloq=tipo=>{const s=IA.saldo;if(!s||s.erro)return '';if(!s.ativo)return 'O Estagiário IA está desligado no momento.';if(s.restMsgs<=0)return 'Seus créditos de mensagens deste mês acabaram.';if(tipo==='audio'&&s.restSeg<=0)return 'Seus minutos de áudio deste mês acabaram.';return ''};
+
+/* ---------- envio (em fila, um de cada vez; reenviar nunca duplica: o servidor reconhece o código do pedido) ---------- */
+function iaEnviar(sid,mid){IA.fila=IA.fila.then(()=>iaProcessa(sid,mid)).catch(()=>{});return IA.fila}
+async function iaProcessa(sid,mid){let s=iaSessoes().find(x=>x.id===sid);if(!s)return;let m=s.msgs.find(x=>x.id===mid);if(!m||m.estado==='ok')return;
+  const marca=(o)=>{s=iaSessoes().find(x=>x.id===sid)||s;m=s.msgs.find(x=>x.id===mid)||m;Object.assign(m,o);iaSalvar(s,true);iaPinta()};
+  if(!navigator.onLine){marca({estado:'pendente',erro:'Sem internet. Envio sozinho quando a conexão voltar.'});return}
+  marca({estado:'enviando',erro:''});
+  const corpo={reqId:m.reqId,tipo:m.tipo,hoje:hoje(),animalEmFoco:s.pacNome||(s.animal&&s.animal.nome)||'',contexto:iaContexto(s,m)};
+  try{if(m.tipo==='audio'){const a=await iaAudio('get',m.reqId);if(!a){marca({estado:'erro',erro:'Este áudio não está mais no aparelho.',semRetry:1});return}corpo.audio=await b64(a.blob);corpo.mime=a.mime;corpo.dur=a.dur}else corpo.texto=m.texto;
+    const r=await iaChamar(corpo);if(r.saldo)IA.saldo=r.saldo;
+    s=iaSessoes().find(x=>x.id===sid)||s;m=s.msgs.find(x=>x.id===mid)||m;m.estado='ok';m.erro='';if(r.transcricao)m.transcricao=r.transcricao;
+    if(m.tipo==='audio')iaAudio('del',m.reqId).catch(()=>{});
+    iaResultado(s,m,r)}
+  catch(e){const st=e&&e.status;
+    if(st&&st<500&&![409,429].includes(st)){marca({estado:'erro',erro:e.message,semRetry:[400,413,415].includes(st)?1:0});if([400,413,415].includes(st)&&m.tipo==='audio')iaAudio('del',m.reqId).catch(()=>{});if(st===402)iaAtualizaSaldo();
+      if(st===402||st===503)iaLocal(sid,mid)}
+    else marca({estado:navigator.onLine?'erro':'pendente',erro:st?e.message:'Sem conexão com o servidor. A mensagem está guardada no aparelho.'})}}
+// sem crédito ou IA desligada: organizador simples e gratuito do próprio app (palavras-chave)
+function iaLocal(sid,mid){const s=iaSessoes().find(x=>x.id===sid);if(!s)return;const m=s.msgs.find(x=>x.id===mid);if(!m||m.tipo!=='texto'||m.local)return;
+  let o={};try{o=lerDitado(m.texto)}catch(e){}const ks=Object.keys(o).filter(k=>o[k]!==undefined&&o[k]!==''&&k!=='diagTipo'),R=iaRot();if(!ks.length)return;
+  m.local=1;const campos=ks.filter(k=>R[k]).map(k=>({campo:k,valor:String(o[k]),modo:'definir'}));const mud=iaMesclar(s,m,{campos,sistemas:[],medicamentos:[]});
+  iaMsg(s,'Organizei com o leitor simples do app (sem IA): '+mud.join(', ')+'. Confira na prévia.');iaSalvar(s,true);iaPinta()}
+// as últimas falas (só desta conversa) para entender "esse animal", "ele", "marca o retorno" e respostas às perguntas do Estagiário
+function iaContexto(s,m){const l=[];for(const x of s.msgs){if(x.id===m.id)break;const t=x.de==='eu'?(x.transcricao||x.texto):x.de==='ia'?x.texto:'';if(t&&t.trim())l.push((x.de==='eu'?'Veterinário: ':'Estagiário: ')+t.trim().slice(0,380))}return l.slice(-6)}
+function iaRetomar(){if(!iaPode())return;for(const s of iaSessoes())for(const m of s.msgs)if(m.de==='eu'&&['pendente','enviando'].includes(m.estado))iaEnviar(s.id,m.id)}
+addEventListener('online',()=>setTimeout(iaRetomar,1500));
+
+function iaNovaMsg(tipo,texto,extra){const s=iaAtual();const m={id:'m'+uid(),de:'eu',tipo,texto:texto||'',em:Date.now(),reqId:iaRid(),estado:'enviando',...(extra||{})};s.msgs.push(m);iaSalvar(s);IA.aba='chat';iaPinta(true);return {s,m}}
+function iaTexto(t,voz){t=String(t||'').trim();if(!t)return;const b=iaBloq('texto');const {s,m}=iaNovaMsg('texto',t.slice(0,4000),voz?{voz:1}:null);if(b){Object.assign(m,{estado:'erro',erro:b});iaSalvar(s);iaLocal(s.id,m.id);iaPinta(true);return}iaEnviar(s.id,m.id)}
+async function iaNovoAudio(blob,mime,dur){const {s,m}=iaNovaMsg('audio','',{dur});try{await iaAudio('put',{reqId:m.reqId,uid:meId(),sid:s.id,blob,mime,dur})}catch(e){m.estado='erro';m.erro='Não deu para guardar o áudio no aparelho.';m.semRetry=1;iaSalvar(s);iaPinta();return}iaEnviar(s.id,m.id)}
+function iaMsg(s,texto,extra){s.msgs.push({id:'m'+uid(),de:'ia',texto:String(texto||''),em:Date.now(),...(extra||{})})}
+
+/* ---------- resultado: junta tudo no mesmo rascunho, sem misturar animais ---------- */
+function iaResultado(s,m,r){
+  if(r.falhaInterpretacao){iaMsg(s,'Transcrevi o áudio, mas não consegui organizar agora.',{reorg:m.id});iaSalvar(s,true);iaPinta(true);return}
+  const e=r.extracao;if(!e){iaSalvar(s,true);iaPinta();return}
+  const nome=(e.animal&&e.animal.nome)||'';
+  if(e.intencao==='novo_atendimento'&&(s.pacId||Object.keys(s.campos).length)){iaSalvar(s,true);const n=iaNova();iaMsg(n,'Novo atendimento iniciado. O anterior continua em Conversas.');iaJunta(n,m,e);return}
+  if(e.intencao==='lembrete'){iaMsg(s,e.resposta||'Preparei o lembrete. Confira e salve.',{lembrete:e.lembrete||{texto:'',data:null,hora:null}});iaSalvar(s,true);iaPinta(true);return}
+  if(e.intencao==='consultar_historico'&&e.consulta&&['retornos_semana','agenda_hoje','internados'].includes(e.consulta.assunto)){iaMsg(s,iaRotina(e.consulta.assunto));iaSalvar(s,true);iaPinta(true);return}
+  if(e.intencao==='consultar_historico'){const p=iaAnimalPara(s,(e.consulta&&e.consulta.animal)||nome,e.animal&&e.animal.proprietario);iaMsg(s,p?iaHistorico(p,e.consulta&&e.consulta.assunto):'De qual animal? Diga o nome (e o do proprietário, se houver mais de um com o mesmo nome).');iaSalvar(s,true);iaPinta(true);return}
+  if(e.intencao==='faltando'){iaMsg(s,iaFaltando(s));iaSalvar(s,true);iaPinta(true);return}
+  if(e.intencao==='cancelar'){iaMsg(s,'Quer cancelar este atendimento? Nada foi salvo na ficha.',{cancelar:1});iaSalvar(s,true);iaPinta(true);return}
+  if(e.intencao==='abrir_animal'&&nome&&!s.pacId){iaResolver(s,nome,e.animal.proprietario);iaMsg(s,e.resposta||'Certo.');iaSalvar(s,true);iaPinta(true);return}
+  if(['duvida','conversa'].includes(e.intencao)&&!(e.campos||[]).length){iaMsg(s,e.resposta||'Certo.',{perguntas:e.perguntas,avisos:e.avisos});iaSalvar(s,true);iaPinta(true);return}
+  iaJunta(s,m,e)}
+function iaJunta(s,m,e){const a=e.animal||{},nome=a.nome||'';
+  if(nome&&s.pacId&&!iaMesmo(nome,s.pacNome)){s.pend={tipo:'trocar',nome,prop:a.proprietario||'',ext:e,msg:m.id};iaMsg(s,`Você falou de ${nome}, mas este atendimento é de ${s.pacNome}. Não misturei nada: escolha abaixo.`);iaSalvar(s);iaPinta(true);return}
+  for(const k of ['nome','especie','raca','sexo','idade','peso','proprietario'])if(a[k])s.animal[k]=a[k];
+  if(nome&&!s.pacId)iaResolver(s,nome,a.proprietario);
+  const mud=iaMesclar(s,m,e);let t=e.resposta||'';if(mud.length)t+=(t?'\n':'')+'Atualizei na prévia: '+mud.join(', ').replace(/\.$/,'')+'.';
+  const tar=(e.tarefas||[]).filter(x=>x.tipo!=='consulta'||(e.tarefas||[]).length>1);
+  iaMsg(s,t||'Anotado.',{perguntas:e.perguntas,avisos:e.avisos,...(tar.length?{tarefas:iaTarefasCom(e.tarefas,s)}:{})});iaSalvar(s);iaPinta(true)}
+// tarefas: cada uma abre o formulário real do VetCamp já preenchido (o veterinário confere e salva; uma depois da outra)
+const IA_TAR={consulta:'Registrar a consulta',vacina:'Registrar vacina',vermifugo:'Registrar vermífugo',medicacao:'Registrar medicação',exame:'Registrar exame',retorno:'Marcar retorno',cobranca:'Lançar cobrança',cadastro_animal:'Cadastrar animal',lembrete:'Criar lembrete'};
+function iaTarefasCom(l,s){const c=(l||[]).find(x=>x.tipo==='consulta');const r=(l||[]).map(t=>({...t}));if(!c&&(Object.keys(s.campos).length||s.sistemas&&Object.keys(s.sistemas).length)&&r.some(t=>['vacina','vermifugo','medicacao','exame','retorno','cobranca'].includes(t.tipo)))r.unshift({tipo:'consulta',animal:null,descricao:'',situacao:'realizado'});return r}
+function iaPacTarefa(s,t){if(t.tipo==='cadastro_animal'||t.tipo==='lembrete')return null;if(t.animal&&!(s.pacNome&&iaMesmo(t.animal,s.pacNome))){const l=iaCands(t.animal,s.animal&&s.animal.proprietario);return l.length===1?l[0]:null}return s.pacId?S.pac.find(p=>p.id===s.pacId)||null:null}
+function iaRotTarefa(t,p){const det=[t.produto||t.descricao,t.dose,t.via,t.frequencia].filter(Boolean).join(' ');
+  const quando=t.data?' · '+br(t.data)+(t.hora?' às '+t.hora:''):'';
+  return (IA_TAR[t.tipo]||t.tipo)+(t.tipo==='cobranca'&&t.valor?' de '+(+t.valor).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'')+(det&&t.tipo!=='consulta'?': '+det:'')+(['vacina','vermifugo','medicacao','exame'].includes(t.tipo)?(t.situacao==='planejado'?' (a fazer)':' (feito)'):'')+quando+(t.tipo==='cadastro_animal'?' '+(t.animal||''):p?' · '+p.nome+(t.tipo==='cobranca'&&p.tutor?' (prop. '+p.tutor+')':''):t.tipo==='lembrete'?'':' · animal a confirmar')}
+function iaFill(v){let n=0;for(const [k,val] of Object.entries(v)){if(val==null||val==='')continue;const el=$('f_'+k);if(!el)continue;if(el.tagName==='SELECT'){if(![...el.options].some(o=>o.value===val))continue;el.value=val}else el.value=val;
+  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));const fl=el.closest('.fld');if(fl){fl.classList.remove('opc');fl.classList.add('ditok')}n++}try{atualizaMais()}catch(e){}return n}
+function iaExecutar(mid){const s=iaSess();if(!s)return;const m=s.msgs.find(x=>x.id===mid);if(!m||!m.tarefas)return;
+  const idx=[...document.querySelectorAll('#iapanel [data-iatk]')].filter(c=>c.dataset.iatk.startsWith(mid+':')&&c.checked&&!c.disabled).map(c=>+c.dataset.iatk.split(':')[1]);
+  const lista=idx.map(i=>m.tarefas[i]);if(!lista.length){toast('Marque ao menos uma tarefa.');return}
+  const ret=lista.find(t=>t.tipo==='retorno'&&t.data);if(ret&&lista.some(t=>t.tipo==='consulta')&&!s.campos.retorno)s.campos.retorno={v:ret.data,em:Date.now(),de:m.id,hist:[]};
+  iaSalvar(s);IA.ops={sid:s.id,mid,lista,pos:-1,res:[],atual:null,aberta:false};iaFechar();iaProxOp()}
+function iaProxOp(){const o=IA.ops;if(!o)return;const s=iaSessoes().find(x=>x.id===o.sid);if(!s){IA.ops=null;return}
+  if(o.atual){const a=o.atual;let feito=false;if(a.key){const p=S.pac.find(x=>x.id===a.pacId);feito=!!p&&(p[a.key]||[]).length>a.antes}else if(a.tipo==='cadastro_animal')feito=S.pac.length>a.antes;else if(a.tipo==='lembrete')feito=lembretesG().length>a.antes;o.res.push({rot:a.rot,feito});o.atual=null}
+  o.pos++;
+  if(o.pos>=o.lista.length){const ok=o.res.filter(x=>x.feito),nao=o.res.filter(x=>!x.feito);const m=s.msgs.find(x=>x.id===o.mid);if(m)m.feitas=o.res;
+    iaMsg(s,(ok.length?'Pronto! Feito:\n'+ok.map(x=>'✓ '+x.rot).join('\n'):'Nenhuma tarefa foi salva.')+(nao.length?'\nNão salvo (você fechou o formulário):\n'+nao.map(x=>'– '+x.rot).join('\n'):''));iaSalvar(s);IA.ops=null;toast(ok.length?ok.length+' tarefa(s) concluída(s)':'Nenhuma tarefa salva');iaBolha();return}
+  const t=o.lista[o.pos],p=iaPacTarefa(s,t),rot=iaRotTarefa(t,p);
+  if(!p&&!['cadastro_animal','lembrete'].includes(t.tipo)){o.res.push({rot,feito:false});setTimeout(iaProxOp,0);return}
+  const abre=(key,tab,vals)=>{S.sel=p.id;S.tab=tab;render();o.atual={rot,key,pacId:p.id,antes:(p[key]||[]).length};editarItem(p,key,null,key==='consultas'?{iaSess:s.id}:undefined);setTimeout(()=>{if(key==='consultas')iaPreencher(s);else iaFill(vals)},60)};
+  const freq=(String(t.frequencia||'').match(/(\d+)\s*(?:h|hora)/i)||[])[1]||'';
+  if(t.tipo==='consulta')abre('consultas','consultas');
+  else if(t.tipo==='vacina'||t.tipo==='vermifugo')abre('vacinas','vacinas',{tipo:t.tipo==='vermifugo'?'Vermífugo':'Vacina',nome:t.produto||t.descricao,data:t.data,doseV:t.dose,viaV:t.via});
+  else if(t.tipo==='medicacao')abre('meds','meds',{med:t.produto||t.descricao,dose:t.dose,via:t.via,freq,inicio:t.data,situacao:t.situacao==='planejado'?'Prescrita (a iniciar)':'Em uso'});
+  else if(t.tipo==='exame')abre('exames','exames',{nome:t.produto||t.descricao,data:t.data,situacaoEx:t.situacao==='planejado'?'Solicitado':'Concluído'});
+  else if(t.tipo==='retorno')abre('agend','agend',{data:t.data,hora:t.hora,tipo:'Retorno'});
+  else if(t.tipo==='cobranca')abre('fin','fin',{desc:t.descricao||'Atendimento veterinário',qtd:'1',unit:t.valor,data:t.data});
+  else if(t.tipo==='cadastro_animal'){o.atual={rot,tipo:'cadastro_animal',antes:S.pac.length};const an=s.animal||{};const pre={nome:t.animal||an.nome||''};if(an.raca)pre.raca=an.raca;if(an.proprietario)pre.tutor=an.proprietario;novoPaciente(pre)}
+  else if(t.tipo==='lembrete'){o.atual={rot,tipo:'lembrete',antes:lembretesG().length};const txt=(t.hora?t.hora+' · ':'')+(t.descricao||'');abrirForm('Novo lembrete',F_LEM,{id:uid(),txt,data:t.data||hoje(),rep:'Não repetir'},{},x=>salvarLembretes([...lembretesG(),x],'Lembrete salvo'))}
+  o.aberta=true;toast(`Tarefa ${o.pos+1} de ${o.lista.length}: confira e salve`)}
+new MutationObserver(()=>{const o=IA.ops;if(o&&o.aberta&&!document.querySelector('#sheet.on')){o.aberta=false;setTimeout(iaProxOp,250)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+// perguntas da rotina: lidas direto dos dados do app (nada inventado)
+function iaRotina(a){const h=hoje(),mais=n=>{const d=new Date(h+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)},fim=mais(7),l=[];
+  if(a==='internados'){const x=PACS().filter(p=>p.status==='internado');return x.length?`Internados agora (${x.length}):\n`+x.map(p=>`• ${p.nome}${p.tutor?' ('+p.tutor+')':''}`).join('\n'):'Nenhum animal internado.'}
+  for(const p of PACS()){
+    if(a==='retornos_semana')for(const c of p.consultas||[])if(c.retorno&&c.retorno>=h&&c.retorno<=fim)l.push({d:c.retorno,h:'',t:`${p.nome}${p.tutor?' ('+p.tutor+')':''} · retorno marcado na consulta de ${br(c.data)}`});
+    for(const g of p.agend||[]){if(['Cancelado','Realizado','Faltou'].includes(g.situacao))continue;if(a==='agenda_hoje'?g.data===h:(g.data>=h&&g.data<=fim&&(a!=='retornos_semana'||/retorno/i.test(g.tipo||''))))l.push({d:g.data,h:g.hora||'',t:`${p.nome}${p.tutor?' ('+p.tutor+')':''} · ${g.tipo||'Agendamento'}`})}}
+  l.sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h));
+  if(a==='agenda_hoje')return l.length?`Agenda de hoje (${l.length}):\n`+l.map(x=>`• ${x.h||'--:--'} · ${x.t}`).join('\n')+'\n(Fonte: Agenda)':'Nada agendado para hoje.';
+  return l.length?`Retornos até ${br(fim)} (${l.length}):\n`+l.map(x=>`• ${br(x.d)}${x.h?' às '+x.h:''} · ${x.t}`).join('\n')+'\n(Fonte: consultas e Agenda)':`Nenhum retorno marcado até ${br(fim)}.`}
+const iaMesmo=(a,b)=>{const x=semAcento(a).trim(),y=semAcento(b).trim();return !!x&&!!y&&(x===y||x.split(/\s+/)[0]===y.split(/\s+/)[0])};
+function iaCands(nome,prop){const n=semAcento(nome).trim();if(!n)return [];let l=PACS().filter(p=>{const pn=semAcento(p.nome).trim();return pn===n||pn.split(/\s+/)[0]===n.split(/\s+/)[0]});
+  if(!l.length&&n.length>=4)l=PACS().filter(p=>semAcento(p.nome).includes(n));
+  if(prop&&l.length>1){const q=semAcento(prop).trim();const f=l.filter(p=>semAcento(p.tutor||'').includes(q)||semAcento(p.prop||'').includes(q));if(f.length)l=f}return l}
+function iaResolver(s,nome,prop){const l=iaCands(nome,prop);s.pend=l.length===1?{tipo:'confirmar',ids:[l[0].id],nome}:l.length>1?{tipo:'escolher',ids:l.slice(0,8).map(p=>p.id),nome}:{tipo:'cadastrar',nome,desde:Date.now()}}
+function iaAnimalPara(s,nome,prop){if(nome){const l=iaCands(nome,prop);if(l.length===1)return l[0];if(l.length>1){s.pend={tipo:'escolher',ids:l.slice(0,8).map(p=>p.id),nome,soVer:1};return null}return null}return s.pacId?S.pac.find(p=>p.id===s.pacId):null}
+function iaMesclar(s,m,e){const R=iaRot(),mud=[],em=Date.now();
+  for(const c of e.campos||[]){if(!R[c.campo])continue;const cur=s.campos[c.campo];let v=String(c.valor);
+    if(c.modo==='acrescentar'&&cur&&cur.v){if(semAcento(cur.v).includes(semAcento(v)))continue;v=cur.v+'\n'+v}
+    if(cur&&cur.v===v)continue;
+    s.campos[c.campo]={v,em,de:m.id,hist:cur?[...(cur.hist||[]),{v:cur.v,em:cur.em,de:cur.de}].slice(-10):[]};
+    mud.push(R[c.campo].l.replace(/ \(.*\)$/,'')+(cur&&c.modo!=='acrescentar'?' (corrigido)':''))}
+  for(const x of e.sistemas||[]){s.sistemas[x.sistema]={estado:x.estado,obs:x.obs||'',em};mud.push(x.sistema)}
+  for(const x of e.medicamentos||[]){s.meds=s.meds.filter(y=>!(semAcento(y.nome)===semAcento(x.nome)&&y.situacao===x.situacao));s.meds.push({...x,em});mud.push(x.nome)}
+  return mud}
+function iaHistorico(p,a){const c=ord(p.consultas),f=t=>`\n(Fonte: ficha de ${p.nome} › ${t})`,d1=x=>String(x||'').split('\n')[0];
+  if(a==='ultimo_atendimento'){const x=c[0];return x?`Último atendimento de ${p.nome}: ${br(x.data)}${x.hora?' às '+x.hora:''} · ${x.tipo||'Consulta'}${x.diag?' · '+(x.diagTipo?x.diagTipo.toLowerCase()+': ':'')+d1(x.diag):x.queixa?' · '+d1(x.queixa):''}.`+f('Consultas'):`Não há atendimentos registrados para ${p.nome}.`}
+  if(a==='atendimentos')return c.length?`${p.nome} tem ${c.length} atendimento(s) registrado(s). Os últimos:\n`+c.slice(0,5).map(x=>`• ${br(x.data)} · ${x.tipo||'Consulta'}${x.diag?' · '+d1(x.diag):''}`).join('\n')+f('Consultas'):`Não há atendimentos registrados para ${p.nome}.`;
+  if(a==='medicamentos'){const l=ord(p.meds,'inicio');return l.length?`Medicamentos registrados de ${p.nome}:\n`+l.slice(0,10).map(m=>`• ${m.med||''}${m.dose?' '+m.dose:''}${m.via?' '+m.via:''}${m.freq?' a cada '+m.freq+' h':''} · início ${br(m.inicio)}${m.situacao?' · '+m.situacao:''}`).join('\n')+f('Medicação'):`Não há medicamentos registrados para ${p.nome}.`}
+  if(a==='vacinas'){const l=ord(p.vacinas);return l.length?`Sanidade de ${p.nome}:\n`+l.slice(0,10).map(v=>`• ${v.tipo||''}: ${v.nome||''} · ${br(v.data)}${v.prox?' · próxima '+br(v.prox):''}`).join('\n')+f('Sanidade'):`Não há vacinas ou vermífugos registrados para ${p.nome}.`}
+  if(a==='exames'){const l=ord(p.exames);return l.length?`Exames de ${p.nome}:\n`+l.slice(0,10).map(x=>`• ${x.nome||''} · ${br(x.data)}${x.situacaoEx?' · '+x.situacaoEx:''}${x.res?' · '+d1(x.res):''}`).join('\n')+f('Exames'):`Não há exames registrados para ${p.nome}.`}
+  if(a==='observacoes'){const l=c.filter(x=>x.exame||x.locoAv||x.trat).slice(0,3);return l.length?`Últimas observações clínicas de ${p.nome}:\n`+l.map(x=>`• ${br(x.data)}: ${d1(x.exame||x.locoAv||x.trat)}`).join('\n')+f('Consultas'):`Não há observações clínicas registradas para ${p.nome}.`}
+  return resumoHistorico(p)+f('Resumo')}
+function iaFaltando(s){const R=iaRot(),falta=ESSENC.filter(k=>!s.campos[k]&&!(k==='trat'&&(s.campos.conduta||s.campos.realizados||s.meds.length)));
+  return (s.pacId?'':'• Animal ainda não confirmado.\n')+(falta.length?'Ainda não informado: '+falta.map(k=>R[k].l.replace(/ \(.*\)$/,'')).join(', ')+'.':'Os campos principais já estão preenchidos.')+(s.campos.diag&&!s.campos.diagTipo?'\nDiga se o diagnóstico é suspeita, clínico ou confirmado.':'')}
+
+/* ---------- gravação: voz do aparelho (grátis) ou áudio para o servidor ---------- */
+async function iaMic(){if(IA.rec){iaParar(true);return}
+  if(iaUsaAparelho()){const b=iaBloq('texto');if(b){toast(b);return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;
+    const max=(IA.saldo&&IA.saldo.maxSegAudio)||180;const rec={tipo:'voz',r,fin:'',parc:'',ini:Date.now(),max,enviar:true,ativo:true,tm:setInterval(iaTempo,250)};IA.rec=rec;
+    r.onresult=ev=>{let p='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)rec.fin+=(rec.fin?' ':'')+t.trim();else p+=t}rec.parc=p;const el=$('ia_vivo');if(el)el.textContent=(rec.fin+' '+p).trim()||'Pode falar…'};
+    r.onerror=ev=>{if(['not-allowed','service-not-allowed'].includes(ev.error)){rec.ativo=false;toast('Permita o microfone para falar com a VetCamp IA.')}};
+    r.onend=()=>{if(IA.rec===rec&&rec.ativo){try{r.start();return}catch(e){}}iaFimVoz(rec)};
+    try{r.start()}catch(e){IA.rec=null;clearInterval(rec.tm);toast('Não consegui ligar o microfone.');return}iaPinta();return}
+  const b=iaBloq('audio');if(b){toast(b);return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Este navegador não grava áudio. Digite a mensagem.');return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('Permita o microfone para gravar.');return}
+  const tipo=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  const mr=new MediaRecorder(st,tipo?{mimeType:tipo,audioBitsPerSecond:32000}:{}),partes=[],sd=IA.saldo||{};
+  const max=Math.max(5,Math.min(sd.maxSegAudio||180,sd.restSeg>0?sd.restSeg:180));
+  const rec={tipo:'audio',mr,st,partes,ini:Date.now(),max,enviar:true,tm:setInterval(iaTempo,250)};IA.rec=rec;
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)partes.push(e.data)};
+  mr.onstop=()=>{clearInterval(rec.tm);st.getTracks().forEach(t=>t.stop());if(IA.rec===rec)IA.rec=null;const dur=Math.round((Date.now()-rec.ini)/1000);
+    if(!rec.enviar||!partes.length){iaPinta();return}if(dur<1){toast('Áudio curto demais.');iaPinta();return}const blob=new Blob(partes,{type:(mr.mimeType||tipo||'audio/webm').split(';')[0]});iaNovoAudio(blob,blob.type,dur)};
+  mr.start(1000);iaPinta()}
+function iaFimVoz(rec){clearInterval(rec.tm);if(IA.rec===rec)IA.rec=null;const t=(rec.fin+' '+(rec.parc||'')).trim();if(rec.enviar&&t&&LS.get(PFX+'ia-revisar',false)){IA.rascunho=t;iaPinta();const x=$('ia_txt');if(x){x.focus();toast('Confira o texto e toque em enviar.')}return}if(rec.enviar&&t)iaTexto(t,1);else{if(rec.enviar)toast('Não ouvi nada. Tente de novo.');iaPinta()}}
+function iaParar(enviar){const r=IA.rec;if(!r)return;r.enviar=enviar;if(r.tipo==='voz'){r.ativo=false;try{r.r.stop()}catch(e){iaFimVoz(r)}}else{try{r.mr.stop()}catch(e){}}}
+function iaTempo(){const r=IA.rec;if(!r)return;const s=(Date.now()-r.ini)/1000,el=$('ia_tempo');if(el)el.textContent=mmss(s)+' / '+mmss(r.max);if(s>=r.max)iaParar(true)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&IA.rec)iaParar(true)});
+
+/* ---------- aplicar no prontuário e no lembrete (formulários reais do app; o veterinário confere e salva) ---------- */
+function iaFinal(s){const v={};for(const [k,c] of Object.entries(s.campos))if(!['realizados','conduta','trat'].includes(k))v[k]=c.v;const t=[];
+  if(s.campos.trat)t.push(s.campos.trat.v);if(s.campos.realizados)t.push('Realizado: '+s.campos.realizados.v);
+  for(const m of s.meds)t.push((m.situacao==='administrado'?'Aplicado: ':m.situacao==='prescrito'?'Prescrito: ':'Citado: ')+[m.nome,m.dose,m.via,m.frequencia,m.duracao].filter(Boolean).join(' '));
+  if(s.campos.conduta)t.push('Conduta / recomendações: '+s.campos.conduta.v);if(t.length)v.trat=t.join('\n');return v}
+function iaAplicar(){const s=iaSess();if(!s)return;const p=S.pac.find(x=>x.id===s.pacId);if(!p){toast('Confirme o animal antes de aplicar.');return}
+  if(!Object.keys(s.campos).length&&!Object.keys(s.sistemas).length&&!s.meds.length){toast('Ainda não há informações para aplicar.');return}
+  s.status='aplicado';iaSalvar(s);iaFechar();S.sel=p.id;S.tab='consultas';render();editarItem(p,'consultas',null,{iaSess:s.id});setTimeout(()=>iaPreencher(s),60)}
+function iaPreencher(s){const v=iaFinal(s);let n=0;
+  for(const [k,val] of Object.entries(v)){const el=$('f_'+k);if(!el)continue;if(el.tagName==='SELECT'){if(![...el.options].some(o=>o.value===val))continue;el.value=val}else el.value=val;
+    el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));const fl=el.closest('.fld');if(fl){fl.classList.remove('opc');fl.classList.add('ditok')}n++}
+  const sx=$('f_sistemas');if(sx)for(const [nome,x] of Object.entries(s.sistemas)){const r=[...sx.querySelectorAll('[data-sis]')].find(z=>z.dataset.sis===nome);if(!r)continue;const b=r.querySelector(`[data-sisv="${x.estado}"]`);if(b&&b.getAttribute('aria-pressed')!=='true')b.click();const ob=r.querySelector('[data-sisobs]');if(ob&&x.obs){ob.hidden=false;ob.value=x.obs}n++}
+  try{atualizaMais()}catch(e){}toast(n+' campo(s) preenchido(s) pelo Estagiário IA. Confira e toque em Salvar.')}
+function iaLembrete(l){const t=String(l.texto||'').trim(),txt=(l.hora?l.hora+' · ':'')+t;iaFechar();
+  abrirForm('Novo lembrete',F_LEM,{id:uid(),txt,data:l.data||hoje(),rep:'Não repetir'},{},o=>salvarLembretes([...lembretesG(),o],'Lembrete salvo'))}
+const iaSalvo=s=>S.pac.some(p=>(p.consultas||[]).some(c=>c.iaSess===s.id));
+
+/* ---------- balão flutuante: arrasta para qualquer lado; solte no × para esconder ---------- */
+const iaBolhaCfg=()=>LS.get(PFX+'ia-bolha',{oculta:false,lado:'d',y:.62});
+function iaBolha(){if(!iaPode())return;let b=$('iabolha');const c=iaBolhaCfg();
+  if(c.oculta){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.id='iabolha';b.className='iabolha';b.type='button';b.setAttribute('aria-label','Abrir o Estagiário IA');b.title='Estagiário IA (arraste para mudar de lugar)';
+    b.innerHTML=IA_ICONE+'<i class="iadot" hidden></i>';
+    document.body.appendChild(b);iaArrasto(b)}
+  iaPosBolha();b.hidden=!!document.querySelector('#sheet.on')||!!$('iapanel');
+  const pend=iaSessoes().some(s=>s.msgs.some(m=>m.de==='eu'&&['pendente','erro'].includes(m.estado)));const d=b.querySelector('.iadot');if(d)d.hidden=!pend}
+function iaPosBolha(){const b=$('iabolha');if(!b)return;const c=iaBolhaCfg(),h=innerHeight,top=Math.max(70,Math.min(h-130,c.y*h));b.style.top=top+'px';b.style.left=c.lado==='e'?'10px':'';b.style.right=c.lado==='e'?'':'10px'}
+addEventListener('resize',()=>iaPosBolha());
+function iaArrasto(b){let ini=null,mov=false;const zona=()=>{let z=$('iaxzona');if(!z){z=document.createElement('div');z.id='iaxzona';z.className='iaxzona';z.innerHTML='<span>×</span><small>Solte aqui para esconder</small>';document.body.appendChild(z)}return z};
+  b.addEventListener('pointerdown',e=>{ini={x:e.clientX,y:e.clientY,t:Date.now()};mov=false;try{b.setPointerCapture(e.pointerId)}catch(x){}});
+  b.addEventListener('pointermove',e=>{if(!ini)return;if(!mov&&Math.hypot(e.clientX-ini.x,e.clientY-ini.y)<8)return;mov=true;b.classList.add('arr');b.style.left=(e.clientX-26)+'px';b.style.right='';b.style.top=(e.clientY-26)+'px';
+    const z=zona();z.classList.add('on');const r=z.getBoundingClientRect();z.classList.toggle('sobre',e.clientY>r.top-20&&Math.abs(e.clientX-(r.left+r.width/2))<90)});
+  const fim=e=>{if(!ini)return;const z=$('iaxzona');b.classList.remove('arr');
+    if(!mov){ini=null;abrirIA();return}
+    const sobre=z&&z.classList.contains('sobre');if(z)z.classList.remove('on','sobre');ini=null;
+    if(sobre){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaBolha();toast('Balão escondido. Para voltar: Conta › Estagiário IA.');return}
+    LS.set(PFX+'ia-bolha',{oculta:false,lado:e.clientX<innerWidth/2?'e':'d',y:Math.max(.08,Math.min(.9,e.clientY/innerHeight))});iaPosBolha()};
+  b.addEventListener('pointerup',fim);b.addEventListener('pointercancel',e=>{ini=null;b.classList.remove('arr');const z=$('iaxzona');if(z)z.classList.remove('on','sobre');iaPosBolha()});
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirIA()}})}
+new MutationObserver(()=>{const b=$('iabolha');if(b)b.hidden=!!document.querySelector('#sheet.on')||!!$('iapanel')}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+
+/* ---------- painel do chat ---------- */
+function abrirIA(){if(!iaPode())return;let w=$('iapanel');if(!w){w=document.createElement('div');w.id='iapanel';w.className='iap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Estagiário IA');document.body.appendChild(w);w.addEventListener('click',iaClique);w.addEventListener('keydown',e=>{if(e.key==='Escape'){if(IA.rec)iaParar(false);else iaFechar()}})}
+  iaBolha();IA.menu=false;iaPinta(true);iaAtualizaSaldo();iaRetomar();setTimeout(()=>{const t=$('ia_txt');if(t&&matchMedia('(min-width:760px)').matches)t.focus()},60)}
+function iaFechar(){if(IA.rec)iaParar(false);const w=$('iapanel');if(w)w.remove();iaBolha()}
+function iaDescA(p){return [p.especie,p.raca,p.sexo,p.nasc?idade(p.nasc):'',p.tutor?'prop. '+p.tutor:'',p.prop||''].filter(Boolean).join(' · ')}
+function iaPinta(rolar){const w=$('iapanel');if(!w)return;const s=iaSess(),sd=IA.saldo,R=iaRot();
+  if(s&&s.pend&&s.pend.tipo==='cadastrar'&&!s.pacId){const n=S.pac.find(p=>(p.criado||0)>=s.pend.desde&&iaMesmo(p.nome,s.pend.nome));if(n){s.pacId=n.id;s.pacNome=n.nome;s.pend=null;iaMsg(s,`${n.nome} cadastrado e ligado a este atendimento.`);iaSalvar(s)}}
+  if(s&&s.status==='aplicado'&&iaSalvo(s)){s.status='salvo';iaSalvar(s)}
+  const nPrev=s?Object.keys(s.campos).length+Object.keys(s.sistemas).length+s.meds.length:0;
+  const saldoTxt=!sd?'':sd.erro?'':`${Math.max(0,Math.round(sd.usoMsgs))}/${sd.limMsgs+sd.extraMsgs} mensagens${sd.limSeg&&!iaUsaAparelho()?` · ${Math.max(0,Math.floor(sd.usoSeg/60))}/${Math.round((sd.limSeg+sd.extraSeg)/60)} min de áudio`:''}`;
+  const aviso=!sd?'':sd.erro?`<div class="iaav">${esc(sd.erro)}${sd.offline?'':' Enquanto isso, o leitor simples do app organiza o que você digitar.'}</div>`:!sd.ativo?'<div class="iaav">O Estagiário IA está desligado no momento. O leitor simples do app ainda organiza o que você digitar.</div>':sd.restMsgs<=0?'<div class="iaav ruim">Seus créditos deste mês acabaram (100%). O leitor simples do app continua funcionando.'+(sd.compraCreditos?' Fale com o suporte para comprar mais.':'')+'</div>':sd.alerta?`<div class="iaav">Você já usou ${sd.pct}% dos créditos deste mês.</div>`:'';
+  let corpo='';
+  if(IA.aba==='conversas'){const l=iaSessoes().sort((a,b)=>b.atualizado-a.atualizado);
+    corpo=`<div class="iasec"><b>Conversas</b><button type="button" class="btn sm" data-ia="nova">+ Novo atendimento</button></div>`+(l.length?l.map(x=>`<div class="iaconv${s&&x.id===s.id?' at':''}"><button type="button" data-iasess="${esc(x.id)}"><b>${esc(x.pacNome||(x.animal&&x.animal.nome)||'Sem animal')}</b><span>${esc(new Date(x.atualizado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${x.msgs.filter(m=>m.de==='eu').length} mensagem(ns) · ${({aberto:'em andamento',aplicado:'aplicado, falta salvar',salvo:'salvo na ficha',cancelado:'cancelado'})[x.status]||x.status}</span></button><button type="button" class="btn sm ghost" data-iaapaga="${esc(x.id)}" aria-label="Apagar conversa">Apagar</button></div>`).join(''):'<p class="meta">Nenhuma conversa ainda.</p>')}
+  else if(IA.aba==='previa'&&s){corpo=iaPrevia(s,R)}
+  else{const ms=s?s.msgs:[];
+    corpo=(ms.length?'':`<div class="iaola"><div class="iaolat">${IA_LOGO}<div><b>Olá! Sou o seu Estagiário IA.</b><p>Me passe as tarefas por voz ou texto, do jeito que falaria com um estagiário. Eu organizo a ficha, a vacina, o retorno, a cobrança e o lembrete, e você confere antes de salvar.</p></div></div><div class="iaex">${['Atendi o Trovão do João, temperatura 38,5 e FC 40','Apliquei a vacina de influenza e cobra 180 do proprietário','Marca o retorno para daqui a 15 dias','Quem precisa retornar esta semana?','Me lembre de ligar para o João amanhã às 9h'].map(t=>`<button type="button" data-iaex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="meta">${iaUsaAparelho()?'A voz é transcrita no próprio celular; só o texto vai para o servidor do VetCamp.':'O áudio vai para o servidor do VetCamp, é transcrito e descartado.'} A interpretação usa a OpenAI. Nada vai para a ficha sem você salvar.</p></div>`)+
+      ms.map(m=>iaBalao(m,s).replace('class="iam ',IA.vistos.has(m.id)?'class="iam ':'class="iam nova ')).join('')+(ms.some(m=>m.de==='eu'&&m.estado==='enviando')?`<div class="iam ia iadig"><span class="iadots"><i></i><i></i><i></i></span>${ms.some(m=>m.de==='eu'&&m.estado==='enviando'&&m.tipo==='audio'&&!m.transcricao)?'Transcrevendo o áudio…':'Organizando…'}</div>`:'')}
+  const pend=s&&s.pend&&IA.aba==='chat'?iaPendHtml(s):'';
+  const rec=IA.rec;
+  const comp=rec?`<div class="iagrav"><span class="iarec"></span><div class="iagt"><b id="ia_tempo">${mmss((Date.now()-rec.ini)/1000)} / ${mmss(rec.max)}</b>${rec.tipo==='voz'?`<span id="ia_vivo" class="iavivo">${esc((rec.fin+' '+(rec.parc||'')).trim()||'Pode falar…')}</span>`:'<span class="meta">Gravando áudio…</span>'}</div><button type="button" class="btn ghost" data-ia="descartar">Descartar</button><button type="button" class="btn pri" data-ia="parar">Enviar</button></div>`
+    :`<div class="iacomp"><textarea id="ia_txt" rows="1" maxlength="4000" placeholder="Digite ou fale…" aria-label="Mensagem para o Estagiário IA">${esc(IA.rascunho||'')}</textarea><button type="button" class="iaenv" data-ia="enviar" aria-label="Enviar">➤</button><button type="button" class="iamic" data-ia="mic" aria-label="Falar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`;
+  w.innerHTML=`<div class="iacx"><div class="iah"><span class="iaic">${IA_ICONE}</span><div class="iatit"><b>Estagiário IA</b><span>${s&&s.pacNome?'Atendimento: '+esc(s.pacNome):esc(saldoTxt||'Assistente do atendimento')}</span></div>
+     <button type="button" class="iab" data-ia="menu" aria-label="Mais opções" aria-expanded="${IA.menu}">⋯</button><button type="button" class="iab" data-ia="fechar" aria-label="Fechar">×</button></div>
+    ${IA.menu?`<div class="iamenu"><button type="button" data-ia="nova">Novo atendimento</button><button type="button" data-ia="limpar">Limpar esta conversa</button>${s&&s.status==='aberto'&&nPrev?'<button type="button" data-ia="cancelar">Cancelar atendimento</button>':''}<button type="button" data-ia="revisar">${LS.get(PFX+'ia-revisar',false)?'✓ ':''}Revisar a fala antes de enviar</button><button type="button" data-ia="suporte">Ajuda e suporte</button><button type="button" data-ia="esconder">Esconder o balão</button>${saldoTxt?`<p class="meta">Uso do mês: ${esc(saldoTxt)}</p>`:''}</div>`:''}
+    <div class="iatabs" role="tablist"><button type="button" role="tab" data-iaaba="chat" aria-selected="${IA.aba==='chat'}">Conversa</button><button type="button" role="tab" data-iaaba="previa" aria-selected="${IA.aba==='previa'}">Prévia${nPrev?' ('+nPrev+')':''}</button><button type="button" role="tab" data-iaaba="conversas" aria-selected="${IA.aba==='conversas'}">Histórico</button></div>
+    ${aviso}<div class="iacorpo" id="ia_corpo">${corpo}</div>${pend}
+    ${IA.aba==='previa'&&s&&nPrev?`<div class="iaapl"><button type="button" class="btn pri" data-ia="aplicar"${s.pacId?'':' disabled'}>${s.pacId?'Aplicar na ficha de '+esc(s.pacNome):'Confirme o animal para aplicar'}</button></div>`:comp}</div>`;
+  const ta=$('ia_txt');if(ta){ta.oninput=()=>{IA.rascunho=ta.value;ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px'};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(min-width:760px)').matches){e.preventDefault();iaEnvTxt()}}}
+  w.querySelectorAll('[data-iaedv]').forEach(el=>{el.onkeydown=e=>{if(e.key==='Enter'&&el.tagName!=='TEXTAREA'){e.preventDefault();iaSalvaEd()}}});
+  w.querySelectorAll('.iatx').forEach(el=>{const m=s&&s.msgs.find(x=>x.id===el.dataset.mid);if(m)el.textContent=el.dataset.k==='tr'?m.transcricao:m.texto});
+  if(s)for(const m of s.msgs)IA.vistos.add(m.id);
+  if(rolar){const c=$('ia_corpo');if(c&&IA.aba==='chat')c.scrollTop=c.scrollHeight}}
+function iaBalao(m,s){const R=iaRot();
+  if(m.de==='eu'){const st=m.estado==='enviando'?'<span class="iast">Enviando…</span>':m.estado==='pendente'?`<span class="iast">${esc(m.erro||'Aguardando internet')}</span>`:m.estado==='erro'?`<span class="iast ruim">${esc(m.erro||'Não enviado')}</span>${m.semRetry?'':`<button type="button" class="btn sm" data-iaretry="${esc(m.id)}">Tentar de novo</button>`}`:'';
+    const corr=m.tipo==='texto'&&m.estado==='ok'?`<button type="button" class="iacorr" data-iacorr="${esc(m.id)}">Corrigir</button>`:'';
+    return `<div class="iam eu">${m.tipo==='audio'?`<div class="iaaud">🎙 Áudio ${mmss(m.dur||0)}</div>${m.transcricao?`<div class="iatr"><span>Transcrição</span><p class="iatx" data-mid="${esc(m.id)}" data-k="tr"></p></div>`:''}`:`${m.voz?'<span class="iavz">🎙 por voz</span>':''}<p class="iatx" data-mid="${esc(m.id)}" data-k="tx"></p>`}${st}${corr}</div>`}
+  let x=`<div class="iam ia"><p class="iatx" data-mid="${esc(m.id)}" data-k="tx"></p>`;
+  if(m.perguntas&&m.perguntas.length)x+=`<ul class="iaq">${m.perguntas.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`;
+  if(m.avisos&&m.avisos.length)x+=`<ul class="iaq av">${m.avisos.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`;
+  if(m.reorg)x+=`<button type="button" class="btn sm" data-iareorg="${esc(m.reorg)}">Tentar organizar de novo</button>`;
+  if(m.lembrete)x+=`<div class="ialem"><b>Lembrete</b><span>${esc(m.lembrete.texto||'(sem texto)')}</span><span class="meta">${m.lembrete.data?esc(br(m.lembrete.data)):'data a escolher'}${m.lembrete.hora?' às '+esc(m.lembrete.hora):''}</span><button type="button" class="btn sm pri" data-ialem="${esc(m.id)}">Conferir e salvar lembrete</button></div>`;
+  if(m.tarefas&&m.tarefas.length){const feitas=m.feitas;x+=`<div class="iatar"><b>${feitas?'Tarefas':'Vou fazer'}</b>${m.tarefas.map((t,i)=>{const p=iaPacTarefa(s,t),r=iaRotTarefa(t,p),sem=!p&&!['cadastro_animal','lembrete'].includes(t.tipo);
+      return feitas?'':`<label class="iatk"><input type="checkbox" data-iatk="${esc(m.id)}:${i}"${sem?' disabled':' checked'}> <span>${esc(r)}</span></label>`}).join('')}${feitas?feitas.map(f=>`<span class="iatk">${f.feito?'✓':'–'} ${esc(f.rot)}</span>`).join(''):`${m.tarefas.some(t=>!iaPacTarefa(s,t)&&!['cadastro_animal','lembrete'].includes(t.tipo))?'<p class="meta">Confirme o animal para liberar as tarefas dele.</p>':''}<button type="button" class="btn sm pri" data-iaexec="${esc(m.id)}">Executar tarefas marcadas</button><p class="meta">Cada uma abre a tela normal do VetCamp já preenchida: você confere e salva.</p>`}</div>`}
+  if(m.cancelar&&s.status==='aberto')x+=`<div class="btns"><button type="button" class="btn sm" data-ia="cancelarSim">Sim, cancelar</button><button type="button" class="btn sm ghost" data-ia="cancelarNao">Não</button></div>`;
+  return x+'</div>'}
+function iaPendHtml(s){const p=s.pend,L=ids=>ids.map(id=>S.pac.find(x=>x.id===id)).filter(Boolean);
+  if(p.tipo==='confirmar'){const a=L(p.ids)[0];if(!a)return '';return `<div class="iapend"><b>É este animal?</b><div class="iaani"><span><b>${esc(a.nome)}</b><small>${esc(iaDescA(a))}</small></span></div><div class="btns"><button type="button" class="btn sm pri" data-iaok="${esc(a.id)}">Sim, é ele</button><button type="button" class="btn sm" data-ia="outro">Não, escolher outro</button></div></div>`}
+  if(p.tipo==='escolher')return `<div class="iapend"><b>Encontrei mais de um "${esc(p.nome)}". Qual é?</b>${L(p.ids).map(a=>`<button type="button" class="iaani" data-iaok="${esc(a.id)}"><span><b>${esc(a.nome)}</b><small>${esc(iaDescA(a))}</small></span></button>`).join('')}<button type="button" class="btn sm ghost" data-ia="outro">Nenhum destes</button></div>`;
+  if(p.tipo==='cadastrar')return `<div class="iapend"><b>Não encontrei "${esc(p.nome)}" nos seus animais.</b><div class="btns"><button type="button" class="btn sm pri" data-ia="cadastrar">Cadastrar ${esc(p.nome)}</button><button type="button" class="btn sm" data-ia="outro">Escolher outro animal</button></div></div>`;
+  if(p.tipo==='trocar')return `<div class="iapend"><b>${esc(p.nome)} ou ${esc(s.pacNome)}?</b><div class="btns"><button type="button" class="btn sm pri" data-ia="trocarNovo">Novo atendimento para ${esc(p.nome)}</button><button type="button" class="btn sm" data-ia="trocarMesmo">É o ${esc(s.pacNome)} mesmo</button></div></div>`;
+  if(p.tipo==='lista'){const q=semAcento(IA.busca||''),l=PACS().filter(a=>!q||semAcento(a.nome+' '+(a.tutor||'')).includes(q)).sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).slice(0,20);
+    return `<div class="iapend"><b>Escolha o animal</b><input class="iabusca" id="ia_busca" placeholder="Buscar por nome ou proprietário" value="${esc(IA.busca||'')}" aria-label="Buscar animal"><div class="ialista">${l.map(a=>`<button type="button" class="iaani" data-iaok="${esc(a.id)}"><span><b>${esc(a.nome)}</b><small>${esc(iaDescA(a))}</small></span></button>`).join('')||'<p class="meta">Nenhum animal encontrado.</p>'}</div><button type="button" class="btn sm ghost" data-ia="fecharPend">Fechar</button></div>`}
+  return ''}
+function iaPrevia(s,R){const linha=k=>{const c=s.campos[k];if(!c)return '';const f=R[k]||{l:k},ed=IA.edit===k;
+    if(ed){const opts=Array.isArray(f.o)?f.o:null;const inp=opts?`<select data-iaedv>${opts.map(o=>`<option${o===c.v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:f.t==='ta'?`<textarea data-iaedv rows="3">${esc(c.v)}</textarea>`:`<input data-iaedv type="${f.t==='date'?'date':f.t==='time'?'time':'text'}" ${f.t==='number'?'inputmode="decimal"':''} value="${esc(c.v)}">`;
+      return `<div class="iapr ed"><span class="iapl">${esc(f.l)}</span>${inp}<div class="btns"><button type="button" class="btn sm pri" data-ia="edOk">OK</button><button type="button" class="btn sm ghost" data-ia="edX">Cancelar</button></div></div>`}
+    const conf=(k==='diag'&&!s.campos.diagTipo)?'<span class="iatag">confirmar tipo</span>':'',corr=c.hist&&c.hist.length?`<span class="iatag cin" title="Antes: ${esc(c.hist[c.hist.length-1].v)}">corrigido</span>`:'';
+    return `<div class="iapr"><span class="iapl">${esc(f.l)} ${conf}${corr}</span><span class="iapv">${esc(f.t==='date'?br(c.v):c.v)}</span><span class="iapb"><button type="button" class="btn sm ghost" data-iaed="${esc(k)}">Editar</button><button type="button" class="btn sm ghost" data-iarm="${esc(k)}" aria-label="Remover ${esc(f.l)}">×</button></span></div>`};
+  let h=`<div class="iasec"><b>Animal</b></div>${s.pacId?`<div class="iapr"><span class="iapl">Animal</span><span class="iapv">${esc(s.pacNome)}</span><span class="iapb"><button type="button" class="btn sm ghost" data-ia="outro">Trocar</button></span></div>`:`<div class="iapr"><span class="iapl">Animal</span><span class="iapv ruim">não confirmado</span><span class="iapb"><button type="button" class="btn sm" data-ia="outro">Escolher</button></span></div>`}`;
+  for(const [g,ks] of IA_GR){const l=ks.filter(k=>s.campos[k]);if(l.length)h+=`<div class="iasec"><b>${g}</b></div>`+l.map(linha).join('')}
+  const sis=Object.entries(s.sistemas);if(sis.length)h+=`<div class="iasec"><b>Exame por sistemas</b></div>`+sis.map(([n,x])=>`<div class="iapr"><span class="iapl">${esc(n)}</span><span class="iapv">${esc(x.estado)}${x.obs?' ('+esc(x.obs)+')':''}</span><span class="iapb"><button type="button" class="btn sm ghost" data-iarmsis="${esc(n)}" aria-label="Remover ${esc(n)}">×</button></span></div>`).join('');
+  if(s.meds.length)h+=`<div class="iasec"><b>Medicamentos citados</b></div>`+s.meds.map((m,i)=>`<div class="iapr"><span class="iapl">${esc(m.situacao==='administrado'?'Aplicado':m.situacao==='prescrito'?'Prescrito':'Citado')}</span><span class="iapv">${esc([m.nome,m.dose,m.via,m.frequencia,m.duracao].filter(Boolean).join(' '))}${!m.dose&&m.situacao!=='mencionado'?' <span class="iatag">dose não informada</span>':''}</span><span class="iapb"><button type="button" class="btn sm ghost" data-iarmmed="${i}" aria-label="Remover">×</button></span></div>`).join('');
+  const falta=ESSENC.filter(k=>!s.campos[k]&&!(k==='trat'&&(s.campos.conduta||s.campos.realizados||s.meds.length)));
+  if(falta.length)h+=`<details class="iafalta"><summary>Não informados (${falta.length})</summary><p class="meta">${falta.map(k=>esc(R[k].l)).join(' · ')}</p><p class="meta">Ficam em branco: a IA não preenche nada por conta própria.</p></details>`;
+  return h+'<p class="meta" style="margin-top:10px">Ao aplicar, abre a "Nova consulta" já preenchida. Você confere e toca em Salvar.</p>'}
+function iaSalvaEd(){const s=iaSess(),k=IA.edit,el=document.querySelector('#iapanel [data-iaedv]');if(!s||!k||!el)return;const v=el.value.trim(),c=s.campos[k];
+  if(!v){delete s.campos[k]}else if(!c||c.v!==v)s.campos[k]={v,em:Date.now(),de:'manual',hist:c?[...(c.hist||[]),{v:c.v,em:c.em,de:c.de}].slice(-10):[]};IA.edit=null;iaSalvar(s);iaPinta()}
+function iaEnvTxt(){const t=$('ia_txt');if(!t)return;const v=t.value.trim();if(!v)return;IA.rascunho='';t.value='';iaTexto(v)}
+function iaClique(e){const b=e.target.closest('button,[data-iaex]');if(!b)return;const d=b.dataset,s=iaSess();
+  if(d.iaaba){IA.aba=d.iaaba;IA.edit=null;iaPinta(true);return}
+  if(d.iaex){IA.rascunho=d.iaex;iaPinta();const t=$('ia_txt');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}return}
+  if(d.iasess){LS.set(PFX+'ia-atual',d.iasess);IA.aba='chat';iaPinta(true);return}
+  if(d.iaapaga){if(!confirm('Apagar esta conversa do aparelho? O que já foi salvo na ficha continua lá.'))return;iaGuardar(iaSessoes().filter(x=>x.id!==d.iaapaga));iaPinta();return}
+  if(d.iaretry&&s){const m=s.msgs.find(x=>x.id===d.iaretry);if(m){m.estado='enviando';iaSalvar(s);iaEnviar(s.id,m.id)}return}
+  if(d.iareorg&&s){const m=s.msgs.find(x=>x.id===d.iareorg);if(m&&m.transcricao)iaTexto(m.transcricao);return}
+  if(d.ialem&&s){const m=s.msgs.find(x=>x.id===d.ialem);if(m&&m.lembrete)iaLembrete(m.lembrete);return}
+  if(d.iaexec){iaExecutar(d.iaexec);return}
+  if(d.iacorr&&s){const m=s.msgs.find(x=>x.id===d.iacorr);if(m){IA.rascunho='Corrigindo: '+m.texto;iaPinta();const t=$('ia_txt');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}return}
+  if(d.ia==='revisar'){LS.set(PFX+'ia-revisar',!LS.get(PFX+'ia-revisar',false));IA.menu=false;toast(LS.get(PFX+'ia-revisar',false)?'Você vai revisar a fala antes de enviar.':'A fala será enviada assim que você parar.');iaPinta();return}
+  if(d.iaok&&s){const p=S.pac.find(x=>x.id===d.iaok);if(!p)return;if(s.pend&&s.pend.soVer){s.pend=null;iaMsg(s,iaHistorico(p,'resumo'))}else{s.pacId=p.id;s.pacNome=p.nome;s.pend=null;IA.busca='';iaMsg(s,`Atendimento de ${p.nome} confirmado. Pode continuar falando.`)}iaSalvar(s);iaPinta(true);return}
+  if(d.iaed){IA.edit=d.iaed;iaPinta();const el=document.querySelector('#iapanel [data-iaedv]');if(el)el.focus();return}
+  if(d.iarm&&s){delete s.campos[d.iarm];iaSalvar(s);iaPinta();return}
+  if(d.iarmsis&&s){delete s.sistemas[d.iarmsis];iaSalvar(s);iaPinta();return}
+  if(d.iarmmed&&s){s.meds.splice(+d.iarmmed,1);iaSalvar(s);iaPinta();return}
+  const a=d.ia;if(!a)return;
+  if(a==='fechar')iaFechar();
+  else if(a==='menu'){IA.menu=!IA.menu;iaPinta()}
+  else if(a==='enviar')iaEnvTxt();
+  else if(a==='mic')iaMic();
+  else if(a==='parar')iaParar(true);
+  else if(a==='descartar')iaParar(false);
+  else if(a==='nova'){IA.menu=false;IA.aba='chat';iaNova();iaPinta(true)}
+  else if(a==='limpar'){IA.menu=false;if(s&&confirm('Limpar esta conversa? O rascunho é apagado do aparelho.')){iaGuardar(iaSessoes().filter(x=>x.id!==s.id));LS.set(PFX+'ia-atual','')}iaPinta()}
+  else if(a==='cancelar'||a==='cancelarSim'){IA.menu=false;if(s&&(a==='cancelarSim'||confirm('Cancelar este atendimento? Nada foi salvo na ficha.'))){s.status='cancelado';iaMsg(s,'Atendimento cancelado. Nada foi salvo na ficha.');iaSalvar(s,true);LS.set(PFX+'ia-atual','')}iaPinta()}
+  else if(a==='cancelarNao'&&s){iaMsg(s,'Certo, continuamos.');iaSalvar(s);iaPinta(true)}
+  else if(a==='suporte'){iaFechar();abrirSuporte()}
+  else if(a==='esconder'){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaFechar();toast('Balão escondido. Para voltar: Conta › Estagiário IA.')}
+  else if(a==='outro'&&s){s.pend={tipo:'lista',nome:''};IA.aba='chat';iaSalvar(s);iaPinta();const i=$('ia_busca');if(i){i.focus();i.oninput=()=>{IA.busca=i.value;const pos=i.selectionStart;iaPinta();const j=$('ia_busca');if(j){j.focus();j.setSelectionRange(pos,pos);j.oninput=i.oninput}}}}
+  else if(a==='fecharPend'&&s){s.pend=null;IA.busca='';iaSalvar(s);iaPinta()}
+  else if(a==='cadastrar'&&s){const n=s.pend&&s.pend.nome||'',an=s.animal||{};s.pend={tipo:'cadastrar',nome:n,desde:Date.now()};iaSalvar(s);iaFechar();
+    const pre={nome:n};if(an.raca)pre.raca=an.raca;if(an.sexo&&/f[eê]mea|[ée]gua|vaca/i.test(an.sexo))pre.sexo='Fêmea';if(an.proprietario)pre.tutor=an.proprietario;novoPaciente(pre)}
+  else if(a==='trocarNovo'&&s&&s.pend){const p=s.pend;s.pend=null;iaSalvar(s,true);const n=iaNova();iaMsg(n,`Novo atendimento para ${p.nome}. O de ${s.pacNome} continua em Histórico.`);iaJunta(n,{id:p.msg},p.ext)}
+  else if(a==='trocarMesmo'&&s&&s.pend){const p=s.pend;s.pend=null;const e={...p.ext,animal:{...p.ext.animal,nome:''}};const mud=iaMesclar(s,{id:p.msg},e);iaMsg(s,mud.length?'Atualizei na prévia: '+mud.join(', ').replace(/\.$/,'')+'.':'Certo.');iaSalvar(s);iaPinta(true)}
+  else if(a==='aplicar')iaAplicar();
+  else if(a==='edOk')iaSalvaEd();
+  else if(a==='edX'){IA.edit=null;iaPinta()}}
+// Conta: atalho para abrir e para mostrar o balão de novo
+function iaConta(){if(!iaPode()||S.vis!=='conta'||S.sel||$('iaconta'))return;const v=$('view');if(!v)return;const d=document.createElement('div');d.id='iaconta';d.className='box';
+  d.innerHTML=`<div class="bar"><h3>Estagiário IA</h3><span class="btns"><button class="btn sm pri" data-iaabrir>Abrir</button>${iaBolhaCfg().oculta?'<button class="btn sm" data-iabolhavolta>Mostrar o balão</button>':''}</span></div><p class="meta" style="margin:0">Seu auxiliar por voz ou texto: organiza a consulta, vacina, retorno, cobrança e lembretes para você conferir, e consulta o histórico.</p>`;v.appendChild(d)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iaabrir],[data-iabolhavolta]');if(!t)return;if('iabolhavolta' in t.dataset){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:false});t.remove();iaBolha();toast('Balão de volta. Arraste para onde preferir.')}else abrirIA()});
+
 /* ---------- suporte: chamados da própria conta (site próprio) ---------- */
 const CAT_SUP=[['tecnico','Problema técnico'],['pagamento','Pagamento'],['assinatura','Assinatura e plano'],['uso','Dúvida de uso'],['sugestao','Sugestão'],['outro','Outro']];
 const ST_SUP={aberto:'Aberto',andamento:'Em andamento',aguardando:'Aguardando você',resolvido:'Resolvido',fechado:'Fechado'};
@@ -3624,6 +4008,7 @@ const DICAS={pac:'Toque num animal para abrir a ficha. Lá dentro, o botão redo
   intern:'Registre cada dose aqui mesmo: o quadro avisa quando a próxima atrasar.',caixa:'Tudo o que você lança nas fichas aparece aqui. Toque num lançamento para receber ou cobrar.',
   ferr:'Atendimento em lote: vacine, vermifugue ou casqueie vários animais de uma vez e mande uma cobrança só para cada proprietário.'};
 function depoisRender(){
+  try{iaBolha();iaConta()}catch(e){}
   if(STANDALONE&&db&&typeof db.doc==='function'&&S.vis==='conta'&&!S.sel&&!$('suplink')){const v=$('view');if(v){const d=document.createElement('div');d.id='suplink';d.className='box';d.innerHTML='<div class="bar"><h3>Ajuda e suporte</h3><button class="btn sm" data-suporte>Falar com o suporte</button></div><p class="meta" style="margin:0">Dúvida, problema, pagamento ou sugestão: abra um chamado e acompanhe a resposta por aqui.</p>';v.appendChild(d)}}
   if(souAdmin&&S.vis==='conta'&&!S.sel&&!$('admlink')){const v=$('view');if(v){const d=document.createElement('div');d.id='admlink';d.className='box';d.innerHTML='<div class="bar"><h3>Painel de administração</h3><a class="btn pri sm" href="admin" target="_blank" rel="noopener">Abrir painel</a></div><p class="meta" style="margin:0">Só você vê isto: relatórios, usuários, planos, metas e avisos do VetCamp.</p>';v.prepend(d)}}
   if(S.vis==='pac'&&!S.sel&&(S.compart||[]).length&&!$('view').querySelector('.compbox')){const a=$('view').querySelector('.painel')||$('view').querySelector('.proxat')||$('view').querySelector('.capa')||$('view').querySelector('.cavtop');if(a)a.insertAdjacentHTML('afterend',compartHtml());else $('view').insertAdjacentHTML('afterbegin',compartHtml())}

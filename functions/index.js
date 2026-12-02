@@ -69,4 +69,6 @@ exports.boasVindas = functions.region('southamerica-east1').runWith({ maxInstanc
 // pagamentos das assinaturas pelo Asaas (só responde quando ASAAS_WEBHOOK_TOKEN está configurado)
 const pagamentos = require('./pagamentos');
 exports.pagamentoAsaas = pagamentos.criarFuncao(functions, admin);
+const ia = require('./ia');
+exports.vetcampIA = ia.criarFuncao(functions, admin);
 exports._teste = { montarEmail, enviarBoasVindas, primeiroNome };

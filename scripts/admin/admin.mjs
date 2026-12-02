@@ -192,8 +192,18 @@ async function notificar({ contas, planos, pags, anterior, m, sit }) {
   if (n) log('notificações novas:', n);
 }
 
+// VetCamp IA: retenção (pedidos guardados só 2 dias para reenvio sem cobrar de novo; falhas 90 dias)
+async function limparIA() {
+  for (const [col, dias] of [['iaReq', 2], ['iaFalhas', 90]]) {
+    const velhos = await db.collection(col).where('em', '<', AGORA - dias * DIA).limit(400).get();
+    if (velhos.empty || SIMULAR) continue;
+    const b = db.batch(); velhos.docs.forEach(d => b.delete(d.ref)); await b.commit();
+    log('IA: apagados', velhos.size, 'de', col);
+  }
+}
+
 let falhou = null;
-for (const [nome, fn] of [['administradores', liberarAdmins], ['pedidos', executarPedidos], ['contas', sincronizarContas]]) {
+for (const [nome, fn] of [['administradores', liberarAdmins], ['pedidos', executarPedidos], ['contas', sincronizarContas], ['ia', limparIA]]) {
   try { await fn(); } catch (e) { falhou = nome + ': ' + (e.code || e.message); log('erro em', nome, e.code || e.message); }
 }
 try { const r = await metricas(); await notificar(r); } catch (e) { falhou = 'métricas: ' + (e.code || e.message); log('erro nas métricas', e.code || e.message); }

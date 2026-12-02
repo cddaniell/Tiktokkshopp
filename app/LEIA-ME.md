@@ -308,3 +308,32 @@ métricas (admin/metricas, com uma série por dia) e cria as notificações da e
    `https://southamerica-east1-vetcamp-1704e.cloudfunctions.net/pagamentoAsaas` e um token de autenticação inventado por você.
 3. GitHub › Secrets: `ASAAS_WEBHOOK_TOKEN` = esse mesmo token. A próxima publicação liga a função.
 4. Nas cobranças do Asaas, preencha "externalReference" com o código da conta do VetCamp (aparece no perfil do usuário).
+
+## Estagiário IA (assistente por voz e texto)
+
+Balão redondo com a prancheta, no canto do app (só no site próprio). Arraste para qualquer lado; solte no "×" para esconder
+(volta em Conta › Estagiário IA). O veterinário fala ou digita do jeito que falaria com um estagiário, e ele:
+- organiza a consulta nos campos reais (anamnese, exame físico, sistemas, diagnóstico com suspeita/confirmado, conduta) e
+  junta vários áudios no mesmo atendimento, com correções rastreadas;
+- separa várias tarefas numa fala só (consulta, vacina, vermífugo, medicação, exame, retorno, cobrança, cadastro de animal,
+  lembrete). Cada tarefa abre a tela normal do VetCamp já preenchida; o veterinário confere e salva. Nada é salvo sozinho;
+- reconhece os animais e proprietários cadastrados ("o Trovão do João"), pergunta quando há homônimos e oferece cadastrar;
+- responde com os dados reais: último atendimento, medicamentos, vacinas, exames, retornos da semana, agenda de hoje, internados;
+- lembra da conversa ("esse animal", "marca o retorno", respostas às perguntas dele).
+
+Custo (o mais barato possível):
+- A voz é transcrita de graça no próprio celular; só o texto vai ao servidor. Sem reconhecimento de voz no aparelho, o
+  áudio vai ao servidor (gpt-4o-mini-transcribe, cerca de US$ 0,003 por minuto; pode desligar no painel).
+- A interpretação usa o gpt-4o-mini (cerca de US$ 0,0005 por mensagem, ou R$ 0,003). Um mês intenso (300 mensagens)
+  custa por volta de R$ 1 por veterinário.
+- Sem créditos ou com a IA desligada, o leitor simples do app (gratuito) continua organizando o texto.
+
+Segurança: a chave fica só no servidor; o modelo não acessa o banco (recebe só a fala e as últimas falas da conversa);
+toda resposta é validada campo a campo; reenvio não cobra duas vezes; o áudio não é guardado no servidor.
+
+### Ligar em produção
+1. Firebase no plano Blaze.
+2. Crie uma chave em platform.openai.com (com limite de gasto mensal) e cadastre no GitHub › Secrets: `OPENAI_API_KEY`.
+3. Publique (a função `vetcampIA` sobe sozinha).
+4. Centro de comando › Estagiário IA › marque "ligado" e salve. Ali ficam os modelos, preços, limites por plano,
+   custos por usuário, falhas e a liberação de créditos extras.

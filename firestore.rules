@@ -417,7 +417,25 @@ service cloud.firestore {
     // dados do painel (configurações, metas, funil, custos, métricas calculadas pelo robô)
     match /admin/{doc} {
       allow read: if equipe();
-      allow write: if admin() && doc != 'metricas';
+      allow write: if admin() && !(doc in ['metricas', 'iaStatus', 'robo']);
+    }
+    // ---------- VetCamp IA ----------
+    // consumo, pedidos, falhas e totais por dia: só o servidor grava (função vetcampIA)
+    match /iaUso/{id} {
+      allow read: if equipe() || (logado() && resource.data.uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /iaReq/{id} { allow read, write: if false; }
+    match /iaFalhas/{id} { allow read: if equipe(); allow write: if false; }
+    match /iaDia/{dia} { allow read: if equipe(); allow write: if false; }
+    // créditos extras: a pessoa lê os seus; financeiro ou administração libera (o servidor desconta)
+    match /iaCreditos/{uid} {
+      allow read: if equipe() || dono(uid);
+      allow create, update: if fin() && request.resource.data.keys().hasOnly(['saldoSeg', 'saldoMsgs', 'atualizado', 'por', 'obs'])
+        && request.resource.data.saldoSeg is number && request.resource.data.saldoSeg >= 0 && request.resource.data.saldoSeg <= 600000
+        && request.resource.data.saldoMsgs is number && request.resource.data.saldoMsgs >= 0 && request.resource.data.saldoMsgs <= 100000
+        && request.resource.data.por == request.auth.uid;
+      allow delete: if false;
     }
     // pedidos que só o servidor faz (desativar ou reativar login, apagar conta): o robô do GitHub executa
     match /adminAcoes/{id} {
