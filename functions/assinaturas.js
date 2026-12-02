@@ -108,7 +108,8 @@ const ORIGENS = ['https://vetcamp.web.app', 'https://vetcamp-1704e.web.app', 'ht
 function criarFuncao(functions, admin) {
   return functions.region('southamerica-east1').runWith({ maxInstances: 5, timeoutSeconds: 60 }).https.onRequest(async (req, res) => {
     const o = req.get('origin') || '';
-    if (ORIGENS.includes(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) { res.set('Access-Control-Allow-Origin', o); res.set('Vary', 'Origin'); res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type'); res.set('Access-Control-Allow-Methods', 'POST, OPTIONS'); }
+    const extra = String(process.env.SITE_URL || '').replace(/\/$/, ''), www = extra.replace('://', '://www.');
+    if (ORIGENS.includes(o) || (extra && (o === extra || o === www)) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) { res.set('Access-Control-Allow-Origin', o); res.set('Vary', 'Origin'); res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type'); res.set('Access-Control-Allow-Methods', 'POST, OPTIONS'); }
     if (req.method === 'OPTIONS') { res.status(204).send(''); return; }
     if (req.method !== 'POST') { res.status(405).json({ erro: 'use POST' }); return; }
     const db = admin.firestore();

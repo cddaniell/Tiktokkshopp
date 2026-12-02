@@ -428,7 +428,7 @@ function criarFuncao(functions, admin) {
   return functions.region('southamerica-east1').runWith({ maxInstances: 10, timeoutSeconds: 120, memory: '512MB' }).https.onRequest(async (req, res) => {
     const origem = req.get('origin') || '';
     const extra = String(process.env.SITE_URL || '').replace(/\/$/, '');
-    if (ORIGENS.includes(origem) || origem === extra || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origem)) {
+    if (ORIGENS.includes(origem) || (extra && (origem === extra || origem === extra.replace('://', '://www.'))) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origem)) {
       res.set('Access-Control-Allow-Origin', origem); res.set('Vary', 'Origin');
       res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type'); res.set('Access-Control-Allow-Methods', 'POST, OPTIONS'); res.set('Access-Control-Max-Age', '3600');
     }
