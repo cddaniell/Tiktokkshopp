@@ -347,6 +347,10 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plc:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgb(60 35 15/.14)}
 .plc.pop{border:2px solid var(--act);box-shadow:0 10px 30px rgb(150 90 39/.22)}@media(min-width:900px){.plc.pop{transform:scale(1.03)}.plc.pop:hover{transform:scale(1.03) translateY(-4px)}}
 .plc.at{outline:3px solid var(--okc);outline-offset:2px}
+.gtachk{display:grid;gap:8px;margin:12px 0}.gtai{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.gtai>b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:13px;color:#fff;background:var(--okc)}.gtai.aviso>b{background:#b7791f}.gtai.erro>b{background:#b23b2e}
+.gtai strong{display:block;font-size:14.5px}.gtai span{display:block;font-size:13.5px;color:var(--mute);overflow-wrap:anywhere}
+.gtalink{margin:4px 0 10px;font-size:14px}.gtalink summary{cursor:pointer;color:var(--mute)}.gtalink input{width:100%;margin:8px 0}
 .plc,.plselo{--ouro:212 166 58;--ouroc:245 217 139}
 /* cartões dos planos: ao passar o mouse crescem um pouco, ganham borda e brilho dourados translúcidos e um reflexo atravessa o cartão */
 .plc{transition:transform .28s cubic-bezier(.2,.9,.3,1.25),box-shadow .3s,border-color .3s,background .3s}
@@ -1233,6 +1237,7 @@ function pendencias(p){
   for(const v of ultPor(p.vacinas,'nome'))if(v.prox)add(v.prox,(v.tipo==='Vacina'?'Vacina: ':v.tipo==='Vermífugo'?'Vermífugo: ':'OPG: ')+v.nome,'vacinas');
   for(const k of ['locomotor','odonto','casco']){const m=MODS.find(x=>x.key===k);if(!modVis(m,p))continue;const x=ord(p[k])[0];if(x&&x.prox)add(x.prox,{locomotor:'Reavaliação locomotora',odonto:'Revisão odontológica',casco:'Casco / ferrageamento'}[k],k)}
   if(spOk('gr',p))for(const x of ultPor(p.oficiais,'tipo'))if(x.resultado==='Negativo'&&x.data&&+x.val)add(addD(x.data,+x.val),x.tipo.split(' (')[0]+' vence','oficiais',10);
+  {const gt=ord(p.gta)[0];if(gt&&gt.validade&&dias(gt.validade)>=-1)add(gt.validade,'GTA '+(gt.numero||'')+' vence','gta',3)}
   const g=gestacao(p);if(g)add(g.parto,'Parto previsto','repro',15);
   {const rp=ord(p.repro)[0];if(rp&&rp.prox&&!['Parto','Aborto'].includes(rp.evento))add(rp.prox,'Controle reprodutivo','repro')}
   for(const c of carencias(p))add(c.ate,(c.tipo==='leite'?'Leite liberado':'Liberado para abate / competição')+' · '+c.med,'meds',2);
@@ -2872,7 +2877,7 @@ function resumo(p){
   const prox=pend.length?`<div class="box hprox"><h3>Próximas datas</h3>${pend.map(x=>`<p class="${dias(x.d)<0?'late':''}">${br(x.d)}${x.h?' '+esc(x.h):''} · ${esc(x.txt)} <span class="meta">(${quando(x.d)})</span></p>`).join('')}</div>`:'';
   return `${avisos}<div class="fhist"><section class="fh-r" aria-label="Adicionar"><h3>Adicionar</h3>${atalhosFicha(p)}${prox}${evolucaoHtml(p)}${p.cronicas?`<div class="box"><h3>Observações gerais</h3><p>${esc(p.cronicas)}</p></div>`:''}</section>
   <section class="fh-l" aria-label="Histórico">${historicoHtml(p)}</section></div>
-  <div class="btns hacoes"><button class="btn sm pri" data-fichaexp>Abrir / exportar ficha</button><button class="btn sm" data-compart>Enviar ao proprietário</button><button class="btn sm" data-orcpac>Orçamento</button>${protocolos().length?'<button class="btn sm" data-protapl>Aplicar protocolo</button>':''}</div>`;
+  <div class="btns hacoes"><button class="btn sm pri" data-fichaexp>Abrir / exportar ficha</button><button class="btn sm" data-compart>Enviar ao proprietário</button><button class="btn sm" data-orcpac>Orçamento</button>${spOk('gr',p)?'<button class="btn sm" data-gta>Preparar GTA</button>':''}${protocolos().length?'<button class="btn sm" data-protapl>Aplicar protocolo</button>':''}</div>`;
 }
 /* atalhos coloridos, sempre à vista */
 function atalhosFicha(p){
@@ -3002,6 +3007,64 @@ MODS.push({key:'movim',tab:'Movimentação',titulo:'Movimentação e trânsito',
   f:[{k:'data',l:'Data',t:'date',h:1},{k:'tipo',l:'Tipo',t:'select',o:['Entrada na propriedade','Saída da propriedade','Mudança de baia / piquete','Viagem / prova','Retorno de viagem','Entrada em hospital','Alta hospitalar'],h:1},
    {k:'origem',l:'Origem',h:1,list:()=>nomesProp()},{k:'destino',l:'Destino',h:1,list:()=>nomesProp()},{k:'gta',l:'Nº da GTA',h:1},{k:'motivo',l:'Motivo',h:1},{k:'obs',l:'Observações',t:'ta'}]});
 SEMVALOR.push('movim');
+/* GTA: a guia é emitida no sistema oficial do estado; aqui ela fica guardada, com aviso antes de vencer */
+MODS.push({key:'gta',sp:'gr',tab:'GTA',titulo:'GTA emitidas',add:'Registrar GTA emitida',titleK:'numero',dateK:'data',
+  hint:'A GTA é emitida no sistema oficial do seu estado (use "Preparar GTA" no topo da ficha). Registre aqui o número e a validade: o VetCamp avisa antes de vencer. O PDF pode ir em Anexos.',
+  def:()=>({finalidade:'Esporte / lazer'}),
+  f:[{k:'numero',l:'Nº da GTA',h:1},{k:'data',l:'Emissão',t:'date',h:1},{k:'validade',l:'Válida até',t:'date',h:1},{k:'uf',l:'Estado (UF)',h:1},
+   {k:'finalidade',l:'Finalidade',t:'select',o:['Esporte / lazer','Exposição / prova / leilão','Reprodução','Venda','Trabalho','Tratamento veterinário','Abate','Outra'],h:1},
+   {k:'origem',l:'Origem',h:1,list:()=>nomesProp()},{k:'destino',l:'Destino',h:1,list:()=>nomesProp()},{k:'transporte',l:'Transporte (placa / transportador)',h:1},{k:'obs',l:'Observações',t:'ta'}]});
+SEMVALOR.push('gta');
+/* Preparar GTA: confere exames e cadastro, monta o resumo e abre o sistema oficial do estado */
+const UFS=['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
+const GTA_ORG={AC:'IDAF',AL:'ADEAL',AM:'ADAF',AP:'DIAGRO',BA:'ADAB',CE:'ADAGRI',DF:'SEAGRI-DF',ES:'IDAF',GO:'Agrodefesa',MA:'AGED',MG:'IMA',MS:'IAGRO',MT:'INDEA',PA:'ADEPARÁ',PB:'SEDAP',PE:'ADAGRO',PI:'ADAPI',PR:'ADAPAR',RJ:'Defesa Agropecuária RJ',RN:'IDIARN',RO:'IDARON',RR:'ADERR',RS:'Seapi',SC:'CIDASC',SE:'EMDAGRO',SP:'Defesa Agropecuária SP (GEDAVE)',TO:'ADAPEC'};
+// páginas oficiais conferidas; nos outros estados abre a busca pelo órgão (o veterinário pode salvar o link que usa)
+const GTA_LINK={ES:'https://idaf.es.gov.br/transito-animal',PR:'https://www.agricultura.pr.gov.br/servicos/Agropecuaria/Pecuaria/Emitir-guia-de-transito-animal-GTA-GPoyMBoQ',MT:'https://www.indea.mt.gov.br/en/-/6099383-transito'};
+const gtaUfPadrao=()=>{const g=LS.get(PFX+'gta-uf','');if(g)return g;const m=String(S.cfg.cidade||'').match(/(?:^|[\s\/,-])([A-Za-z]{2})\s*$/);const u=m?m[1].toUpperCase():'';return UFS.includes(u)?u:''};
+const gtaLinkDe=uf=>{const meu=(LS.get(PFX+'gta-links',{})||{})[uf];if(meu)return meu;if(GTA_LINK[uf])return GTA_LINK[uf];return 'https://www.google.com/search?q='+encodeURIComponent('emitir GTA '+(GTA_ORG[uf]||'defesa agropecuária')+' '+(uf||''))};
+function gtaConferir(p,viagem){const eq=EQ.includes(p.especie),itens=[];const it=(st,t,d)=>itens.push({st,t,d:d||''});
+  const falta=[['nome','nome'],['especie','espécie'],['sexo','sexo'],['raca','raça'],['pelagem','pelagem'],['nasc','nascimento']].filter(([k])=>!p[k]).map(x=>x[1]);
+  it(falta.length?'erro':'ok','Identificação do animal',falta.length?'Falta: '+falta.join(', '):[p.especie,p.raca,p.sexo,p.pelagem].filter(Boolean).join(' · '));
+  it(p.resenha||p.chip?'ok':'aviso','Resenha / microchip',p.resenha||p.chip?String(p.chip?'Chip/brinco '+p.chip:'Resenha preenchida'):'Sem resenha nem microchip: alguns estados exigem a resenha na GTA.');
+  it(p.tutor&&p.cpf?'ok':'erro','Proprietário com CPF/CNPJ',p.tutor&&p.cpf?p.tutor+' · '+p.cpf:'Falta '+[!p.tutor&&'o nome',!p.cpf&&'o CPF/CNPJ'].filter(Boolean).join(' e ')+' do proprietário.');
+  it(p.prop?'ok':'erro','Propriedade de origem',p.prop||'Informe a propriedade onde o animal está (cadastro na defesa do estado).');
+  const ultEx=re=>ord(p.oficiais).find(x=>re.test(x.tipo||''));
+  const exame=(re,nome,obrig)=>{const x=ultEx(re);if(!x){it(obrig?'erro':'aviso',nome,obrig?'Nenhum exame registrado.':'Sem exame registrado. Confira se o estado de origem ou de destino exige.');return}
+    if(x.resultado!=='Negativo'){it('erro',nome,'Último resultado: '+(x.resultado||'sem resultado')+' ('+br(x.data)+').');return}
+    const v=x.data&&+x.val?addD(x.data,+x.val):'';if(!v){it('aviso',nome,'Negativo em '+br(x.data)+', sem validade informada.');return}
+    it(v>=viagem?'ok':'erro',nome,'Negativo, coleta '+br(x.data)+(x.laudo?' · laudo '+x.laudo:'')+' · válido até '+br(v)+(v<viagem?' (vence antes da viagem)':''))};
+  if(eq){exame(/AIE|anemia/i,'Exame de AIE (anemia infecciosa)',true);exame(/mormo/i,'Exame de mormo',false);
+    const flu=ord(p.vacinas).find(v=>/influenza/i.test(v.nome||''));it(flu&&(!flu.prox||flu.prox>=viagem)?'ok':'aviso','Vacina de influenza',flu?'Aplicada em '+br(flu.data)+(flu.prox?' · reforço '+br(flu.prox):''):'Sem registro. Costuma ser exigida em provas, exposições e aglomerações.')}
+  else{exame(/brucel/i,'Brucelose',false);exame(/tuberc/i,'Tuberculose',false)}
+  return itens}
+function gtaResumo(p,o,itens){const L=['DADOS PARA A GTA',
+  'Animal: '+[p.nome,p.especie,p.raca,p.sexo,p.pelagem].filter(Boolean).join(' · ')+(p.nasc?' · nasc. '+br(p.nasc):''),
+  p.chip?'Microchip / brinco: '+p.chip:'',p.registro?'Registro: '+p.registro:'',p.resenha?'Resenha: '+p.resenha:'',
+  'Proprietário: '+[p.tutor,p.cpf].filter(Boolean).join(' · CPF/CNPJ '),
+  'Origem: '+(p.prop||'—'),'Destino: '+(o.destino||'—'),'Finalidade: '+o.finalidade,'Data da viagem: '+br(o.viagem)+(o.uf?' · '+o.uf:''),
+  ...itens.filter(x=>/AIE|mormo|influenza|Brucelose|Tuberculose/i.test(x.t)).map(x=>x.t+': '+x.d)];
+  return L.filter(Boolean).join('\n')}
+function prepararGTA(p){const o={viagem:hoje(),destino:'',finalidade:'Esporte / lazer',uf:gtaUfPadrao()};
+  const ic={ok:'✓',aviso:'!',erro:'✕'};
+  const pinta=()=>{const itens=gtaConferir(p,o.viagem),erros=itens.filter(x=>x.st==='erro').length,avisos=itens.filter(x=>x.st==='aviso').length;
+    $('card').innerHTML=`<h2>Preparar GTA · ${esc(p.nome)}</h2>
+    <p class="hint">O VetCamp confere o que costuma ser exigido, monta os dados e abre o sistema oficial do seu estado, onde a GTA é emitida. As regras mudam por estado: em caso de dúvida, vale o que diz o órgão de defesa.</p>
+    <div class="f"><div class="fld h"><label for="gt_v">Data da viagem</label><input type="date" id="gt_v" value="${esc(o.viagem)}"></div>
+    <div class="fld h"><label for="gt_uf">Estado (UF) de origem</label><select id="gt_uf"><option value="">Escolha</option>${UFS.map(u=>`<option${u===o.uf?' selected':''}>${u}</option>`).join('')}</select></div>
+    <div class="fld h"><label for="gt_d">Destino</label><input id="gt_d" list="gt_dl" value="${esc(o.destino)}" placeholder="Haras, parque, cidade"><datalist id="gt_dl">${nomesProp().map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+    <div class="fld h"><label for="gt_f">Finalidade</label><select id="gt_f">${MODS.find(m=>m.key==='gta').f.find(x=>x.k==='finalidade').o.map(x=>`<option${x===o.finalidade?' selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <div class="gtachk">${itens.map(x=>`<div class="gtai ${x.st}"><b aria-hidden="true">${ic[x.st]}</b><div><strong>${esc(x.t)}</strong><span>${esc(x.d)}</span></div></div>`).join('')}</div>
+    <p class="meta">${erros?`<b>${erros} pendência(s)</b> antes de emitir`:avisos?'Tudo certo, com '+avisos+' ponto(s) para conferir':'<b>Tudo certo para emitir.</b>'}${o.uf?' · Órgão: '+esc(GTA_ORG[o.uf]||''):''}</p>
+    <details class="gtalink"><summary>Usar outro endereço do sistema do estado</summary><input id="gt_lk" placeholder="https://..." value="${esc((LS.get(PFX+'gta-links',{})||{})[o.uf]||'')}"><button type="button" class="btn sm" id="gt_lks">Salvar para ${esc(o.uf||'este estado')}</button></details>
+    <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button><button type="button" class="btn" id="gt_cp">Copiar dados</button><a class="btn" id="gt_ab" href="${esc(o.uf?gtaLinkDe(o.uf):'#')}" target="_blank" rel="noopener">Abrir sistema ${esc(o.uf||'do estado')}</a><button type="button" class="btn pri" id="gt_reg">Registrar GTA emitida</button></div>`;
+    $('cancel').onclick=fechar;
+    $('gt_v').onchange=e=>{o.viagem=e.target.value||hoje();pinta()};$('gt_uf').onchange=e=>{o.uf=e.target.value;LS.set(PFX+'gta-uf',o.uf);pinta()};
+    $('gt_d').oninput=e=>{o.destino=e.target.value};$('gt_f').onchange=e=>{o.finalidade=e.target.value};
+    $('gt_ab').onclick=e=>{if(!o.uf){e.preventDefault();toast('Escolha o estado de origem')}else copiar(gtaResumo(p,o,gtaConferir(p,o.viagem)),'Dados copiados: cole no sistema do estado')};
+    $('gt_cp').onclick=()=>copiar(gtaResumo(p,o,gtaConferir(p,o.viagem)),'Dados da GTA copiados');
+    $('gt_lks').onclick=()=>{const v=$('gt_lk').value.trim();if(v&&!/^https:\/\//.test(v)){toast('Use um endereço que comece com https://');return}if(!o.uf){toast('Escolha o estado');return}const m=LS.get(PFX+'gta-links',{})||{};if(v)m[o.uf]=v;else delete m[o.uf];LS.set(PFX+'gta-links',m);toast('Endereço salvo');pinta()};
+    $('gt_reg').onclick=()=>{fechar();editarItem(cur()||p,'gta',null,{uf:o.uf,origem:p.prop||'',destino:o.destino,finalidade:o.finalidade})}};
+  pinta();$('sheet').classList.add('on')}
 /* pesagem e escore corporal (ganho de peso) e provas */
 MODS.push({key:'pesagem',tab:'Pesagens',titulo:'Pesagens e escore corporal',add:'Nova pesagem',titleK:'peso',dateK:'data',
   hint:'Pese pelo menos uma vez por mês para acompanhar o ganho de peso (GMD).',def:()=>({}),
@@ -4472,7 +4535,7 @@ function tabsHtml(tabs){
   const pri=tabs.filter(t=>TAB_PRI.includes(t[0])).sort((a,b)=>TAB_PRI.indexOf(a[0])-TAB_PRI.indexOf(b[0])),sec=tabs.filter(t=>!TAB_PRI.includes(t[0]));
   const abre=(S.tabMais??LS.get('vetcamp-secoes',false))||sec.some(t=>t[0]===S.tab);
   const b=([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${esc((TAB_NOME[k]?l.replace(/^[^(]+/,TAB_NOME[k]+' '):l).trim())}</button>`;
-  const grp=[['Clínico',['fotos','consultas','evolucao','meds','exames','oficiais','locomotor','odonto','casco']],['Manejo e saúde',['vacinas','pesagem','repro','androl','provas','movim','agend']],['Financeiro e documentos',['fin','docs','anexos','gastos']]];
+  const grp=[['Clínico',['fotos','consultas','evolucao','meds','exames','oficiais','locomotor','odonto','casco']],['Manejo e saúde',['vacinas','pesagem','repro','androl','provas','movim','gta','agend']],['Financeiro e documentos',['fin','docs','anexos','gastos']]];
   const usado=new Set(),gp=grp.map(([t,ks])=>[t,sec.filter(x=>ks.includes(x[0])&&!usado.has(x[0])&&usado.add(x[0]))]);const resto=sec.filter(x=>!usado.has(x[0]));if(resto.length)gp.push(['Outros',resto]);
   const li=([k,l])=>`<button class="tab fsec" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${esc((TAB_NOME[k]?l.replace(/^[^(]+/,TAB_NOME[k]+' '):l).trim())}</button>`;
   return `<div class="tabs ftabs" role="tablist">${pri.map(b).join('')}${sec.length?`<button type="button" class="tab tabmais" data-tabmais aria-expanded="${abre}">Seções ${abre?'▴':'▾'}</button>`:''}</div>${abre?`<div class="fsecs" aria-label="Seções">${gp.filter(g=>g[1].length).map(([t,l])=>{const at=l.some(x=>x[0]===S.tab)||LS.get('vetcamp-secgrp',[]).includes(t);return`<details class="fgrp" data-grp="${esc(t)}"${at?' open':''}><summary>${esc(t)} <span class="meta">(${l.length})</span></summary><div class="tabs fsecl" role="tablist">${l.map(li).join('')}</div></details>`}).join('')}</div>`:''}`}
@@ -4862,6 +4925,7 @@ document.addEventListener('click',e=>{
   if(d.perfil){escolherPerfilModo(d.perfil);return}
   
   if('linkcli' in d&&p){gerarLinkCliente(p);return}
+  if('gta' in d&&p&&!t.closest('#card')){prepararGTA(p);return}
   if('compart' in d&&p){compartilharDono(p);return}
   if('fadd' in d&&p){pedirFotos(p);return}
   if(d.fver&&p){verFoto(p,d.fver);return}

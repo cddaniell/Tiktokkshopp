@@ -354,3 +354,6 @@ Com "Cobrança de planos ligada", quem está sem plano continua vendo tudo, mas 
 2. No GitHub: **Settings › Secrets and variables › Actions › New repository secret** → nome `ANTHROPIC_API_KEY`, valor = a chave.
 3. Rode **Actions › Publicar VetCamp › Run workflow**. A interpretação passa a usar o Claude Haiku 5.5; a `OPENAI_API_KEY` continua servindo para transcrever áudio (quando o celular não transcreve) e de reserva se o Claude falhar.
 Sem internet, o leitor do próprio app organiza o básico da fala (sinais vitais, dor, motilidade, fezes, refluxo, medicamentos com dose e via, retorno e valor) e a IA confere quando a conexão volta.
+
+## GTA (Guia de Trânsito Animal)
+A GTA é emitida só no sistema oficial do estado. No VetCamp (ficha de grandes animais): botão "Preparar GTA" confere identificação, proprietário com CPF/CNPJ, propriedade de origem, AIE, mormo e influenza (equinos) ou brucelose/tuberculose (ruminantes) na data da viagem, copia os dados e abre o sistema do estado (links oficiais conferidos: ES, PR, MT; nos outros, busca pelo órgão; o veterinário pode salvar o endereço que usa). Aba "GTA" guarda número, validade, origem, destino e finalidade, com aviso antes de vencer. Prazos de exames variam por estado (60 dias é o comum; alguns aceitam 90/180 e alguns dispensam mormo): ajuste a validade no exame.
