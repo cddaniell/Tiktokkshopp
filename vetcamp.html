@@ -388,7 +388,7 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plgar{display:grid;gap:12px}@media(min-width:760px){.plgar{grid-template-columns:repeat(3,1fr)}}.plgar div{display:grid;gap:4px}.plgar span{font-size:14px;color:var(--mute)}
 .plfaq{border-bottom:1px solid var(--line);padding:4px 0}.plfaq summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}.plfaq summary::after{content:"+";font-size:20px;color:var(--act);transition:transform .2s}.plfaq[open] summary::after{transform:rotate(45deg)}.plfaq p{margin:0 0 10px;color:var(--mute)}
 .plrod{text-align:center}
-.plselos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 8px}@media(min-width:760px){.plselos{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.plselos{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.plselos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 8px}@media(min-width:760px){.plselos{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.plselos{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .plselo{display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;padding:14px 10px;border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);animation:plsobe .45s ease-out both;animation-delay:calc(var(--i) * .07s)}
 .plsic{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#8a5a2e,var(--brand) 72%);color:#f6e8d4;box-shadow:0 0 0 3px #e8c9a0,0 4px 12px rgb(60 35 15/.25);overflow:hidden;margin-bottom:4px}
 .plsic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -4020,7 +4020,7 @@ const PL_FAQ=[['Qual plano é indicado para veterinário autônomo?','O Essencia
   ['Posso contratar mais usuários?','Sim, no plano Clínica. Cada vaga além das incluídas tem valor mensal fixo, por veterinário ou por auxiliar. Convites ainda não aceitos não são cobrados.'],
   ['Posso mudar de plano?','Sim. Escolha o novo plano nesta página e conclua a contratação; ele passa a valer quando o pagamento for confirmado. Se você já tem uma assinatura ativa, fale com o suporte para ajustarmos a anterior.'],
   ['Como funciona o teste grátis?','O teste de 14 dias vale nos planos Essencial e Pro, uma vez por conta. Você informa os dados e a forma de pagamento, usa o plano completo e a primeira cobrança só acontece no fim do teste. Cancele antes e não paga nada. O Clínica não tem teste grátis.'],
-  ['Quais formas de pagamento são aceitas?','Pix (QR Code ou copia e cola) e cartão de crédito com renovação automática, pelo Asaas. O cartão é digitado na página segura do Asaas: o VetCamp nunca vê o número.'],
+  ['Quais formas de pagamento são aceitas?','Pix (QR Code ou copia e cola) e cartão de crédito com renovação automática, pelo Asaas.'],
   ['Posso cancelar quando quiser?','Sim, sem multa. O plano continua valendo até o fim do período já pago.'],
   ['O que acontece se atrasar o pagamento?','Você tem 5 dias de tolerância para regularizar. Depois disso, o cadastro de animais novos fica pausado até o pagamento ser confirmado. Seus animais, prontuários e histórico continuam disponíveis normalmente.'],
   ['Vou perder meus dados se cancelar?','Não. Animais, prontuários, documentos e financeiro continuam guardados e disponíveis, e você pode exportar tudo quando quiser. Os dados nunca são usados como forma de cobrança.'],
@@ -4029,7 +4029,6 @@ const PL_FAQ=[['Qual plano é indicado para veterinário autônomo?','O Essencia
 // selos verdadeiros (nada de certificação que o VetCamp não tem)
 const PL_SELOS=[['<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>','Conexão segura','HTTPS: tudo criptografado'],
   ['<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.8 8.2 4 4 0 0 1 17.5 18z"/><path d="m9.5 13 2 2 3.5-3.5"/>','Google Cloud','Site e dados no Firebase, do Google'],
-  ['<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>','Pagamento via Asaas','Pix e cartão; o VetCamp nunca vê o cartão'],
   ['<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/>','Feito seguindo a LGPD','Seus dados só seus; exclua quando quiser'],
   ['<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>','Seus dados sempre seus','Backup e exportação a qualquer momento'],
   ['<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19a3 3 0 0 1-3 2.5h-3"/>','Suporte humano','Resposta em até 48 horas']];
