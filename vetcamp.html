@@ -328,10 +328,12 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plres{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.plres div{display:flex;justify-content:space-between;gap:10px}.plres .tot{border-top:1px solid var(--line);padding-top:6px;font-size:17px}
 .plpix{border:2px solid var(--act);border-radius:12px;padding:12px;margin:8px 0}.plqr{display:block;width:200px;height:200px;margin:8px auto;image-rendering:pixelated;background:#fff}
 /* página de planos e pagamento */
-.plpage{position:fixed;inset:0;z-index:27;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:plentra .25s ease-out}
+.plpage{position:fixed;inset:0;z-index:27;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 90%,transparent)),url(img/lp-haras.jpg) 70% center/cover no-repeat,var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:plentra .25s ease-out}
 @keyframes plentra{from{opacity:0;transform:translateY(12px)}}
-.plhead{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--bar);color:var(--barink)}
-.plhead b{font-family:var(--display);font-size:17px;text-align:center}.plvolta{border:0;background:rgb(255 255 255/.12);color:inherit;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.plhead{position:sticky;top:0;z-index:2;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--bar);color:var(--barink)}
+.plhead b{font-family:var(--display);font-size:17px;text-align:center}
+.plcav{position:absolute;left:0;bottom:2px;width:69px;height:46px;pointer-events:none;opacity:0;will-change:transform;z-index:1;background:url(img/cavalo-sprite.webp) 0 0/900% 100% no-repeat;transition:opacity .2s}
+.plhead>button,.plhead>b{position:relative;z-index:2}.plvolta{border:0;background:rgb(255 255 255/.12);color:inherit;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
 .plcorpo{max-width:1120px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}
 .plhero{text-align:center;padding:10px 0 6px}.plhero h1{font-family:var(--display);font-size:clamp(24px,5vw,36px);line-height:1.1;margin:0 0 8px;color:var(--brand)}.plhero>p{margin:0 auto 14px;max-width:560px;color:var(--mute)}
 .plsitb{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:8px 14px;border-radius:999px;background:var(--panel);font-size:13.5px;margin-bottom:16px}
@@ -366,7 +368,7 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plforma{display:grid;gap:8px}.plforma button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}.plforma button span{font-size:13px;color:var(--mute)}.plforma [aria-checked=true]{border:2px solid var(--act);background:var(--card)}
 .plcentro{text-align:center;max-width:560px;margin-left:auto;margin-right:auto}.plcentro .btns{justify-content:center}
 .plaguarda{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}.plaguarda i{width:10px;height:10px;border-radius:50%;background:var(--act);animation:iapul 1.2s infinite}
-@media(prefers-reduced-motion:reduce){.plpage,.plc,.plval,.plfita::after,.plaguarda i{animation:none}.plc,.pltogbg{transition:none}}
+@media(prefers-reduced-motion:reduce){.plcav{display:none}.plpage,.plc,.plval,.plfita::after,.plaguarda i{animation:none}.plc,.pltogbg{transition:none}}
 .folg{margin:8px 0}.folg svg{width:100%;max-width:520px;height:auto;display:block}
 /* VetCamp IA: balão e chat */
 .iabolha{position:fixed;z-index:24;width:54px;height:54px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#c98a4b,var(--act) 55%,var(--brand));color:#fff;box-shadow:0 6px 18px rgb(60 35 15/.35),0 0 0 3px var(--card);cursor:grab;touch-action:none;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
@@ -3383,7 +3385,7 @@ async function iaChamar(corpo){const tok=await AUTH.token();const ctl=new AbortC
 async function iaAtualizaSaldo(){try{IA.saldo=await iaChamar({acao:'saldo',org:CLIN&&CLIN.cid||''})}catch(e){IA.saldo={erro:e.status?e.message:'O Estagiário IA não respondeu. Confira a internet ou tente mais tarde.',offline:!e.status}}iaPinta()}
 const iaVozAparelho=()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition);
 const iaUsaAparelho=()=>iaVozAparelho()&&!(IA.saldo&&IA.saldo.modoAudio==='servidor');
-const iaBloq=tipo=>{const s=IA.saldo;if(!s||s.erro)return '';if(!s.ativo)return 'O Estagiário IA está desligado no momento.';if(s.restMsgs<=0)return 'Seus créditos de mensagens deste mês acabaram.';if(tipo==='audio'&&s.restSeg<=0)return 'Seus minutos de áudio deste mês acabaram.';return ''};
+const iaBloq=tipo=>{const s=IA.saldo;if(!s||s.erro)return '';if(!s.ativo)return 'O Estagiário IA está desligado no momento.';if(!s.limMsgs&&!s.extraMsgs)return 'O Estagiário IA está disponível nos planos Pro e Clínica.';if(s.restMsgs<=0)return 'Seus créditos de mensagens deste mês acabaram.';if(tipo==='audio'&&s.restSeg<=0)return 'Seus minutos de áudio deste mês acabaram.';return ''};
 
 /* ---------- envio (em fila, um de cada vez; reenviar nunca duplica: o servidor reconhece o código do pedido) ---------- */
 function iaEnviar(sid,mid){IA.fila=IA.fila.then(()=>iaProcessa(sid,mid)).catch(()=>{});return IA.fila}
@@ -3580,7 +3582,7 @@ function iaPinta(rolar){const w=$('iapanel');if(!w)return;const s=iaSess(),sd=IA
   if(s&&s.status==='aplicado'&&iaSalvo(s)){s.status='salvo';iaSalvar(s)}
   const nPrev=s?Object.keys(s.campos).length+Object.keys(s.sistemas).length+s.meds.length:0;
   const saldoTxt=!sd?'':sd.erro?'':`${Math.max(0,Math.round(sd.usoMsgs))}/${sd.limMsgs+sd.extraMsgs} mensagens${sd.limSeg&&!iaUsaAparelho()?` · ${Math.max(0,Math.floor(sd.usoSeg/60))}/${Math.round((sd.limSeg+sd.extraSeg)/60)} min de áudio`:''}`;
-  const aviso=!sd?'':sd.erro?`<div class="iaav">${esc(sd.erro)}${sd.offline?'':' Enquanto isso, o leitor simples do app organiza o que você digitar.'}</div>`:!sd.ativo?'<div class="iaav">O Estagiário IA está desligado no momento. O leitor simples do app ainda organiza o que você digitar.</div>':sd.restMsgs<=0?'<div class="iaav ruim">Seus créditos deste mês acabaram (100%). O leitor simples do app continua funcionando.'+(sd.compraCreditos?' Fale com o suporte para comprar mais.':'')+'</div>':sd.alerta?`<div class="iaav${sd.pct>=90?' ruim':''}">Você já usou ${sd.pct}% da franquia do Estagiário IA deste mês.</div>`:'';
+  const aviso=!sd?'':sd.erro?`<div class="iaav">${esc(sd.erro)}${sd.offline?'':' Enquanto isso, o leitor simples do app organiza o que você digitar.'}</div>`:!sd.ativo?'<div class="iaav">O Estagiário IA está desligado no momento. O leitor simples do app ainda organiza o que você digitar.</div>':(!sd.limMsgs&&!sd.extraMsgs)?'<div class="iaav">O Estagiário IA está disponível nos planos <b>Pro</b> e <b>Clínica</b>. <button type="button" class="btn sm pri" data-planos>Ver planos</button> Enquanto isso, o leitor simples do app organiza o que você digitar.</div>':sd.restMsgs<=0?'<div class="iaav ruim">Seus créditos deste mês acabaram (100%). O leitor simples do app continua funcionando.'+(sd.compraCreditos?' Fale com o suporte para comprar mais.':'')+'</div>':sd.alerta?`<div class="iaav${sd.pct>=90?' ruim':''}">Você já usou ${sd.pct}% da franquia do Estagiário IA deste mês.</div>`:'';
   let corpo='';
   if(IA.aba==='conversas'){const l=iaSessoes().sort((a,b)=>b.atualizado-a.atualizado);
     corpo=`<div class="iasec"><b>Conversas</b><button type="button" class="btn sm" data-ia="nova">+ Novo atendimento</button></div>`+(l.length?l.map(x=>`<div class="iaconv${s&&x.id===s.id?' at':''}"><button type="button" data-iasess="${esc(x.id)}"><b>${esc(x.pacNome||(x.animal&&x.animal.nome)||'Sem animal')}</b><span>${esc(new Date(x.atualizado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${x.msgs.filter(m=>m.de==='eu').length} mensagem(ns) · ${({aberto:'em andamento',aplicado:'aplicado, falta salvar',salvo:'salvo na ficha',cancelado:'cancelado'})[x.status]||x.status}</span></button><button type="button" class="btn sm ghost" data-iaapaga="${esc(x.id)}" aria-label="Apagar conversa">Apagar</button></div>`).join(''):'<p class="meta">Nenhuma conversa ainda.</p>')}
@@ -3683,9 +3685,9 @@ function iaConta(){if(!iaPode()||S.vis!=='conta'||S.sel||$('iaconta'))return;con
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iaabrir],[data-iabolhavolta]');if(!t)return;if('iabolhavolta' in t.dataset){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:false});t.remove();iaBolha();toast('Balão de volta. Arraste para onde preferir.')}else abrirIA()});
 
 /* ---------- Plano e assinatura (site próprio): Gratuito, Pro e Clínica; contratação pelo servidor (nunca libera antes do pagamento) ---------- */
-const PL_PADRAO={gratuito:{nome:'VetCamp Gratuito',mensal:0,anual:0,limAnimais:10,vagasVet:1,vagasAux:0,iaMin:15,recursos:['Cadastro de animais, proprietários e propriedades','Prontuário básico e histórico','Agenda básica','Celular e computador']},
-  pro:{nome:'VetCamp Pro',mensal:79.9,anual:799,limAnimais:0,vagasVet:1,vagasAux:0,iaMin:90,recursos:['Animais ilimitados','Prontuário completo, reprodução e controle folicular','Casco e ferrageamento','Modo offline','Orçamentos, financeiro e estoque','Relatórios e PDF','Estagiário IA (90 min/mês)']},
-  clinica:{nome:'VetCamp Clínica',mensal:299.9,anual:2999,limAnimais:0,vagasVet:5,vagasAux:5,iaMin:300,precoVetExtra:39.9,precoAuxExtra:9.9,recursos:['Tudo do Pro','5 veterinários + 5 auxiliares','Prontuários e agenda compartilhados','Equipe com papéis e auditoria','Financeiro e estoque centralizados','Estagiário IA (300 min/mês compartilhados)']}};
+const PL_PADRAO={gratuito:{nome:'VetCamp Gratuito',mensal:0,anual:0,limAnimais:10,vagasVet:1,vagasAux:0,iaMin:0,recursos:['Cadastro de animais, proprietários e propriedades','Prontuário básico e histórico','Agenda básica','Celular e computador']},
+  pro:{nome:'VetCamp Pro',mensal:79.9,anual:799,limAnimais:0,vagasVet:1,vagasAux:0,iaMin:90,recursos:['Animais ilimitados','Prontuário completo, reprodução e controle folicular','Casco e ferrageamento','Modo offline','Orçamentos, financeiro e estoque','Relatórios e PDF','Estagiário IA (voz e texto)']},
+  clinica:{nome:'VetCamp Clínica',mensal:299.9,anual:2999,limAnimais:0,vagasVet:5,vagasAux:5,iaMin:300,precoVetExtra:39.9,precoAuxExtra:9.9,recursos:['Tudo do Pro','5 veterinários + 5 auxiliares','Prontuários e agenda compartilhados','Equipe com papéis e auditoria','Financeiro e estoque centralizados','Estagiário IA para toda a equipe']}};
 const PLN={com:{cobranca:false,tolerancia:5,gateway:'nenhum'},meu:null,cat:{},lig:false};
 const plR=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function planoVigiar(){if(PLN.lig||!STANDALONE||!db||!meId())return;PLN.lig=true;const uid=meId();
@@ -3710,7 +3712,7 @@ let plCiclo='mensal';
 const PL_TAB=[['Animais cadastrados','Até 10','Ilimitados','Ilimitados'],['Usuários','1','1 veterinário','5 veterinários + 5 auxiliares'],['Prontuário e histórico clínico','Básico','Completo','Completo e compartilhado'],
   ['Agenda e lembretes','Básica','Completa','Geral e por profissional'],['Reprodução e controle folicular','Básico','✓','✓'],['Casco, ferrageamento, odonto e locomotor','—','✓','✓'],
   ['Fotos, anexos e documentos em PDF','—','✓','✓'],['Modo offline (sem internet no campo)','—','✓','✓'],['Orçamentos e tabela de preços','—','✓','✓'],['Financeiro e estoque','—','Individual','Centralizado'],
-  ['Relatórios','—','✓','Por profissional'],['Equipe com papéis e auditoria','—','—','✓'],['Estagiário IA (voz e texto)','15 min/mês','90 min/mês','300 min/mês compartilhados'],['Suporte','Padrão','Prioritário','Prioritário']];
+  ['Relatórios','—','✓','Por profissional'],['Equipe com papéis e auditoria','—','—','✓'],['Estagiário IA (voz e texto)','—','✓','✓'],['Suporte','Padrão','Prioritário','Prioritário']];
 const PL_FAQ=[['Posso cancelar quando quiser?','Sim. O plano continua valendo até o fim do período já pago e não há multa.'],
   ['Meus dados somem se eu cancelar ou atrasar?','Nunca. Animais, prontuários e histórico continuam guardados e disponíveis. No Gratuito, só os novos cadastros acima de 10 animais ficam bloqueados.'],
   ['Como funciona o plano anual?','Você paga uma vez por ano, à vista, e economiza em relação a 12 mensalidades. O valor total aparece antes de você confirmar.'],
@@ -3721,8 +3723,12 @@ addEventListener('popstate',()=>{if($('plpage')&&location.hash!=='#planos')plFec
 function plPagina(conteudo){let w=$('plpage');const nova=!w;
   if(nova){w=document.createElement('div');w.id='plpage';w.className='plpage';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Planos e pagamento');document.body.appendChild(w);document.body.style.overflow='hidden';
     if(location.hash!=='#planos')history.pushState({pl:1},'','#planos');w.addEventListener('keydown',e=>{if(e.key==='Escape')plFechar()})}
-  w.innerHTML=`<header class="plhead"><button type="button" class="plvolta" data-plvolta aria-label="Voltar">‹ Voltar</button><b>Planos e pagamento</b><span></span></header><div class="plcorpo">${conteudo}</div>`;
-  w.querySelector('[data-plvolta]').onclick=()=>plFechar();w.scrollTop=0;return w}
+  w.innerHTML=`<header class="plhead"><span class="plcav" aria-hidden="true"></span><button type="button" class="plvolta" data-plvolta aria-label="Voltar">‹ Voltar</button><b>Planos e pagamento</b><span></span></header><div class="plcorpo">${conteudo}</div>`;
+  w.querySelector('[data-plvolta]').onclick=()=>plFechar();w.scrollTop=0;w.onscroll=()=>{if(!w._q){w._q=1;requestAnimationFrame(()=>{w._q=0;plCavalo(w)})}};plCavalo(w);return w}
+// o mesmo cavalinho da página inicial: corre pela barra do topo conforme a página rola (e vira quando volta)
+function plCavalo(w){const c=w.querySelector('.plcav'),h=w.querySelector('.plhead');if(!c||!h)return;const max=w.scrollHeight-w.clientHeight,p=max>0?Math.min(1,Math.max(0,w.scrollTop/max)):0;
+  const cw=c.offsetWidth,x=-cw+(h.clientWidth+cw)*p;if(w._x!=null&&Math.abs(x-w._x)>.5)c.dataset.dir=x>w._x?1:-1;w._x=x;
+  c.style.backgroundPosition=(Math.floor(Math.abs(x)/14)%9*12.5)+'% 0';c.style.opacity=p>0&&p<1?1:0;c.style.transform=`translateX(${x}px) scaleX(${c.dataset.dir||1})`}
 function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').classList.contains('on'))fechar();
   const at=planoAtual(),p=PLN.meu,lim=+planoDe(at).limAnimais||0,ck=p&&p.status==='pendente'&&p.checkout;
   const preco=id=>{const x=planoDe(id),m=+x.mensal||0,a=+x.anual||0;if(id==='gratuito')return `<div class="plpr"><span class="plval">Grátis</span><span class="plper">para sempre</span></div><p class="plsub">Sem cartão e sem prazo para acabar.</p>`;
@@ -3733,7 +3739,7 @@ function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').cla
       <ul class="plrec">${(x.recursos||[]).map(r=>`<li>${esc(r)}</li>`).join('')}${x.limAnimais?`<li>Até ${x.limAnimais} animais</li>`:''}</ul>
       ${id==='clinica'?`<p class="plsub">Vaga extra: veterinário ${plR(x.precoVetExtra)}/mês · auxiliar ${plR(x.precoAuxExtra)}/mês</p>`:''}</article>`};
   const w=plPagina(`<section class="plhero"><h1>Escolha o plano ideal para a sua rotina</h1><p>Prontuário, reprodução, campo e gestão em um só lugar. Troque ou cancele quando quiser.</p>
-     <div class="plsitb"><span>Seu plano: <b>${esc(planoNome(at))}</b> · ${esc(planoSit())}</span><span>Animais: ${PACS().length}${lim?' de '+lim:' (ilimitado)'}${IA.saldo&&!IA.saldo.erro?` · Estagiário IA: ${Math.round(IA.saldo.usoSeg/60)} de ${Math.round(IA.saldo.limSeg/60)} min`:''}</span></div>
+     <div class="plsitb"><span>Seu plano: <b>${esc(planoNome(at))}</b> · ${esc(planoSit())}</span><span>Animais: ${PACS().length}${lim?' de '+lim:' (ilimitado)'}</span></div>
      <div class="pltog" role="group" aria-label="Período de cobrança"><span class="pltogbg${plCiclo==='anual'?' dir':''}"></span><button type="button" data-ciclo="mensal" aria-pressed="${plCiclo==='mensal'}">Mensal</button><button type="button" data-ciclo="anual" aria-pressed="${plCiclo==='anual'}">Anual <small>economize</small></button></div></section>
    ${ck?`<section class="plbloco"><h2>Pagamento em andamento</h2><div class="plpix" id="pl_pend"></div></section>`:''}
    <section class="plgrade">${['gratuito','pro','clinica'].map(card).join('')}</section>

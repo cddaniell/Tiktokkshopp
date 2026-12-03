@@ -24,7 +24,7 @@ const CONFIG_PADRAO = {
   porMinuto: 8,
   alertaPct: 70,
   // limites por plano (minutos de áudio e mensagens por mês); "sem" = conta sem plano (fase de testes)
-  limites: { sem: { min: 15, msgs: 150 }, gratuito: { min: 15, msgs: 150 }, teste: { min: 90, msgs: 900 }, pro: { min: 90, msgs: 900 }, clinica: { min: 300, msgs: 3000 } },
+  limites: { sem: { min: 0, msgs: 0 }, gratuito: { min: 0, msgs: 0 }, teste: { min: 90, msgs: 900 }, pro: { min: 90, msgs: 900 }, clinica: { min: 300, msgs: 3000 } },
   // 'aparelho': o celular transcreve de graça (reconhecimento de voz do sistema) e só o texto vem para cá;
   // 'servidor': grava o áudio e transcreve aqui (pago por minuto). audioReserva: usa o servidor quando o aparelho não transcreve.
   modoAudio: 'aparelho',

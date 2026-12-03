@@ -4,7 +4,7 @@
 // (o VetCamp nunca vê número de cartão nem CVV). Segredos: ASAAS_API_KEY e ASAAS_URL (sandbox por padrão).
 const DIA = 864e5;
 const PADRAO = {
-  gratuito: { nome: 'VetCamp Gratuito', mensal: 0, anual: 0, limAnimais: 10, vagasVet: 1, vagasAux: 0, iaMin: 15 },
+  gratuito: { nome: 'VetCamp Gratuito', mensal: 0, anual: 0, limAnimais: 10, vagasVet: 1, vagasAux: 0, iaMin: 0 },
   pro: { nome: 'VetCamp Pro', mensal: 79.9, anual: 799, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 90 },
   clinica: { nome: 'VetCamp Clínica', mensal: 299.9, anual: 2999, limAnimais: 0, vagasVet: 5, vagasAux: 5, iaMin: 300, precoVetExtra: 39.9, precoAuxExtra: 9.9 }
 };
