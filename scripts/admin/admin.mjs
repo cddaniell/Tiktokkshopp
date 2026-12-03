@@ -233,6 +233,8 @@ async function checar([chave, nome, url, metodo, grav]) {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
     const r = await fetch(url, { method: metodo, signal: ctl.signal, redirect: 'follow', headers: { Origin: 'https://vetcamp.web.app', 'User-Agent': 'VetCamp-monitor' } });
     clearTimeout(tm);
+    // função do servidor que responde 404 ainda não foi publicada: não é queda, mas também não conta como "no ar"
+    if (metodo === 'OPTIONS' && r.status === 404) return { chave, nome, grav, ok: true, ausente: true, status: 404, ms: Date.now() - t0 };
     return { chave, nome, grav, ok: r.status < 500, status: r.status, ms: Date.now() - t0 };
   } catch (e) { return { chave, nome, grav, ok: false, status: 0, ms: Date.now() - t0, erro: String(e.name === 'AbortError' ? 'sem resposta em 15 s' : (e.cause && e.cause.code) || e.message).slice(0, 120) }; }
 }
@@ -246,7 +248,7 @@ async function monitorar() {
   const erros24 = await db.collection('erros').where('ultimo', '>=', AGORA - DIA).get().then(q => q.docs.reduce((t, d) => t + (((d.data().dias || {})[dia(AGORA)]) || 0), 0)).catch(() => 0);
   if (SIMULAR) { log('monitor:', checks.map(c => c.chave + '=' + (c.ok ? 'ok' : 'FALHA')).join(' ')); return; }
   await db.doc('admin/saude').set({ em: AGORA, checks, iaFalhas24h: fIA, errosApp24h: erros24 });
-  await db.doc('monitor/' + AGORA).set({ em: AGORA, checks: checks.map(({ chave, ok, status, ms }) => ({ chave, ok, status, ms })) });
+  await db.doc('monitor/' + AGORA).set({ em: AGORA, checks: checks.filter(c => !c.ausente).map(({ chave, ok, status, ms }) => ({ chave, ok, status, ms })) });
   const abertos = await db.collection('incidentes').where('status', '==', 'aberto').where('origem', '==', 'robo').get();
   const porChave = new Map(abertos.docs.map(d => [d.data().chave, d]));
   const problemas = checks.filter(c => !c.ok).map(c => ({ chave: c.chave, area: c.nome, grav: c.grav, desc: `${c.nome} não respondeu corretamente (${c.status ? 'código ' + c.status : c.erro || 'sem resposta'}, ${c.ms} ms).` }));

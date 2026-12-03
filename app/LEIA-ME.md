@@ -281,6 +281,9 @@ inferior (Início, Usuários, Assinaturas, Financeiro, Menu) e listas em cartõe
 contadores por dia em `analytics/<AAAA-MM-DD>`, presença em `online/<aba>` e erros do app agrupados em `erros/`.
 Não guarda IP, nome, e-mail nem o que a pessoa digita; robôs são ignorados; limite de 90 eventos por minuto por endereço.
 Os números começam no primeiro evento recebido (`admin/analytics.inicio`): nada é preenchido para trás.
+A função só é publicada junto com as outras funções do servidor: o deploy pula essa etapa enquanto nenhum segredo
+(BREVO_API_KEY, ASAAS_WEBHOOK_TOKEN, OPENAI_API_KEY ou ANTHROPIC_API_KEY) estiver cadastrado, e exige o plano Blaze.
+Em Operação, função que ainda não existe aparece como "Não publicado" (nunca como "No ar").
 
 **Operação:** a cada hora o robô (`scripts/admin/admin.mjs`) faz requisições reais ao site, ao domínio, ao painel, às
 funções e ao banco; grava `admin/saude` e `monitor/<hora>`; abre um incidente (e avisa a equipe) quando algo falha e
