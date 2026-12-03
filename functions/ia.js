@@ -1,7 +1,7 @@
 // Estagiário IA (VetCamp): transcreve o áudio do atendimento, interpreta e devolve os campos da consulta já organizados.
 // Fluxo: áudio -> transcrição -> interpretação (JSON estrito) -> validação aqui no servidor -> prévia no app -> o veterinário confere e salva.
 // Segurança:
-//  - a chave do provedor fica só no servidor (OPENAI_API_KEY, segredo do GitHub que vira functions/.env na publicação);
+//  - as chaves dos provedores ficam só no servidor (ANTHROPIC_API_KEY para o Claude, OPENAI_API_KEY para áudio e reserva; segredo do GitHub que vira functions/.env na publicação);
 //  - só contas logadas e com e-mail confirmado; conta suspensa não usa;
 //  - o modelo não acessa o banco: recebe só o que o veterinário falou ou digitou e devolve um JSON que é validado campo a campo;
 //  - cada pedido tem um código único (reqId): reenviar nunca cobra duas vezes; falha antes de processar não cobra;
@@ -12,10 +12,17 @@ const DIA = 864e5;
 const CONFIG_PADRAO = {
   ativo: false,
   provedor: 'openai',
-  modeloTranscricao: 'gpt-4o-mini-transcribe',
+  // interpretação do texto: 'auto' usa o Claude (Anthropic) quando existe ANTHROPIC_API_KEY e a OpenAI de reserva
+  provedorTexto: 'auto',
+  modeloClaude: 'claude-haiku-5-5',
+  precoClaudeEntradaM: 0.10,
+  precoClaudeSaidaM: 0.50,
+  // transcrição (só quando o celular não transcreve): gpt-transcribe substitui o gpt-4o-mini-transcribe (desligado em 26/02/2027)
+  modeloTranscricao: 'gpt-transcribe',
+  modeloTranscricaoReserva: 'gpt-4o-mini-transcribe',
   modeloTexto: 'gpt-4o-mini',
-  // preços em dólar (confira em openai.com/api/pricing e ajuste no painel)
-  precoTranscricaoMin: 0.003,
+  // preços em dólar (confira em openai.com/api/pricing e claude.com/pricing e ajuste no painel)
+  precoTranscricaoMin: 0.0045,
   precoEntradaM: 0.15,
   precoSaidaM: 0.60,
   dolar: 5.5,
@@ -24,7 +31,7 @@ const CONFIG_PADRAO = {
   porMinuto: 8,
   alertaPct: 70,
   // limites por plano (minutos de áudio e mensagens por mês); "sem" = conta sem plano (fase de testes)
-  limites: { sem: { min: 0, msgs: 0 }, gratuito: { min: 0, msgs: 0 }, teste: { min: 30, msgs: 300 }, essencial: { min: 30, msgs: 300 }, pro: { min: 90, msgs: 900 }, clinica: { min: 300, msgs: 3000 } },
+  limites: { sem: { min: 0, msgs: 0 }, gratuito: { min: 0, msgs: 0 }, teste: { min: 30, msgs: 300 }, essencial: { min: 30, msgs: 300 }, pro: { min: 250, msgs: 900 }, clinica: { min: 300, msgs: 3000 } },
   // 'aparelho': o celular transcreve de graça (reconhecimento de voz do sistema) e só o texto vem para cá;
   // 'servidor': grava o áudio e transcreve aqui (pago por minuto). audioReserva: usa o servidor quando o aparelho não transcreve.
   modoAudio: 'aparelho',
@@ -224,15 +231,22 @@ function provedorOpenAI(chave, base = 'https://api.openai.com/v1', fetchFn = fet
     } finally { clearTimeout(t); }
   };
   return {
-    async transcrever(buf, mime, cfg) {
+    async transcrever(buf, mime, cfg, modelo) {
       const ext = /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /wav/.test(mime) ? 'wav' : /mpeg|mp3/.test(mime) ? 'mp3' : 'webm';
       const fd = new FormData();
       fd.append('file', new Blob([buf], { type: mime || 'audio/webm' }), 'audio.' + ext);
-      fd.append('model', cfg.modeloTranscricao);
+      fd.append('model', modelo || cfg.modeloTranscricao);
       fd.append('language', 'pt');
       fd.append('response_format', 'json');
       fd.append('prompt', 'Atendimento veterinário de equinos e grandes animais: claudicação, membro anterior direito, TPC, mucosas normocoradas, motilidade gastrointestinal, frequência cardíaca, bpm, mpm, fenilbutazona, flunixin meglumina.');
-      const r = await req('/audio/transcriptions', { method: 'POST', body: fd }, 90000);
+      let r;
+      try { r = await req('/audio/transcriptions', { method: 'POST', body: fd }, 90000); }
+      catch (e) {
+        // modelo novo recusado (nome ou parâmetro): tenta uma vez o modelo de reserva
+        const reserva = cfg.modeloTranscricaoReserva;
+        if (!modelo && reserva && reserva !== cfg.modeloTranscricao && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) return this.transcrever(buf, mime, cfg, reserva);
+        throw e;
+      }
       return { texto: String(r.text || ''), segundos: r.usage && r.usage.type === 'duration' ? +r.usage.seconds || 0 : 0 };
     },
     async interpretar(fala, ctx, cfg) {
@@ -250,6 +264,57 @@ function provedorOpenAI(chave, base = 'https://api.openai.com/v1', fetchFn = fet
       let json = {};
       try { json = JSON.parse(msg.content || '{}'); } catch (e) { const x = new Error('resposta do modelo não é JSON'); x.etapa = 'interpretacao'; throw x; }
       return { json, tokIn: (r.usage || {}).prompt_tokens || 0, tokOut: (r.usage || {}).completion_tokens || 0 };
+    }
+  };
+}
+
+// ---------------- provedor Claude (Anthropic): só interpreta o texto ----------------
+// O esquema vai junto das instruções e a resposta é conferida campo a campo em validarExtracao (nada entra sem validar).
+const msgUsuario = (fala, ctx) => `HOJE: ${ctx.hoje}${ctx.animalEmFoco ? `\nANIMAL DO ATENDIMENTO EM ANDAMENTO: ${ctx.animalEmFoco}` : ''}${ctx.contexto && ctx.contexto.length ? `\n<conversa>\n${ctx.contexto.map(x => x.replace(/<\/?(conversa|fala)>/gi, '')).join('\n')}\n</conversa>` : ''}\n<fala>\n${fala.replace(/<\/?fala>/gi, '')}\n</fala>`;
+function jsonDoTexto(t) {
+  const s = String(t || '').replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+  try { return JSON.parse(s); } catch (e) {}
+  const i = s.indexOf('{'), f = s.lastIndexOf('}');
+  if (i >= 0 && f > i) { try { return JSON.parse(s.slice(i, f + 1)); } catch (e) {} }
+  const x = new Error('resposta do modelo não é JSON'); x.etapa = 'interpretacao'; throw x;
+}
+function provedorAnthropic(chave, base = 'https://api.anthropic.com/v1', fetchFn = fetch) {
+  const sistema = INSTRUCOES + '\n\nFORMATO DA RESPOSTA: responda SOMENTE com um objeto JSON válido, sem texto antes ou depois e sem ```. Use exatamente as chaves e tipos deste esquema JSON (use null quando não houver valor):\n' + JSON.stringify(ESQUEMA);
+  return {
+    nome: 'anthropic',
+    async interpretar(fala, ctx, cfg) {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 60000);
+      let r;
+      try {
+        r = await fetchFn(base + '/messages', {
+          method: 'POST', signal: ctl.signal,
+          headers: { 'Content-Type': 'application/json', 'x-api-key': chave, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify({ model: cfg.modeloClaude || 'claude-haiku-5-5', max_tokens: 1500, system: sistema, messages: [{ role: 'user', content: msgUsuario(fala, ctx) }] })
+        });
+      } finally { clearTimeout(t); }
+      const corpo = await r.text();
+      if (!r.ok) { const e = new Error('anthropic ' + r.status + ': ' + corpo.slice(0, 200)); e.status = r.status; throw e; }
+      const d = JSON.parse(corpo), u = d.usage || {};
+      const tokIn = (+u.input_tokens || 0) + (+u.cache_read_input_tokens || 0) + (+u.cache_creation_input_tokens || 0), tokOut = +u.output_tokens || 0;
+      const txt = (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+      if (d.stop_reason === 'refusal') return { json: { intencao: 'conversa', resposta: 'Não consegui processar esse pedido.' }, tokIn, tokOut, precoIn: cfg.precoClaudeEntradaM, precoOut: cfg.precoClaudeSaidaM };
+      return { json: jsonDoTexto(txt), tokIn, tokOut, precoIn: cfg.precoClaudeEntradaM, precoOut: cfg.precoClaudeSaidaM };
+    }
+  };
+}
+// junta os provedores: texto no Claude (OpenAI de reserva se o Claude falhar), áudio na OpenAI
+function provedorCombinado(claude, openai) {
+  if (!claude && !openai) return null;
+  return {
+    async transcrever(buf, mime, cfg) {
+      if (!openai) { const e = new Error('transcrição no servidor precisa da OPENAI_API_KEY'); e.status = 503; throw e; }
+      return openai.transcrever(buf, mime, cfg);
+    },
+    async interpretar(fala, ctx, cfg) {
+      const usarClaude = claude && cfg.provedorTexto !== 'openai';
+      if (!usarClaude) return openai.interpretar(fala, ctx, cfg);
+      try { return await claude.interpretar(fala, ctx, cfg); }
+      catch (e) { if (!openai) throw e; console.warn('Claude falhou, usando a OpenAI:', String(e && e.message || e).slice(0, 200)); return openai.interpretar(fala, ctx, cfg); }
     }
   };
 }
@@ -360,7 +425,7 @@ async function processar(db, uid, corpo, deps) {
   if (pre.repetido) return { ...pre.repetido, repetido: true };
 
   // 2) processamento (fora da transação)
-  let transcricao = '', segAudio = 0, tokIn = 0, tokOut = 0, ext = null, falhaInterp = null;
+  let transcricao = '', segAudio = 0, tokIn = 0, tokOut = 0, ext = null, falhaInterp = null, precoIn, precoOut;
   const falhar = async (etapa, e) => {
     await reqRef.set({ status: 'falhou', em: agora, etapa }, { merge: true }).catch(() => {});
     await db.collection('iaFalhas').add({ uid, em: agora, etapa, erro: String(e && e.message || e).slice(0, 300), reqId }).catch(() => {});
@@ -382,7 +447,7 @@ async function processar(db, uid, corpo, deps) {
   if (fala.trim().length >= 2) {
     try {
       const r = await deps.provedor.interpretar(fala, { hoje, animalEmFoco, contexto }, cfg);
-      tokIn = +r.tokIn || 0; tokOut = +r.tokOut || 0;
+      tokIn = +r.tokIn || 0; tokOut = +r.tokOut || 0; precoIn = r.precoIn; precoOut = r.precoOut;
       ext = validarExtracao(r.json, hoje);
     } catch (e) {
       if (!buf) { await falhar('interpretacao', e); throw erroHttp(502, 'falha_interpretacao', 'Não foi possível interpretar agora. Tente de novo.'); }
@@ -396,7 +461,7 @@ async function processar(db, uid, corpo, deps) {
 
   // 3) contabilização (uma vez só) e resultado guardado para reenvios
   const custoTransUsd = segAudio / 60 * (+cfg.precoTranscricaoMin || 0);
-  const custoTextoUsd = tokIn / 1e6 * (+cfg.precoEntradaM || 0) + tokOut / 1e6 * (+cfg.precoSaidaM || 0);
+  const custoTextoUsd = tokIn / 1e6 * (+(precoIn ?? cfg.precoEntradaM) || 0) + tokOut / 1e6 * (+(precoOut ?? cfg.precoSaidaM) || 0);
   const custoUsd = custoTransUsd + custoTextoUsd;
   const resultado = { reqId, tipo, transcricao: buf ? transcricao : '', segAudio, extracao: ext, falhaInterpretacao: !!falhaInterp };
   await db.runTransaction(async tx => {
@@ -445,8 +510,8 @@ function criarFuncao(functions, admin) {
       if ((await db.doc('bloqueios/' + u.uid).get()).exists) throw erroHttp(403, 'suspensa', 'Conta suspensa.');
       const corpo = typeof req.body === 'object' && req.body ? req.body : {};
       if (corpo.acao === 'saldo') { res.json(await saldo(db, u.uid, Date.now(), corpo.org)); return; }
-      const chave = process.env.OPENAI_API_KEY || '';
-      const provedor = chave ? provedorOpenAI(chave, process.env.OPENAI_BASE_URL || undefined) : null;
+      const chave = process.env.OPENAI_API_KEY || '', chaveClaude = process.env.ANTHROPIC_API_KEY || '';
+      const provedor = provedorCombinado(chaveClaude ? provedorAnthropic(chaveClaude) : null, chave ? provedorOpenAI(chave, process.env.OPENAI_BASE_URL || undefined) : null);
       const r = await processar(db, u.uid, corpo, { provedor, inc: n => admin.firestore.FieldValue.increment(n) });
       res.json(r);
     } catch (e) {
@@ -457,4 +522,4 @@ function criarFuncao(functions, admin) {
   });
 }
 
-module.exports = { processar, saldo, validarExtracao, provedorOpenAI, criarFuncao, CONFIG_PADRAO, ESQUEMA, INSTRUCOES, CAMPOS, SEL, saldoDe, chavePlano };
+module.exports = { processar, saldo, validarExtracao, provedorOpenAI, provedorAnthropic, provedorCombinado, jsonDoTexto, criarFuncao, CONFIG_PADRAO, ESQUEMA, INSTRUCOES, CAMPOS, SEL, saldoDe, chavePlano };

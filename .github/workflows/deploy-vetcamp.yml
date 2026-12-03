@@ -113,16 +113,17 @@ jobs:
           REMET: ${{ secrets.EMAIL_REMETENTE }}
           ASAAS: ${{ secrets.ASAAS_WEBHOOK_TOKEN }}
           OPENAI: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY }}
           SITEURL: ${{ secrets.SITE_URL }}
           ASAASKEY: ${{ secrets.ASAAS_API_KEY }}
           ASAASURL: ${{ secrets.ASAAS_URL }}
         run: |
-          if { [ -z "$BREVO" ] || [ -z "$REMET" ]; } && [ -z "$ASAAS" ] && [ -z "$OPENAI" ]; then
-            echo "Funções do servidor desligadas: cadastre BREVO_API_KEY e EMAIL_REMETENTE (boas-vindas), ASAAS_WEBHOOK_TOKEN (pagamentos) ou OPENAI_API_KEY (VetCamp IA) nos segredos para ligar."
+          if { [ -z "$BREVO" ] || [ -z "$REMET" ]; } && [ -z "$ASAAS" ] && [ -z "$OPENAI" ] && [ -z "$ANTHROPIC" ]; then
+            echo "Funções do servidor desligadas: cadastre BREVO_API_KEY e EMAIL_REMETENTE (boas-vindas), ASAAS_WEBHOOK_TOKEN (pagamentos) ou OPENAI_API_KEY ou ANTHROPIC_API_KEY (VetCamp IA) nos segredos para ligar."
             exit 0
           fi
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          printf 'BREVO_API_KEY=%s\nEMAIL_REMETENTE=%s\nSITE_URL=%s\nASAAS_WEBHOOK_TOKEN=%s\nOPENAI_API_KEY=%s\nASAAS_API_KEY=%s\nASAAS_URL=%s\n' "$BREVO" "$REMET" "${SITEURL:-https://vetcamp.web.app}" "$ASAAS" "$OPENAI" "$ASAASKEY" "${ASAASURL:-https://api-sandbox.asaas.com/v3}" > functions/.env
+          printf 'BREVO_API_KEY=%s\nEMAIL_REMETENTE=%s\nSITE_URL=%s\nASAAS_WEBHOOK_TOKEN=%s\nOPENAI_API_KEY=%s\nASAAS_API_KEY=%s\nASAAS_URL=%s\nANTHROPIC_API_KEY=%s\n' "$BREVO" "$REMET" "${SITEURL:-https://vetcamp.web.app}" "$ASAAS" "$OPENAI" "$ASAASKEY" "${ASAASURL:-https://api-sandbox.asaas.com/v3}" "$ANTHROPIC" > functions/.env
           (cd functions && npm install --no-audit --no-fund)
           if ! npx --yes firebase-tools@13.29.1 deploy --project "$PROJ" --only functions --non-interactive --force; then
             echo "::warning::Não foi possível publicar as funções do servidor (boas-vindas, pagamentos, VetCamp IA). Confira se o projeto está no plano Blaze e se a chave tem o papel Administrador do Cloud Functions."

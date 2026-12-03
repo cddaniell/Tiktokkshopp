@@ -187,7 +187,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .res small{font:400 14px var(--body);color:var(--mute);display:block}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .thumb{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-.thumb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;max-width:100%}
+.thumb img,.thumb video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;max-width:100%;background:#000}
 .thumb .ph{aspect-ratio:4/3;display:grid;place-items:center;background:var(--panel);font:800 20px var(--display);color:var(--brand)}
 .thumb div.t{padding:8px;font-size:13px}
 .sheet{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center}
@@ -429,6 +429,73 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .iapr.ed{grid-template-columns:1fr}.iapr.ed input,.iapr.ed select,.iapr.ed textarea{width:100%;min-height:42px;border:1px solid var(--act);border-radius:8px;padding:6px 10px;font:inherit;background:var(--bg);color:var(--ink)}
 .iatag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--note);color:var(--ink);margin-left:4px}.iatag.cin{background:var(--panel)}
 .iafalta{margin-top:8px}.iafalta summary{cursor:pointer;font-weight:700;color:var(--mute)}
+/* chat novo: fundo de desenhinhos (desenhos originais do VetCamp), balões estilo mensageiro, microfone animado */
+.iacx{background:var(--card)}
+.iah{padding:8px 8px 8px 6px;padding-top:calc(8px + env(safe-area-inset-top,0px));gap:8px}
+.iah .iavolta{width:38px;height:38px;border:0;background:none;color:inherit;font-size:22px;border-radius:50%;cursor:pointer}
+.iah .iaic{width:40px;height:40px}
+.iatit span.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#7bd389;margin-right:5px;vertical-align:1px}
+.iaprev{border:0;border-radius:999px;background:rgb(255 255 255/.16);color:inherit;font:inherit;font-size:13px;font-weight:700;padding:6px 10px;cursor:pointer;white-space:nowrap}
+/* fundo da conversa do Estagiário IA: desenhos de animais (imagem enviada pelo dono), discreto atrás das mensagens */
+.iacorpo{background:#1c130c url(img/ia-fundo.webp) center top/460px auto repeat}
+
+
+.iam{position:relative;max-width:84%;padding:7px 11px 6px;border-radius:12px;font-size:15.5px;box-shadow:0 1px 1.5px rgb(60 35 15/.18);border:0}
+.iam.eu{background:#f6d9b2;color:#33210f;border-top-right-radius:3px;border-bottom-right-radius:12px;margin-right:6px}
+.iam.ia{background:#fffaf3;color:#33210f;border:0;border-top-left-radius:3px;border-bottom-left-radius:12px;margin-left:6px}
+.iam.eu::after,.iam.ia::after{content:"";position:absolute;top:0;width:10px;height:12px}
+.iam.eu::after{right:-7px;background:#f6d9b2;clip-path:polygon(0 0,100% 0,0 100%)}
+.iam.ia::after{left:-7px;background:#fffaf3;clip-path:polygon(0 0,100% 0,100% 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .iam.eu,:root:not([data-theme="light"]) .iam.eu::after{background:#6b4423;color:#f6e8d4}:root:not([data-theme="light"]) .iam.ia,:root:not([data-theme="light"]) .iam.ia::after{background:#2a1f16;color:#f2e5d3}}
+:root[data-theme="dark"] .iam.eu,:root[data-theme="dark"] .iam.eu::after{background:#6b4423;color:#f6e8d4}:root[data-theme="dark"] .iam.ia,:root[data-theme="dark"] .iam.ia::after{background:#2a1f16;color:#f2e5d3}
+.iam .iahr{display:block;text-align:right;font-size:11px;opacity:.6;margin-top:2px;line-height:1}
+.iam .iatr{background:rgb(0 0 0/.06)}
+.iaola{align-self:flex-start;max-width:90%;background:#fffaf3;color:#33210f;border:0;border-radius:3px 12px 12px 12px;box-shadow:0 1px 1.5px rgb(60 35 15/.18);margin-left:6px;padding:10px 12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .iaola{background:#2a1f16;color:#f2e5d3}}:root[data-theme="dark"] .iaola{background:#2a1f16;color:#f2e5d3}
+.iaex button{background:transparent}
+.iadata{align-self:center;font-size:12px;background:rgb(255 250 243/.9);color:#76583d;border-radius:8px;padding:3px 10px;box-shadow:0 1px 1px rgb(60 35 15/.12)}
+.iacomp{border-top:0;background:transparent;padding:6px 8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));gap:6px;background:#efe3d0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .iacomp,:root:not([data-theme="light"]) .iagrav{background:#17100b}}:root[data-theme="dark"] .iacomp,:root[data-theme="dark"] .iagrav{background:#17100b}
+.iacomp textarea{border:0;border-radius:24px;background:var(--card);box-shadow:0 1px 2px rgb(60 35 15/.15);padding:12px 16px;min-height:48px}
+.iacomp .iamic,.iacomp .iaenv{width:50px;height:50px;border-radius:50%;border:0;background:var(--act);color:var(--actink);display:grid;place-items:center;font-size:20px;box-shadow:0 2px 6px rgb(60 35 15/.3);transition:transform .15s}
+.iacomp .iamic:active,.iacomp .iaenv:active{transform:scale(.92)}
+.iacomp .iaenv svg,.iagrav .iaok svg{width:22px;height:22px;fill:currentColor}
+.iacomp:not(.tem) .iaenv,.iacomp.tem .iamic{display:none}
+.iagrav{border-top:0;background:#efe3d0;padding:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.iagviv{grid-column:1/-1;background:var(--card);border-radius:14px;padding:8px 12px;font-size:14.5px;max-height:84px;overflow:auto;box-shadow:0 1px 2px rgb(60 35 15/.12)}
+.iagx{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--warn);display:grid;place-items:center;box-shadow:0 1px 2px rgb(60 35 15/.15);cursor:pointer}.iagx svg{width:22px;height:22px}
+.iagbar{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:24px;min-height:48px;padding:0 14px;box-shadow:0 1px 2px rgb(60 35 15/.15);min-width:0}
+.iagbar b{font-variant-numeric:tabular-nums;font-size:15px;min-width:38px}
+.iarec{width:11px;height:11px}
+.iaonda{flex:1;display:flex;align-items:center;gap:3px;height:30px;min-width:0;overflow:hidden}
+.iaonda i{flex:1;min-width:2px;max-width:4px;height:4px;border-radius:3px;background:var(--act);transition:height .08s}
+.iaonda.fake i{animation:iaonda 1s ease-in-out infinite;height:6px}
+.iaonda.fake i:nth-child(3n){animation-delay:-.3s}.iaonda.fake i:nth-child(3n+1){animation-delay:-.6s}.iaonda.fake i:nth-child(4n){animation-duration:.8s}.iaonda.fake i:nth-child(5n){animation-duration:1.3s}
+@keyframes iaonda{0%,100%{height:5px}50%{height:24px}}
+.iaok{position:relative;width:56px;height:56px;border-radius:50%;border:0;background:var(--warn);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgb(179 36 44/.35)}
+.iaok::before,.iaok::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--warn);animation:iaanel 1.6s ease-out infinite;pointer-events:none}
+.iaok::after{animation-delay:.8s}
+@keyframes iaanel{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+.iamax{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.iaperm{position:absolute;inset:0;z-index:3;background:rgb(30 20 10/.45);display:grid;place-items:end center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+@media(min-width:760px){.iaperm{place-items:center}}
+.iapermc{width:min(400px,100%);background:var(--card);border-radius:20px;padding:22px 20px 16px;text-align:center;box-shadow:0 14px 40px rgb(0 0 0/.3);animation:iaentra .2s ease-out}
+.iapermc h3{font-size:20px;margin:12px 0 6px}.iapermc p{margin:0 0 8px;color:var(--mute);font-size:15px}
+.iapermc ol{text-align:left;margin:6px 0 10px;padding-left:20px;font-size:14.5px}.iapermc li{margin-bottom:4px}
+.iapermi{position:relative;width:74px;height:74px;margin:0 auto;border-radius:50%;background:var(--act);color:var(--actink);display:grid;place-items:center}
+.iapermi svg{width:34px;height:34px;fill:currentColor}
+.iapermi::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--act);opacity:.35;animation:iaanel 2s ease-out infinite}
+.iapermc .acts{justify-content:center;margin-top:12px}.iapermc .acts .btn{flex:1}
+.iacx{position:relative}
+.fabia .fabic{background:radial-gradient(circle at 32% 26%,#8a5a2e,var(--brand,#5b381b) 70%);color:#f6e8d4;box-shadow:0 0 0 2px #e8c9a0}.fabia .fabic .iasvg{width:20px;height:20px}.fabia{font-weight:800}
+.maisia{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:2px solid #e8c9a0;background:color-mix(in srgb,var(--act) 10%,var(--card));color:var(--ink);font:inherit;cursor:pointer}
+.maisia span:last-child{display:grid}.maisia small{color:var(--mute);font-size:13px}
+.maisiai{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#8a5a2e,var(--brand,#5b381b) 70%);color:#f6e8d4;box-shadow:0 0 0 2px #e8c9a0}.maisiai .iasvg{width:28px;height:28px}
+.iaok{margin-right:6px}.iaok::before,.iaok::after{animation-name:iaanel2}@keyframes iaanel2{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.35);opacity:0}}
+.iagrav{overflow:hidden}
+.iapermi::before{animation-name:iaanel2;inset:-4px}
+.iaolat{align-items:flex-start}.iaola .ialogo{width:52px;height:52px}.iaola .ialogo .iasvg{width:26px;height:26px}.iaola .ialogo b,.iaola .ialogo i{display:none}
+
 .iaapl{padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}.iaapl .btn{width:100%;min-height:50px}
 .iaconv{display:flex;gap:6px;align-items:center}.iaconv>button:first-child{flex:1;display:grid;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px;font:inherit;color:var(--ink);cursor:pointer}.iaconv>button span{font-size:12.5px;color:var(--mute)}.iaconv.at>button:first-child{border-color:var(--act)}
 @media(prefers-reduced-motion:reduce){.iarec,.iam.nova,.iadots i,.iabolha:hover .iasvg{animation:none}.iabolha{transition:none}}
@@ -501,6 +568,7 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label,summary
   body.semrede .wrap{padding-bottom:calc(var(--bnh) + 220px)}
   .fab .fabbtn{display:none}
   .fab{bottom:calc(var(--bnh) + 8px)}
+  .fab .fabmenu{padding-bottom:56px}
   #ficha{padding-bottom:20px}
   #novo{display:none}
   body:has(.sheet.on) .bnav{display:none}
@@ -705,6 +773,8 @@ body .vit.longo{grid-column:span 2}
 .gfoto{position:relative}.gfoto .fsecb{position:absolute;top:6px;left:6px;display:inline-flex;align-items:center;gap:4px;background:rgb(30 15 5/.72);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:3px 7px;border-radius:99px}
 .gfoto .fsecb .icx,.gfoto .fsecb .icm{width:13px;height:13px}
 .gfoto span small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.gfoto .fplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);width:46px;height:46px;border-radius:50%;background:rgb(0 0 0/.55);color:#fff;display:grid;place-items:center;font-style:normal;font-size:18px;padding-left:3px;pointer-events:none}
+.fotobig video{width:100%;max-height:70vh;border-radius:12px;background:#000;display:block}
 .fotoinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .fotoinfo dt{font-size:12px;color:var(--mute);font-weight:700}.fotoinfo dd{margin:0;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fotoinfo .icx,.fotoinfo .icm{width:16px;height:16px}
 .rfdet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.rfdet .rfobs{grid-column:1/-1}.rfdet input,.rfdet select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font-size:16px;width:100%}
@@ -801,7 +871,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="rede" id="rede" role="alert" hidden></div>
-<input type="file" id="fileup" hidden accept="image/*,application/pdf">
+<input type="file" id="fileup" hidden accept="image/*,video/*,application/pdf">
 <input type="file" id="fileimp" hidden accept="application/json,.json">
 <input type="file" id="fotoup" hidden accept="image/*">
 
@@ -2758,7 +2828,7 @@ function esquecidasHtml(){const l=semCobranca();if(!l.length)return '';
 
 /* ---------- ficha ---------- */
 function renderFicha(p){
-  const tabs=[['resumo','Histórico'],['fotos','Fotos'+((FOTOS[p.id]||[]).length?' ('+FOTOS[p.id].length+')':'')],...MODS.filter(m=>modVis(m,p)).map(m=>[m.key,tabDe(m)+((p[m.key]||[]).length?' ('+p[m.key].length+')':'')]),...(PROP()?[['gastos','Gastos']]:[]),['anexos','Anexos'+((p.anexos||[]).length?' ('+p.anexos.length+')':'')],['docs','Documentos'],['dados','Dados']].filter(([k])=>!(k==='fin'&&(!pode('financeiro')||PROP()))&&!(k==='docs'&&(!pode('prescrever')||PROP())));
+  const tabs=[['resumo','Histórico'],['fotos','Fotos/Vídeos'+((FOTOS[p.id]||[]).length?' ('+FOTOS[p.id].length+')':'')],...MODS.filter(m=>modVis(m,p)).map(m=>[m.key,tabDe(m)+((p[m.key]||[]).length?' ('+p[m.key].length+')':'')]),...(PROP()?[['gastos','Gastos']]:[]),['anexos','Anexos'+((p.anexos||[]).length?' ('+p.anexos.length+')':'')],['docs','Documentos'],['dados','Dados']].filter(([k])=>!(k==='fin'&&(!pode('financeiro')||PROP()))&&!(k==='docs'&&(!pode('prescrever')||PROP())));
   if(!tabs.some(t=>t[0]===S.tab))S.tab='resumo';
   $('ficha').innerHTML=`<button class="btn ghost sm" data-back>← Voltar</button>
   <div class="head"><button class="fotobtn" data-fotopac aria-label="${p.foto?'Trocar':'Adicionar'} foto de ${esc(p.nome)}">${avatar(p)}<span class="cam">${p.foto?'Trocar':'+ Foto'}</span></button><div class="grow"><h2>${esc(p.nome)}</h2><div class="meta">${esc([p.especie,p.raca,p.sexo,p.categoria,p.castrado==='Sim'?'castrado(a)':'',idade(p.nasc),p.modalidade].filter(Boolean).join(' · '))}<br>${esc(p.tutor||'—')}${p.tel?' · '+esc(p.tel):''}${p.prop?' · '+esc(p.prop):''}${p.lote?' · '+esc(p.lote):''}</div>${fichaDados(p)}</div>
@@ -2793,7 +2863,7 @@ function atalhosFicha(p){
   if(vis('exames'))add('data-add="exames"','tubo','Exame','#c4453c');
   if(vis('vacinas'))add('data-add="vacinas"','seringa','Vacina / vermífugo','#c98a12');
   if(vis('meds'))add('data-add="meds"','pilula','Medicação / receita','#7a4bb0');
-  add('data-fadd','camera','Fotos','#1f5f8b');
+  add('data-fadd','camera','Fotos/Vídeos','#1f5f8b');
   add('data-tab="docs"','doc','Documento','#2e8b4a');
   if(p.status==='internado'&&vis('evolucao'))add('data-add="evolucao"','prancheta','Evolução','#9b2f3a');else add('data-hinternar','prancheta','Internar','#9b2f3a');
   if(vis('agend'))add('data-add="agend"','calendario','Agendar','#3d6b5a');
@@ -3244,13 +3314,35 @@ function comprimir(file,lado,q){return new Promise((ok,erro)=>{const u=URL.creat
 async function salvarFotos(p,files,meta){
   if(!db){toast('As fotos precisam da conta conectada.');return}
   let n=0;const tot=files.length;
-  for(const f of files){if(!/^image\//.test(f.type)){continue}
+  for(const f of files){if(/^video\//.test(f.type)){n+=await salvarVideo(p,f,meta,n,tot);continue}
+    if(!/^image\//.test(f.type)){continue}
     try{toast(`Salvando foto ${n+1} de ${tot}…`);const hd=await comprimir(f,1600,.8),mini=await comprimir(f,420,.7),id=uid();
       const base={data:meta.data||hoje(),rotulo:meta.rotulo||'Sem nome',obs:meta.obs||'',criado:Date.now()+n,por:meId(),w:hd.w,h:hd.h,...(meta.secao?{secao:String(meta.secao).slice(0,30)}:{}),...(meta.ref?{ref:String(meta.ref).slice(0,80)}:{}),...(meta.det?{det:String(meta.det).slice(0,300)}:{})};
       const w=Promise.all([fotosCol(p.id,true).doc(id).set({img:hd.d}),fotosCol(p.id).doc(id).set({...base,img:mini.d})]);FOTOS_HD[id]=hd.d;n++;fotoPend(w);
       if(navigator.onLine)await Promise.race([w,new Promise(r=>setTimeout(r,6000))])}
     catch(e){toast('Não foi possível salvar uma das fotos'+(e&&e.code?' ('+errMsg(e)+')':''))}}
-  if(n)toast((n===1?'Foto salva':n+' fotos salvas')+(navigator.onLine?'':' no aparelho · envia quando a internet voltar'));
+  if(n)toast((n===1?'Salvo':n+' arquivos salvos')+(navigator.onLine?'':' no aparelho · envia quando a internet voltar'));
+}
+/* vídeo: o arquivo vai para o Storage; na lista fica só uma miniatura (um quadro do vídeo) com o endereço */
+function posterVideo(file){return new Promise(ok=>{const u=URL.createObjectURL(file),v=document.createElement('video');let feito=0;
+  const fim=r=>{if(feito)return;feito=1;try{v.removeAttribute('src');v.load()}catch(e){}URL.revokeObjectURL(u);ok(r)};
+  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+  v.onloadeddata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/2)}catch(e){fim(null)}};
+  v.onseeked=()=>{try{const W=v.videoWidth,H=v.videoHeight;if(!W||!H)return fim(null);const r=Math.min(1,420/Math.max(W,H)),w=Math.round(W*r),h=Math.round(H*r);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(v,0,0,w,h);fim({d:cv.toDataURL('image/jpeg',.72),w:W,h:H})}catch(e){fim(null)}};
+  v.onerror=()=>fim(null);setTimeout(()=>fim(null),8000);v.src=u;try{v.load()}catch(e){}})}
+function posterPadrao(){const cv=document.createElement('canvas');cv.width=420;cv.height=315;const c=cv.getContext('2d');c.fillStyle='#3a2414';c.fillRect(0,0,420,315);
+  c.fillStyle='#e8c9a0';c.beginPath();c.moveTo(180,115);c.lineTo(180,200);c.lineTo(255,157);c.closePath();c.fill();c.font='bold 22px system-ui,sans-serif';c.textAlign='center';c.fillText('Vídeo',210,250);
+  return {d:cv.toDataURL('image/jpeg',.8),w:420,h:315}}
+async function salvarVideo(p,f,meta,n,tot){
+  if(!assets){toast('Para guardar vídeos, entre na sua conta do VetCamp.');return 0}
+  if(!navigator.onLine){toast('Vídeos precisam de internet para enviar. Tente de novo quando estiver conectado.');return 0}
+  if(f.size>200*1024*1024){toast(`"${f.name}" passou de 200 MB (cerca de 1 a 2 minutos). Grave um trecho menor.`);return 0}
+  try{toast(`Enviando vídeo ${n+1} de ${tot}… pode levar alguns minutos, não feche o app.`);
+    const [pv,r]=await Promise.all([posterVideo(f),assets.upload(f)]);const po=pv||posterPadrao(),id=uid();
+    const base={data:meta.data||hoje(),rotulo:meta.rotulo||'Sem nome',obs:meta.obs||'',criado:Date.now()+n,por:meId(),w:po.w,h:po.h,vid:String(r.id),...(meta.secao?{secao:String(meta.secao).slice(0,30)}:{}),...(meta.ref?{ref:String(meta.ref).slice(0,80)}:{}),...(meta.det?{det:String(meta.det).slice(0,300)}:{})};
+    await fotosCol(p.id).doc(id).set({...base,img:po.d});return 1}
+  catch(e){toast('Não foi possível enviar o vídeo'+(e&&e.message?': '+e.message:''));return 0}
 }
 async function fotoHd(pid,f){if(FOTOS_HD[f.id])return FOTOS_HD[f.id];
   try{const s=await new Promise((ok,erro)=>{const ref=db.doc(`${BASE}/pacientes/${pid}/fotosHd/${f.id}`);let u=null;u=ref.onSnapshot(x=>{try{u&&u()}catch(e){}ok(x)},erro)});
@@ -3262,42 +3354,44 @@ function fotosTab(p){
   const secs=[...new Set(l.map(f=>f.secao||''))],fs0=S.fSec!=null&&secs.includes(S.fSec)?S.fSec:null,l1=fs0===null?l:l.filter(f=>(f.secao||'')===fs0);
   const rots=[...new Set(l1.map(f=>f.rotulo))],fr=S.fRot&&rots.includes(S.fRot)?S.fRot:'',vis=fr?l1.filter(f=>f.rotulo===fr):l1;
   const porDia={};for(const f of [...vis].reverse())(porDia[f.data]=porDia[f.data]||[]).push(f);
-  const comp=fr?l.filter(f=>f.rotulo===fr).length>=2:rots.some(r=>l.filter(f=>f.rotulo===r).length>=2);
-  return `<div class="bar"><h3>Fotos do atendimento</h3><div class="btns">${comp?'<button class="btn sm" data-fcomp>Comparar primeira × última</button>':''}<button class="btn pri sm" data-fadd>+ Adicionar fotos</button></div></div>
-  <p class="hint">Todas as fotos do animal: as tiradas dentro de cada consulta, exame, casco ou odontologia e as gerais. Filtre pela seção, toque para ver os detalhes e compare a primeira com a última do mesmo nome.</p>
+  const lf=l.filter(f=>!f.vid),comp=fr?lf.filter(f=>f.rotulo===fr).length>=2:rots.some(r=>lf.filter(f=>f.rotulo===r).length>=2);
+  return `<div class="bar"><h3>Fotos e vídeos do atendimento</h3><div class="btns">${comp?'<button class="btn sm" data-fcomp>Comparar primeira × última</button>':''}<button class="btn pri sm" data-fadd>+ Fotos/vídeos</button></div></div>
+  <p class="hint">Todas as fotos e vídeos do animal: as tiradas dentro de cada consulta, exame, casco ou odontologia e as gerais. Filtre pela seção, toque para ver os detalhes e compare a primeira com a última do mesmo nome.</p>
   ${secs.length>1?`<div class="chips fsecs"><button class="chipb" data-fsec="__todas" aria-pressed="${fs0===null}">Todas (${l.length})</button>${secs.map(k=>`<button class="chipb" data-fsec="${esc(k)}" aria-pressed="${fs0===k}">${ico(FOTO_IC[k]||'camera')}${esc(nomeSec(k))} (${l.filter(f=>(f.secao||'')===k).length})</button>`).join('')}</div>`:''}
   ${rots.length>1?`<div class="chips"><button class="btn sm${!fr?' pri':''}" data-frot="">Todos os nomes (${l1.length})</button>${rots.map(r=>`<button class="btn sm${fr===r?' pri':''}" data-frot="${esc(r)}">${esc(r)} (${l.filter(f=>f.rotulo===r).length})</button>`).join('')}</div>`:''}
-  ${l.length?Object.entries(porDia).map(([d,fs])=>`<h3 class="dayh">${br(d)} <span class="meta">· ${quando0(d)}</span></h3><div class="galeria">${fs.map(f=>`<button class="gfoto" data-fver="${esc(f.id)}" aria-label="Abrir foto ${esc(f.rotulo)} de ${br(f.data)}"><img src="${f.img}" alt="" loading="lazy">${f.secao?`<i class="fsecb">${ico(FOTO_IC[f.secao]||'camera')}${esc(nomeSec(f.secao))}</i>`:''}<span>${esc(f.rotulo)}${f.det?`<small>${esc(f.det)}</small>`:''}</span></button>`).join('')}</div>`).join('')
-   :'<div class="empty"><h2>Nenhuma foto ainda</h2><p>Tire ou escolha fotos do atendimento de hoje. Dê um nome para acompanhar a evolução (ferida, casco, olho…).</p><button class="btn pri" data-fadd>+ Adicionar fotos</button></div>'}`;
+  ${l.length?Object.entries(porDia).map(([d,fs])=>`<h3 class="dayh">${br(d)} <span class="meta">· ${quando0(d)}</span></h3><div class="galeria">${fs.map(f=>`<button class="gfoto" data-fver="${esc(f.id)}" aria-label="Abrir ${f.vid?'vídeo':'foto'} ${esc(f.rotulo)} de ${br(f.data)}"><img src="${f.img}" alt="" loading="lazy">${f.vid?'<i class="fplay" aria-hidden="true">▶</i>':''}${f.secao?`<i class="fsecb">${ico(FOTO_IC[f.secao]||'camera')}${esc(nomeSec(f.secao))}</i>`:''}<span>${esc(f.rotulo)}${f.det?`<small>${esc(f.det)}</small>`:''}</span></button>`).join('')}</div>`).join('')
+   :'<div class="empty"><h2>Nenhuma foto ou vídeo ainda</h2><p>Tire ou escolha fotos e vídeos do atendimento de hoje. Dê um nome para acompanhar a evolução (ferida, casco, claudicação…).</p><button class="btn pri" data-fadd>+ Fotos/vídeos</button></div>'}`;
 }
 const quando0=d=>{const n=dias(d);return n===0?'hoje':n===-1?'ontem':n<0?`há ${-n} dias`:`em ${n} dias`};
 function pedirFotos(p){
-  $('card').innerHTML=`<h2>Fotos · ${esc(p.nome)}</h2><form id="ffrm" class="f">
-   <div class="fld"><label for="ff_arq">Fotos</label><input id="ff_arq" type="file" accept="image/*" multiple></div>
+  $('card').innerHTML=`<h2>Fotos/vídeos · ${esc(p.nome)}</h2><form id="ffrm" class="f">
+   <div class="fld"><label for="ff_arq">Fotos/vídeos</label><input id="ff_arq" type="file" accept="image/*,video/*" multiple><p class="meta" style="margin:4px 0 0">Vídeo até 200 MB (cerca de 1 a 2 minutos) e precisa de internet para enviar.</p></div>
    <div class="fld h"><label for="ff_rot">Nome / região *</label><input id="ff_rot" list="dl_frot" value="${esc(S.fRot||'')}" placeholder="Ex.: Ferida membro anterior esquerdo"><datalist id="dl_frot">${ROT_SUG().map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
    <div class="fld h"><label for="ff_data">Data</label><input id="ff_data" type="date" value="${hoje()}"></div>
    <div class="fld"><label for="ff_obs">Observação</label><input id="ff_obs" placeholder="Opcional"></div>
-   <div class="acts"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri" id="ff_ok">Salvar fotos</button></div></form>`;
+   <div class="acts"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri" id="ff_ok">Salvar</button></div></form>`;
   $('sheet').classList.add('on');$('cancel').onclick=fechar;
   $('ffrm').onsubmit=async e=>{e.preventDefault();const fs=[...$('ff_arq').files];const rot=$('ff_rot').value.trim();
-    if(!fs.length){toast('Escolha ou tire pelo menos uma foto');return}if(!rot){toast('Dê um nome para as fotos');$('ff_rot').focus();return}
-    if(fs.length>20){toast('Até 20 fotos por vez');return}
+    if(!fs.length){toast('Escolha ou grave pelo menos uma foto ou vídeo');return}if(!rot){toast('Dê um nome para as fotos/vídeos');$('ff_rot').focus();return}
+    if(fs.length>20){toast('Até 20 arquivos por vez');return}
     $('ff_ok').disabled=true;$('ff_ok').textContent='Salvando…';await salvarFotos(p,fs,{rotulo:rot.slice(0,80),data:$('ff_data').value,obs:$('ff_obs').value.trim().slice(0,300)});fechar()};
 }
 async function verFoto(p,id){
-  const l=FOTOS[p.id]||[],f=l.find(x=>x.id===id);if(!f)return;const mesmo=l.filter(x=>x.rotulo===f.rotulo);
-  $('card').innerHTML=`<h2>${esc(f.rotulo)} · ${br(f.data)}</h2><div class="fotobig"><img id="fv_img" src="${f.img}" alt="${esc(f.rotulo)}"></div>${fotoInfo(p,f)}${f.obs?`<p>${esc(f.obs)}</p>`:''}
-   <p class="meta">${esc(p.nome)} · ${mesmo.length} foto(s) com este nome</p>
-   <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button>${mesmo.length>=2?`<button type="button" class="btn" data-fcomp="${esc(f.rotulo)}">Comparar</button>`:''}<button type="button" class="btn" id="fv_exp">Exportar</button>${navigator.share?'<button type="button" class="btn" id="fv_sh">Compartilhar</button>':''}<button type="button" class="btn" id="fv_ed">Editar</button><button type="button" class="btn ghost del" id="fv_del">Excluir</button></div>`;
+  const l=FOTOS[p.id]||[],f=l.find(x=>x.id===id);if(!f)return;const mesmo=l.filter(x=>x.rotulo===f.rotulo&&!x.vid);
+  $('card').innerHTML=`<h2>${esc(f.rotulo)} · ${br(f.data)}</h2><div class="fotobig">${f.vid?`<video src="${esc(blobSrc(f.vid))}" poster="${f.img}" controls playsinline preload="metadata"></video>`:`<img id="fv_img" src="${f.img}" alt="${esc(f.rotulo)}">`}</div>${fotoInfo(p,f)}${f.obs?`<p>${esc(f.obs)}</p>`:''}
+   <p class="meta">${esc(p.nome)} · ${l.filter(x=>x.rotulo===f.rotulo).length} arquivo(s) com este nome</p>
+   <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button>${!f.vid&&mesmo.length>=2?`<button type="button" class="btn" data-fcomp="${esc(f.rotulo)}">Comparar</button>`:''}<button type="button" class="btn" id="fv_exp">Exportar</button>${navigator.share?'<button type="button" class="btn" id="fv_sh">Compartilhar</button>':''}<button type="button" class="btn" id="fv_ed">Editar</button><button type="button" class="btn ghost del" id="fv_del">Excluir</button></div>`;
   $('sheet').classList.add('on');$('cancel').onclick=fechar;
-  fotoHd(p.id,f).then(d=>{if($('fv_img'))$('fv_img').src=d});
+  if(f.vid){const url=blobSrc(f.vid);$('fv_exp').textContent='Baixar vídeo';$('fv_exp').onclick=()=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download='';document.body.appendChild(a);a.click();a.remove()};
+    if($('fv_sh'))$('fv_sh').onclick=async()=>{try{await navigator.share({title:`${p.nome} · ${f.rotulo}`,text:`${p.nome} · ${f.rotulo} · ${br(f.data)}`,url})}catch(e){}};}
+  else fotoHd(p.id,f).then(d=>{if($('fv_img'))$('fv_img').src=d});
   const blobDe=async()=>{const d=await fotoHd(p.id,f);return await (await fetch(d)).blob()};
   const nomeArq=`${p.nome} - ${f.rotulo} - ${br(f.data).replace(/\//g,'-')}.jpg`;
-  $('fv_exp').onclick=async()=>{exportarBlob(await blobDe(),nomeArq)};
-  if($('fv_sh'))$('fv_sh').onclick=async()=>compartilharBlob(await blobDe(),nomeArq,`${p.nome} · ${f.rotulo} · ${br(f.data)}`);
-  $('fv_ed').onclick=()=>abrirForm('Editar foto',[{k:'rotulo',l:'Nome / região',req:1,list:ROT_SUG()},{k:'data',l:'Data',t:'date',h:1},{k:'obs',l:'Observação'}],{rotulo:f.rotulo,data:f.data,obs:f.obs||''},{},o=>{const {id,...resto}=f;fotosCol(p.id).doc(id).set({...resto,rotulo:String(o.rotulo).slice(0,80),data:o.data||f.data,obs:String(o.obs||'').slice(0,300)}).catch(e=>toast(errMsg(e)))});
+  if(!f.vid)$('fv_exp').onclick=async()=>{exportarBlob(await blobDe(),nomeArq)};
+  if($('fv_sh')&&!f.vid)$('fv_sh').onclick=async()=>compartilharBlob(await blobDe(),nomeArq,`${p.nome} · ${f.rotulo} · ${br(f.data)}`);
+  $('fv_ed').onclick=()=>abrirForm(f.vid?'Editar vídeo':'Editar foto',[{k:'rotulo',l:'Nome / região',req:1,list:ROT_SUG()},{k:'data',l:'Data',t:'date',h:1},{k:'obs',l:'Observação'}],{rotulo:f.rotulo,data:f.data,obs:f.obs||''},{},o=>{const {id,...resto}=f;fotosCol(p.id).doc(id).set({...resto,rotulo:String(o.rotulo).slice(0,80),data:o.data||f.data,obs:String(o.obs||'').slice(0,300)}).catch(e=>toast(errMsg(e)))});
   let arm=0;$('fv_del').onclick=async()=>{if(!arm){arm=1;$('fv_del').textContent='Toque de novo para excluir';return}
-    try{await fotosCol(p.id).doc(f.id).delete();await fotosCol(p.id,true).doc(f.id).delete();delete FOTOS_HD[f.id];fechar();toast('Foto excluída')}catch(e){toast(errMsg(e))}};
+    try{await fotosCol(p.id).doc(f.id).delete();await fotosCol(p.id,true).doc(f.id).delete();delete FOTOS_HD[f.id];if(f.vid&&assets&&assets.remove)assets.remove(f.vid).catch(()=>{});fechar();toast(f.vid?'Vídeo excluído':'Foto excluída')}catch(e){toast(errMsg(e))}};
 }
 function exportarBlob(blob,nome){if(!dl){toast('Download indisponível aqui.');return}dl.save({filename:nome,data:blob}).then(r=>{if(r&&r.status==='saved')toast('Imagem salva')}).catch(()=>toast('Não foi possível salvar.'))}
 async function compartilharBlob(blob,nome,txt){
@@ -3317,7 +3411,7 @@ async function montarComparacao(p,a,b){
   return await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.86));
 }
 async function compararFotos(p,rot){
-  const l=FOTOS[p.id]||[];const rots=[...new Set(l.map(f=>f.rotulo))].filter(r=>l.filter(f=>f.rotulo===r).length>=2);
+  const l=(FOTOS[p.id]||[]).filter(f=>!f.vid);const rots=[...new Set(l.map(f=>f.rotulo))].filter(r=>l.filter(f=>f.rotulo===r).length>=2);
   rot=rot&&rots.includes(rot)?rot:(S.fRot&&rots.includes(S.fRot)?S.fRot:rots[0]);if(!rot){toast('Adicione pelo menos duas fotos com o mesmo nome');return}
   const fs=l.filter(f=>f.rotulo===rot),opt=sel=>fs.map(f=>`<option value="${esc(f.id)}"${f.id===sel?' selected':''}>${br(f.data)}${f.obs?' · '+esc(f.obs.slice(0,30)):''}</option>`).join('');
   let A=fs[0],B=fs[fs.length-1];
@@ -3368,7 +3462,10 @@ async function desligarPush(){try{LS.set('vetcamp-push-ok',0);LS.set('vetcamp-pu
    Nada vai para a ficha sem o veterinário conferir: a IA abre o formulário "Nova consulta" (ou "Novo lembrete") já preenchido e ele salva. */
 const IA_ICONE='<svg class="iasvg" viewBox="0 0 32 32" aria-hidden="true"><rect x="5.5" y="6.5" width="17" height="21" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.3"/><rect x="10" y="3.6" width="8" height="5.2" rx="1.8" fill="currentColor"/><circle cx="14" cy="5.6" r="1" fill="var(--brand,#5b381b)"/><path d="M9 13.2l1.6 1.6 2.7-2.9M9 19.6l1.6 1.6 2.7-2.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.8 13.4h3.6M15.8 19.8h2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="23.8" cy="23.6" r="6.6" fill="currentColor" stroke="var(--brand,#5b381b)" stroke-width="1.4"/><path d="M23.8 20.4v6.4M20.6 23.6H27" stroke="var(--brand,#5b381b)" stroke-width="2.3" stroke-linecap="round"/></svg>';
 const IA_LOGO='<span class="ialogo">'+IA_ICONE+'<b>Estagiário</b><i></i></span>';
-const IA={saldo:null,fila:Promise.resolve(),rec:null,aba:'chat',edit:null,busca:'',menu:false,ops:null,vistos:new Set()};
+const IA_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const IA_ENV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>';
+const IA_LIXO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+const IA={micOk:false,perm:null,iniciando:false,saldo:null,fila:Promise.resolve(),rec:null,aba:'chat',edit:null,busca:'',menu:false,ops:null,vistos:new Set()};
 const iaPode=()=>!!(STANDALONE&&db&&typeof db.doc==='function'&&AUTH&&AUTH.token&&meId());
 const iaUrl=()=>window.SAMVET_IA_URL||('https://southamerica-east1-'+((AUTH&&AUTH.projeto&&AUTH.projeto())||'')+'.cloudfunctions.net/vetcampIA');
 const iaK=()=>PFX+'ia-sessoes';
@@ -3398,7 +3495,7 @@ const iaBloq=tipo=>{const s=IA.saldo;if(!s||s.erro)return '';if(!s.ativo)return 
 function iaEnviar(sid,mid){IA.fila=IA.fila.then(()=>iaProcessa(sid,mid)).catch(()=>{});return IA.fila}
 async function iaProcessa(sid,mid){let s=iaSessoes().find(x=>x.id===sid);if(!s)return;let m=s.msgs.find(x=>x.id===mid);if(!m||m.estado==='ok')return;
   const marca=(o)=>{s=iaSessoes().find(x=>x.id===sid)||s;m=s.msgs.find(x=>x.id===mid)||m;Object.assign(m,o);iaSalvar(s,true);iaPinta()};
-  if(!navigator.onLine){marca({estado:'pendente',erro:'Sem internet. Envio sozinho quando a conexão voltar.'});return}
+  if(!navigator.onLine){marca({estado:'pendente',erro:'Sem internet. Envio sozinho quando a conexão voltar.'});iaLocal(sid,mid,1);return}
   marca({estado:'enviando',erro:''});
   const corpo={reqId:m.reqId,tipo:m.tipo,hoje:hoje(),animalEmFoco:s.pacNome||(s.animal&&s.animal.nome)||'',contexto:iaContexto(s,m),org:CLIN&&CLIN.cid||''};
   try{if(m.tipo==='audio'){const a=await iaAudio('get',m.reqId);if(!a){marca({estado:'erro',erro:'Este áudio não está mais no aparelho.',semRetry:1});return}corpo.audio=await b64(a.blob);corpo.mime=a.mime;corpo.dur=a.dur}else corpo.texto=m.texto;
@@ -3409,12 +3506,13 @@ async function iaProcessa(sid,mid){let s=iaSessoes().find(x=>x.id===sid);if(!s)r
   catch(e){const st=e&&e.status;
     if(st&&st<500&&![409,429].includes(st)){marca({estado:'erro',erro:e.message,semRetry:[400,413,415].includes(st)?1:0});if([400,413,415].includes(st)&&m.tipo==='audio')iaAudio('del',m.reqId).catch(()=>{});if(st===402)iaAtualizaSaldo();
       if(st===402||st===503)iaLocal(sid,mid)}
-    else marca({estado:navigator.onLine?'erro':'pendente',erro:st?e.message:'Sem conexão com o servidor. A mensagem está guardada no aparelho.'})}}
+    else{marca({estado:navigator.onLine?'erro':'pendente',erro:st?e.message:'Sem conexão com o servidor. A mensagem está guardada no aparelho.'});if(!st)iaLocal(sid,mid,1)}}}
 // sem crédito ou IA desligada: organizador simples e gratuito do próprio app (palavras-chave)
-function iaLocal(sid,mid){const s=iaSessoes().find(x=>x.id===sid);if(!s)return;const m=s.msgs.find(x=>x.id===mid);if(!m||m.tipo!=='texto'||m.local)return;
-  let o={};try{o=lerDitado(m.texto)}catch(e){}const ks=Object.keys(o).filter(k=>o[k]!==undefined&&o[k]!==''&&k!=='diagTipo'),R=iaRot();if(!ks.length)return;
-  m.local=1;const campos=ks.filter(k=>R[k]).map(k=>({campo:k,valor:String(o[k]),modo:'definir'}));const mud=iaMesclar(s,m,{campos,sistemas:[],medicamentos:[]});
-  iaMsg(s,'Organizei com o leitor simples do app (sem IA): '+mud.join(', ')+'. Confira na prévia.');iaSalvar(s,true);iaPinta()}
+function iaLocal(sid,mid,offline){const s=iaSessoes().find(x=>x.id===sid);if(!s)return;const m=s.msgs.find(x=>x.id===mid);if(!m||m.tipo!=='texto'||m.local)return;
+  let o={};try{o=lerDitado(m.texto)}catch(e){}const meds=o.__meds||[];delete o.__meds;const ks=Object.keys(o).filter(k=>o[k]!==undefined&&o[k]!==''&&k!=='diagTipo'),R=iaRot();if(!ks.length&&!meds.length)return;
+  m.local=1;const campos=ks.filter(k=>R[k]).map(k=>({campo:k,valor:String(o[k]),modo:'definir'}));if(o.diagTipo&&R.diagTipo)campos.push({campo:'diagTipo',valor:o.diagTipo,modo:'definir'});
+  const mud=iaMesclar(s,m,{campos,sistemas:[],medicamentos:meds});if(!mud.length)return;
+  iaMsg(s,(offline?'Sem internet: organizei com o leitor do próprio app: ':'Organizei com o leitor simples do app (sem IA): ')+mud.join(', ')+'.'+(offline?' Quando a internet voltar, a IA confere a mensagem.':'')+' Confira na prévia.');iaSalvar(s,true);iaPinta()}
 // as últimas falas (só desta conversa) para entender "esse animal", "ele", "marca o retorno" e respostas às perguntas do Estagiário
 function iaContexto(s,m){const l=[];for(const x of s.msgs){if(x.id===m.id)break;const t=x.de==='eu'?(x.transcricao||x.texto):x.de==='ia'?x.texto:'';if(t&&t.trim())l.push((x.de==='eu'?'Veterinário: ':'Estagiário: ')+t.trim().slice(0,380))}return l.slice(-6)}
 function iaRetomar(){if(!iaPode())return;for(const s of iaSessoes())for(const m of s.msgs)if(m.de==='eu'&&['pendente','enviando'].includes(m.estado))iaEnviar(s.id,m.id)}
@@ -3515,27 +3613,61 @@ function iaFaltando(s){const R=iaRot(),falta=ESSENC.filter(k=>!s.campos[k]&&!(k=
   return (s.pacId?'':'• Animal ainda não confirmado.\n')+(falta.length?'Ainda não informado: '+falta.map(k=>R[k].l.replace(/ \(.*\)$/,'')).join(', ')+'.':'Os campos principais já estão preenchidos.')+(s.campos.diag&&!s.campos.diagTipo?'\nDiga se o diagnóstico é suspeita, clínico ou confirmado.':'')}
 
 /* ---------- gravação: voz do aparelho (grátis) ou áudio para o servidor ---------- */
-async function iaMic(){if(IA.rec){iaParar(true);return}
-  if(iaUsaAparelho()){const b=iaBloq('texto');if(b){toast(b);return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;
-    const max=(IA.saldo&&IA.saldo.maxSegAudio)||180;const rec={tipo:'voz',r,fin:'',parc:'',ini:Date.now(),max,enviar:true,ativo:true,tm:setInterval(iaTempo,250)};IA.rec=rec;
-    r.onresult=ev=>{let p='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)rec.fin+=(rec.fin?' ':'')+t.trim();else p+=t}rec.parc=p;const el=$('ia_vivo');if(el)el.textContent=(rec.fin+' '+p).trim()||'Pode falar…'};
-    r.onerror=ev=>{if(['not-allowed','service-not-allowed'].includes(ev.error)){rec.ativo=false;toast('Permita o microfone para falar com a VetCamp IA.')}};
-    r.onend=()=>{if(IA.rec===rec&&rec.ativo){try{r.start();return}catch(e){}}iaFimVoz(rec)};
-    try{r.start()}catch(e){IA.rec=null;clearInterval(rec.tm);toast('Não consegui ligar o microfone.');return}iaPinta();return}
-  const b=iaBloq('audio');if(b){toast(b);return}
-  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Este navegador não grava áudio. Digite a mensagem.');return}
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){toast('Permita o microfone para gravar.');return}
+async function iaPermEstado(){if(IA.micOk)return 'granted';try{if(navigator.permissions&&navigator.permissions.query){const r=await navigator.permissions.query({name:'microphone'});return r.state}}catch(e){}return 'prompt'}
+/* aviso do VetCamp antes da janela do celular; quando já foi negado, explica onde liberar */
+function iaPedirPerm(negado){return new Promise(ok=>{IA.perm={negado:!!negado,ok};iaPinta()})}
+function iaPermResp(sim){const p=IA.perm;IA.perm=null;iaPinta();if(p)p.ok(sim)}
+function iaPermHtml(){const p=IA.perm;if(!p)return '';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const passos=ios?(app?['Abra os <b>Ajustes</b> do iPhone','Toque em <b>Apps › Safari</b> (ou no VetCamp)','Em <b>Microfone</b>, escolha <b>Permitir</b>']:['Toque em <b>aA</b> na barra de endereço','Toque em <b>Ajustes do Site</b>','Em <b>Microfone</b>, escolha <b>Permitir</b>'])
+    :(app?['Toque e segure o ícone do VetCamp e abra <b>Informações do app</b>','Toque em <b>Permissões › Microfone</b>','Escolha <b>Permitir</b>']:['Toque no <b>cadeado</b> ao lado do endereço','Toque em <b>Permissões</b> (ou Configurações do site)','Em <b>Microfone</b>, escolha <b>Permitir</b>']);
+  return `<div class="iaperm" role="alertdialog" aria-modal="true" aria-labelledby="ia_pt"><div class="iapermc"><div class="iapermi">${IA_MIC}</div>
+   <h3 id="ia_pt">${p.negado?'O microfone está bloqueado':'Permitir o microfone'}</h3>
+   ${p.negado?`<p>O celular está bloqueando o microfone para o VetCamp. Para gravar seu áudio, libere assim:</p><ol>${passos.map(x=>`<li>${x}</li>`).join('')}</ol><p>Depois toque em <b>Tentar de novo</b>.</p>`
+     :'<p>Para gravar seu áudio, o VetCamp precisa da permissão do microfone.</p><p>Toque em <b>Continuar</b> e, na janela do celular, escolha <b>Permitir</b>.</p>'}
+   <div class="acts"><button type="button" class="btn" data-ia="permNao">Agora não</button><button type="button" class="btn pri" data-ia="permSim">${p.negado?'Tentar de novo':'Continuar'}</button></div></div></div>`}
+async function iaMic(){if(IA.rec){iaParar(true);return}if(IA.iniciando||IA.perm)return;
+  const voz=iaUsaAparelho(),b=iaBloq(voz?'texto':'audio');if(b){toast(b);return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||(!voz&&!window.MediaRecorder)){toast('Este navegador não grava áudio. Digite a mensagem.');return}
+  const est=await iaPermEstado();
+  if(est!=='granted'&&!(await iaPedirPerm(est==='denied')))return;
+  IA.iniciando=true;let st;
+  try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){IA.iniciando=false;IA.micOk=false;
+    if(e&&['NotAllowedError','SecurityError','PermissionDeniedError'].includes(e.name)){if(await iaPedirPerm(true))iaMic()}
+    else toast('Não encontrei o microfone deste aparelho.');return}
+  IA.iniciando=false;IA.micOk=true;
+  if(!$('iapanel')){st.getTracks().forEach(t=>t.stop());return}
+  if(voz)iaComecaVoz(st);else iaComecaAudio(st)}
+/* voz transcrita no próprio aparelho: só liga depois da permissão confirmada */
+function iaComecaVoz(st){st.getTracks().forEach(t=>t.stop());
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;
+  const max=(IA.saldo&&IA.saldo.maxSegAudio)||180;const rec={tipo:'voz',r,fin:'',parc:'',ini:Date.now(),max,enviar:true,ativo:true,tm:setInterval(iaTempo,250)};IA.rec=rec;
+  r.onresult=ev=>{let p='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript;if(ev.results[i].isFinal)rec.fin+=(rec.fin?' ':'')+t.trim();else p+=t}rec.parc=p;const el=$('ia_vivo');if(el)el.textContent=(rec.fin+' '+p).trim()||'Pode falar…'};
+  r.onerror=ev=>{if(['not-allowed','service-not-allowed'].includes(ev.error)){rec.ativo=false;rec.enviar=false;IA.micOk=false;iaFimVoz(rec);iaPedirPerm(true).then(x=>{if(x)iaMic()})}};
+  r.onend=()=>{if(IA.rec===rec&&rec.ativo){try{r.start();return}catch(e){}}iaFimVoz(rec)};
+  try{r.start()}catch(e){rec.ativo=false;rec.enviar=false;iaFimVoz(rec);toast('Não consegui ligar o microfone.');return}iaPinta()}
+/* áudio enviado ao servidor: usa a mesma permissão já concedida e mostra o volume da voz */
+function iaComecaAudio(st){
   const tipo=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-  const mr=new MediaRecorder(st,tipo?{mimeType:tipo,audioBitsPerSecond:32000}:{}),partes=[],sd=IA.saldo||{};
-  const max=Math.max(5,Math.min(sd.maxSegAudio||180,sd.restSeg>0?sd.restSeg:180));
+  let mr;try{mr=new MediaRecorder(st,tipo?{mimeType:tipo,audioBitsPerSecond:32000}:{})}catch(e){st.getTracks().forEach(t=>t.stop());toast('Não consegui gravar neste aparelho. Digite a mensagem.');return}
+  const partes=[],sd=IA.saldo||{},max=Math.max(5,Math.min(sd.maxSegAudio||180,sd.restSeg>0?sd.restSeg:180));
   const rec={tipo:'audio',mr,st,partes,ini:Date.now(),max,enviar:true,tm:setInterval(iaTempo,250)};IA.rec=rec;
+  try{const AC=window.AudioContext||window.webkitAudioContext;rec.ac=new AC();const an=rec.ac.createAnalyser();an.fftSize=64;rec.ac.createMediaStreamSource(st).connect(an);const buf=new Uint8Array(an.frequencyBinCount);
+    const loop=()=>{if(IA.rec!==rec)return;an.getByteFrequencyData(buf);const o=$('ia_onda');if(o){const bs=o.children;for(let i=0;i<bs.length;i++){const v=buf[(i*3)%buf.length]/255;bs[i].style.height=Math.max(4,Math.round(4+v*26))+'px'}}rec.raf=requestAnimationFrame(loop)};loop()}catch(e){rec.semOnda=1}
   mr.ondataavailable=e=>{if(e.data&&e.data.size)partes.push(e.data)};
-  mr.onstop=()=>{clearInterval(rec.tm);st.getTracks().forEach(t=>t.stop());if(IA.rec===rec)IA.rec=null;const dur=Math.round((Date.now()-rec.ini)/1000);
-    if(!rec.enviar||!partes.length){iaPinta();return}if(dur<1){toast('Áudio curto demais.');iaPinta();return}const blob=new Blob(partes,{type:(mr.mimeType||tipo||'audio/webm').split(';')[0]});iaNovoAudio(blob,blob.type,dur)};
-  mr.start(1000);iaPinta()}
-function iaFimVoz(rec){clearInterval(rec.tm);if(IA.rec===rec)IA.rec=null;const t=(rec.fin+' '+(rec.parc||'')).trim();if(rec.enviar&&t&&LS.get(PFX+'ia-revisar',false)){IA.rascunho=t;iaPinta();const x=$('ia_txt');if(x){x.focus();toast('Confira o texto e toque em enviar.')}return}if(rec.enviar&&t)iaTexto(t,1);else{if(rec.enviar)toast('Não ouvi nada. Tente de novo.');iaPinta()}}
-function iaParar(enviar){const r=IA.rec;if(!r)return;r.enviar=enviar;if(r.tipo==='voz'){r.ativo=false;try{r.r.stop()}catch(e){iaFimVoz(r)}}else{try{r.mr.stop()}catch(e){}}}
-function iaTempo(){const r=IA.rec;if(!r)return;const s=(Date.now()-r.ini)/1000,el=$('ia_tempo');if(el)el.textContent=mmss(s)+' / '+mmss(r.max);if(s>=r.max)iaParar(true)}
+  mr.onstop=()=>iaFimAudio(rec);
+  try{mr.start(1000)}catch(e){rec.enviar=false;iaFimAudio(rec);toast('Não consegui gravar neste aparelho.');return}iaPinta()}
+function iaFimAudio(rec){if(rec.fim)return;rec.fim=1;clearInterval(rec.tm);try{cancelAnimationFrame(rec.raf)}catch(e){}try{rec.ac&&rec.ac.close()}catch(e){}
+  rec.st.getTracks().forEach(t=>t.stop());if(IA.rec===rec)IA.rec=null;const dur=Math.round((Date.now()-rec.ini)/1000);
+  if(!rec.enviar||!rec.partes.length){iaPinta();return}if(dur<1){toast('Áudio curto demais.');iaPinta();return}
+  const blob=new Blob(rec.partes,{type:(rec.mr.mimeType||'audio/webm').split(';')[0]});iaNovoAudio(blob,blob.type,dur)}
+function iaFimVoz(rec){if(rec.fim)return;rec.fim=1;clearInterval(rec.tm);if(IA.rec===rec)IA.rec=null;const t=(rec.fin+' '+(rec.parc||'')).trim();if(rec.enviar&&t&&LS.get(PFX+'ia-revisar',false)){IA.rascunho=t;iaPinta();const x=$('ia_txt');if(x){x.focus();toast('Confira o texto e toque em enviar.')}return}if(rec.enviar&&t)iaTexto(t,1);else{if(rec.enviar)toast('Não ouvi nada. Tente de novo.');iaPinta()}}
+/* parar ou descartar sempre encerra, mesmo se o aparelho não avisar o fim */
+function iaParar(enviar){const r=IA.rec;if(!r)return;r.enviar=enviar;
+  if(r.tipo==='voz'){r.ativo=false;try{r.r.stop()}catch(e){}if(!enviar){try{r.r.abort()}catch(e){}iaFimVoz(r)}else setTimeout(()=>iaFimVoz(r),1500)}
+  else{try{if(r.mr.state!=='inactive')r.mr.stop();else iaFimAudio(r)}catch(e){iaFimAudio(r)}setTimeout(()=>iaFimAudio(r),2500)}
+  iaPinta()}
+function iaTempo(){const r=IA.rec;if(!r)return;const s=(Date.now()-r.ini)/1000,el=$('ia_tempo');if(el)el.textContent=mmss(s);if(s>=r.max)iaParar(true)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&IA.rec)iaParar(true)});
 
 /* ---------- aplicar no prontuário e no lembrete (formulários reais do app; o veterinário confere e salva) ---------- */
@@ -3573,16 +3705,16 @@ function iaArrasto(b){let ini=null,mov=false;const zona=()=>{let z=$('iaxzona');
   const fim=e=>{if(!ini)return;const z=$('iaxzona');b.classList.remove('arr');
     if(!mov){ini=null;abrirIA();return}
     const sobre=z&&z.classList.contains('sobre');if(z)z.classList.remove('on','sobre');ini=null;
-    if(sobre){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaBolha();toast('Balão escondido. Para voltar: Conta › Estagiário IA.');return}
+    if(sobre){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaBolha();toast('Balão escondido. Para voltar: toque no + e em Estagiário IA.');return}
     LS.set(PFX+'ia-bolha',{oculta:false,lado:e.clientX<innerWidth/2?'e':'d',y:Math.max(.08,Math.min(.9,e.clientY/innerHeight))});iaPosBolha()};
   b.addEventListener('pointerup',fim);b.addEventListener('pointercancel',e=>{ini=null;b.classList.remove('arr');const z=$('iaxzona');if(z)z.classList.remove('on','sobre');iaPosBolha()});
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirIA()}})}
 new MutationObserver(()=>{const b=$('iabolha');if(b)b.hidden=!!document.querySelector('#sheet.on')||!!$('iapanel')}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 
 /* ---------- painel do chat ---------- */
-function abrirIA(){if(!iaPode())return;let w=$('iapanel');if(!w){w=document.createElement('div');w.id='iapanel';w.className='iap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Estagiário IA');document.body.appendChild(w);w.addEventListener('click',iaClique);w.addEventListener('keydown',e=>{if(e.key==='Escape'){if(IA.rec)iaParar(false);else iaFechar()}})}
+function abrirIA(){if(!iaPode())return;let w=$('iapanel');if(!w){w=document.createElement('div');w.id='iapanel';w.className='iap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Estagiário IA');document.body.appendChild(w);w.addEventListener('click',iaClique);w.addEventListener('keydown',e=>{if(e.key==='Escape'){if(IA.perm)iaPermResp(false);else if(IA.rec)iaParar(false);else iaFechar()}})}
   iaBolha();IA.menu=false;iaPinta(true);iaAtualizaSaldo();iaRetomar();setTimeout(()=>{const t=$('ia_txt');if(t&&matchMedia('(min-width:760px)').matches)t.focus()},60)}
-function iaFechar(){if(IA.rec)iaParar(false);const w=$('iapanel');if(w)w.remove();iaBolha()}
+function iaFechar(){if(IA.perm)iaPermResp(false);if(IA.rec)iaParar(false);const w=$('iapanel');if(w)w.remove();iaBolha()}
 function iaDescA(p){return [p.especie,p.raca,p.sexo,p.nasc?idade(p.nasc):'',p.tutor?'prop. '+p.tutor:'',p.prop||''].filter(Boolean).join(' · ')}
 function iaPinta(rolar){const w=$('iapanel');if(!w)return;const s=iaSess(),sd=IA.saldo,R=iaRot();
   if(s&&s.pend&&s.pend.tipo==='cadastrar'&&!s.pacId){const n=S.pac.find(p=>(p.criado||0)>=s.pend.desde&&iaMesmo(p.nome,s.pend.nome));if(n){s.pacId=n.id;s.pacNome=n.nome;s.pend=null;iaMsg(s,`${n.nome} cadastrado e ligado a este atendimento.`);iaSalvar(s)}}
@@ -3595,19 +3727,18 @@ function iaPinta(rolar){const w=$('iapanel');if(!w)return;const s=iaSess(),sd=IA
     corpo=`<div class="iasec"><b>Conversas</b><button type="button" class="btn sm" data-ia="nova">+ Novo atendimento</button></div>`+(l.length?l.map(x=>`<div class="iaconv${s&&x.id===s.id?' at':''}"><button type="button" data-iasess="${esc(x.id)}"><b>${esc(x.pacNome||(x.animal&&x.animal.nome)||'Sem animal')}</b><span>${esc(new Date(x.atualizado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${x.msgs.filter(m=>m.de==='eu').length} mensagem(ns) · ${({aberto:'em andamento',aplicado:'aplicado, falta salvar',salvo:'salvo na ficha',cancelado:'cancelado'})[x.status]||x.status}</span></button><button type="button" class="btn sm ghost" data-iaapaga="${esc(x.id)}" aria-label="Apagar conversa">Apagar</button></div>`).join(''):'<p class="meta">Nenhuma conversa ainda.</p>')}
   else if(IA.aba==='previa'&&s){corpo=iaPrevia(s,R)}
   else{const ms=s?s.msgs:[];
-    corpo=(ms.length?'':`<div class="iaola"><div class="iaolat">${IA_LOGO}<div><b>Olá! Sou o seu Estagiário IA.</b><p>Me passe as tarefas por voz ou texto, do jeito que falaria com um estagiário. Eu organizo a ficha, a vacina, o retorno, a cobrança e o lembrete, e você confere antes de salvar.</p></div></div><div class="iaex">${['Atendi o Trovão do João, temperatura 38,5 e FC 40','Apliquei a vacina de influenza e cobra 180 do proprietário','Marca o retorno para daqui a 15 dias','Quem precisa retornar esta semana?','Me lembre de ligar para o João amanhã às 9h'].map(t=>`<button type="button" data-iaex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="meta">${iaUsaAparelho()?'A voz é transcrita no próprio celular; só o texto vai para o servidor do VetCamp.':'O áudio vai para o servidor do VetCamp, é transcrito e descartado.'} A interpretação usa a OpenAI. Nada vai para a ficha sem você salvar.</p></div>`)+
+    corpo=(ms.length?'':`<div class="iaola"><div class="iaolat">${IA_LOGO}<div><b>Olá! Sou o seu Estagiário IA.</b><p>Me passe as tarefas por voz ou texto, do jeito que falaria com um estagiário. Eu organizo a ficha, a vacina, o retorno, a cobrança e o lembrete, e você confere antes de salvar.</p></div></div><div class="iaex">${['Atendi o Trovão do João, temperatura 38,5 e FC 40','Apliquei a vacina de influenza e cobra 180 do proprietário','Marca o retorno para daqui a 15 dias','Quem precisa retornar esta semana?','Me lembre de ligar para o João amanhã às 9h'].map(t=>`<button type="button" data-iaex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="meta">${iaUsaAparelho()?'A voz é transcrita no próprio celular; só o texto vai para o servidor do VetCamp.':'O áudio vai para o servidor do VetCamp, é transcrito e descartado.'} A interpretação usa a IA Claude, da Anthropic. Sem internet, o leitor do próprio app organiza o básico. Nada vai para a ficha sem você salvar.</p></div>`)+
       ms.map(m=>iaBalao(m,s).replace('class="iam ',IA.vistos.has(m.id)?'class="iam ':'class="iam nova ')).join('')+(ms.some(m=>m.de==='eu'&&m.estado==='enviando')?`<div class="iam ia iadig"><span class="iadots"><i></i><i></i><i></i></span>${ms.some(m=>m.de==='eu'&&m.estado==='enviando'&&m.tipo==='audio'&&!m.transcricao)?'Transcrevendo o áudio…':'Organizando…'}</div>`:'')}
   const pend=s&&s.pend&&IA.aba==='chat'?iaPendHtml(s):'';
   const rec=IA.rec;
-  const comp=rec?`<div class="iagrav"><span class="iarec"></span><div class="iagt"><b id="ia_tempo">${mmss((Date.now()-rec.ini)/1000)} / ${mmss(rec.max)}</b>${rec.tipo==='voz'?`<span id="ia_vivo" class="iavivo">${esc((rec.fin+' '+(rec.parc||'')).trim()||'Pode falar…')}</span>`:'<span class="meta">Gravando áudio…</span>'}</div><button type="button" class="btn ghost" data-ia="descartar">Descartar</button><button type="button" class="btn pri" data-ia="parar">Enviar</button></div>`
-    :`<div class="iacomp"><textarea id="ia_txt" rows="1" maxlength="4000" placeholder="Digite ou fale…" aria-label="Mensagem para o Estagiário IA">${esc(IA.rascunho||'')}</textarea><button type="button" class="iaenv" data-ia="enviar" aria-label="Enviar">➤</button><button type="button" class="iamic" data-ia="mic" aria-label="Falar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`;
-  w.innerHTML=`<div class="iacx"><div class="iah"><span class="iaic">${IA_ICONE}</span><div class="iatit"><b>Estagiário IA</b><span>${s&&s.pacNome?'Atendimento: '+esc(s.pacNome):esc(saldoTxt||'Assistente do atendimento')}</span></div>
-     <button type="button" class="iab" data-ia="menu" aria-label="Mais opções" aria-expanded="${IA.menu}">⋯</button><button type="button" class="iab" data-ia="fechar" aria-label="Fechar">×</button></div>
-    ${IA.menu?`<div class="iamenu"><button type="button" data-ia="nova">Novo atendimento</button><button type="button" data-ia="limpar">Limpar esta conversa</button>${s&&s.status==='aberto'&&nPrev?'<button type="button" data-ia="cancelar">Cancelar atendimento</button>':''}<button type="button" data-ia="revisar">${LS.get(PFX+'ia-revisar',false)?'✓ ':''}Revisar a fala antes de enviar</button><button type="button" data-ia="suporte">Ajuda e suporte</button><button type="button" data-ia="esconder">Esconder o balão</button>${saldoTxt?`<p class="meta">Uso do mês: ${esc(saldoTxt)}</p>`:''}</div>`:''}
-    <div class="iatabs" role="tablist"><button type="button" role="tab" data-iaaba="chat" aria-selected="${IA.aba==='chat'}">Conversa</button><button type="button" role="tab" data-iaaba="previa" aria-selected="${IA.aba==='previa'}">Prévia${nPrev?' ('+nPrev+')':''}</button><button type="button" role="tab" data-iaaba="conversas" aria-selected="${IA.aba==='conversas'}">Histórico</button></div>
+  const comp=rec?`<div class="iagrav">${rec.tipo==='voz'?`<div class="iagviv" id="ia_vivo" aria-live="polite">${esc((rec.fin+' '+(rec.parc||'')).trim()||'Pode falar…')}</div>`:''}<button type="button" class="iagx" data-ia="descartar" aria-label="Descartar gravação">${IA_LIXO}</button><div class="iagbar"><span class="iarec"></span><b id="ia_tempo">${mmss((Date.now()-rec.ini)/1000)}</b><div class="iaonda${rec.tipo==='voz'||rec.semOnda?' fake':''}" id="ia_onda" aria-hidden="true">${'<i></i>'.repeat(26)}</div></div><button type="button" class="iaok" data-ia="parar" aria-label="Parar e enviar">${IA_ENV}</button></div>`
+    :`<div class="iacomp${(IA.rascunho||'').trim()?' tem':''}"><textarea id="ia_txt" rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem para o Estagiário IA">${esc(IA.rascunho||'')}</textarea><button type="button" class="iaenv" data-ia="enviar" aria-label="Enviar">${IA_ENV}</button><button type="button" class="iamic" data-ia="mic" aria-label="Gravar áudio">${IA_MIC}</button></div>`;
+  w.innerHTML=`<div class="iacx"><div class="iah">${IA.aba!=='chat'?'<button type="button" class="iavolta" data-iaaba="chat" aria-label="Voltar para a conversa">←</button>':''}<span class="iaic">${IA_ICONE}</span><div class="iatit"><b>${IA.aba==='previa'?'Prévia da ficha':IA.aba==='conversas'?'Conversas':'Estagiário IA'}</b><span class="${IA.aba==='chat'&&!(s&&s.pacNome)?'on':''}">${IA.aba!=='chat'?'Estagiário IA':s&&s.pacNome?'Atendimento: '+esc(s.pacNome):IA.rec?'ouvindo…':'online'}</span></div>
+     ${IA.aba==='chat'&&nPrev?`<button type="button" class="iaprev" data-iaaba="previa">Prévia (${nPrev})</button>`:''}<button type="button" class="iab" data-ia="menu" aria-label="Mais opções" aria-expanded="${IA.menu}">⋯</button><button type="button" class="iab" data-ia="fechar" aria-label="Fechar">×</button></div>
+    ${IA.menu?`<div class="iamenu"><button type="button" data-ia="nova">Novo atendimento</button><button type="button" data-iaaba="previa">Prévia da ficha${nPrev?' ('+nPrev+')':''}</button><button type="button" data-iaaba="conversas">Conversas anteriores</button><button type="button" data-ia="limpar">Limpar esta conversa</button>${s&&s.status==='aberto'&&nPrev?'<button type="button" data-ia="cancelar">Cancelar atendimento</button>':''}<button type="button" data-ia="revisar">${LS.get(PFX+'ia-revisar',false)?'✓ ':''}Revisar a fala antes de enviar</button><button type="button" data-ia="suporte">Ajuda e suporte</button><button type="button" data-ia="esconder">Esconder o balão</button>${saldoTxt?`<p class="meta">Uso do mês: ${esc(saldoTxt)}</p>`:''}</div>`:''}
     ${aviso}<div class="iacorpo" id="ia_corpo">${corpo}</div>${pend}
-    ${IA.aba==='previa'&&s&&nPrev?`<div class="iaapl"><button type="button" class="btn pri" data-ia="aplicar"${s.pacId?'':' disabled'}>${s.pacId?'Aplicar na ficha de '+esc(s.pacNome):'Confirme o animal para aplicar'}</button></div>`:comp}</div>`;
-  const ta=$('ia_txt');if(ta){ta.oninput=()=>{IA.rascunho=ta.value;ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px'};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(min-width:760px)').matches){e.preventDefault();iaEnvTxt()}}}
+    ${IA.aba==='previa'&&s&&nPrev?`<div class="iaapl"><button type="button" class="btn pri" data-ia="aplicar"${s.pacId?'':' disabled'}>${s.pacId?'Aplicar na ficha de '+esc(s.pacNome):'Confirme o animal para aplicar'}</button></div>`:comp}${iaPermHtml()}</div>`;
+  const ta=$('ia_txt');if(ta){ta.oninput=()=>{IA.rascunho=ta.value;ta.parentNode.classList.toggle('tem',!!ta.value.trim());ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px'};ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&matchMedia('(min-width:760px)').matches){e.preventDefault();iaEnvTxt()}}}
   w.querySelectorAll('[data-iaedv]').forEach(el=>{el.onkeydown=e=>{if(e.key==='Enter'&&el.tagName!=='TEXTAREA'){e.preventDefault();iaSalvaEd()}}});
   w.querySelectorAll('.iatx').forEach(el=>{const m=s&&s.msgs.find(x=>x.id===el.dataset.mid);if(m)el.textContent=el.dataset.k==='tr'?m.transcricao:m.texto});
   if(s)for(const m of s.msgs)IA.vistos.add(m.id);
@@ -3615,7 +3746,8 @@ function iaPinta(rolar){const w=$('iapanel');if(!w)return;const s=iaSess(),sd=IA
 function iaBalao(m,s){const R=iaRot();
   if(m.de==='eu'){const st=m.estado==='enviando'?'<span class="iast">Enviando…</span>':m.estado==='pendente'?`<span class="iast">${esc(m.erro||'Aguardando internet')}</span>`:m.estado==='erro'?`<span class="iast ruim">${esc(m.erro||'Não enviado')}</span>${m.semRetry?'':`<button type="button" class="btn sm" data-iaretry="${esc(m.id)}">Tentar de novo</button>`}`:'';
     const corr=m.tipo==='texto'&&m.estado==='ok'?`<button type="button" class="iacorr" data-iacorr="${esc(m.id)}">Corrigir</button>`:'';
-    return `<div class="iam eu">${m.tipo==='audio'?`<div class="iaaud">🎙 Áudio ${mmss(m.dur||0)}</div>${m.transcricao?`<div class="iatr"><span>Transcrição</span><p class="iatx" data-mid="${esc(m.id)}" data-k="tr"></p></div>`:''}`:`${m.voz?'<span class="iavz">🎙 por voz</span>':''}<p class="iatx" data-mid="${esc(m.id)}" data-k="tx"></p>`}${st}${corr}</div>`}
+    const hr=m.em?`<span class="iahr">${new Date(m.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>`:'';
+    return `<div class="iam eu">${m.tipo==='audio'?`<div class="iaaud">🎙 Áudio ${mmss(m.dur||0)}</div>${m.transcricao?`<div class="iatr"><span>Transcrição</span><p class="iatx" data-mid="${esc(m.id)}" data-k="tr"></p></div>`:''}`:`${m.voz?'<span class="iavz">🎙 por voz</span>':''}<p class="iatx" data-mid="${esc(m.id)}" data-k="tx"></p>`}${st}${corr}${hr}</div>`}
   let x=`<div class="iam ia"><p class="iatx" data-mid="${esc(m.id)}" data-k="tx"></p>`;
   if(m.perguntas&&m.perguntas.length)x+=`<ul class="iaq">${m.perguntas.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`;
   if(m.avisos&&m.avisos.length)x+=`<ul class="iaq av">${m.avisos.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`;
@@ -3624,7 +3756,7 @@ function iaBalao(m,s){const R=iaRot();
   if(m.tarefas&&m.tarefas.length){const feitas=m.feitas;x+=`<div class="iatar"><b>${feitas?'Tarefas':'Vou fazer'}</b>${m.tarefas.map((t,i)=>{const p=iaPacTarefa(s,t),r=iaRotTarefa(t,p),sem=!p&&!['cadastro_animal','lembrete'].includes(t.tipo);
       return feitas?'':`<label class="iatk"><input type="checkbox" data-iatk="${esc(m.id)}:${i}"${sem?' disabled':' checked'}> <span>${esc(r)}</span></label>`}).join('')}${feitas?feitas.map(f=>`<span class="iatk">${f.feito?'✓':'–'} ${esc(f.rot)}</span>`).join(''):`${m.tarefas.some(t=>!iaPacTarefa(s,t)&&!['cadastro_animal','lembrete'].includes(t.tipo))?'<p class="meta">Confirme o animal para liberar as tarefas dele.</p>':''}<button type="button" class="btn sm pri" data-iaexec="${esc(m.id)}">Executar tarefas marcadas</button><p class="meta">Cada uma abre a tela normal do VetCamp já preenchida: você confere e salva.</p>`}</div>`}
   if(m.cancelar&&s.status==='aberto')x+=`<div class="btns"><button type="button" class="btn sm" data-ia="cancelarSim">Sim, cancelar</button><button type="button" class="btn sm ghost" data-ia="cancelarNao">Não</button></div>`;
-  return x+'</div>'}
+  return x+(m.em?`<span class="iahr">${new Date(m.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span>`:'')+'</div>'}
 function iaPendHtml(s){const p=s.pend,L=ids=>ids.map(id=>S.pac.find(x=>x.id===id)).filter(Boolean);
   if(p.tipo==='confirmar'){const a=L(p.ids)[0];if(!a)return '';return `<div class="iapend"><b>É este animal?</b><div class="iaani"><span><b>${esc(a.nome)}</b><small>${esc(iaDescA(a))}</small></span></div><div class="btns"><button type="button" class="btn sm pri" data-iaok="${esc(a.id)}">Sim, é ele</button><button type="button" class="btn sm" data-ia="outro">Não, escolher outro</button></div></div>`}
   if(p.tipo==='escolher')return `<div class="iapend"><b>Encontrei mais de um "${esc(p.nome)}". Qual é?</b>${L(p.ids).map(a=>`<button type="button" class="iaani" data-iaok="${esc(a.id)}"><span><b>${esc(a.nome)}</b><small>${esc(iaDescA(a))}</small></span></button>`).join('')}<button type="button" class="btn sm ghost" data-ia="outro">Nenhum destes</button></div>`;
@@ -3649,7 +3781,7 @@ function iaSalvaEd(){const s=iaSess(),k=IA.edit,el=document.querySelector('#iapa
   if(!v){delete s.campos[k]}else if(!c||c.v!==v)s.campos[k]={v,em:Date.now(),de:'manual',hist:c?[...(c.hist||[]),{v:c.v,em:c.em,de:c.de}].slice(-10):[]};IA.edit=null;iaSalvar(s);iaPinta()}
 function iaEnvTxt(){const t=$('ia_txt');if(!t)return;const v=t.value.trim();if(!v)return;IA.rascunho='';t.value='';iaTexto(v)}
 function iaClique(e){const b=e.target.closest('button,[data-iaex]');if(!b)return;const d=b.dataset,s=iaSess();
-  if(d.iaaba){IA.aba=d.iaaba;IA.edit=null;iaPinta(true);return}
+  if(d.iaaba){IA.aba=d.iaaba;IA.edit=null;IA.menu=false;iaPinta(true);return}
   if(d.iaex){IA.rascunho=d.iaex;iaPinta();const t=$('ia_txt');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}return}
   if(d.iasess){LS.set(PFX+'ia-atual',d.iasess);IA.aba='chat';iaPinta(true);return}
   if(d.iaapaga){if(!confirm('Apagar esta conversa do aparelho? O que já foi salvo na ficha continua lá.'))return;iaGuardar(iaSessoes().filter(x=>x.id!==d.iaapaga));iaPinta();return}
@@ -3669,6 +3801,8 @@ function iaClique(e){const b=e.target.closest('button,[data-iaex]');if(!b)return
   else if(a==='menu'){IA.menu=!IA.menu;iaPinta()}
   else if(a==='enviar')iaEnvTxt();
   else if(a==='mic')iaMic();
+  else if(a==='permSim')iaPermResp(true);
+  else if(a==='permNao')iaPermResp(false);
   else if(a==='parar')iaParar(true);
   else if(a==='descartar')iaParar(false);
   else if(a==='nova'){IA.menu=false;IA.aba='chat';iaNova();iaPinta(true)}
@@ -3676,7 +3810,7 @@ function iaClique(e){const b=e.target.closest('button,[data-iaex]');if(!b)return
   else if(a==='cancelar'||a==='cancelarSim'){IA.menu=false;if(s&&(a==='cancelarSim'||confirm('Cancelar este atendimento? Nada foi salvo na ficha.'))){s.status='cancelado';iaMsg(s,'Atendimento cancelado. Nada foi salvo na ficha.');iaSalvar(s,true);LS.set(PFX+'ia-atual','')}iaPinta()}
   else if(a==='cancelarNao'&&s){iaMsg(s,'Certo, continuamos.');iaSalvar(s);iaPinta(true)}
   else if(a==='suporte'){iaFechar();abrirSuporte()}
-  else if(a==='esconder'){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaFechar();toast('Balão escondido. Para voltar: Conta › Estagiário IA.')}
+  else if(a==='esconder'){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaFechar();toast('Balão escondido. Para voltar: toque no + e em Estagiário IA.')}
   else if(a==='outro'&&s){s.pend={tipo:'lista',nome:''};IA.aba='chat';iaSalvar(s);iaPinta();const i=$('ia_busca');if(i){i.focus();i.oninput=()=>{IA.busca=i.value;const pos=i.selectionStart;iaPinta();const j=$('ia_busca');if(j){j.focus();j.setSelectionRange(pos,pos);j.oninput=i.oninput}}}}
   else if(a==='fecharPend'&&s){s.pend=null;IA.busca='';iaSalvar(s);iaPinta()}
   else if(a==='cadastrar'&&s){const n=s.pend&&s.pend.nome||'',an=s.animal||{};s.pend={tipo:'cadastrar',nome:n,desde:Date.now()};iaSalvar(s);iaFechar();
@@ -3689,11 +3823,15 @@ function iaClique(e){const b=e.target.closest('button,[data-iaex]');if(!b)return
 // Conta: atalho para abrir e para mostrar o balão de novo
 function iaConta(){if(!iaPode()||S.vis!=='conta'||S.sel||$('iaconta'))return;const v=$('view');if(!v)return;const d=document.createElement('div');d.id='iaconta';d.className='box';
   d.innerHTML=`<div class="bar"><h3>Estagiário IA</h3><span class="btns"><button class="btn sm pri" data-iaabrir>Abrir</button>${iaBolhaCfg().oculta?'<button class="btn sm" data-iabolhavolta>Mostrar o balão</button>':''}</span></div><p class="meta" style="margin:0">Seu auxiliar por voz ou texto: organiza a consulta, vacina, retorno, cobrança e lembretes para você conferir, e consulta o histórico.</p>`;v.appendChild(d)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iaatalho]');if(!t)return;e.preventDefault();e.stopPropagation();
+  const f=$('fab');if(f){f.classList.remove('on');const fb=f.querySelector('[data-fab]');if(fb)fb.setAttribute('aria-expanded','false')}
+  if($('sheet').classList.contains('on'))fechar();const c=iaBolhaCfg();if(c.oculta){LS.set(PFX+'ia-bolha',{...c,oculta:false});toast('Balão do Estagiário IA de volta. Arraste até o × para esconder.')}
+  setTimeout(()=>{iaBolha();abrirIA()},30)},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iaabrir],[data-iabolhavolta]');if(!t)return;if('iabolhavolta' in t.dataset){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:false});t.remove();iaBolha();toast('Balão de volta. Arraste para onde preferir.')}else abrirIA()});
 
 /* ---------- Plano e assinatura (site próprio): Gratuito, Pro e Clínica; contratação pelo servidor (nunca libera antes do pagamento) ---------- */
 const PL_PADRAO={essencial:{nome:'VetCamp Essencial',mensal:59.9,anual:599,limAnimais:0,vagasVet:1,vagasAux:0,iaMin:30,testeDias:14,recursos:['1 veterinário · animais ilimitados','Prontuário completo, reprodução e controle folicular','Agenda, lembretes e modo offline','Financeiro, estoque e orçamentos','Estagiário IA (uso essencial)']},
-  pro:{nome:'VetCamp Pro',mensal:79.9,anual:799,limAnimais:0,vagasVet:1,vagasAux:0,iaMin:90,testeDias:14,recursos:['Tudo do Essencial','Estagiário IA ampliado (3× mais uso)','Relatórios e documentos em PDF','Suporte prioritário']},
+  pro:{nome:'VetCamp Pro',mensal:79.9,anual:799,limAnimais:0,vagasVet:1,vagasAux:0,iaMin:250,testeDias:14,recursos:['Tudo do Essencial','Estagiário IA de uso ampliado','Relatórios e documentos em PDF','Suporte prioritário']},
   clinica:{nome:'VetCamp Clínica',mensal:299.9,anual:2999,limAnimais:0,vagasVet:5,vagasAux:5,iaMin:300,testeDias:14,precoVetExtra:39.9,precoAuxExtra:9.9,recursos:['Tudo do Pro','5 veterinários + 5 auxiliares','Prontuários e agenda compartilhados','Equipe com papéis e auditoria','Estagiário IA para toda a equipe']},
   nenhum:{nome:'Sem plano',mensal:0,anual:0,limAnimais:0,recursos:[]}};
 const PLN={com:{cobranca:false,tolerancia:5,gateway:'nenhum'},meu:null,cat:{},lig:false};
@@ -3722,7 +3860,7 @@ let plCiclo='mensal';
 const PL_TAB=[['Usuários','1 veterinário','1 veterinário','5 veterinários + 5 auxiliares'],['Animais cadastrados','Ilimitados','Ilimitados','Ilimitados'],['Prontuário completo e histórico clínico','✓','✓','Compartilhado'],
   ['Reprodução e controle folicular','✓','✓','✓'],['Casco, ferrageamento, odonto e locomotor','✓','✓','✓'],['Agenda, lembretes e modo offline','✓','✓','Geral e por profissional'],
   ['Financeiro, estoque e orçamentos','✓','✓','Centralizado'],['Relatórios e documentos em PDF','Básico','✓','Por profissional'],['Equipe com papéis e auditoria','—','—','✓'],
-  ['Estagiário IA (voz e texto)','Uso essencial','Uso ampliado (3×)','Para toda a equipe'],['Suporte','Padrão','Prioritário','Prioritário'],['Teste grátis ao assinar','14 dias','14 dias','14 dias']];
+  ['Estagiário IA (voz e texto)','Uso essencial','Uso ampliado','Para toda a equipe'],['Suporte','Padrão','Prioritário','Prioritário'],['Teste grátis ao assinar','14 dias','14 dias','14 dias']];
 const PL_FAQ=[['Como funciona o teste de 14 dias?','Você escolhe o plano, informa os dados e a forma de pagamento, e usa tudo por 14 dias. A primeira cobrança só acontece no fim do teste. Cancele antes e não paga nada. O teste vale uma vez por conta.'],
   ['Posso cancelar quando quiser?','Sim. O plano continua valendo até o fim do período já pago e não há multa.'],
   ['Meus dados somem se eu cancelar ou atrasar?','Nunca. Animais, prontuários e histórico continuam guardados e disponíveis. Sem plano ativo, só ficam bloqueados os cadastros de animais novos.'],
@@ -3946,9 +4084,9 @@ function anexos(p){
   const u=a=>esc(blobSrc(a.assetId));
   const A=imgs.find(a=>a.id===S.cmpA)||imgs[imgs.length-1],B=imgs.find(a=>a.id===S.cmpB)||imgs[0];
   return `<div class="bar"><h3>Fotos, laudos e exames</h3>${assets?'<button class="btn pri sm" data-upload>+ Anexar arquivo</button>':''}</div>
-  <p class="hint">${assets?'Fotos de feridas, radiografias, laudos em PDF. Ficam guardados junto da ficha.':db?'Só quem tem acesso de edição ao VetCamp pode anexar arquivos.':'Anexos precisam do login: abra o VetCamp pelo link do Claude.'}</p>
+  <p class="hint">${assets?'Fotos de feridas, radiografias, vídeos de claudicação e laudos em PDF (vídeo até 200 MB). Ficam guardados junto da ficha.':db?'Só quem tem acesso de edição ao VetCamp pode anexar arquivos.':'Anexos precisam do login: abra o VetCamp pelo link do Claude.'}</p>
   ${imgs.length>1?`<div class="box"><h3>Antes e depois</h3><div class="cmp"><div><select id="cmpA" aria-label="Foto de antes">${imgs.map(a=>`<option value="${esc(a.id)}"${a===A?' selected':''}>${br(a.data)} · ${esc(a.desc||a.nome)}</option>`).join('')}</select><img src="${u(A)}" alt="Antes"></div><div><select id="cmpB" aria-label="Foto de depois">${imgs.map(a=>`<option value="${esc(a.id)}"${a===B?' selected':''}>${br(a.data)} · ${esc(a.desc||a.nome)}</option>`).join('')}</select><img src="${u(B)}" alt="Depois"></div></div>${A&&B&&A.data&&B.data?`<p class="meta" style="margin:6px 0 0">${Math.abs(dias(B.data)-dias(A.data))} dia(s) entre as fotos</p>`:''}</div>`:''}
-  ${l.length?`<div class="thumbs">${l.map(a=>`<div class="thumb">${/^image\//.test(a.tipo)?`<a href="${u(a)}" target="_blank" rel="noopener"><img src="${u(a)}" alt="${esc(a.desc||a.nome)}" loading="lazy"></a>`:`<a href="${u(a)}" target="_blank" rel="noopener" class="ph">PDF</a>`}<div class="t"><b>${esc(a.desc||a.nome)}</b><br><span class="meta">${br(a.data)}${a.regiao?' · '+esc(a.regiao):''}</span><br><div class="btns"><button class="btn sm ghost" data-anexoedit="${esc(a.id)}">Legenda</button><button class="btn sm ghost" data-rmanexo="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`:'<div class="empty"><p>Nenhum anexo.</p></div>'}`;
+  ${l.length?`<div class="thumbs">${l.map(a=>`<div class="thumb">${/^image\//.test(a.tipo)?`<a href="${u(a)}" target="_blank" rel="noopener"><img src="${u(a)}" alt="${esc(a.desc||a.nome)}" loading="lazy"></a>`:/^video\//.test(a.tipo)?`<video src="${u(a)}" controls playsinline preload="metadata"></video>`:`<a href="${u(a)}" target="_blank" rel="noopener" class="ph">PDF</a>`}<div class="t"><b>${esc(a.desc||a.nome)}</b><br><span class="meta">${br(a.data)}${a.regiao?' · '+esc(a.regiao):''}</span><br><div class="btns"><button class="btn sm ghost" data-anexoedit="${esc(a.id)}">Legenda</button><button class="btn sm ghost" data-rmanexo="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`:'<div class="empty"><p>Nenhum anexo.</p></div>'}`;
 }
 const SISTEMAS=['Consciência e comportamento','Apetite','Hidratação','Cardiovascular','Respiratório','Digestório','Locomotor','Neurológico','Tegumentar (pele)','Oftálmico','Reprodutivo','Urinário'];
 const lerSistemas=v=>{const o={};for(const x of String(v||'').split('; ')){const i=x.indexOf(': ');if(i>0){const r=x.slice(i+2),m=r.match(/^Alterado \((.*)\)$/);o[x.slice(0,i)]=m?'Alterado':r;if(m)o['obs:'+x.slice(0,i)]=m[1]}}return o};
@@ -4031,13 +4169,14 @@ function fabHtml(p){
   if(vis('vacinas'))add('data-add="vacinas"','seringa','Vacina / vermífugo');
   if(vis('meds'))add('data-add="meds"','pilula','Medicação');
   if(vis('evolucao'))add('data-add="evolucao"','prancheta','Evolução da internação');
-  add('data-fadd','camera','Foto do atendimento');
+  add('data-fadd','camera','Foto/vídeo do atendimento');
   if(vis('pesagem'))add('data-add="pesagem"','balanca','Peso');
   if(vis('casco'))add('data-add="casco"','ferradura','Casco / ferrageamento');
   if(vis('repro'))add('data-add="repro"','coracao','Reprodução');
   if(vis('exames'))add('data-add="exames"','tubo','Exame');
   if(vis('agend'))add('data-add="agend"','calendario',PROP()?'Lembrete':'Agendar retorno');
   if(vis('fin'))add('data-add="fin"','cifrao','Lançamento financeiro');
+  if(iaPode())it.unshift(`<button type="button" class="fabia" data-iaatalho><span class="fabic" aria-hidden="true">${IA_ICONE}</span>Estagiário IA</button>`);
   return `<div class="fab" id="fab"><div class="fabmenu" role="menu" aria-label="Registrar">${it.join('')}</div><button type="button" class="fabbtn" data-fab aria-expanded="false" aria-label="Registrar algo para ${esc(p.nome)}"><span aria-hidden="true">+</span></button></div>`}
 document.addEventListener('click',e=>{const f=$('fab');if(!f)return;const b=e.target.closest&&e.target.closest('[data-fab]');
   if(b){const on=!f.classList.contains('on');f.classList.toggle('on',on);b.setAttribute('aria-expanded',on);if(on){const x=f.querySelector('.fabmenu button');if(x&&e.detail===0)x.focus()}return}
@@ -4259,8 +4398,8 @@ function abrirMais(){
   $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
   $('card').onclick=e=>{const b=e.target.closest('[data-maisvis]');if(!b)return;$('sheet').classList.remove('on');$('card').classList.remove('maiscard');S.sel=null;S.vis=b.dataset.maisvis;render();scrollTo(0,0)}}
 function abrirAdicionar(){
-  const op=[['at','esteto',PROP()?'Registro de atendimento':'Novo atendimento'],['novo','pac',PROP()?'Novo animal':'Cadastrar animal'],['med','pilula','Medicação'],['vac','seringa','Vacina'],['verm','seringa','Vermifugação'],['ex','tubo','Exame'],['proc','prancheta','Procedimento'],['foto','camera','Foto do atendimento'],['peso','balanca','Pesagem'],['ag','calendario',PROP()?'Lembrete':'Agendamento'],['rec','cifrao','Recebimento / cobrança'],['desp','cifrao','Despesa'],['lote','prancheta','Atendimento em lote']];
-  $('card').innerHTML=`<h2>Adicionar</h2><div class="maisg">${op.filter(([k])=>k!=='lote'||visOk('ferr')).map(([k,i,l])=>`<button type="button" class="maisit" data-addq="${k}">${i==='pac'?'<span class="nvm ic-pac nvi" aria-hidden="true"></span>':ico(i,'nvi')}<span>${esc(l)}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
+  const op=[['at','esteto',PROP()?'Registro de atendimento':'Novo atendimento'],['novo','pac',PROP()?'Novo animal':'Cadastrar animal'],['med','pilula','Medicação'],['vac','seringa','Vacina'],['verm','seringa','Vermifugação'],['ex','tubo','Exame'],['proc','prancheta','Procedimento'],['foto','camera','Foto/vídeo do atendimento'],['peso','balanca','Pesagem'],['ag','calendario',PROP()?'Lembrete':'Agendamento'],['rec','cifrao','Recebimento / cobrança'],['desp','cifrao','Despesa'],['lote','prancheta','Atendimento em lote']];
+  $('card').innerHTML=`<h2>Adicionar</h2>${iaPode()?`<button type="button" class="maisia" data-iaatalho><span class="maisiai" aria-hidden="true">${IA_ICONE}</span><span><b>Estagiário IA</b><small>Fale ou digite e ele organiza para você</small></span></button>`:''}<div class="maisg">${op.filter(([k])=>k!=='lote'||visOk('ferr')).map(([k,i,l])=>`<button type="button" class="maisit" data-addq="${k}">${i==='pac'?'<span class="nvm ic-pac nvi" aria-hidden="true"></span>':ico(i,'nvi')}<span>${esc(l)}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
   $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
   $('card').onclick=e=>{const b=e.target.closest('[data-addq]');if(!b)return;const k=b.dataset.addq;$('sheet').classList.remove('on');
     const mod={at:'consultas',vac:'vacinas',verm:'vacinas',med:'meds',peso:'pesagem',ag:'agend',ex:'exames',proc:'consultas',rec:'fin'}[k];
@@ -4497,7 +4636,39 @@ function lerDitado(t){
   const pos=[];for(const [k,re] of SEC){const g=new RegExp(re.source,'gi');let m;while((m=g.exec(tx))){pos.push({k,i:m.index,f:m.index+m[0].length})}}
   pos.sort((a,b)=>a.i-b.i);for(let j=0;j<pos.length;j++){const seg=tx.slice(pos[j].f,j+1<pos.length?pos[j+1].i:tx.length).trim().replace(/^[,.;:]\s*/,'').replace(/[,;]\s*$/,'');const fr_=[];for(const f of seg.split(/(?<=[.!?])\s+/)){if(fr_.length&&/temperatura|frequ[eê]ncia|mucosas?\b|\btpc\b|\bpeso\b|escore|hidrata|desidrata|retorno (?:em|daqui)/i.test(f))break;if(!fr_.length&&/^(?:temperatura|frequ[eê]ncia|mucosas?|tpc|retorno (?:em|daqui))/i.test(f))break;fr_.push(f)}const sg=fr_.join(' ').trim();if(sg&&!o[pos[j].k])o[pos[j].k]=sg.charAt(0).toUpperCase()+sg.slice(1)}
   if(o.diag&&/suspeita/i.test(tx))o.diagTipo='Suspeita';
+  lerDitadoMais(tx,o);
   const ret=tx.match(/retorno (?:em|daqui a) (\d{1,3}) dias/i);if(ret)o.retorno=addD(hoje(),+ret[1]);
+  return o}
+/* leitor sem internet: vocabulário veterinário de grandes animais (fica no próprio app, não precisa baixar nada) */
+const MED_LISTA=['fenilbutazona','flunixin meglumina','flunixina','flunixin','dipirona','metamizol','meloxicam','firocoxib','cetoprofeno','dexametasona','prednisolona','triancinolona','ceftiofur','penicilina','benzilpenicilina','gentamicina','amicacina','enrofloxacina','oxitetraciclina','doxiciclina','sulfametoxazol','trimetoprim','sulfa','metronidazol','omeprazol','ranitidina','sucralfato','ivermectina','moxidectina','abamectina','praziquantel','fenbendazol','febendazol','albendazol','xilazina','detomidina','romifidina','butorfanol','acepromazina','cetamina','lidocaína','escopolamina','hioscina','buscopan','óleo mineral','dimetilsulfóxido','dmso','furosemida','clenbuterol','imidocarb','diminazeno','amoxicilina','cefalexina','cefquinoma','tramadol','morfina','gabapentina','ringer lactato','soro fisiológico','glicose','cálcio','vitamina b1','vitamina e','vitamina ad','complexo b','ferro','ocitocina','prostaglandina','cloprostenol','dinoprost','gonadotrofina','hcg','deslorelina','altrenogest','progesterona','estradiol','heparina','acetilcisteína','bromexina','dexametasona'];
+function lerDitadoMais(tx,o){
+  const sel=(re,k,v)=>{if(o[k]===undefined&&re.test(tx))o[k]=v};
+  sel(/dor (?:intrat[aá]vel|incontrol[aá]vel|refrat[aá]ria)/i,'dor','Intratável');sel(/dor (?:severa|intensa|forte|grave)/i,'dor','Severa');sel(/dor moderada/i,'dor','Moderada');sel(/dor (?:leve|discreta)/i,'dor','Leve');sel(/sem (?:sinais de )?dor|n[aã]o (?:apresenta|demonstra) dor/i,'dor','Sem dor');
+  sel(/(?:aus[eê]ncia de|sem) (?:motilidade|borborigmos?|ru[ií]dos intestinais|peristaltismo)|(?:motilidade|borborigmos?|peristaltismo)[^.]{0,20}ausentes?/i,'motGI','Ausente');
+  sel(/hipomotilidade|(?:motilidade|borborigmos?|peristaltismo)[^.]{0,20}(?:diminu[ií]d|reduzid)/i,'motGI','Diminuída');
+  sel(/hipermotilidade|(?:motilidade|borborigmos?|peristaltismo)[^.]{0,20}aumentad/i,'motGI','Aumentada');
+  sel(/(?:motilidade|borborigmos?|peristaltismo)[^.]{0,20}(?:normal|presentes?)/i,'motGI','Normal');
+  sel(/pulso digital[^.]{0,40}(?:quatro|4) membros/i,'pulso','Aumentado nos 4 membros');sel(/pulso digital[^.]{0,40}(?:aumentado|forte|amplo)[^.]{0,30}anteriores|pulso digital[^.]{0,15}anteriores[^.]{0,20}(?:aumentado|forte)/i,'pulso','Aumentado em anteriores');
+  sel(/pulso digital[^.]{0,40}(?:aumentado|forte|amplo)[^.]{0,30}posteriores|pulso digital[^.]{0,15}posteriores[^.]{0,20}(?:aumentado|forte)/i,'pulso','Aumentado em posteriores');sel(/pulso digital (?:normal|fraco|n[aã]o aumentado)/i,'pulso','Normal');
+  sel(/fezes (?:ressecadas|secas|duras)/i,'fezes','Ressecadas');sel(/fezes pastosas/i,'fezes','Pastosas');sel(/diarr[eé]ia|fezes (?:diarreicas|l[ií]quidas|aquosas)/i,'fezes','Diarreicas');sel(/(?:sem|aus[eê]ncia de) fezes|n[aã]o defecou/i,'fezes','Ausentes');sel(/fezes (?:normais|normal|de aspecto normal)/i,'fezes','Normais');
+  const rf=tx.match(/refluxo (?:de |com )?(\d+(?:[,.]\d+)?) ?(?:litros|l)\b/i);if(rf){o.sonda=o.sonda||'Com refluxo';if(o.refluxo===undefined)o.refluxo=NUMBR(rf[1])}else{sel(/sem refluxo|refluxo negativo|n[aã]o (?:houve|teve) refluxo/i,'sonda','Sem refluxo');sel(/com refluxo|refluxo positivo/i,'sonda','Com refluxo')}
+  sel(/turgor[^.]{0,20}(?:muito diminu[ií]do|mais de 4)/i,'turgor','Muito diminuído (mais de 4 s)');sel(/turgor[^.]{0,20}(?:diminu[ií]do|aumentado|lento)/i,'turgor','Diminuído (2 a 4 s)');sel(/turgor[^.]{0,20}normal/i,'turgor','Normal (até 2 s)');
+  const ru=tx.match(/(\d) (?:movimentos ruminais|movimentos de r[uú]men)/i);if(ru&&o.rumen===undefined)o.rumen=ru[1];
+  sel(/progn[oó]stico (?:desfavor[aá]vel|ruim|grave)/i,'prognostico','Desfavorável');sel(/progn[oó]stico reservado/i,'prognostico','Reservado');sel(/progn[oó]stico (?:favor[aá]vel|bom)/i,'prognostico','Favorável');
+  const cl=tx.match(/(claudica[cç][aã]o[^.;]{0,120})/i);if(cl&&o.locoAv===undefined)o.locoAv=cl[1].split(/,\s*(?=prescrev|apliq|receit|trat|cobr|fiz|realiz|recomend|retorno|valor)/i)[0].trim();
+  const vl=tx.match(/(?:cobr(?:a|ar|ei|o)|valor(?: do atendimento| da consulta)?(?: de)?|total(?: de)?)\s*(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})(?:,(\d{2}))?(?:\s*reais)?/i);if(vl&&o.valor===undefined)o.valor=vl[1].replace(/\./g,'')+(vl[2]?'.'+vl[2]:'');
+  if(o.retorno===undefined){const rs=tx.match(/retorno (?:em|daqui a) (\d{1,2}|uma|duas|tr[eê]s|quatro) semanas?/i),N={uma:1,duas:2,'três':3,tres:3,quatro:4};if(rs)o.retorno=addD(hoje(),7*(+rs[1]||N[rs[1].toLowerCase()]||1));else if(/retorno amanh[aã]/i.test(tx))o.retorno=addD(hoje(),1);else{const rm=tx.match(/retorno (?:em|daqui a) (\d{1,2}|um) m[eê]s(?:es)?/i);if(rm)o.retorno=addD(hoje(),30*(+rm[1]||1))}}
+  // medicamentos: nome, dose, via e frequência quando ditos logo depois do nome
+  const sa=semAcento(tx).toLowerCase(),meds=[],vistos=new Set();
+  const sit=/apliquei|administr|foi aplicad|fiz |realizad|medicad/i.test(tx)?'administrado':/prescrev|receitei|receita|recomend|manter|continuar/i.test(tx)?'prescrito':'mencionado';
+  for(const nome of MED_LISTA){const n=semAcento(nome);const i=sa.indexOf(n);if(i<0||vistos.has(n))continue;if([...vistos].some(v=>v.includes(n)||n.includes(v)))continue;vistos.add(n);
+    const tr=tx.slice(i+n.length,i+n.length+70).split(/[.;]| e (?=[a-zà-ú]{4,} )/i)[0];
+    const d=tr.match(/(\d+(?:[,.]\d+)?)\s?(mg\/kg|ml\/kg|ui\/kg|mcg\/kg|µg\/kg|mg|ml|g|ui|comprimidos?|cp)\b/i);
+    const v=tr.match(/\b(iv|ev|im|vo|sc|intravenos[oa]|endovenos[oa]|intramuscular|oral|via oral|subcut[aâ]ne[oa]|t[oó]pic[oa])\b/i);
+    const f=tr.match(/(?:a cada|de) (\d{1,2}) ?(?:em \d{1,2} )?h(?:oras)?|(\d) vezes ao dia|\b(sid|bid|tid|qid)\b|uma vez ao dia|dose [uú]nica/i);
+    const du=tr.match(/(?:por|durante) (\d{1,2}) dias/i);
+    meds.push({nome:nome.replace(/^./,c=>c.toUpperCase()),dose:d?d[1]+' '+d[2]:'',via:v?({ev:'IV',intravenoso:'IV',intravenosa:'IV',endovenoso:'IV',endovenosa:'IV',intramuscular:'IM',oral:'VO','via oral':'VO',subcutaneo:'SC',subcutanea:'SC',topico:'Tópica',topica:'Tópica'}[semAcento(v[1]).toLowerCase()]||v[1].toUpperCase()):'',frequencia:f?f[0]:'',duracao:du?du[1]+' dias':'',situacao:sit})}
+  if(meds.length)o.__meds=meds.slice(0,8);
   return o}
 const ROT_DIT={queixa:'S · Queixa / anamnese',temp:'Temperatura (°C)',fc:'FC (bpm)',fr:'FR (mpm)',tpc:'TPC (s)',peso:'Peso (kg)',ecc:'Escore corporal',mucosas:'Mucosas',hidr:'Hidratação',ausc:'Auscultação',exame:'O · Achados do exame',diag:'A · Diagnóstico',diagTipo:'O diagnóstico é',trat:'P · Tratamento / conduta',orient:'P · Orientações',retorno:'Retorno'};
 const ESSENC=['queixa','temp','fc','fr','mucosas','tpc','hidr','diag','trat'];
@@ -4625,9 +4796,11 @@ document.addEventListener('change',e=>{if(e.target&&e.target.type==='tel'&&e.tar
   if(e.target.id==='st'){const p=cur();if(p){const v=e.target.value,x={...p,status:v};if(v==='internado'&&p.status!=='internado'){x.internadoEm=hoje();x.internadoPor=meId();x.motivoInt=(ult(p).find(c=>c.diag)||{}).diag||p.motivoInt||''}if(v!=='internado'&&p.status==='internado')x.altaIntEm=hoje();salvar(x);toast(v==='internado'?'Internado hoje. Registre a evolução de cada turno.':'Status atualizado')}}});
 $('fileup').onchange=async e=>{
   const f=e.target.files[0],p=cur();e.target.value='';if(!f||!p||!assets)return;
-  if(f.size>20*1024*1024){toast('Arquivo grande demais: o limite é 20 MB.');return}
-  if(!/^image\//.test(f.type)&&f.type!=='application/pdf'){toast('Envie uma imagem (foto, raio-X) ou um PDF.');return}
-  toast('Enviando…');
+  const ehVid=/^video\//.test(f.type);
+  if(!/^image\//.test(f.type)&&!ehVid&&f.type!=='application/pdf'){toast('Envie uma foto, um vídeo ou um PDF.');return}
+  if(ehVid&&f.size>200*1024*1024){toast('Vídeo grande demais: o limite é 200 MB (cerca de 1 a 2 minutos). Grave um trecho menor.');return}
+  if(!ehVid&&f.size>20*1024*1024){toast('Arquivo grande demais: o limite é 20 MB.');return}
+  toast(ehVid?'Enviando o vídeo… pode levar alguns minutos, não feche o app.':'Enviando…');
   try{const r=await assets.upload(f);const q=cur()||p;salvar({...q,anexos:[...(q.anexos||[]),{id:uid(),assetId:r.id,nome:f.name,tipo:r.contentType||f.type,data:hoje()}]});toast('Anexo salvo')}
   catch(err){toast(err&&err.message?'Não foi possível anexar: '+err.message:'Não foi possível anexar.')}
 };
