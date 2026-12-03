@@ -3,11 +3,11 @@
 // O plano só vira "ativa" quando o gateway confirma o pagamento (webhook em pagamentos.js). Cartão: página segura do gateway
 // (o VetCamp nunca vê número de cartão nem CVV). Segredos: ASAAS_API_KEY e ASAAS_URL (sandbox por padrão).
 const DIA = 864e5;
-// sem plano gratuito: três planos pagos, com teste grátis que só começa depois de assinar (primeira cobrança no fim do teste)
+// sem plano gratuito: três planos pagos; só o Essencial tem teste grátis, que começa depois de assinar (primeira cobrança no fim do teste)
 const PADRAO = {
   essencial: { nome: 'VetCamp Essencial', mensal: 59.9, anual: 599, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 30, testeDias: 14 },
-  pro: { nome: 'VetCamp Pro', mensal: 79.9, anual: 799, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 250, testeDias: 14 },
-  clinica: { nome: 'VetCamp Clínica', mensal: 299.9, anual: 2999, limAnimais: 0, vagasVet: 5, vagasAux: 5, iaMin: 300, precoVetExtra: 39.9, precoAuxExtra: 9.9, testeDias: 14 }
+  pro: { nome: 'VetCamp Pro', mensal: 79.9, anual: 799, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 250, testeDias: 0 },
+  clinica: { nome: 'VetCamp Clínica', mensal: 299.9, anual: 2999, limAnimais: 0, vagasVet: 5, vagasAux: 5, iaMin: 300, precoVetExtra: 39.9, precoAuxExtra: 9.9, testeDias: 0 }
 };
 const erroHttp = (st, codigo, msg) => { const e = new Error(msg); e.status = st; e.codigo = codigo; return e; };
 const so = s => String(s || '').replace(/\D/g, '');
@@ -85,7 +85,7 @@ async function checkout(db, u, corpo, deps) {
     return { ...atual.checkout, repetido: true };
   if (['ativa', 'cortesia'].includes(atual.status) && atual.ate > agora && atual.plano === id && atual.ciclo === ciclo) throw erroHttp(409, 'ja_ativo', 'Você já tem este plano ativo.');
   // teste grátis: uma vez por conta, só para quem assina; a primeira cobrança fica para o fim do teste
-  const dias = Math.max(0, Math.min(60, Math.round(+p.testeDias || 0)));
+  const dias = id === 'essencial' ? Math.max(0, Math.min(60, Math.round(+p.testeDias || 0))) : 0; // teste grátis só no Essencial
   const temTeste = dias > 0 && !atual.testeUsado && !['ativa', 'cortesia'].includes(atual.status);
   const fimTeste = temTeste ? agora + dias * DIA : 0;
   const primeira = temTeste ? new Date(fimTeste - 3 * 3600e3).toISOString().slice(0, 10) : null;
@@ -129,7 +129,7 @@ function criarFuncao(functions, admin) {
       const acao = req.body && req.body.acao;
       if (acao === 'checkout') res.json(await checkout(db, u, req.body, deps));
       else if (acao === 'cancelar') res.json(await cancelar(db, u, deps));
-      else if (acao === 'preco') { const id = String(req.body.plano || ''); if (!PADRAO[id]) throw erroHttp(400, 'plano', 'Plano inválido.'); const p = await plano(db, id), v = id === 'clinica' ? await vagas(db, u.uid) : { vet: 1, aux: 0 }, a = (await db.doc('planos/' + u.uid).get()).data() || {}; const dias = Math.max(0, Math.round(+p.testeDias || 0)); res.json({ mensal: calcular(p, 'mensal', v), anual: calcular(p, 'anual', v), vagas: v, testeDias: dias > 0 && !a.testeUsado && !['ativa', 'cortesia'].includes(a.status) ? dias : 0 }); }
+      else if (acao === 'preco') { const id = String(req.body.plano || ''); if (!PADRAO[id]) throw erroHttp(400, 'plano', 'Plano inválido.'); const p = await plano(db, id), v = id === 'clinica' ? await vagas(db, u.uid) : { vet: 1, aux: 0 }, a = (await db.doc('planos/' + u.uid).get()).data() || {}; const dias = id === 'essencial' ? Math.max(0, Math.round(+p.testeDias || 0)) : 0; res.json({ mensal: calcular(p, 'mensal', v), anual: calcular(p, 'anual', v), vagas: v, testeDias: dias > 0 && !a.testeUsado && !['ativa', 'cortesia'].includes(a.status) ? dias : 0 }); }
       else throw erroHttp(400, 'acao', 'Ação inválida.');
     } catch (e) {
       const st = e.status >= 400 && e.status < 600 ? e.status : 500;
