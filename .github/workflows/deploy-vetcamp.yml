@@ -76,23 +76,24 @@ jobs:
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx --yes firebase-tools@13.29.1 deploy --project "$PROJ" --only hosting --non-interactive
-      - name: Conferir a hospedagem própria (FTP)
+      - name: Conferir a hospedagem própria (SFTP)
         id: ftp
         env:
           FTPH: ${{ secrets.FTP_SERVER }}
         run: |
-          if [ -n "$FTPH" ]; then echo "ligado=1" >> "$GITHUB_OUTPUT"; else echo "Hospedagem própria desligada (cadastre FTP_SERVER, FTP_USERNAME e FTP_PASSWORD nos segredos)."; fi
-      - name: Publicar também na hospedagem própria (FTP)
+          if [ -n "$FTPH" ]; then echo "ligado=1" >> "$GITHUB_OUTPUT"; else echo "Hospedagem própria desligada (cadastre FTP_SERVER, FTP_USERNAME e FTP_PASSWORD nos segredos; SFTP, porta 22)."; fi
+      - name: Publicar também na hospedagem própria (SFTP)
         if: env.PULAR != '1' && steps.ftp.outputs.ligado == '1'
         continue-on-error: true
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./app/public/
-          server-dir: ${{ secrets.FTP_DIR || './public_html/' }}
+        env:
+          H: ${{ secrets.FTP_SERVER }}
+          U: ${{ secrets.FTP_USERNAME }}
+          P: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.FTP_DIR }}
+          PORTA: ${{ secrets.FTP_PORT }}
+        run: |
+          sudo apt-get install -y -qq lftp > /dev/null
+          lftp -p "${PORTA:-22}" -u "$U,$P" "sftp://$H" -e "set sftp:auto-confirm yes; set net:max-retries 3; mirror -R --no-perms --verbose=1 app/public/ ${D:-public_html}; bye"
       - name: Publicar as regras de segurança
         if: env.PULAR != '1'
         env:
