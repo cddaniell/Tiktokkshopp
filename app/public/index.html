@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-lWjUChJYcqkRV4l5R28OSqFGZ2DEycad46fVKkUsHyw=' 'sha256-ccifBsFSOH1nVP14vywH7YAKKOC9ya/rC6tUrF/rTOM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-tK83xs4U2hRWrTYMjayh/7BkDR6USALLscMHPMkcsDI=' 'sha256-ccifBsFSOH1nVP14vywH7YAKKOC9ya/rC6tUrF/rTOM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -368,21 +368,26 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plc:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgb(60 35 15/.14)}
 .plc.pop{border:2px solid var(--act);box-shadow:0 10px 30px rgb(150 90 39/.22)}@media(min-width:900px){.plc.pop{transform:scale(1.03)}.plc.pop:hover{transform:scale(1.03) translateY(-4px)}}
 .plc.at{outline:3px solid var(--okc);outline-offset:2px}
-.plc,.plselo{--ouro:var(--act);--ourot:var(--actink)}
-/* cartões dos planos: ao passar o mouse crescem um pouco, ganham borda e brilho na cor do tema e os ✓ viram selinhos */
-.plc{transition:transform .28s cubic-bezier(.2,.9,.3,1.25),box-shadow .28s,border-color .28s,background .28s}
-.plc:hover,.plc:focus-within{transform:translateY(-6px) scale(1.035);border-color:var(--ouro);background:linear-gradient(180deg,color-mix(in srgb,var(--ouro) 16%,var(--card)) 0,var(--card) 42%);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent),0 18px 40px color-mix(in srgb,var(--ouro) 28%,transparent);z-index:1}
+.plc,.plselo{--ouro:212 166 58;--ouroc:245 217 139}
+/* cartões dos planos: ao passar o mouse crescem um pouco, ganham borda e brilho dourados translúcidos e um reflexo atravessa o cartão */
+.plc{transition:transform .28s cubic-bezier(.2,.9,.3,1.25),box-shadow .3s,border-color .3s,background .3s}
+.plc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgb(var(--ouroc)/.38) 48%,rgb(255 255 255/.25) 52%,transparent 70%) no-repeat;background-size:260% 100%;background-position:120% 0;opacity:0;transition:opacity .3s}
+.plc:hover::before,.plc:focus-within::before{opacity:1;animation:plreflexo 1.1s ease-out}
+@keyframes plreflexo{from{background-position:120% 0}to{background-position:-20% 0}}
+.plc:hover,.plc:focus-within{transform:translateY(-6px) scale(1.035);border-color:rgb(var(--ouro)/.7);background:linear-gradient(180deg,rgb(var(--ouroc)/.16) 0,transparent 45%),var(--card);box-shadow:0 0 0 3px rgb(var(--ouro)/.16),0 16px 38px rgb(var(--ouro)/.22),0 0 26px rgb(var(--ouroc)/.25);z-index:1}
 @media(min-width:900px){.plc.pop:hover,.plc.pop:focus-within{transform:scale(1.07) translateY(-6px)}}
-.plc:hover .plfita,.plc:focus-within .plfita{background:var(--ouro);color:var(--ourot)}
-.plc:hover h3{color:color-mix(in srgb,var(--ouro) 55%,var(--brand))}
-.plteste{justify-self:start;align-self:flex-start;background:color-mix(in srgb,var(--ouro) 22%,var(--card));color:color-mix(in srgb,var(--ouro) 35%,var(--ink));border:1px solid color-mix(in srgb,var(--ouro) 60%,transparent);padding:4px 11px;border-radius:999px;font-size:13px}
-.plrec li::before{transition:transform .25s,background .25s,color .25s;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px}
-.plc:hover .plrec li::before,.plc:focus-within .plrec li::before{background:var(--ouro);color:var(--ourot);transform:scale(1.15);animation:plpop .35s ease-out both;animation-delay:calc(var(--n,0) * .04s)}
+.plc:hover .plfita,.plc:focus-within .plfita{background:linear-gradient(135deg,rgb(var(--ouroc)),rgb(var(--ouro)));color:#3a2408}
+.plteste{justify-self:start;align-self:flex-start;background:rgb(var(--ouroc)/.22);border:1px solid rgb(var(--ouro)/.45);padding:4px 11px;border-radius:999px;font-size:13px}
+.plc .plteste{color:color-mix(in srgb,rgb(var(--ouro)) 55%,var(--ink))}.plc:hover .plteste{box-shadow:0 0 12px rgb(var(--ouroc)/.45)}
+/* ✓ em selinhos dourados: entram com um "pop" e, com o mouse no cartão, pulam um a um e cintilam */
+.plrec li::before{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:10.5px;color:#3a2408 !important;background:radial-gradient(circle at 32% 28%,#fff6d6 0,rgb(var(--ouroc)) 35%,rgb(var(--ouro)) 75%,#a8791f 100%);box-shadow:0 1px 3px rgb(120 80 10/.3),inset 0 0 0 1px rgb(255 255 255/.35);animation:plpop .45s ease-out both;animation-delay:calc(.35s + var(--n,0) * .06s)}
+.plc:hover .plrec li::before,.plc:focus-within .plrec li::before{animation:plpop .4s ease-out both,plcint 1.6s ease-in-out .4s infinite;animation-delay:calc(var(--n,0) * .05s),calc(.4s + var(--n,0) * .05s)}
 .plrec li:nth-child(2){--n:1}.plrec li:nth-child(3){--n:2}.plrec li:nth-child(4){--n:3}.plrec li:nth-child(5){--n:4}.plrec li:nth-child(6){--n:5}.plrec li:nth-child(7){--n:6}
-@keyframes plpop{0%{transform:scale(.6)}70%{transform:scale(1.3)}100%{transform:scale(1.15)}}
+@keyframes plpop{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+@keyframes plcint{0%,100%{box-shadow:0 1px 3px rgb(120 80 10/.3),0 0 0 0 rgb(var(--ouroc)/0)}50%{box-shadow:0 1px 3px rgb(120 80 10/.3),0 0 9px 2px rgb(var(--ouroc)/.55)}}
 .plselo{transition:transform .25s cubic-bezier(.2,.9,.3,1.25),box-shadow .25s,border-color .25s}
-.plselo:hover{transform:translateY(-4px) scale(1.05);border-color:var(--ouro);box-shadow:0 10px 24px color-mix(in srgb,var(--ouro) 26%,transparent)}
-@media(prefers-reduced-motion:reduce){.plc:hover,.plc:focus-within,.plselo:hover,.plc.pop:hover{transform:none}.plc:hover .plrec li::before{animation:none}}
+.plselo:hover{transform:translateY(-4px) scale(1.05);border-color:rgb(var(--ouro)/.65);box-shadow:0 10px 24px rgb(var(--ouro)/.22),0 0 18px rgb(var(--ouroc)/.3)}
+@media(prefers-reduced-motion:reduce){.plc:hover,.plc:focus-within,.plselo:hover,.plc.pop:hover{transform:none}.plrec li::before,.plc:hover .plrec li::before,.plc:hover::before{animation:none}}
 .plfita{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--act);color:var(--actink);font-size:12px;font-weight:800;letter-spacing:.03em;padding:5px 14px;border-radius:999px;white-space:nowrap;overflow:hidden}
 .plfita::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255/.45) 50%,transparent 70%);transform:translateX(-100%);animation:plbrilho 2.8s ease-in-out infinite 1s}
 @keyframes plbrilho{60%,100%{transform:translateX(100%)}}
@@ -1066,14 +1071,20 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   .lp .lpc ul{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:7px;font-size:14.5px;flex:1}.lp .lpc li{display:grid;grid-template-columns:20px 1fr;gap:6px}.lp .lpc li::before{content:"✓";color:var(--okc,#2d7445);font-weight:900}
   .lp .lpcbt{width:100%;min-height:48px;margin-top:6px}.lp .lpteste{margin:2px 0 0;font-size:13.5px;font-weight:700;color:var(--okc,#2d7445)}.lp .lpnota{margin:18px auto 0;max-width:40em;font-size:14px;color:var(--mute,#76583d)}
   @media (min-width:900px){.lp .lpcards{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.lp .lpc.pop{transform:scale(1.03)}.lp .lpc.pop:hover{transform:scale(1.03) translateY(-4px)}.lp .lpplan{display:none}}
-  .lp .lpc{--ouro:var(--act,#965a27);--ourot:#fff;transition:transform .28s cubic-bezier(.2,.9,.3,1.25),box-shadow .28s,border-color .28s,background .28s}
-  .lp .lpc:hover,.lp .lpc:focus-within{transform:translateY(-6px) scale(1.035);border-color:var(--ouro);background:linear-gradient(180deg,color-mix(in srgb,var(--ouro) 16%,var(--card,#fbf6ef)) 0,var(--card,#fbf6ef) 42%);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent),0 18px 40px color-mix(in srgb,var(--ouro) 28%,transparent);z-index:1}
-  .lp .lpc:hover .lpfita,.lp .lpc:focus-within .lpfita{background:var(--ouro);color:var(--ourot)}
-  .lp .lpteste{align-self:flex-start;background:color-mix(in srgb,var(--ouro) 22%,var(--card,#fbf6ef));color:color-mix(in srgb,var(--ouro) 35%,var(--ink,#2a1a0d));border:1px solid color-mix(in srgb,var(--ouro) 60%,transparent);padding:4px 11px;border-radius:999px;font-size:13px}
-  .lp .lpc li::before{transition:transform .25s,background .25s,color .25s;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px}
-  .lp .lpc:hover li::before,.lp .lpc:focus-within li::before{background:var(--ouro);color:var(--ourot);transform:scale(1.15)}
+  .lp .lpc{--ouro:212 166 58;--ouroc:245 217 139;transition:transform .28s cubic-bezier(.2,.9,.3,1.25),box-shadow .3s,border-color .3s,background .3s}
+  .lp .lpc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgb(var(--ouroc)/.38) 48%,rgb(255 255 255/.25) 52%,transparent 70%) no-repeat;background-size:260% 100%;background-position:120% 0;opacity:0;transition:opacity .3s}
+  .lp .lpc:hover::before,.lp .lpc:focus-within::before{opacity:1;animation:lpbrilho 1.1s ease-out}
+  @keyframes lpbrilho{from{background-position:120% 0}to{background-position:-20% 0}}
+  .lp .lpc:hover,.lp .lpc:focus-within{transform:translateY(-6px) scale(1.035);border-color:rgb(var(--ouro)/.7);background:linear-gradient(180deg,rgb(var(--ouroc)/.16) 0,transparent 45%),var(--card,#fbf6ef);box-shadow:0 0 0 3px rgb(var(--ouro)/.16),0 16px 38px rgb(var(--ouro)/.22),0 0 26px rgb(var(--ouroc)/.25);z-index:1}
+  .lp .lpc:hover .lpfita,.lp .lpc:focus-within .lpfita{background:linear-gradient(135deg,rgb(var(--ouroc)),rgb(var(--ouro)));color:#3a2408}
+  .lp .lpc .lpteste{color:color-mix(in srgb,rgb(var(--ouro)) 55%,var(--ink,#33210f))}.lp .lpteste{align-self:flex-start;background:rgb(var(--ouroc)/.22);border:1px solid rgb(var(--ouro)/.45);padding:4px 11px;border-radius:999px;font-size:13px}
+  .lp .lpc li::before{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:10.5px;color:#3a2408;background:radial-gradient(circle at 32% 28%,#fff6d6 0,rgb(var(--ouroc)) 35%,rgb(var(--ouro)) 75%,#a8791f 100%);box-shadow:0 1px 3px rgb(120 80 10/.3),inset 0 0 0 1px rgb(255 255 255/.35)}
+  .lp .lpc:hover li::before,.lp .lpc:focus-within li::before{animation:lppop .4s ease-out both,lpcint 1.6s ease-in-out .4s infinite}
+  .lp .lpc li:nth-child(2)::before{animation-delay:.05s,.45s}.lp .lpc li:nth-child(3)::before{animation-delay:.1s,.5s}.lp .lpc li:nth-child(4)::before{animation-delay:.15s,.55s}.lp .lpc li:nth-child(5)::before{animation-delay:.2s,.6s}
+  @keyframes lppop{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+  @keyframes lpcint{0%,100%{box-shadow:0 1px 3px rgb(120 80 10/.3)}50%{box-shadow:0 1px 3px rgb(120 80 10/.3),0 0 9px 2px rgb(var(--ouroc)/.55)}}
   @media (min-width:900px){.lp .lpc.pop:hover,.lp .lpc.pop:focus-within{transform:scale(1.07) translateY(-6px)}}
-  @media (prefers-reduced-motion:reduce){.lp .lpc:hover,.lp .lpc.pop:hover{transform:none}}
+  @media (prefers-reduced-motion:reduce){.lp .lpc:hover,.lp .lpc.pop:hover{transform:none}.lp .lpc li::before,.lp .lpc::before{animation:none!important}}
   @media (prefers-reduced-motion:reduce){.lp .lpc,.lp .lptogbg{transition:none}}
   #auth .voltalp{justify-self:start;border:0;background:none;color:var(--act,#965a27);font-weight:700;padding:6px 0;font-size:15px;cursor:pointer}
   /* celular: "Conhecer o VetCamp" no topo, sobre a foto, como um botão de voltar */

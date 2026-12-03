@@ -145,14 +145,20 @@
   .lp .lpc ul{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:7px;font-size:14.5px;flex:1}.lp .lpc li{display:grid;grid-template-columns:20px 1fr;gap:6px}.lp .lpc li::before{content:"✓";color:var(--okc,#2d7445);font-weight:900}
   .lp .lpcbt{width:100%;min-height:48px;margin-top:6px}.lp .lpteste{margin:2px 0 0;font-size:13.5px;font-weight:700;color:var(--okc,#2d7445)}.lp .lpnota{margin:18px auto 0;max-width:40em;font-size:14px;color:var(--mute,#76583d)}
   @media (min-width:900px){.lp .lpcards{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.lp .lpc.pop{transform:scale(1.03)}.lp .lpc.pop:hover{transform:scale(1.03) translateY(-4px)}.lp .lpplan{display:none}}
-  .lp .lpc{--ouro:var(--act,#965a27);--ourot:#fff;transition:transform .28s cubic-bezier(.2,.9,.3,1.25),box-shadow .28s,border-color .28s,background .28s}
-  .lp .lpc:hover,.lp .lpc:focus-within{transform:translateY(-6px) scale(1.035);border-color:var(--ouro);background:linear-gradient(180deg,color-mix(in srgb,var(--ouro) 16%,var(--card,#fbf6ef)) 0,var(--card,#fbf6ef) 42%);box-shadow:0 0 0 3px color-mix(in srgb,var(--ouro) 30%,transparent),0 18px 40px color-mix(in srgb,var(--ouro) 28%,transparent);z-index:1}
-  .lp .lpc:hover .lpfita,.lp .lpc:focus-within .lpfita{background:var(--ouro);color:var(--ourot)}
-  .lp .lpteste{align-self:flex-start;background:color-mix(in srgb,var(--ouro) 22%,var(--card,#fbf6ef));color:color-mix(in srgb,var(--ouro) 35%,var(--ink,#2a1a0d));border:1px solid color-mix(in srgb,var(--ouro) 60%,transparent);padding:4px 11px;border-radius:999px;font-size:13px}
-  .lp .lpc li::before{transition:transform .25s,background .25s,color .25s;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px}
-  .lp .lpc:hover li::before,.lp .lpc:focus-within li::before{background:var(--ouro);color:var(--ourot);transform:scale(1.15)}
+  .lp .lpc{--ouro:212 166 58;--ouroc:245 217 139;transition:transform .28s cubic-bezier(.2,.9,.3,1.25),box-shadow .3s,border-color .3s,background .3s}
+  .lp .lpc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgb(var(--ouroc)/.38) 48%,rgb(255 255 255/.25) 52%,transparent 70%) no-repeat;background-size:260% 100%;background-position:120% 0;opacity:0;transition:opacity .3s}
+  .lp .lpc:hover::before,.lp .lpc:focus-within::before{opacity:1;animation:lpbrilho 1.1s ease-out}
+  @keyframes lpbrilho{from{background-position:120% 0}to{background-position:-20% 0}}
+  .lp .lpc:hover,.lp .lpc:focus-within{transform:translateY(-6px) scale(1.035);border-color:rgb(var(--ouro)/.7);background:linear-gradient(180deg,rgb(var(--ouroc)/.16) 0,transparent 45%),var(--card,#fbf6ef);box-shadow:0 0 0 3px rgb(var(--ouro)/.16),0 16px 38px rgb(var(--ouro)/.22),0 0 26px rgb(var(--ouroc)/.25);z-index:1}
+  .lp .lpc:hover .lpfita,.lp .lpc:focus-within .lpfita{background:linear-gradient(135deg,rgb(var(--ouroc)),rgb(var(--ouro)));color:#3a2408}
+  .lp .lpc .lpteste{color:color-mix(in srgb,rgb(var(--ouro)) 55%,var(--ink,#33210f))}.lp .lpteste{align-self:flex-start;background:rgb(var(--ouroc)/.22);border:1px solid rgb(var(--ouro)/.45);padding:4px 11px;border-radius:999px;font-size:13px}
+  .lp .lpc li::before{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:10.5px;color:#3a2408;background:radial-gradient(circle at 32% 28%,#fff6d6 0,rgb(var(--ouroc)) 35%,rgb(var(--ouro)) 75%,#a8791f 100%);box-shadow:0 1px 3px rgb(120 80 10/.3),inset 0 0 0 1px rgb(255 255 255/.35)}
+  .lp .lpc:hover li::before,.lp .lpc:focus-within li::before{animation:lppop .4s ease-out both,lpcint 1.6s ease-in-out .4s infinite}
+  .lp .lpc li:nth-child(2)::before{animation-delay:.05s,.45s}.lp .lpc li:nth-child(3)::before{animation-delay:.1s,.5s}.lp .lpc li:nth-child(4)::before{animation-delay:.15s,.55s}.lp .lpc li:nth-child(5)::before{animation-delay:.2s,.6s}
+  @keyframes lppop{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+  @keyframes lpcint{0%,100%{box-shadow:0 1px 3px rgb(120 80 10/.3)}50%{box-shadow:0 1px 3px rgb(120 80 10/.3),0 0 9px 2px rgb(var(--ouroc)/.55)}}
   @media (min-width:900px){.lp .lpc.pop:hover,.lp .lpc.pop:focus-within{transform:scale(1.07) translateY(-6px)}}
-  @media (prefers-reduced-motion:reduce){.lp .lpc:hover,.lp .lpc.pop:hover{transform:none}}
+  @media (prefers-reduced-motion:reduce){.lp .lpc:hover,.lp .lpc.pop:hover{transform:none}.lp .lpc li::before,.lp .lpc::before{animation:none!important}}
   @media (prefers-reduced-motion:reduce){.lp .lpc,.lp .lptogbg{transition:none}}
   #auth .voltalp{justify-self:start;border:0;background:none;color:var(--act,#965a27);font-weight:700;padding:6px 0;font-size:15px;cursor:pointer}
   /* celular: "Conhecer o VetCamp" no topo, sobre a foto, como um botão de voltar */
