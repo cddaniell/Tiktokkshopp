@@ -400,6 +400,44 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plcentro{text-align:center;max-width:560px;margin-left:auto;margin-right:auto}.plcentro .btns{justify-content:center}
 .plaguarda{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}.plaguarda i{width:10px;height:10px;border-radius:50%;background:var(--act);animation:iapul 1.2s infinite}
 @media(prefers-reduced-motion:reduce){.plcav{display:none}.plselo,.plsic::after,.plpage,.plc,.plval,.plfita::after,.plaguarda i{animation:none}.plc,.pltogbg{transition:none}}
+/* página de planos v2: cartões com limites, comparação por categorias, diferenciais e fechamento */
+.plkick{margin:0 0 6px;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--act)}
+.plgar2{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;list-style:none;padding:0;margin:10px 0 14px;font-size:13.5px;color:var(--mute)}
+.plgar2 li{display:flex;align-items:center;gap:6px}.plgar2 li::before{content:"✓";color:var(--okc);font-weight:800}
+.plfrase{margin:0;color:var(--ink);font-size:15px;font-weight:600;line-height:1.35;min-height:2.7em}
+.pllim{list-style:none;margin:6px 0 2px;padding:10px 0 0;border-top:1px solid var(--line);display:grid;gap:6px;font-size:13.5px;font-weight:600}
+.pllim li{display:flex;align-items:center;gap:8px}.pllim svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--act);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pllim .plsem{color:var(--mute);font-weight:500}.pllim .plsem svg{stroke:var(--mute)}
+.plpara{margin:auto 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--mute);line-height:1.4}.plpara b{display:block;color:var(--ink);font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.plnota{max-width:760px;margin:0 auto 8px;text-align:center;font-size:14.5px;color:var(--mute);line-height:1.5}
+.plcomp>.plsub{margin:-6px 0 10px}
+.plgrp{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg);overflow:hidden}
+.plgrp>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;min-height:48px}
+.plgrp>summary::-webkit-details-marker{display:none}
+.plgrp>summary::after{content:"";width:9px;height:9px;flex:none;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.plgrp[open]>summary::after{transform:rotate(225deg) translateY(-2px)}
+.plgn{font-weight:800;color:var(--brand);flex:1}.plgr{font-size:12.5px;color:var(--mute);text-align:right}
+.plgrp[open]>summary{border-bottom:1px solid var(--line)}
+.plcmp{padding:2px 14px 8px;animation:plentra .25s ease-out}
+.plrow{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.plrow:last-child{border-bottom:0}.plrow>span:not(:first-child){text-align:center}
+.plrow.plcab{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);padding:8px 0}
+.plrow .pop{background:color-mix(in srgb,var(--act) 7%,transparent);border-radius:8px;padding:4px 2px}
+.plrow.dif>span:first-child{font-weight:700}
+.pltxt{font-size:13px;font-weight:600}
+@media(max-width:620px){.plrow.plcab{display:none}.plrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px}.plrow>span:first-child{grid-column:1/-1;font-size:14px}
+  .plrow>span[data-pl]{display:grid;gap:1px;font-size:13px}.plrow>span[data-pl]::before{content:attr(data-pl);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}}
+.pldif{margin:26px 0 10px}.pldif>h2{font-family:var(--display);color:var(--brand);text-align:center;font-size:clamp(20px,4vw,26px);margin:0 0 14px}
+.pldifg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.pldi{display:grid;grid-template-columns:44px 1fr;column-gap:12px;row-gap:3px;align-content:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;animation:plsobe .45s ease-out both;animation-delay:calc(var(--i)*40ms)}
+.pldic{grid-row:span 3;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--act) 12%,transparent);color:var(--act)}
+.pldic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pldi b{font-family:var(--display);color:var(--brand);font-size:15.5px}.pldi>span:not(.pldic){font-size:13.5px;color:var(--mute);line-height:1.4}
+.pldi small{justify-self:start;font-size:11.5px;font-weight:700;color:var(--act);border:1px solid color-mix(in srgb,var(--act) 40%,transparent);border-radius:999px;padding:1px 8px;margin-top:3px}
+.plfim{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 18px;margin:16px 0}
+.plfim h2{font-family:var(--display);color:var(--brand);margin:0 0 6px;font-size:clamp(20px,4vw,26px)}.plfim p{margin:0 auto 12px;max-width:560px;color:var(--mute)}
+.plfim .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.plfim .plbtn{width:auto;min-width:220px}
+@media(prefers-reduced-motion:reduce){.pldi,.plcmp{animation:none}}
 .folg{margin:8px 0}.folg svg{width:100%;max-width:520px;height:auto;display:block}
 /* VetCamp IA: balão e chat */
 .iabolha{position:fixed;z-index:24;width:54px;height:54px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#c98a4b,var(--act) 55%,var(--brand));color:#fff;box-shadow:0 6px 18px rgb(60 35 15/.35),0 0 0 3px var(--card);cursor:grab;touch-action:none;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
@@ -3940,16 +3978,53 @@ async function plChamar(corpo){const tok=await AUTH.token();const u=window.SAMVE
   const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(corpo)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.mensagem||'Erro '+r.status);return j}
 let plCiclo='mensal';
 /* página própria de Planos e pagamento (tela cheia; o "voltar" do celular fecha) */
-const PL_TAB=[['Usuários','1 veterinário','1 veterinário','5 veterinários + 5 auxiliares'],['Animais cadastrados','Ilimitados','Ilimitados','Ilimitados'],['Prontuário completo e histórico clínico','✓','✓','Compartilhado'],
-  ['Reprodução e controle folicular','✓','✓','✓'],['Casco, ferrageamento, odonto e locomotor','✓','✓','✓'],['Agenda, lembretes e modo offline','✓','✓','Geral e por profissional'],
-  ['Financeiro, estoque e orçamentos','✓','✓','Centralizado'],['Relatórios e documentos em PDF','Básico','✓','Por profissional'],['Equipe com papéis e auditoria','—','—','✓'],
-  ['Estagiário IA (voz e texto)','—','Incluído','Para toda a equipe'],['Suporte','Padrão','Prioritário','Prioritário'],['Teste grátis ao assinar','14 dias','14 dias','—']];
-const PL_FAQ=[['Como funciona o teste de 14 dias?','O teste grátis vale nos planos Essencial e Pro. Você informa os dados e a forma de pagamento, e usa tudo por 14 dias. A primeira cobrança só acontece no fim do teste. Cancele antes e não paga nada. O teste vale uma vez por conta.'],
-  ['Posso cancelar quando quiser?','Sim. O plano continua valendo até o fim do período já pago e não há multa.'],
-  ['Meus dados somem se eu cancelar ou atrasar?','Nunca. Animais, prontuários e histórico continuam guardados e disponíveis. Sem plano ativo, só ficam bloqueados os cadastros de animais novos.'],
-  ['Como funciona o plano anual?','Você paga uma vez por ano, à vista, e economiza em relação a 12 mensalidades. O valor total aparece antes de você confirmar.'],
-  ['Quais formas de pagamento?','Pix (QR Code ou copia e cola) e cartão de crédito com renovação automática. O cartão é digitado na página segura do Asaas: o VetCamp nunca vê o número.'],
-  ['E se minha clínica tiver mais gente?','O Clínica inclui 5 veterinários e 5 auxiliares. Cada vaga extra custa um valor mensal fixo, e convites ainda não aceitos não são cobrados.']];
+// textos comerciais dos cartões (preços, vagas e minutos de IA vêm sempre de planoDe(), nunca daqui)
+const PL_TXT={essencial:{frase:'Sua rotina organizada, do primeiro atendimento ao retorno.',para:'Veterinário autônomo que quer prontuários em ordem e a rotina num lugar só.',
+    ben:['Registre consultas e acompanhe cada evolução clínica com organização.','Controle reprodução, ultrassom e gestação de cada égua, com previsão de parto.','Tenha vacinas, retornos e procedimentos sempre sob controle na agenda.','Trabalhe no campo sem internet: tudo sincroniza quando o sinal volta.','Emita receitas, atestados e laudos em PDF com sua assinatura.','Cobre, divida entre proprietários e acompanhe o estoque do carro.']},
+  pro:{frase:'Menos tempo digitando, mais tempo atendendo.',para:'Veterinário de rotina cheia que quer registrar falando e ganhar tempo.',
+    ben:['Todo o Essencial, com o mesmo sistema completo.','Conte com um assistente que organiza seus atendimentos por voz.','Diga em uma frase a consulta, a vacina, a cobrança e o retorno: ele separa tudo.','Pergunte sobre históricos, agenda e internados sem procurar na ficha.','Você revisa antes de salvar: nada entra sem a sua confirmação.','Atendimento prioritário do suporte.']},
+  clinica:{frase:'A equipe inteira trabalhando junto, com controle do dono.',para:'Clínicas, equipes veterinárias e haras com equipe técnica.',
+    ben:['Prontuários, agenda, estoque e financeiro compartilhados por toda a equipe.','Cada pessoa no seu papel: estagiário não prescreve, financeiro não altera prontuário.','Agenda por profissional e relatórios de consultas e faturamento por veterinário.','Saiba quem registrou ou alterou cada informação, e quando.','Estagiário IA para a equipe, com minutos compartilhados todo mês.','Convide por e-mail ou WhatsApp e acrescente vagas quando a equipe crescer.']}};
+/* comparação completa: 1 = incluído, 0 = não incluído, texto = condição específica. Só o que existe de verdade no app. */
+function plComp(){const ia=id=>+planoDe(id).iaMin||0,c=planoDe('clinica'),T=1,N=0,todos=n=>[n,T,T,T];
+  const us=id=>{const x=planoDe(id),v=+x.vagasVet||1,a=+x.vagasAux||0;return v+(v>1?' veterinários':' veterinário')+(a?' + '+a+' auxiliares':'')};
+  return [
+  ['Cadastro e animais',[['Animais cadastrados','Ilimitados','Ilimitados','Ilimitados'],todos('Ficha com foto, raça, pelagem, registro, microchip, haras e baia'),todos('Vários proprietários, divisão da conta e transferência com histórico'),todos('Genealogia com pai, mãe e avós'),todos('Leitura de microchip e código de barras pela câmera'),todos('Clientes e propriedades com GPS, Maps e Waze')]],
+  ['Prontuário clínico',[todos('Consulta em SOAP com sinais vitais e exame por sistemas'),todos('Diagnósticos, diferenciais, prognóstico, conduta e retorno'),todos('Mais de 20 modelos de atendimento e modelos próprios'),todos('Locomotor, casco, ferrageamento, odontologia e andrológico'),todos('Evolução com gráficos e faixas normais da espécie'),todos('Linha do tempo e resumo do histórico para o proprietário'),todos('Registro de quem alterou cada informação, com data e valor anterior')]],
+  ['Reprodução',[todos('Cio, cobertura, inseminação, transferência de embrião e inovulação'),todos('Ultrassom com folículos em mm, corpo lúteo, útero e cérvix'),todos('Gráfico de crescimento folicular dos últimos 45 dias'),todos('Gestação, previsão de parto, parto e produto nascido'),todos('Diagnóstico de gestação em lote e taxa de prenhez')]],
+  ['Sanidade e exames',[todos('Vacinas e vermífugos com sugestão da próxima dose'),todos('AIE, mormo e exames laboratoriais com situação'),todos('Medicação com término do tratamento e registro de cada dose'),todos('Carência para leite, carne, abate e competição, com aviso da lista FEI'),todos('Internação com controle de dias'),todos('Movimentação, viagens e preparo da GTA')]],
+  ['Atendimento em lote e campo',[todos('Vacinação, vermifugação, OPG, casqueamento e coletas em lote'),todos('Visita ao haras com cobrança dividida por proprietário'),todos('Roteiro do dia por propriedade e aviso "estou a caminho"'),todos('Estoque do veículo com baixa prioritária'),todos('Modo offline com sincronização automática')]],
+  ['Agenda',[todos('Lista, dia, semana e mês'),todos('Repetição automática, reagendamento e cancelamento com motivo'),todos('Aviso ao tutor pelo WhatsApp'),todos('Notificações no celular e no computador'),todos('Painel inicial com pendências, gestantes e estoque baixo'),['Agenda por profissional e filtro "minha agenda"',N,N,T]]],
+  ['Documentos e PDFs',[todos('Ficha clínica, carteira de sanidade e receituário'),todos('Atestado de saúde e de influenza'),todos('Laudos de pré-compra, seguradora, AIE e mormo'),todos('Termos de cirurgia, anestesia, internação e eutanásia; declaração de óbito'),todos('Assinatura desenhada na tela com CRMV'),todos('Orçamentos em PDF')]],
+  ['Fotos e imagens',[todos('Fotos por animal em ordem cronológica'),todos('Comparação da primeira e da última foto de uma lesão'),todos('Anexos de PDF, laudos e vídeos de até 200 MB'),todos('Visualizador DICOM de raio-X e ultrassom')]],
+  ['Ferramentas',[todos('Calculadora de doses com fórmulas visíveis'),todos('Conversão de unidades'),todos('Calculadora de fluidoterapia')]],
+  ['Financeiro e estoque',[todos('Caixa, despesas e resultado do mês'),todos('Cobrança por Pix e WhatsApp e saldo por tutor'),todos('Aviso de lançamento duplicado'),todos('Estoque com lote, validade, mínimo e controlados'),todos('Baixa automática no atendimento e exportação CSV'),['Consultas, faturamento e recebimentos por profissional',N,N,T]]],
+  ['Comunicação com proprietários',[todos('Resumo da consulta pelo WhatsApp'),todos('Link sem login por 90 dias, atualizado sozinho'),todos('Ficha compartilhada só para leitura, com revogação'),todos('Perfil próprio do proprietário de haras')]],
+  ['Estagiário IA',[['Atendimento por voz e texto organizado em anamnese, exame, diagnóstico e conduta',ia('essencial')?T:N,ia('pro')?T:N,ia('clinica')?T:N],['Franquia mensal',ia('essencial')?ia('essencial')+' min':N,ia('pro')?ia('pro')+' min':N,ia('clinica')?ia('clinica')+' min compartilhados':N],['Várias tarefas em uma única fala',N,T,T],['Perguntas sobre os dados reais do sistema',N,T,T],['Revisão obrigatória antes de salvar',N,T,T],['Aviso de uso em 70% e 90%',N,T,T],['Créditos extras',N,'Pelo suporte','Pelo suporte']]],
+  ['Equipe e permissões',[['Usuários',us('essencial'),us('pro'),us('clinica')],['Vagas extras',N,N,'Vet. '+plR(c.precoVetExtra)+' · aux. '+plR(c.precoAuxExtra)+' por mês'],['Convites por e-mail ou WhatsApp',N,N,T],['Papéis (dono, veterinário, estagiário, financeiro) verificados no servidor',N,N,T],['Prontuário, agenda, estoque e financeiro compartilhados',N,N,T],['Relatórios por veterinário',N,N,T],['Auditoria das ações da equipe',N,N,T]]],
+  ['Segurança e suporte',[todos('App instalável no Android, iPhone e computador'),todos('Login por e-mail ou Google'),todos('Backup e exportação dos dados a qualquer momento'),todos('Privacidade conforme a LGPD'),todos('Tema escuro'),todos('Suporte humano com resposta em até 48 horas'),['Suporte prioritário',N,T,T],['Teste grátis ao assinar',(+planoDe('essencial').testeDias||0)?planoDe('essencial').testeDias+' dias':N,(+planoDe('pro').testeDias||0)?planoDe('pro').testeDias+' dias':N,N]]]]}
+const PL_DIF=[['<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>','Estagiário IA por voz','Fale o atendimento e receba anamnese, exame, diagnóstico e conduta organizados para revisar.','Pro e Clínica'],
+  ['<path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><path d="M3 3l18 18"/>','Funciona sem internet','Atenda em propriedade sem sinal. Tudo sincroniza sozinho quando a conexão volta.'],
+  ['<circle cx="9" cy="10" r="4"/><circle cx="16" cy="14" r="3"/><path d="M4 20h16"/>','Reprodução detalhada','Folículos em milímetros, gráfico de 45 dias e previsão de parto de cada égua.'],
+  ['<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>','Prontuário estruturado','SOAP, modelos prontos e gráficos de evolução em poucos toques.'],
+  ['<rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>','Vários animais de uma vez','Vacine, vermifugue ou faça OPG de um lote inteiro sem repetir cadastro.'],
+  ['<path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h3"/>','Estoque e financeiro','Baixa automática no atendimento, cobrança por Pix e divisão entre proprietários.'],
+  ['<path d="M4 5h16v11H8l-4 4z"/><path d="M8 10h8"/>','Proprietário informado','Envie um link sem login com vacinas, exames e próximos cuidados.'],
+  ['<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 8v8M8 12h8" opacity=".5"/>','Exames DICOM no app','Abra raio-X e ultrassom com zoom, brilho e contraste, e salve na ficha.'],
+  ['<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 17c1.5-2 2.5-2 3.5 0s2 2 3 0"/>','Documentos em PDF','Receitas, atestados, laudos e termos com sua assinatura e CRMV.']];
+const PL_FAQ=[['Qual plano é indicado para veterinário autônomo?','O Essencial já tem tudo o que a profissão exige: prontuário, reprodução, sanidade, documentos, agenda, financeiro e modo offline, com animais ilimitados. Se você atende muito e quer registrar falando, o Pro acrescenta o Estagiário IA. Os dois têm 14 dias grátis.'],
+  ['Qual a diferença entre Essencial e Pro?','Os dois têm o mesmo sistema completo, sem limite de animais. O Pro acrescenta o Estagiário IA (voz e texto, com franquia mensal de minutos) e o suporte prioritário.'],
+  ['O que muda no plano Clínica?','O Clínica é para equipes: inclui 5 veterinários e 5 auxiliares, papéis com permissões, prontuários, agenda, estoque e financeiro compartilhados, agenda e relatórios por profissional e auditoria das ações da equipe. O Estagiário IA tem minutos compartilhados por todos. Não tem teste grátis.'],
+  ['Como funcionam os minutos do Estagiário IA?','A franquia é mensal e conta o tempo dos áudios enviados ao Estagiário. Você acompanha o saldo no próprio chat e recebe aviso ao chegar a 70% e 90%. Se precisar de mais, créditos extras podem ser pedidos ao suporte. O Essencial não inclui o Estagiário IA.'],
+  ['Posso contratar mais usuários?','Sim, no plano Clínica. Cada vaga além das incluídas tem valor mensal fixo, por veterinário ou por auxiliar. Convites ainda não aceitos não são cobrados.'],
+  ['Posso mudar de plano?','Sim. Escolha o novo plano nesta página e conclua a contratação; ele passa a valer quando o pagamento for confirmado. Se você já tem uma assinatura ativa, fale com o suporte para ajustarmos a anterior.'],
+  ['Como funciona o teste grátis?','O teste de 14 dias vale nos planos Essencial e Pro, uma vez por conta. Você informa os dados e a forma de pagamento, usa o plano completo e a primeira cobrança só acontece no fim do teste. Cancele antes e não paga nada. O Clínica não tem teste grátis.'],
+  ['Quais formas de pagamento são aceitas?','Pix (QR Code ou copia e cola) e cartão de crédito com renovação automática, pelo Asaas. O cartão é digitado na página segura do Asaas: o VetCamp nunca vê o número.'],
+  ['Posso cancelar quando quiser?','Sim, sem multa. O plano continua valendo até o fim do período já pago.'],
+  ['O que acontece se atrasar o pagamento?','Você tem 5 dias de tolerância para regularizar. Depois disso, o cadastro de animais novos fica pausado até o pagamento ser confirmado. Seus animais, prontuários e histórico continuam disponíveis normalmente.'],
+  ['Vou perder meus dados se cancelar?','Não. Animais, prontuários, documentos e financeiro continuam guardados e disponíveis, e você pode exportar tudo quando quiser. Os dados nunca são usados como forma de cobrança.'],
+  ['Posso acessar o VetCamp pelo celular e pelo computador?','Sim. O VetCamp funciona no navegador e pode ser instalado como aplicativo no Android, no iPhone e no computador, com a mesma conta.'],
+  ['O sistema funciona sem internet?','Sim. Você registra atendimentos, doses e cobranças sem conexão, e tudo sincroniza automaticamente quando a internet volta. O Estagiário IA precisa de conexão.']];
 // selos verdadeiros (nada de certificação que o VetCamp não tem)
 const PL_SELOS=[['<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>','Conexão segura','HTTPS: tudo criptografado'],
   ['<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.8 8.2 4 4 0 0 1 17.5 18z"/><path d="m9.5 13 2 2 3.5-3.5"/>','Google Cloud','Site e dados no Firebase, do Google'],
@@ -3969,28 +4044,47 @@ function plCavalo(w){const c=w.querySelector('.plcav'),h=w.querySelector('.plhea
   const cw=c.offsetWidth,x=-cw+(h.clientWidth+cw)*p;if(w._x!=null&&Math.abs(x-w._x)>.5)c.dataset.dir=x>w._x?1:-1;w._x=x;
   c.style.backgroundPosition=(Math.floor(Math.abs(x)/14)%9*12.5)+'% 0';c.style.opacity=p>0&&p<1?1:0;c.style.transform=`translateX(${x}px) scaleX(${c.dataset.dir||1})`}
 function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').classList.contains('on'))fechar();
-  const at=planoAtual(),p=PLN.meu,lim=+planoDe(at).limAnimais||0,ck=p&&p.status==='pendente'&&p.checkout;
+  const at=planoAtual(),p=PLN.meu,ck=p&&p.status==='pendente'&&p.checkout;
   const temTeste=!(p&&(p.testeUsado||['ativa','cortesia'].includes(p.status)));
-  const preco=id=>{const x=planoDe(id),m=+x.mensal||0,a=+x.anual||0;
-    return plCiclo==='anual'?`<div class="plpr"><span class="plval">${plR(a)}</span><span class="plper">/ano</span></div><p class="plsub">Equivale a ${plR(a/12)}/mês · <b class="pleco">economize ${plR(m*12-a)}</b></p>`:`<div class="plpr"><span class="plval">${plR(m)}</span><span class="plper">/mês</span></div><p class="plsub">ou ${plR(a)}/ano à vista</p>`};
-  const card=(id,i)=>{const x=planoDe(id),pop=id==='pro';
-    return `<article class="plc${pop?' pop':''}${id===at?' at':''}" style="--i:${i}">${pop?'<span class="plfita">Mais escolhido</span>':''}<h3>${esc(x.nome.replace('VetCamp ',''))}</h3><p class="plpub">${id==='essencial'?'Para o veterinário autônomo que está começando':id==='pro'?'Para o veterinário de campo com rotina cheia':'Para clínicas, hospitais e equipes'}</p>${preco(id)}${temTeste&&id!=='clinica'&&id!==at?`<p class="plteste">✓ ${+x.testeDias||14} dias grátis ao assinar</p>`:''}
-      ${id===at?'<span class="btn plbtn ghost" aria-disabled="true">Seu plano atual</span>':`<button type="button" class="btn ${id==='pro'?'pri':''} plbtn" data-assinar="${id}">${temTeste&&id!=='clinica'?'Começar 14 dias grátis':'Assinar '+esc(x.nome.replace('VetCamp ',''))}</button>`}
-      <ul class="plrec">${(x.recursos||[]).map(r=>`<li>${esc(r)}</li>`).join('')}${x.limAnimais?`<li>Até ${x.limAnimais} animais</li>`:''}</ul>
+  const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const preco=id=>{const x=planoDe(id),m=+x.mensal||0,a=+x.anual||0,eco=m*12-a;
+    return plCiclo==='anual'?`<div class="plpr"><span class="plval">${plR(a)}</span><span class="plper">/ano</span></div><p class="plsub">Equivale a ${plR(a/12)}/mês${eco>0?` · <b class="pleco">economize ${plR(eco)} por ano</b>`:''}</p>`
+      :`<div class="plpr"><span class="plval">${plR(m)}</span><span class="plper">/mês</span></div><p class="plsub">ou ${plR(a)}/ano à vista${eco>0?` · <b class="pleco">economize ${plR(eco)}</b>`:''}</p>`};
+  const limites=id=>{const x=planoDe(id),v=+x.vagasVet||1,a=+x.vagasAux||0,m=+x.iaMin||0;
+    return `<ul class="pllim"><li>${ic('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>')}${v} ${v>1?'veterinários':'veterinário'}${a?' + '+a+' auxiliares':''}</li><li>${ic('<path d="M4 18c2-6 5-9 9-9h3l2-3 2 2-2 2v4c0 2-1 4-3 4"/><circle cx="15" cy="11" r=".6"/>')}Animais ilimitados</li>
+      <li class="${m?'':'plsem'}">${ic('<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')}${m?`Estagiário IA: ${m} min/mês${id==='clinica'?' compartilhados':''}`:'Sem Estagiário IA'}</li></ul>`};
+  const card=(id,i)=>{const x=planoDe(id),t=PL_TXT[id],pop=id==='pro',nm=esc(x.nome.replace('VetCamp ','')),teste=temTeste&&id!=='clinica'&&(+x.testeDias||0)>0;
+    return `<article class="plc${pop?' pop':''}${id===at?' at':''}" style="--i:${i}" aria-labelledby="plh_${id}">${pop?'<span class="plfita">Recomendado</span>':''}
+      <h3 id="plh_${id}">${nm}</h3><p class="plfrase">${esc(t.frase)}</p>${preco(id)}
+      ${teste&&id!==at?`<p class="plteste">✓ ${+x.testeDias} dias grátis ao assinar</p>`:''}
+      ${id===at?'<span class="btn plbtn ghost" aria-disabled="true">Seu plano atual</span>':`<button type="button" class="btn ${pop?'pri':''} plbtn" data-assinar="${id}">${teste?`Começar ${+x.testeDias} dias grátis`:'Assinar '+nm}</button>`}
+      ${limites(id)}
+      <ul class="plrec">${t.ben.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+      <p class="plpara"><b>Indicado para</b> ${esc(t.para)}</p>
       ${id==='clinica'?`<p class="plsub">Vaga extra: veterinário ${plR(x.precoVetExtra)}/mês · auxiliar ${plR(x.precoAuxExtra)}/mês</p>`:''}</article>`};
-  const w=plPagina(`<section class="plhero"><h1>Escolha o plano ideal para a sua rotina</h1><p>Prontuário, reprodução, campo e gestão em um só lugar. Essencial e Pro com <b>14 dias grátis</b>: a primeira cobrança só vem depois do teste.</p>
+  const cel=v=>v===1?'<span class="plok" aria-label="Incluído">✓</span>':v===0?'<span class="plno" aria-label="Não incluído">—</span>':`<span class="pltxt">${esc(v)}</span>`;
+  const grupo=([nome,linhas],i)=>{const dif=linhas.filter(l=>!(l[1]===l[2]&&l[2]===l[3])).length;
+    return `<details class="plgrp"${i===0?' open':''}><summary><span class="plgn">${esc(nome)}</span><span class="plgr">${dif?dif+(dif>1?' itens variam':' item varia')+' por plano':'Incluído nos 3 planos'}</span></summary>
+      <div class="plcmp" role="table" aria-label="${esc(nome)}"><div class="plrow plcab" role="row"><span role="columnheader">Recurso</span><span role="columnheader">Essencial</span><span role="columnheader" class="pop">Pro</span><span role="columnheader">Clínica</span></div>
+      ${linhas.map(l=>`<div class="plrow${l[1]===l[2]&&l[2]===l[3]?'':' dif'}" role="row"><span role="cell">${esc(l[0])}</span>${l.slice(1).map((v,j)=>`<span role="cell" data-pl="${['Essencial','Pro','Clínica'][j]}"${j===1?' class="pop"':''}>${cel(v)}</span>`).join('')}</div>`).join('')}</div></details>`};
+  const final=at==='pro'?'':`<button type="button" class="btn pri plbtn" data-assinar="pro">${temTeste?'Começar 14 dias grátis no Pro':'Assinar o Pro'}</button>`;
+  const w=plPagina(`<section class="plhero"><p class="plkick">Planos VetCamp</p><h1>Do campo à clínica, sua rotina veterinária em um só lugar</h1><p>Atendimentos, animais, reprodução, agenda e gestão organizados no mesmo sistema, inclusive onde não tem sinal.</p>
+     <ul class="plgar2"><li>14 dias grátis no Essencial e no Pro</li><li>Cancele quando quiser, sem multa</li><li>Seus dados sempre acessíveis</li></ul>
      <div class="plsitb"><span>Seu plano: <b>${esc(planoNome(at))}</b> · ${esc(planoSit())}</span><span>Animais: ${PACS().length}</span></div>
      <div class="pltog" role="group" aria-label="Período de cobrança"><span class="pltogbg${plCiclo==='anual'?' dir':''}"></span><button type="button" data-ciclo="mensal" aria-pressed="${plCiclo==='mensal'}">Mensal</button><button type="button" data-ciclo="anual" aria-pressed="${plCiclo==='anual'}">Anual <small>economize</small></button></div></section>
    ${ck?`<section class="plbloco"><h2>Pagamento em andamento</h2><div class="plpix" id="pl_pend"></div></section>`:''}
-   <section class="plgrade">${['essencial','pro','clinica'].map(card).join('')}</section>
-   <section class="plbloco"><h2>Compare os planos</h2><div class="pltw"><table class="pltab"><thead><tr><th>Recurso</th><th>Essencial</th><th class="pop">Pro</th><th>Clínica</th></tr></thead><tbody>${PL_TAB.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map((c,i)=>`<td${i===1?' class="pop"':''}>${c==='✓'?'<span class="plok" aria-label="Incluído">✓</span>':c==='—'?'<span class="plno" aria-label="Não incluído">—</span>':esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
-   <section class="plbloco plgar"><div><b>🔒 Pagamento seguro</b><span>Pix ou cartão pelo Asaas. O VetCamp nunca vê o número do seu cartão.</span></div><div><b>🗂 Seus dados são seus</b><span>Nada é apagado ou bloqueado por causa do plano.</span></div><div><b>↺ 14 dias grátis, sem fidelidade</b><span>Cancele durante o teste e não paga nada.</span></div></section>
+   <section class="plgrade" id="pl_grade">${['essencial','pro','clinica'].map(card).join('')}</section>
+   <p class="plnota">Todos os planos incluem prontuário, reprodução, sanidade, documentos em PDF, agenda, financeiro, estoque e modo offline. A diferença está no Estagiário IA, no suporte e na equipe.</p>
+   <section class="plbloco plcomp"><h2>Compare tudo o que está incluído</h2><p class="plsub">Toque em uma categoria para ver os detalhes.</p>${plComp().map(grupo).join('')}</section>
+   <section class="pldif"><h2>O que o VetCamp faz pela sua rotina</h2><div class="pldifg">${PL_DIF.map(([d,t,x,e],i)=>`<div class="pldi" style="--i:${i}"><span class="pldic">${ic(d)}</span><b>${t}</b><span>${x}</span>${e?`<small>${e}</small>`:''}</div>`).join('')}</div></section>
    <section class="plbloco"><h2>Perguntas frequentes</h2>${PL_FAQ.map(([q,r])=>`<details class="plfaq"><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}</section>
-   <section class="plselos" aria-label="Garantias">${PL_SELOS.map(([ic,t,d],i)=>`<div class="plselo" style="--i:${i}"><span class="plsic"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><b>${t}</b><span>${d}</span></div>`).join('')}</section>
+   <section class="plselos" aria-label="Garantias">${PL_SELOS.map(([d,t,x],i)=>`<div class="plselo" style="--i:${i}"><span class="plsic">${ic(d)}</span><b>${t}</b><span>${x}</span></div>`).join('')}</section>
+   <section class="plfim"><h2>Teste o VetCamp na sua rotina real</h2><p>Comece pelo plano que combina com o seu trabalho. A primeira cobrança só acontece depois do teste e você pode cancelar quando quiser.</p><div class="btns">${final}<button type="button" class="btn plbtn" data-plsobe>Ver os planos</button></div></section>
    ${p&&['ativa','pendente'].includes(p.status)&&(!CLIN||CLIN.papel==='dono')?'<p class="plrod"><button type="button" class="btn ghost sm" id="pl_canc">Cancelar assinatura</button></p>':''}`);
   if(ck)plMostrarPagamento(ck,$('pl_pend'));
   w.querySelectorAll('[data-ciclo]').forEach(b=>b.onclick=()=>{if(plCiclo===b.dataset.ciclo)return;plCiclo=b.dataset.ciclo;const y=w.scrollTop;abrirPlano();$('plpage').scrollTop=y});
   w.querySelectorAll('[data-assinar]').forEach(b=>b.onclick=()=>plContratar(b.dataset.assinar));
+  const sobe=w.querySelector('[data-plsobe]');if(sobe)sobe.onclick=()=>{const g=$('pl_grade');w.scrollTo({top:Math.max(0,g.offsetTop-70),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
   if($('pl_canc'))$('pl_canc').onclick=plCancelar}
 const plEtapas=n=>`<ol class="plsteps">${['Plano','Seus dados','Pagamento'].map((t,i)=>`<li class="${i<n?'ok':i===n?'at':''}"><span>${i<n?'✓':i+1}</span>${t}</li>`).join('')}</ol>`;
 async function plContratar(id){const x=planoDe(id);
