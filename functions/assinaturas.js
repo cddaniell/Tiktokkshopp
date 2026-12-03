@@ -3,10 +3,11 @@
 // O plano só vira "ativa" quando o gateway confirma o pagamento (webhook em pagamentos.js). Cartão: página segura do gateway
 // (o VetCamp nunca vê número de cartão nem CVV). Segredos: ASAAS_API_KEY e ASAAS_URL (sandbox por padrão).
 const DIA = 864e5;
+// sem plano gratuito: três planos pagos, com teste grátis que só começa depois de assinar (primeira cobrança no fim do teste)
 const PADRAO = {
-  gratuito: { nome: 'VetCamp Gratuito', mensal: 0, anual: 0, limAnimais: 10, vagasVet: 1, vagasAux: 0, iaMin: 0 },
-  pro: { nome: 'VetCamp Pro', mensal: 79.9, anual: 799, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 90 },
-  clinica: { nome: 'VetCamp Clínica', mensal: 299.9, anual: 2999, limAnimais: 0, vagasVet: 5, vagasAux: 5, iaMin: 300, precoVetExtra: 39.9, precoAuxExtra: 9.9 }
+  essencial: { nome: 'VetCamp Essencial', mensal: 49.9, anual: 499, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 30, testeDias: 14 },
+  pro: { nome: 'VetCamp Pro', mensal: 79.9, anual: 799, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 90, testeDias: 14 },
+  clinica: { nome: 'VetCamp Clínica', mensal: 299.9, anual: 2999, limAnimais: 0, vagasVet: 5, vagasAux: 5, iaMin: 300, precoVetExtra: 39.9, precoAuxExtra: 9.9, testeDias: 14 }
 };
 const erroHttp = (st, codigo, msg) => { const e = new Error(msg); e.status = st; e.codigo = codigo; return e; };
 const so = s => String(s || '').replace(/\D/g, '');
@@ -52,13 +53,13 @@ function gatewayAsaas(chave, url, fetchFn = fetch) {
       if (l.data && l.data[0]) return l.data[0].id;
       return (await req('POST', '/customers', { name: nome, email, cpfCnpj, externalReference: uid, notificationDisabled: false })).id;
     },
-    async assinatura({ cliente, valor, ciclo, forma, descricao, uid }) {
-      const venc = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+    async assinatura({ cliente, valor, ciclo, forma, descricao, uid, primeiraCobranca }) {
+      const venc = primeiraCobranca || new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
       const s = await req('POST', '/subscriptions', { customer: cliente, billingType: forma === 'pix' ? 'PIX' : 'CREDIT_CARD', value: valor, nextDueDate: venc, cycle: ciclo === 'anual' ? 'YEARLY' : 'MONTHLY', description: descricao, externalReference: uid });
       const ps = await req('GET', '/subscriptions/' + s.id + '/payments');
       const pg = (ps.data || [])[0] || {};
       let pix = null;
-      if (forma === 'pix' && pg.id) { const q = await req('GET', '/payments/' + pg.id + '/pixQrCode'); pix = { imagem: q.encodedImage || '', copiaCola: q.payload || '', expira: q.expirationDate || '' }; }
+      if (forma === 'pix' && pg.id && !primeiraCobranca) { const q = await req('GET', '/payments/' + pg.id + '/pixQrCode'); pix = { imagem: q.encodedImage || '', copiaCola: q.payload || '', expira: q.expirationDate || '' }; }
       return { assinatura: s.id, pagamento: pg.id || '', link: pg.invoiceUrl || '', vencimento: pg.dueDate || venc, pix };
     },
     async cancelar(id) { await req('DELETE', '/subscriptions/' + encodeURIComponent(id)); }
@@ -68,7 +69,7 @@ function gatewayAsaas(chave, url, fetchFn = fetch) {
 async function checkout(db, u, corpo, deps) {
   const agora = deps.agora || Date.now();
   const id = String(corpo.plano || ''), ciclo = corpo.ciclo === 'anual' ? 'anual' : 'mensal', forma = corpo.forma === 'cartao' ? 'cartao' : 'pix';
-  if (!['pro', 'clinica'].includes(id)) throw erroHttp(400, 'plano', 'Plano inválido.');
+  if (!PADRAO[id]) throw erroHttp(400, 'plano', 'Plano inválido.');
   const com = (await db.doc('publico/comercial').get()).data() || {};
   if (com.gateway !== 'asaas' || !deps.gateway) throw erroHttp(503, 'sem_gateway', 'A contratação online ainda não está ligada. Fale com o suporte.');
   const doc = so(corpo.cpfCnpj), nome = String(corpo.nome || '').trim().slice(0, 120);
@@ -83,14 +84,21 @@ async function checkout(db, u, corpo, deps) {
   if (atual.status === 'pendente' && atual.checkout && atual.checkout.plano === id && atual.checkout.ciclo === ciclo && atual.checkout.forma === forma && agora - atual.checkout.em < 2 * 3600e3 && Math.abs(atual.checkout.total - preco.total) < .01)
     return { ...atual.checkout, repetido: true };
   if (['ativa', 'cortesia'].includes(atual.status) && atual.ate > agora && atual.plano === id && atual.ciclo === ciclo) throw erroHttp(409, 'ja_ativo', 'Você já tem este plano ativo.');
+  // teste grátis: uma vez por conta, só para quem assina; a primeira cobrança fica para o fim do teste
+  const dias = Math.max(0, Math.min(60, Math.round(+p.testeDias || 0)));
+  const temTeste = dias > 0 && !atual.testeUsado && !['ativa', 'cortesia'].includes(atual.status);
+  const fimTeste = temTeste ? agora + dias * DIA : 0;
+  const primeira = temTeste ? new Date(fimTeste - 3 * 3600e3).toISOString().slice(0, 10) : null;
   const cliente = await deps.gateway.cliente({ uid: u.uid, nome, email: u.email || '', cpfCnpj: doc });
-  const r = await deps.gateway.assinatura({ cliente, valor: preco.total, ciclo, forma, descricao: `${p.nome} (${ciclo})`, uid: u.uid });
-  const ck = { plano: id, ciclo, forma, total: preco.total, base: preco.base, extras: preco.extras, exVet: preco.exVet, exAux: preco.exAux, em: agora, link: r.link, vencimento: r.vencimento, pix: r.pix, pagamento: r.pagamento };
+  const r = await deps.gateway.assinatura({ cliente, valor: preco.total, ciclo, forma, descricao: `${p.nome} (${ciclo})`, uid: u.uid, primeiraCobranca: primeira });
+  const ck = { plano: id, ciclo, forma, total: preco.total, base: preco.base, extras: preco.extras, exVet: preco.exVet, exAux: preco.exAux, em: agora, link: r.link, vencimento: r.vencimento, pix: r.pix, pagamento: r.pagamento, teste: temTeste, testeDias: temTeste ? dias : 0, primeiraCobranca: primeira };
   // a assinatura continua como estava (ex.: gratuita) até o pagamento confirmar; só guarda a cobrança em aberto
   const novo = { ...atual, checkout: ck, gateway: 'asaas', gatewayId: r.assinatura, atualizado: agora };
-  if (!atual.status || ['vencida', 'cancelada'].includes(atual.status)) { novo.status = 'pendente'; novo.plano = id; novo.valor = ciclo === 'anual' ? Math.round(preco.total / 12 * 100) / 100 : preco.total; novo.ciclo = ciclo; }
+  const mensalEq = ciclo === 'anual' ? Math.round(preco.total / 12 * 100) / 100 : preco.total;
+  if (temTeste) Object.assign(novo, { status: 'teste', plano: id, ciclo, valor: mensalEq, inicio: agora, ate: fimTeste, proxCobranca: fimTeste, testeUsado: true });
+  else if (!atual.status || ['vencida', 'cancelada', 'teste'].includes(atual.status)) { novo.status = 'pendente'; novo.plano = id; novo.valor = mensalEq; novo.ciclo = ciclo; }
   await ref.set(novo);
-  await ref.collection('hist').add({ acao: 'contratação iniciada (aguardando pagamento)', de: atual.status || '', para: novo.status || atual.status || '', valor: preco.total, em: agora, por: u.uid, porEmail: u.email || '' });
+  await ref.collection('hist').add({ acao: temTeste ? `assinatura com ${dias} dias grátis (1ª cobrança em ${primeira})` : 'contratação iniciada (aguardando pagamento)', de: atual.status || '', para: novo.status || atual.status || '', valor: preco.total, em: agora, por: u.uid, porEmail: u.email || '' });
   return ck;
 }
 
@@ -121,7 +129,7 @@ function criarFuncao(functions, admin) {
       const acao = req.body && req.body.acao;
       if (acao === 'checkout') res.json(await checkout(db, u, req.body, deps));
       else if (acao === 'cancelar') res.json(await cancelar(db, u, deps));
-      else if (acao === 'preco') { const id = String(req.body.plano || ''); if (!PADRAO[id]) throw erroHttp(400, 'plano', 'Plano inválido.'); const p = await plano(db, id), v = id === 'clinica' ? await vagas(db, u.uid) : { vet: 1, aux: 0 }; res.json({ mensal: calcular(p, 'mensal', v), anual: calcular(p, 'anual', v), vagas: v }); }
+      else if (acao === 'preco') { const id = String(req.body.plano || ''); if (!PADRAO[id]) throw erroHttp(400, 'plano', 'Plano inválido.'); const p = await plano(db, id), v = id === 'clinica' ? await vagas(db, u.uid) : { vet: 1, aux: 0 }, a = (await db.doc('planos/' + u.uid).get()).data() || {}; const dias = Math.max(0, Math.round(+p.testeDias || 0)); res.json({ mensal: calcular(p, 'mensal', v), anual: calcular(p, 'anual', v), vagas: v, testeDias: dias > 0 && !a.testeUsado && !['ativa', 'cortesia'].includes(a.status) ? dias : 0 }); }
       else throw erroHttp(400, 'acao', 'Ação inválida.');
     } catch (e) {
       const st = e.status >= 400 && e.status < 600 ? e.status : 500;

@@ -277,7 +277,7 @@ service cloud.firestore {
     function assinOk() {
       let d = request.resource.data;
       return d.keys().hasOnly(['plano', 'valor', 'status', 'ate', 'desde', 'inicio', 'ciclo', 'nota', 'atualizado', 'canceladoEm',
-          'proxCobranca', 'forma', 'cupom', 'desconto', 'motivoCancel', 'gateway', 'gatewayId', 'por', 'checkout'])
+          'proxCobranca', 'forma', 'cupom', 'desconto', 'motivoCancel', 'gateway', 'gatewayId', 'por', 'checkout', 'testeUsado'])
         && texto(d.plano, 40) && d.get('valor', 0) is number && d.get('valor', 0) >= 0 && d.get('valor', 0) <= 100000
         && (!('status' in d) || d.status in ['teste', 'ativa', 'pendente', 'vencida', 'cancelada', 'suspensa', 'cortesia'])
         && texto(d.get('nota', ''), 1000) && texto(d.get('forma', ''), 30) && texto(d.get('motivoCancel', ''), 300);
