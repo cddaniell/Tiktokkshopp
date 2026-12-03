@@ -485,6 +485,10 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .iapermi::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--act);opacity:.35;animation:iaanel 2s ease-out infinite}
 .iapermc .acts{justify-content:center;margin-top:12px}.iapermc .acts .btn{flex:1}
 .iacx{position:relative}
+.fabia .fabic{background:radial-gradient(circle at 32% 26%,#8a5a2e,var(--brand,#5b381b) 70%);color:#f6e8d4;box-shadow:0 0 0 2px #e8c9a0}.fabia .fabic .iasvg{width:20px;height:20px}.fabia{font-weight:800}
+.maisia{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:2px solid #e8c9a0;background:color-mix(in srgb,var(--act) 10%,var(--card));color:var(--ink);font:inherit;cursor:pointer}
+.maisia span:last-child{display:grid}.maisia small{color:var(--mute);font-size:13px}
+.maisiai{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#8a5a2e,var(--brand,#5b381b) 70%);color:#f6e8d4;box-shadow:0 0 0 2px #e8c9a0}.maisiai .iasvg{width:28px;height:28px}
 .iaok{margin-right:6px}.iaok::before,.iaok::after{animation-name:iaanel2}@keyframes iaanel2{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.35);opacity:0}}
 .iagrav{overflow:hidden}
 .iapermi::before{animation-name:iaanel2;inset:-4px}
@@ -562,6 +566,7 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label,summary
   body.semrede .wrap{padding-bottom:calc(var(--bnh) + 220px)}
   .fab .fabbtn{display:none}
   .fab{bottom:calc(var(--bnh) + 8px)}
+  .fab .fabmenu{padding-bottom:56px}
   #ficha{padding-bottom:20px}
   #novo{display:none}
   body:has(.sheet.on) .bnav{display:none}
@@ -3698,7 +3703,7 @@ function iaArrasto(b){let ini=null,mov=false;const zona=()=>{let z=$('iaxzona');
   const fim=e=>{if(!ini)return;const z=$('iaxzona');b.classList.remove('arr');
     if(!mov){ini=null;abrirIA();return}
     const sobre=z&&z.classList.contains('sobre');if(z)z.classList.remove('on','sobre');ini=null;
-    if(sobre){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaBolha();toast('Balão escondido. Para voltar: Conta › Estagiário IA.');return}
+    if(sobre){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaBolha();toast('Balão escondido. Para voltar: toque no + e em Estagiário IA.');return}
     LS.set(PFX+'ia-bolha',{oculta:false,lado:e.clientX<innerWidth/2?'e':'d',y:Math.max(.08,Math.min(.9,e.clientY/innerHeight))});iaPosBolha()};
   b.addEventListener('pointerup',fim);b.addEventListener('pointercancel',e=>{ini=null;b.classList.remove('arr');const z=$('iaxzona');if(z)z.classList.remove('on','sobre');iaPosBolha()});
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abrirIA()}})}
@@ -3803,7 +3808,7 @@ function iaClique(e){const b=e.target.closest('button,[data-iaex]');if(!b)return
   else if(a==='cancelar'||a==='cancelarSim'){IA.menu=false;if(s&&(a==='cancelarSim'||confirm('Cancelar este atendimento? Nada foi salvo na ficha.'))){s.status='cancelado';iaMsg(s,'Atendimento cancelado. Nada foi salvo na ficha.');iaSalvar(s,true);LS.set(PFX+'ia-atual','')}iaPinta()}
   else if(a==='cancelarNao'&&s){iaMsg(s,'Certo, continuamos.');iaSalvar(s);iaPinta(true)}
   else if(a==='suporte'){iaFechar();abrirSuporte()}
-  else if(a==='esconder'){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaFechar();toast('Balão escondido. Para voltar: Conta › Estagiário IA.')}
+  else if(a==='esconder'){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:true});iaFechar();toast('Balão escondido. Para voltar: toque no + e em Estagiário IA.')}
   else if(a==='outro'&&s){s.pend={tipo:'lista',nome:''};IA.aba='chat';iaSalvar(s);iaPinta();const i=$('ia_busca');if(i){i.focus();i.oninput=()=>{IA.busca=i.value;const pos=i.selectionStart;iaPinta();const j=$('ia_busca');if(j){j.focus();j.setSelectionRange(pos,pos);j.oninput=i.oninput}}}}
   else if(a==='fecharPend'&&s){s.pend=null;IA.busca='';iaSalvar(s);iaPinta()}
   else if(a==='cadastrar'&&s){const n=s.pend&&s.pend.nome||'',an=s.animal||{};s.pend={tipo:'cadastrar',nome:n,desde:Date.now()};iaSalvar(s);iaFechar();
@@ -3816,6 +3821,10 @@ function iaClique(e){const b=e.target.closest('button,[data-iaex]');if(!b)return
 // Conta: atalho para abrir e para mostrar o balão de novo
 function iaConta(){if(!iaPode()||S.vis!=='conta'||S.sel||$('iaconta'))return;const v=$('view');if(!v)return;const d=document.createElement('div');d.id='iaconta';d.className='box';
   d.innerHTML=`<div class="bar"><h3>Estagiário IA</h3><span class="btns"><button class="btn sm pri" data-iaabrir>Abrir</button>${iaBolhaCfg().oculta?'<button class="btn sm" data-iabolhavolta>Mostrar o balão</button>':''}</span></div><p class="meta" style="margin:0">Seu auxiliar por voz ou texto: organiza a consulta, vacina, retorno, cobrança e lembretes para você conferir, e consulta o histórico.</p>`;v.appendChild(d)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iaatalho]');if(!t)return;e.preventDefault();e.stopPropagation();
+  const f=$('fab');if(f){f.classList.remove('on');const fb=f.querySelector('[data-fab]');if(fb)fb.setAttribute('aria-expanded','false')}
+  if($('sheet').classList.contains('on'))fechar();const c=iaBolhaCfg();if(c.oculta){LS.set(PFX+'ia-bolha',{...c,oculta:false});toast('Balão do Estagiário IA de volta. Arraste até o × para esconder.')}
+  setTimeout(()=>{iaBolha();abrirIA()},30)},true);
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iaabrir],[data-iabolhavolta]');if(!t)return;if('iabolhavolta' in t.dataset){LS.set(PFX+'ia-bolha',{...iaBolhaCfg(),oculta:false});t.remove();iaBolha();toast('Balão de volta. Arraste para onde preferir.')}else abrirIA()});
 
 /* ---------- Plano e assinatura (site próprio): Gratuito, Pro e Clínica; contratação pelo servidor (nunca libera antes do pagamento) ---------- */
@@ -4159,6 +4168,7 @@ function fabHtml(p){
   if(vis('exames'))add('data-add="exames"','tubo','Exame');
   if(vis('agend'))add('data-add="agend"','calendario',PROP()?'Lembrete':'Agendar retorno');
   if(vis('fin'))add('data-add="fin"','cifrao','Lançamento financeiro');
+  if(iaPode())it.unshift(`<button type="button" class="fabia" data-iaatalho><span class="fabic" aria-hidden="true">${IA_ICONE}</span>Estagiário IA</button>`);
   return `<div class="fab" id="fab"><div class="fabmenu" role="menu" aria-label="Registrar">${it.join('')}</div><button type="button" class="fabbtn" data-fab aria-expanded="false" aria-label="Registrar algo para ${esc(p.nome)}"><span aria-hidden="true">+</span></button></div>`}
 document.addEventListener('click',e=>{const f=$('fab');if(!f)return;const b=e.target.closest&&e.target.closest('[data-fab]');
   if(b){const on=!f.classList.contains('on');f.classList.toggle('on',on);b.setAttribute('aria-expanded',on);if(on){const x=f.querySelector('.fabmenu button');if(x&&e.detail===0)x.focus()}return}
@@ -4380,8 +4390,8 @@ function abrirMais(){
   $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
   $('card').onclick=e=>{const b=e.target.closest('[data-maisvis]');if(!b)return;$('sheet').classList.remove('on');$('card').classList.remove('maiscard');S.sel=null;S.vis=b.dataset.maisvis;render();scrollTo(0,0)}}
 function abrirAdicionar(){
-  const op=[['at','esteto',PROP()?'Registro de atendimento':'Novo atendimento'],['novo','pac',PROP()?'Novo animal':'Cadastrar animal'],['med','pilula','Medicação'],['vac','seringa','Vacina'],['verm','seringa','Vermifugação'],['ex','tubo','Exame'],['proc','prancheta','Procedimento'],['foto','camera','Foto do atendimento'],['peso','balanca','Pesagem'],['ag','calendario',PROP()?'Lembrete':'Agendamento'],['rec','cifrao','Recebimento / cobrança'],['desp','cifrao','Despesa'],['lote','prancheta','Atendimento em lote']];
-  $('card').innerHTML=`<h2>Adicionar</h2><div class="maisg">${op.filter(([k])=>k!=='lote'||visOk('ferr')).map(([k,i,l])=>`<button type="button" class="maisit" data-addq="${k}">${i==='pac'?'<span class="nvm ic-pac nvi" aria-hidden="true"></span>':ico(i,'nvi')}<span>${esc(l)}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
+  const op=[['at','esteto',PROP()?'Registro de atendimento':'Novo atendimento'],['novo','pac',PROP()?'Novo animal':'Cadastrar animal'],['med','pilula','Medicação'],['vac','seringa','Vacina'],['verm','seringa','Vermifugação'],['ex','tubo','Exame'],['proc','prancheta','Procedimento'],['foto','camera','Foto/vídeo do atendimento'],['peso','balanca','Pesagem'],['ag','calendario',PROP()?'Lembrete':'Agendamento'],['rec','cifrao','Recebimento / cobrança'],['desp','cifrao','Despesa'],['lote','prancheta','Atendimento em lote']];
+  $('card').innerHTML=`<h2>Adicionar</h2>${iaPode()?`<button type="button" class="maisia" data-iaatalho><span class="maisiai" aria-hidden="true">${IA_ICONE}</span><span><b>Estagiário IA</b><small>Fale ou digite e ele organiza para você</small></span></button>`:''}<div class="maisg">${op.filter(([k])=>k!=='lote'||visOk('ferr')).map(([k,i,l])=>`<button type="button" class="maisit" data-addq="${k}">${i==='pac'?'<span class="nvm ic-pac nvi" aria-hidden="true"></span>':ico(i,'nvi')}<span>${esc(l)}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;
   $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
   $('card').onclick=e=>{const b=e.target.closest('[data-addq]');if(!b)return;const k=b.dataset.addq;$('sheet').classList.remove('on');
     const mod={at:'consultas',vac:'vacinas',verm:'vacinas',med:'meds',peso:'pesagem',ag:'agend',ex:'exames',proc:'consultas',rec:'fin'}[k];
