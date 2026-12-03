@@ -320,6 +320,8 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .supnova{color:var(--act);font-size:12.5px}
 .supmsgs{display:grid;gap:8px;margin:8px 0 12px}.supm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}.supm.eq{border-color:var(--act);background:var(--panel)}.supm p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .plsit{padding:10px 12px;border-radius:12px;background:var(--panel);margin-bottom:10px}
+.planobox{border:2px solid var(--act)}.plchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.plchip{display:grid;gap:2px;justify-items:center;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 6px;font:inherit;color:var(--ink);cursor:pointer}.plchip b{font-family:var(--display);color:var(--brand)}.plchip span{font-size:13px;color:var(--mute)}.plchip.at{border:2px solid var(--act);background:var(--card)}
 .plgrid{display:grid;gap:10px;margin:10px 0}@media(min-width:760px){.plgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .plcard{display:grid;gap:6px;align-content:start;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}.plcard.at{border:2px solid var(--act)}
 .plcard>b{font-family:var(--display);font-size:17px;color:var(--brand)}.plv{font-size:22px;font-weight:800}.plv small{font-size:13px;font-weight:400;color:var(--mute)}.plcard ul{margin:0;padding-left:18px;font-size:14px}.plcard .btn{width:100%}
@@ -3656,7 +3658,7 @@ const planoNome=id=>planoDe(id).nome||id||'—';
 function planoAtual(){const p=PLN.meu;if(!p)return 'gratuito';const tol=(+PLN.com.tolerancia||5)*864e5,ate=+p.ate||0;
   if(['ativa','cortesia','teste'].includes(p.status)&&(!ate||ate+tol>Date.now()))return p.status==='teste'?'pro':(p.plano||'pro');
   if(p.status==='cancelada'&&ate>Date.now())return p.plano||'pro';return 'gratuito'}
-const planoSit=()=>{const p=PLN.meu;if(!p)return 'Gratuito';const ate=+p.ate||0;if(p.status==='ativa'&&ate&&ate<Date.now())return 'Em tolerância (pagamento atrasado)';return ({ativa:'Ativo',pendente:'Aguardando pagamento',cancelada:ate>Date.now()?'Cancelado (vale até '+new Date(ate).toLocaleDateString('pt-BR')+')':'Cancelado',vencida:'Expirado',teste:'Em teste',cortesia:'Cortesia',suspensa:'Suspenso'})[p.status]||p.status};
+const planoSit=()=>{const p=PLN.meu;if(!p)return 'sem prazo para acabar';const ate=+p.ate||0;if(p.status==='ativa'&&ate&&ate<Date.now())return 'Em tolerância (pagamento atrasado)';return ({ativa:'Ativo',pendente:'Aguardando pagamento',cancelada:ate>Date.now()?'Cancelado (vale até '+new Date(ate).toLocaleDateString('pt-BR')+')':'Cancelado',vencida:'Expirado',teste:'Em teste',cortesia:'Cortesia',suspensa:'Suspenso'})[p.status]||p.status};
 // limite do Gratuito: só impede NOVOS cadastros (quando a cobrança estiver ligada no painel); clínica usa o plano da clínica
 function limiteAnimais(){if(!STANDALONE||!PLN.com.cobranca||CLIN)return false;const lim=+planoDe(planoAtual()).limAnimais||0;if(!lim||PACS().length<lim)return false;
   $('card').innerHTML=`<h2>Limite do plano Gratuito</h2><p>O ${esc(planoNome('gratuito'))} permite até ${lim} animais. Seus ${PACS().length} animais continuam disponíveis normalmente.</p><p class="meta">Para cadastrar mais, conheça o ${esc(planoNome('pro'))}: animais ilimitados por ${plR(planoDe('pro').mensal)}/mês.</p><div class="acts"><button type="button" class="btn" id="cancel">Agora não</button><button type="button" class="btn pri" data-planos>Ver planos</button></div>`;
@@ -3706,7 +3708,12 @@ async function plCancelar(){const p=PLN.meu||{},ate=p.ate?new Date(p.ate).toLoca
   try{await plChamar({acao:'cancelar',motivo:'pelo app'});toast('Assinatura cancelada');abrirPlano()}catch(e){toast(e.message)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-planos]');if(b){e.preventDefault();abrirPlano()}});
 function planoConta(){if(!STANDALONE||!db||typeof db.doc!=='function'||S.vis!=='conta'||S.sel||$('planobox'))return;const v=$('view');if(!v)return;planoVigiar();
-  const d=document.createElement('div');d.id='planobox';d.className='box';d.innerHTML=`<div class="bar"><h3>Plano e assinatura</h3><button class="btn sm pri" data-planos>Ver planos</button></div><p class="meta" style="margin:0">${esc(planoNome(planoAtual()))} · ${esc(planoSit())}</p>`;v.appendChild(d)}
+  const at=planoAtual(),d=document.createElement('div');d.id='planobox';d.className='box planobox';
+  d.innerHTML=`<div class="bar"><h3>Plano e assinatura</h3><button class="btn sm pri" data-planos>Ver planos</button></div>
+   <p class="meta" style="margin:0 0 8px">Seu plano: <b>${esc(planoNome(at))}</b> · ${esc(planoSit())}</p>
+   <div class="plchips">${['gratuito','pro','clinica'].map(id=>{const x=planoDe(id);return `<button type="button" class="plchip${id===at?' at':''}" data-planos><b>${esc(x.nome.replace('VetCamp ',''))}</b><span>${id==='gratuito'?'Grátis':plR(x.mensal)+'/mês'}</span></button>`}).join('')}</div>`;
+  // no topo da Conta, logo depois do cabeçalho, para ser fácil de achar
+  const ref=v.querySelector('.box,details.sec');if(ref)v.insertBefore(d,ref);else v.appendChild(d)}
 
 /* ---------- suporte: chamados da própria conta (site próprio) ---------- */
 const CAT_SUP=[['tecnico','Problema técnico'],['pagamento','Pagamento'],['assinatura','Assinatura e plano'],['uso','Dúvida de uso'],['sugestao','Sugestão'],['outro','Outro']];
