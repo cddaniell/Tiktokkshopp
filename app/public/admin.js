@@ -216,6 +216,7 @@ async function dashboard(){
     ${kpi(R0(mrr),'Receita recorrente mensal (MRR)')}${kpi(R0(mrr*12),'Receita recorrente anual (ARR)')}${kpi(R0(ticket),'Ticket médio')}${kpi(R0(prev30),'Previsão: próximos 30 dias')}
     ${kpi(R0(recHoje),'Recebido hoje')}${kpi(R0(recAno),'Recebido no ano')}${pode('fin.ver')?kpi(R0(rec+outras-desp),'Resultado (recebido − despesas)',{cls:rec+outras-desp<0?'ruim':'ok',ir:'financeiro'})+kpi(R0(desp),'Despesas pagas'):''}</div>
    <div class="card"><h2>Receitas${pode('fin.ver')?' e despesas':''}</h2>${grafico(bs,[{nome:'Recebido',v:recB},...(pode('fin.ver')?[{nome:'Despesas',v:despB,cls:'bar2'}]:[])],{fmt:R$,curto:curtoR,titulo:'Receitas e despesas'})}</div>
+   <div id="d_site"></div>
    <div class="sec-t">Usuários</div>
    <div class="kpis">${kpi(us.total??'—','Contas cadastradas',{ir:'usuarios'})}${kpi(novos,'Novos no período',{var:vari(novos,novos0)})}${kpi(us.ativos30??'—','Ativos (30 dias)')}${kpi(us.inativos??'—','Inativos (30+ dias)')}
     ${kpi(us.ativos7??'—','Ativos (7 dias)')}${kpi(as.teste??'—','Em teste grátis',{ir:'testes'})}${kpi((us.bloqueados||0)+(us.desativados||0),'Bloqueados ou desativados',{cls:us.bloqueados?'ruim':''})}${kpi((us.autonomos??'—')+' · '+(us.clinicas??'—'),'Veterinários autônomos · clínicas')}</div>
@@ -226,7 +227,17 @@ async function dashboard(){
    <div class="grid g2"><div class="card"><h2>Novas assinaturas × cancelamentos</h2>${m?grafico(bs,[{nome:'Novas',v:serieDias(bs,'novasAssin')},{nome:'Cancelamentos',v:serieDias(bs,'cancel'),cls:'bar2'}],{titulo:'Assinaturas',meio:true}):semDados()}</div>
     <div class="card"><h2>Distribuição por plano</h2>${barrasH(pp)}</div></div>
    <div class="card"><h2>Inadimplência ao longo do tempo</h2>${m?grafico(bs,[{nome:'Valor vencido',v:serieDias(bs,'inadimplencia','ultimo'),tipo:'linha'}],{fmt:R$,curto:curtoR,titulo:'Inadimplência'}):semDados()}<p class="meta">Guardado uma vez por dia pelo robô a partir de hoje.</p></div>`;
+  if(pode('relatorios'))dashSite(pr,ant).catch(()=>{});
 }
+
+// site no Dashboard: só números reais da medição própria (Visitas e funil)
+async function dashSite(pr,ant){const el=$('d_site');if(!el)return;
+  const [D1,D0,on]=await Promise.all([analyticsDias(pr.a,pr.b),analyticsDias(ant.a,ant.b),q(db.collection('online').where('em','>=',Date.now()-3*60e3).limit(500)).catch(()=>[])]);
+  if(!$('d_site'))return;
+  if(!D1.length&&!D0.length&&!on.length){el.innerHTML=`<div class="sec-t">Site · ${esc(pr.rot)}</div><div class="card">${semDados('Ainda sem visitas medidas neste período. A medição começa quando a função vetcampEvento é publicada.')}</div>`;return}
+  const u1=somaA(D1,'unicos'),u0=somaA(D0,'unicos'),v1=somaA(D1,'funil.visita'),c1=somaA(D1,'funil.cadFim'),a1=somaA(D1,'funil.assinFim');
+  const tx=(n,d)=>d?(n/d*100).toFixed(1).replace('.',',')+'%':'—',vr=(a,b)=>b?((a-b)/b*100):null;
+  el.innerHTML=`<div class="sec-t">Site · ${esc(pr.rot)}</div><div class="kpis">${kpi(on.length,'Pessoas no site agora',{ir:'visitas'})}${kpi(u1,'Visitantes únicos',{var:vr(u1,u0),ir:'visitas'})}${kpi(somaA(D1,'pv'),'Páginas vistas')}${kpi(tx(c1,v1),'Visita → cadastro ('+c1+')',{ir:'visitas'})}${kpi(tx(a1,v1),'Visita → assinatura ('+a1+')',{ir:'visitas'})}${kpi(somaA(D1,'funil.planos'),'Viram os planos')}</div>`}
 
 // ======================================================================
 // USUÁRIOS
