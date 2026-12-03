@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-eBiwQ5loYuXIPkZfU1oPFXI2h81Wi7C2EJ85FKXm1ho=' 'sha256-5CLD6PtEqflGEa7vVhFQhuuR59sGDp84B0krBD8L+SY=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-CSQffG5B2pY9WLajVJh5twxw5je66VnQ0DkIJMs/VXY=' 'sha256-5CLD6PtEqflGEa7vVhFQhuuR59sGDp84B0krBD8L+SY=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -965,6 +965,8 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   .lp .lpbar .lpsome{transition:opacity .15s linear}
   @media (prefers-reduced-motion:reduce){.lp .lpcav{display:none}}
   #auth .voltalp{justify-self:start;border:0;background:none;color:var(--act,#965a27);font-weight:700;padding:6px 0;font-size:15px;cursor:pointer}
+  /* celular: "Conhecer o VetCamp" no topo, sobre a foto, como um botão de voltar */
+  @media (max-width:899px){#auth .voltalp{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:5;padding:8px 14px;border-radius:999px;background:rgb(30 18 8/.55);color:#f6e8d4;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgb(0 0 0/.25);font-size:14.5px}}
   @media (max-width:420px){.lp .lpbar .bt{padding:0 12px;font-size:14px;min-height:38px}.lp .lpmarca{font-size:19px}.lp .lpmarca i{width:28px;height:28px}}
   @media (min-width:760px){.lp .grade{grid-template-columns:repeat(2,1fr)}}
   @media (min-width:900px){

@@ -130,6 +130,8 @@
   .lp .lpbar .lpsome{transition:opacity .15s linear}
   @media (prefers-reduced-motion:reduce){.lp .lpcav{display:none}}
   #auth .voltalp{justify-self:start;border:0;background:none;color:var(--act,#965a27);font-weight:700;padding:6px 0;font-size:15px;cursor:pointer}
+  /* celular: "Conhecer o VetCamp" no topo, sobre a foto, como um botão de voltar */
+  @media (max-width:899px){#auth .voltalp{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:5;padding:8px 14px;border-radius:999px;background:rgb(30 18 8/.55);color:#f6e8d4;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 10px rgb(0 0 0/.25);font-size:14.5px}}
   @media (max-width:420px){.lp .lpbar .bt{padding:0 12px;font-size:14px;min-height:38px}.lp .lpmarca{font-size:19px}.lp .lpmarca i{width:28px;height:28px}}
   @media (min-width:760px){.lp .grade{grid-template-columns:repeat(2,1fr)}}
   @media (min-width:900px){
