@@ -327,6 +327,46 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plcard>b{font-family:var(--display);font-size:17px;color:var(--brand)}.plv{font-size:22px;font-weight:800}.plv small{font-size:13px;font-weight:400;color:var(--mute)}.plcard ul{margin:0;padding-left:18px;font-size:14px}.plcard .btn{width:100%}
 .plres{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.plres div{display:flex;justify-content:space-between;gap:10px}.plres .tot{border-top:1px solid var(--line);padding-top:6px;font-size:17px}
 .plpix{border:2px solid var(--act);border-radius:12px;padding:12px;margin:8px 0}.plqr{display:block;width:200px;height:200px;margin:8px auto;image-rendering:pixelated;background:#fff}
+/* página de planos e pagamento */
+.plpage{position:fixed;inset:0;z-index:27;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:plentra .25s ease-out}
+@keyframes plentra{from{opacity:0;transform:translateY(12px)}}
+.plhead{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--bar);color:var(--barink)}
+.plhead b{font-family:var(--display);font-size:17px;text-align:center}.plvolta{border:0;background:rgb(255 255 255/.12);color:inherit;border-radius:10px;min-height:40px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}
+.plcorpo{max-width:1120px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.plhero{text-align:center;padding:10px 0 6px}.plhero h1{font-family:var(--display);font-size:clamp(24px,5vw,36px);line-height:1.1;margin:0 0 8px;color:var(--brand)}.plhero>p{margin:0 auto 14px;max-width:560px;color:var(--mute)}
+.plsitb{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:8px 14px;border-radius:999px;background:var(--panel);font-size:13.5px;margin-bottom:16px}
+.pltog{position:relative;display:grid;width:max-content;margin:0 auto;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:4px;min-width:260px}
+.pltog button{position:relative;z-index:1;border:0;background:none;font:inherit;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;color:var(--ink);transition:color .25s}
+.pltog button[aria-pressed=true]{color:var(--actink)}.pltog small{font-size:11px;font-weight:600;opacity:.85}
+.pltogbg{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--act);transition:transform .3s cubic-bezier(.4,1.3,.5,1)}.pltogbg.dir{transform:translateX(100%)}
+.plgrade{display:grid;gap:16px;margin:22px 0}@media(min-width:900px){.plgrade{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}}
+.plc{position:relative;display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;box-shadow:0 2px 10px rgb(60 35 15/.06);animation:plsobe .45s ease-out both;animation-delay:calc(var(--i) * .09s);transition:transform .2s,box-shadow .2s}
+@keyframes plsobe{from{opacity:0;transform:translateY(18px)}}
+.plc:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgb(60 35 15/.14)}
+.plc.pop{border:2px solid var(--act);box-shadow:0 10px 30px rgb(150 90 39/.22)}@media(min-width:900px){.plc.pop{transform:scale(1.03)}.plc.pop:hover{transform:scale(1.03) translateY(-4px)}}
+.plc.at{outline:3px solid var(--okc);outline-offset:2px}
+.plfita{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--act);color:var(--actink);font-size:12px;font-weight:800;letter-spacing:.03em;padding:5px 14px;border-radius:999px;white-space:nowrap;overflow:hidden}
+.plfita::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255/.45) 50%,transparent 70%);transform:translateX(-100%);animation:plbrilho 2.8s ease-in-out infinite 1s}
+@keyframes plbrilho{60%,100%{transform:translateX(100%)}}
+.plc h3{font-family:var(--display);font-size:22px;margin:4px 0 0;color:var(--brand)}.plpub{margin:0;color:var(--mute);font-size:14px;min-height:2.4em}
+.plpr{display:flex;align-items:baseline;gap:4px;margin-top:6px}.plval{font-family:var(--display);font-size:34px;font-weight:800;color:var(--ink);animation:plnum .35s ease-out}.plper{color:var(--mute);font-weight:600}
+@keyframes plnum{from{opacity:0;transform:translateY(-6px)}}
+.plsub{margin:0;font-size:13.5px;color:var(--mute)}.pleco{color:var(--okc)}
+.plbtn{width:100%;min-height:48px;margin:8px 0 4px;justify-content:center}span.plbtn{display:flex;align-items:center;cursor:default}
+.plrec{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:7px;font-size:14.5px}.plrec li{display:grid;grid-template-columns:20px 1fr;gap:6px}.plrec li::before{content:"✓";color:var(--okc);font-weight:900}
+.plbloco{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}.plbloco h2{font-family:var(--display);font-size:20px;margin:0 0 12px;color:var(--brand)}
+.pltw{overflow-x:auto}.pltab{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}.pltab th,.pltab td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center}.pltab th:first-child,.pltab td:first-child{text-align:left}
+.pltab th{font-family:var(--display);color:var(--brand)}.pltab .pop{background:color-mix(in srgb,var(--act) 8%,transparent)}.plok{color:var(--okc);font-weight:900;font-size:17px}.plno{color:var(--mute)}
+.plgar{display:grid;gap:12px}@media(min-width:760px){.plgar{grid-template-columns:repeat(3,1fr)}}.plgar div{display:grid;gap:4px}.plgar span{font-size:14px;color:var(--mute)}
+.plfaq{border-bottom:1px solid var(--line);padding:4px 0}.plfaq summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}.plfaq summary::after{content:"+";font-size:20px;color:var(--act);transition:transform .2s}.plfaq[open] summary::after{transform:rotate(45deg)}.plfaq p{margin:0 0 10px;color:var(--mute)}
+.plrod{text-align:center}
+.plsteps{display:flex;justify-content:center;gap:6px;list-style:none;padding:0;margin:6px 0 14px;flex-wrap:wrap}.plsteps li{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);font-weight:600}.plsteps li+li::before{content:"";width:22px;height:2px;background:var(--line);margin-right:4px}
+.plsteps span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:13px}.plsteps .at{color:var(--ink)}.plsteps .at span{border-color:var(--act);background:var(--act);color:var(--actink)}.plsteps .ok span{border-color:var(--okc);background:var(--okc);color:#fff}
+.plchk{display:grid;gap:0 16px}@media(min-width:900px){.plchk{grid-template-columns:1.4fr 1fr;align-items:start}.plresumo{position:sticky;top:76px}}
+.plforma{display:grid;gap:8px}.plforma button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}.plforma button span{font-size:13px;color:var(--mute)}.plforma [aria-checked=true]{border:2px solid var(--act);background:var(--card)}
+.plcentro{text-align:center;max-width:560px;margin-left:auto;margin-right:auto}.plcentro .btns{justify-content:center}
+.plaguarda{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}.plaguarda i{width:10px;height:10px;border-radius:50%;background:var(--act);animation:iapul 1.2s infinite}
+@media(prefers-reduced-motion:reduce){.plpage,.plc,.plval,.plfita::after,.plaguarda i{animation:none}.plc,.pltogbg{transition:none}}
 .folg{margin:8px 0}.folg svg{width:100%;max-width:520px;height:auto;display:block}
 /* VetCamp IA: balão e chat */
 .iabolha{position:fixed;z-index:24;width:54px;height:54px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#c98a4b,var(--act) 55%,var(--brand));color:#fff;box-shadow:0 6px 18px rgb(60 35 15/.35),0 0 0 3px var(--card);cursor:grab;touch-action:none;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
@@ -3650,7 +3690,7 @@ const PLN={com:{cobranca:false,tolerancia:5,gateway:'nenhum'},meu:null,cat:{},li
 const plR=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function planoVigiar(){if(PLN.lig||!STANDALONE||!db||!meId())return;PLN.lig=true;const uid=meId();
   db.doc('publico/comercial').onSnapshot(s=>{PLN.com={...PLN.com,...(s.exists?s.data():{})}},()=>{});
-  db.doc('planos/'+uid).onSnapshot(s=>{const antes=PLN.meu&&PLN.meu.status;PLN.meu=s.exists?s.data():null;if(antes==='pendente'&&PLN.meu&&PLN.meu.status==='ativa'){toast('Pagamento confirmado! '+planoNome(PLN.meu.plano)+' ativo.');if($('card')&&$('card').dataset.pl)abrirPlano()}},()=>{});
+  db.doc('planos/'+uid).onSnapshot(s=>{const antes=PLN.meu&&PLN.meu.status;PLN.meu=s.exists?s.data():null;if(antes==='pendente'&&PLN.meu&&PLN.meu.status==='ativa'){toast('Pagamento confirmado! '+planoNome(PLN.meu.plano)+' ativo.');if($('plpage'))abrirPlano()}},()=>{});
   db.collection('catalogo').get().then(q=>{q.forEach(d=>PLN.cat[d.id]=d.data())}).catch(()=>{})}
 const planoDe=id=>({...(PL_PADRAO[id]||{}),...(PLN.cat[id]||{})});
 const planoNome=id=>planoDe(id).nome||id||'—';
@@ -3666,40 +3706,66 @@ function limiteAnimais(){if(!STANDALONE||!PLN.com.cobranca||CLIN)return false;co
 async function plChamar(corpo){const tok=await AUTH.token();const u=window.SAMVET_PLANO_URL||('https://southamerica-east1-'+((AUTH.projeto&&AUTH.projeto())||'')+'.cloudfunctions.net/vetcampAssinatura');
   const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(corpo)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.mensagem||'Erro '+r.status);return j}
 let plCiclo='mensal';
-function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();const at=planoAtual(),p=PLN.meu,lim=+planoDe(at).limAnimais||0,ck=p&&p.status==='pendente'&&p.checkout;
-  const card=id=>{const x=planoDe(id),m=+x.mensal||0,a=+x.anual||0,eco=m*12-a;
-    return `<div class="plcard${id===at?' at':''}"><b>${esc(x.nome)}</b>${id==='gratuito'?'<span class="plv">Grátis</span>':plCiclo==='anual'?`<span class="plv">${plR(a)}<small>/ano à vista</small></span><span class="meta">equivale a ${plR(a/12)}/mês · economia de ${plR(eco)} em relação a 12× ${plR(m)}</span>`:`<span class="plv">${plR(m)}<small>/mês</small></span>`}
-      <ul>${(x.recursos||[]).map(r=>`<li>${esc(r)}</li>`).join('')}${x.limAnimais?`<li>Até ${x.limAnimais} animais</li>`:''}</ul>${id==='clinica'?`<p class="meta">Vaga extra: veterinário ${plR(x.precoVetExtra)}/mês · auxiliar ${plR(x.precoAuxExtra)}/mês (convites não aceitos não são cobrados)</p>`:''}
-      ${id===at?'<span class="tag">Seu plano</span>':id!=='gratuito'?`<button type="button" class="btn pri" data-assinar="${id}">Assinar ${esc(x.nome.replace('VetCamp ',''))}</button>`:''}</div>`};
-  $('card').dataset.pl=1;
-  $('card').innerHTML=`<h2>Plano e assinatura</h2><div class="plsit"><b>${esc(planoNome(at))}</b> · ${esc(planoSit())}${p&&p.ate&&p.status==='ativa'?` · renova em ${new Date(p.ate).toLocaleDateString('pt-BR')}`:''}<br><span class="meta">Animais: ${PACS().length}${lim?' de '+lim:' (ilimitado)'}${IA.saldo&&!IA.saldo.erro?` · Estagiário IA: ${Math.round(IA.saldo.usoSeg/60)} de ${Math.round(IA.saldo.limSeg/60)} min de áudio`:''}</span></div>
-   ${ck?`<div class="plpix" id="pl_pend"></div>`:''}
-   <div class="seg2" role="group" aria-label="Período"><button type="button" data-ciclo="mensal" aria-pressed="${plCiclo==='mensal'}">Mensal</button><button type="button" data-ciclo="anual" aria-pressed="${plCiclo==='anual'}">Anual (economize)</button></div>
-   <div class="plgrid">${['gratuito','pro','clinica'].map(card).join('')}</div>
-   <p class="meta">Seus dados clínicos nunca são apagados nem bloqueados por causa do plano. Cancelando, o plano vale até o fim do período pago.</p>
-   <div class="acts">${p&&['ativa','pendente'].includes(p.status)&&(!CLIN||CLIN.papel==='dono')?'<button type="button" class="btn ghost" id="pl_canc">Cancelar assinatura</button>':''}<button type="button" class="btn" id="cancel">Fechar</button></div>`;
-  $('sheet').classList.add('on');$('cancel').onclick=()=>{delete $('card').dataset.pl;fechar()};
+/* página própria de Planos e pagamento (tela cheia; o "voltar" do celular fecha) */
+const PL_TAB=[['Animais cadastrados','Até 10','Ilimitados','Ilimitados'],['Usuários','1','1 veterinário','5 veterinários + 5 auxiliares'],['Prontuário e histórico clínico','Básico','Completo','Completo e compartilhado'],
+  ['Agenda e lembretes','Básica','Completa','Geral e por profissional'],['Reprodução e controle folicular','Básico','✓','✓'],['Casco, ferrageamento, odonto e locomotor','—','✓','✓'],
+  ['Fotos, anexos e documentos em PDF','—','✓','✓'],['Modo offline (sem internet no campo)','—','✓','✓'],['Orçamentos e tabela de preços','—','✓','✓'],['Financeiro e estoque','—','Individual','Centralizado'],
+  ['Relatórios','—','✓','Por profissional'],['Equipe com papéis e auditoria','—','—','✓'],['Estagiário IA (voz e texto)','15 min/mês','90 min/mês','300 min/mês compartilhados'],['Suporte','Padrão','Prioritário','Prioritário']];
+const PL_FAQ=[['Posso cancelar quando quiser?','Sim. O plano continua valendo até o fim do período já pago e não há multa.'],
+  ['Meus dados somem se eu cancelar ou atrasar?','Nunca. Animais, prontuários e histórico continuam guardados e disponíveis. No Gratuito, só os novos cadastros acima de 10 animais ficam bloqueados.'],
+  ['Como funciona o plano anual?','Você paga uma vez por ano, à vista, e economiza em relação a 12 mensalidades. O valor total aparece antes de você confirmar.'],
+  ['Quais formas de pagamento?','Pix (QR Code ou copia e cola) e cartão de crédito com renovação automática. O cartão é digitado na página segura do Asaas: o VetCamp nunca vê o número.'],
+  ['E se minha clínica tiver mais gente?','O Clínica inclui 5 veterinários e 5 auxiliares. Cada vaga extra custa um valor mensal fixo, e convites ainda não aceitos não são cobrados.']];
+function plFechar(volta){const w=$('plpage');if(!w)return;w.remove();document.body.style.overflow='';if(!volta&&location.hash==='#planos')history.back()}
+addEventListener('popstate',()=>{if($('plpage')&&location.hash!=='#planos')plFechar(true)});
+function plPagina(conteudo){let w=$('plpage');const nova=!w;
+  if(nova){w=document.createElement('div');w.id='plpage';w.className='plpage';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Planos e pagamento');document.body.appendChild(w);document.body.style.overflow='hidden';
+    if(location.hash!=='#planos')history.pushState({pl:1},'','#planos');w.addEventListener('keydown',e=>{if(e.key==='Escape')plFechar()})}
+  w.innerHTML=`<header class="plhead"><button type="button" class="plvolta" data-plvolta aria-label="Voltar">‹ Voltar</button><b>Planos e pagamento</b><span></span></header><div class="plcorpo">${conteudo}</div>`;
+  w.querySelector('[data-plvolta]').onclick=()=>plFechar();w.scrollTop=0;return w}
+function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').classList.contains('on'))fechar();
+  const at=planoAtual(),p=PLN.meu,lim=+planoDe(at).limAnimais||0,ck=p&&p.status==='pendente'&&p.checkout;
+  const preco=id=>{const x=planoDe(id),m=+x.mensal||0,a=+x.anual||0;if(id==='gratuito')return `<div class="plpr"><span class="plval">Grátis</span><span class="plper">para sempre</span></div><p class="plsub">Sem cartão e sem prazo para acabar.</p>`;
+    return plCiclo==='anual'?`<div class="plpr"><span class="plval">${plR(a)}</span><span class="plper">/ano</span></div><p class="plsub">Equivale a ${plR(a/12)}/mês · <b class="pleco">economize ${plR(m*12-a)}</b></p>`:`<div class="plpr"><span class="plval">${plR(m)}</span><span class="plper">/mês</span></div><p class="plsub">ou ${plR(a)}/ano à vista</p>`};
+  const card=(id,i)=>{const x=planoDe(id),pop=id==='pro';
+    return `<article class="plc${pop?' pop':''}${id===at?' at':''}" style="--i:${i}">${pop?'<span class="plfita">Mais escolhido</span>':''}<h3>${esc(x.nome.replace('VetCamp ',''))}</h3><p class="plpub">${id==='gratuito'?'Para começar a organizar seus atendimentos':id==='pro'?'Para o veterinário autônomo e de campo':'Para clínicas, hospitais e equipes'}</p>${preco(id)}
+      ${id===at?'<span class="btn plbtn ghost" aria-disabled="true">Seu plano atual</span>':id==='gratuito'?'<span class="btn plbtn ghost" aria-disabled="true">Incluído</span>':`<button type="button" class="btn pri plbtn" data-assinar="${id}">Assinar ${esc(x.nome.replace('VetCamp ',''))}</button>`}
+      <ul class="plrec">${(x.recursos||[]).map(r=>`<li>${esc(r)}</li>`).join('')}${x.limAnimais?`<li>Até ${x.limAnimais} animais</li>`:''}</ul>
+      ${id==='clinica'?`<p class="plsub">Vaga extra: veterinário ${plR(x.precoVetExtra)}/mês · auxiliar ${plR(x.precoAuxExtra)}/mês</p>`:''}</article>`};
+  const w=plPagina(`<section class="plhero"><h1>Escolha o plano ideal para a sua rotina</h1><p>Prontuário, reprodução, campo e gestão em um só lugar. Troque ou cancele quando quiser.</p>
+     <div class="plsitb"><span>Seu plano: <b>${esc(planoNome(at))}</b> · ${esc(planoSit())}</span><span>Animais: ${PACS().length}${lim?' de '+lim:' (ilimitado)'}${IA.saldo&&!IA.saldo.erro?` · Estagiário IA: ${Math.round(IA.saldo.usoSeg/60)} de ${Math.round(IA.saldo.limSeg/60)} min`:''}</span></div>
+     <div class="pltog" role="group" aria-label="Período de cobrança"><span class="pltogbg${plCiclo==='anual'?' dir':''}"></span><button type="button" data-ciclo="mensal" aria-pressed="${plCiclo==='mensal'}">Mensal</button><button type="button" data-ciclo="anual" aria-pressed="${plCiclo==='anual'}">Anual <small>economize</small></button></div></section>
+   ${ck?`<section class="plbloco"><h2>Pagamento em andamento</h2><div class="plpix" id="pl_pend"></div></section>`:''}
+   <section class="plgrade">${['gratuito','pro','clinica'].map(card).join('')}</section>
+   <section class="plbloco"><h2>Compare os planos</h2><div class="pltw"><table class="pltab"><thead><tr><th>Recurso</th><th>Gratuito</th><th class="pop">Pro</th><th>Clínica</th></tr></thead><tbody>${PL_TAB.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map((c,i)=>`<td${i===1?' class="pop"':''}>${c==='✓'?'<span class="plok" aria-label="Incluído">✓</span>':c==='—'?'<span class="plno" aria-label="Não incluído">—</span>':esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+   <section class="plbloco plgar"><div><b>🔒 Pagamento seguro</b><span>Pix ou cartão pelo Asaas. O VetCamp nunca vê o número do seu cartão.</span></div><div><b>🗂 Seus dados são seus</b><span>Nada é apagado ou bloqueado por causa do plano.</span></div><div><b>↺ Sem fidelidade</b><span>Cancele quando quiser, direto por aqui.</span></div></section>
+   <section class="plbloco"><h2>Perguntas frequentes</h2>${PL_FAQ.map(([q,r])=>`<details class="plfaq"><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}</section>
+   ${p&&['ativa','pendente'].includes(p.status)&&(!CLIN||CLIN.papel==='dono')?'<p class="plrod"><button type="button" class="btn ghost sm" id="pl_canc">Cancelar assinatura</button></p>':''}`);
   if(ck)plMostrarPagamento(ck,$('pl_pend'));
-  $('card').querySelectorAll('[data-ciclo]').forEach(b=>b.onclick=()=>{plCiclo=b.dataset.ciclo;abrirPlano()});
-  $('card').querySelectorAll('[data-assinar]').forEach(b=>b.onclick=()=>plContratar(b.dataset.assinar));
+  w.querySelectorAll('[data-ciclo]').forEach(b=>b.onclick=()=>{if(plCiclo===b.dataset.ciclo)return;plCiclo=b.dataset.ciclo;const y=w.scrollTop;abrirPlano();$('plpage').scrollTop=y});
+  w.querySelectorAll('[data-assinar]').forEach(b=>b.onclick=()=>plContratar(b.dataset.assinar));
   if($('pl_canc'))$('pl_canc').onclick=plCancelar}
+const plEtapas=n=>`<ol class="plsteps">${['Plano','Seus dados','Pagamento'].map((t,i)=>`<li class="${i<n?'ok':i===n?'at':''}"><span>${i<n?'✓':i+1}</span>${t}</li>`).join('')}</ol>`;
 async function plContratar(id){const x=planoDe(id);
-  if(PLN.com.gateway!=='asaas'){$('card').innerHTML=`<h2>${esc(x.nome)}</h2><p>A contratação online ainda não está ligada. Fale com a equipe do VetCamp e liberamos para você.</p><div class="acts"><button type="button" class="btn" data-planos>Voltar</button><button type="button" class="btn pri" data-suporte>Falar com o suporte</button></div>`;return}
-  $('card').innerHTML=`<h2>Assinar ${esc(x.nome)}</h2><p class="meta">Calculando o valor…</p>`;
+  if(PLN.com.gateway!=='asaas'){plPagina(`${plEtapas(0)}<section class="plbloco plcentro"><h2>${esc(x.nome)}</h2><p>A contratação online ainda não está ligada. Fale com a equipe do VetCamp e liberamos o plano para você.</p><div class="btns"><button type="button" class="btn" data-plvoltar>Ver os planos</button><button type="button" class="btn pri" data-suporte>Falar com o suporte</button></div></section>`);
+    $('plpage').querySelector('[data-plvoltar]').onclick=abrirPlano;$('plpage').querySelector('[data-suporte]').addEventListener('click',()=>plFechar());return}
+  plPagina(`${plEtapas(1)}<section class="plbloco plcentro"><p class="meta">Calculando o valor…</p></section>`);
   let pr=null;try{pr=await plChamar({acao:'preco',plano:id})}catch(e){toast(e.message);abrirPlano();return}const c=pr[plCiclo];
-  $('card').innerHTML=`<h2>Assinar ${esc(x.nome)}</h2>
-   <div class="plres"><div><span>Plano (${plCiclo})</span><b>${plR(c.base)}</b></div>${c.extras?`<div><span>Vagas extras: ${c.exVet} veterinário(s), ${c.exAux} auxiliar(es)${plCiclo==='anual'?' × 12 meses':''}</span><b>${plR(c.extras)}</b></div>`:''}<div class="tot"><span>Total ${plCiclo==='anual'?'à vista (1 ano)':'por mês'}</span><b>${plR(c.total)}</b></div></div>
-   <div class="fld"><label for="pl_nome">Nome completo ou razão social</label><input id="pl_nome" maxlength="120" value="${esc((me&&me.name)||S.cfg.vet||'')}"></div>
-   <div class="fld"><label for="pl_doc">CPF ou CNPJ</label><input id="pl_doc" inputmode="numeric" maxlength="18" autocomplete="off"></div>
-   <div class="seg2" role="group" aria-label="Forma de pagamento"><button type="button" data-forma="pix" aria-pressed="true">Pix</button><button type="button" data-forma="cartao" aria-pressed="false">Cartão de crédito</button></div>
-   <p class="meta">Cartão: você digita os dados na página segura do Asaas (o VetCamp nunca vê o número do cartão). Renovação automática; cancele quando quiser.</p>
-   <div class="acts"><button type="button" class="btn" data-planos>Voltar</button><button type="button" class="btn pri" id="pl_ok">Confirmar e pagar ${plR(c.total)}</button></div>`;
-  let forma='pix';$('card').querySelectorAll('[data-forma]').forEach(b=>b.onclick=()=>{forma=b.dataset.forma;$('card').querySelectorAll('[data-forma]').forEach(z=>z.setAttribute('aria-pressed',z===b))});
-  $('pl_ok').onclick=async()=>{const b=$('pl_ok');if(b.disabled)return;b.disabled=true;b.textContent='Gerando cobrança…';
-    try{const ck=await plChamar({acao:'checkout',plano:id,ciclo:plCiclo,forma,nome:$('pl_nome').value,cpfCnpj:$('pl_doc').value});$('card').innerHTML=`<h2>Pagamento</h2><div class="plpix" id="pl_pend"></div><div class="acts"><button type="button" class="btn" id="cancel">Fechar</button></div>`;$('cancel').onclick=fechar;plMostrarPagamento(ck,$('pl_pend'))}
+  const w=plPagina(`${plEtapas(1)}<div class="plchk"><section class="plbloco"><h2>Seus dados</h2>
+     <div class="fld"><label for="pl_nome">Nome completo ou razão social</label><input id="pl_nome" maxlength="120" autocomplete="name" value="${esc((me&&me.name)||S.cfg.vet||'')}"></div>
+     <div class="fld"><label for="pl_doc">CPF ou CNPJ</label><input id="pl_doc" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="000.000.000-00"></div>
+     <h2 style="margin-top:14px">Forma de pagamento</h2><div class="plforma" role="radiogroup" aria-label="Forma de pagamento"><button type="button" role="radio" data-forma="pix" aria-checked="true"><b>Pix</b><span>QR Code ou copia e cola · liberação em minutos</span></button><button type="button" role="radio" data-forma="cartao" aria-checked="false"><b>Cartão de crédito</b><span>Renovação automática · página segura do Asaas</span></button></div></section>
+   <aside class="plbloco plresumo"><h2>Resumo</h2><p><b>${esc(x.nome)}</b> · ${plCiclo==='anual'?'anual':'mensal'}</p><div class="plres"><div><span>Plano</span><b>${plR(c.base)}</b></div>${c.extras?`<div><span>Vagas extras (${c.exVet} vet., ${c.exAux} aux.)${plCiclo==='anual'?' × 12':''}</span><b>${plR(c.extras)}</b></div>`:''}<div class="tot"><span>Total ${plCiclo==='anual'?'à vista (1 ano)':'por mês'}</span><b>${plR(c.total)}</b></div></div>
+     <button type="button" class="btn pri plbtn" id="pl_ok">Confirmar e pagar ${plR(c.total)}</button><button type="button" class="btn ghost plbtn" data-plvoltar>Escolher outro plano</button><p class="meta">🔒 O plano é liberado assim que o pagamento for confirmado pelo Asaas.</p></aside></div>`);
+  w.querySelector('[data-plvoltar]').onclick=abrirPlano;let forma='pix';
+  w.querySelectorAll('[data-forma]').forEach(b=>b.onclick=()=>{forma=b.dataset.forma;w.querySelectorAll('[data-forma]').forEach(z=>z.setAttribute('aria-checked',z===b))});
+  $('pl_ok').onclick=async()=>{const b=$('pl_ok');if(b.disabled)return;b.disabled=true;b.textContent='Gerando a cobrança…';
+    try{const ck=await plChamar({acao:'checkout',plano:id,ciclo:plCiclo,forma,nome:$('pl_nome').value,cpfCnpj:$('pl_doc').value});
+      plPagina(`${plEtapas(2)}<section class="plbloco plcentro"><h2>Pagamento</h2><div class="plpix" id="pl_pend"></div><p class="meta">Pode fechar esta tela: avisamos aqui quando o pagamento for confirmado.</p><button type="button" class="btn" data-plvoltar>Voltar aos planos</button></section>`);
+      $('plpage').querySelector('[data-plvoltar]').onclick=abrirPlano;plMostrarPagamento(ck,$('pl_pend'))}
     catch(e){b.disabled=false;b.textContent='Confirmar e pagar';toast(e.message)}}}
 function plMostrarPagamento(ck,el){if(!el)return;
-  el.innerHTML=`<p><b>${esc(planoNome(ck.plano))} · ${esc(ck.ciclo)} · ${plR(ck.total)}</b><br><span class="meta">Status: aguardando confirmação do pagamento${ck.vencimento?' · vence '+esc(br(ck.vencimento)):''}. Esta tela atualiza sozinha.</span></p>
+  el.innerHTML=`<p><b>${esc(planoNome(ck.plano))} · ${esc(ck.ciclo)} · ${plR(ck.total)}</b><br><span class="plaguarda"><i></i>Aguardando a confirmação do pagamento${ck.vencimento?' · vence '+esc(br(ck.vencimento)):''}</span></p>
    ${ck.pix?`${/^[A-Za-z0-9+/=]+$/.test(ck.pix.imagem||'')?`<img class="plqr" alt="QR Code Pix" src="data:image/png;base64,${ck.pix.imagem}">`:''}<div class="fld"><label for="pl_cc">Pix copia e cola</label><textarea id="pl_cc" rows="3" readonly></textarea></div><button type="button" class="btn sm" id="pl_copiar">Copiar código</button>`:''}
    ${ck.link&&/^https:\/\//.test(ck.link)?`<p><a class="btn sm${ck.pix?'':' pri'}" href="${esc(ck.link)}" target="_blank" rel="noopener">${ck.pix?'Abrir a fatura':'Pagar com cartão (página segura)'}</a></p>`:''}`;
   const cc=$('pl_cc');if(cc)cc.value=ck.pix.copiaCola||'';const cp=$('pl_copiar');if(cp)cp.onclick=()=>{try{navigator.clipboard.writeText(ck.pix.copiaCola);toast('Código Pix copiado')}catch(e){cc.select()}}}
@@ -3707,6 +3773,7 @@ async function plCancelar(){const p=PLN.meu||{},ate=p.ate?new Date(p.ate).toLoca
   if(!confirm(`Cancelar o ${planoNome(p.plano)}?\n\n• Sem novas cobranças.\n• ${ate?'O plano vale até '+ate+'.':'O plano termina agora.'}\n• Depois volta ao Gratuito: novos cadastros limitados e recursos do plano pago desligados.\n• Seus animais e prontuários continuam guardados.`))return;
   try{await plChamar({acao:'cancelar',motivo:'pelo app'});toast('Assinatura cancelada');abrirPlano()}catch(e){toast(e.message)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-planos]');if(b){e.preventDefault();abrirPlano()}});
+if(location.hash==='#planos')history.replaceState(null,'',location.pathname+location.search);
 function planoConta(){if(!STANDALONE||!db||typeof db.doc!=='function'||S.vis!=='conta'||S.sel||$('planobox'))return;const v=$('view');if(!v)return;planoVigiar();
   const at=planoAtual(),d=document.createElement('div');d.id='planobox';d.className='box planobox';
   d.innerHTML=`<div class="bar"><h3>Plano e assinatura</h3><button class="btn sm pri" data-planos>Ver planos</button></div>
