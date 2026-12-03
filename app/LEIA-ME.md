@@ -345,7 +345,7 @@ Para cobrar de verdade: crie a conta no Asaas e cadastre no GitHub › Secrets `
 comando › Configurações, escolha "Asaas" e marque "Cobrança de planos ligada". O plano só é liberado quando o Asaas confirma.
 
 ### Modelo atual (sem plano gratuito)
-Essencial R$ 49,90 (R$ 499/ano), Pro R$ 79,90 (R$ 799/ano), Clínica R$ 299,90 (R$ 2.999/ano, 5 vets + 5 auxiliares).
+Essencial R$ 59,90 (R$ 599/ano), Pro R$ 79,90 (R$ 799/ano), Clínica R$ 299,90 (R$ 2.999/ano, 5 vets + 5 auxiliares).
 Teste de 14 dias só ao assinar (uma vez por conta): a primeira cobrança vai para o fim do teste; cancelando antes, não paga.
 Estagiário IA: Essencial 30 min, Pro 90 min, Clínica 300 min compartilhados (os minutos só aparecem no painel).
 Com "Cobrança de planos ligada", quem está sem plano continua vendo tudo, mas não cadastra animais novos até assinar.
