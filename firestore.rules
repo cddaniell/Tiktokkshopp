@@ -29,10 +29,11 @@ service cloud.firestore {
       allow read, delete: if dono(uid) && colecaoValida(col);
       allow create, update: if dono(uid) && colecaoValida(col) && tamanhoOk(doc);
     }
-    // fotos do atendimento de cada animal (miniatura e alta resolução), só imagem
+    // fotos e vídeos do atendimento (miniatura e alta resolução; o vídeo fica no Storage e aqui só o endereço em 'vid')
     function fotoValida() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['img', 'data', 'rotulo', 'obs', 'criado', 'por', 'w', 'h', 'secao', 'ref', 'det'])
+      return d.keys().hasOnly(['img', 'data', 'rotulo', 'obs', 'criado', 'por', 'w', 'h', 'secao', 'ref', 'det', 'vid'])
+        && (!('vid' in d) || (d.vid is string && d.vid.size() <= 1000))
         && (!('secao' in d) || (d.secao is string && d.secao.size() <= 30))
         && (!('ref' in d) || (d.ref is string && d.ref.size() <= 80))
         && (!('det' in d) || (d.det is string && d.det.size() <= 300))

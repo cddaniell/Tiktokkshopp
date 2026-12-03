@@ -704,6 +704,8 @@ body .vit.longo{grid-column:span 2}
 .gfoto{position:relative}.gfoto .fsecb{position:absolute;top:6px;left:6px;display:inline-flex;align-items:center;gap:4px;background:rgb(30 15 5/.72);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:3px 7px;border-radius:99px}
 .gfoto .fsecb .icx,.gfoto .fsecb .icm{width:13px;height:13px}
 .gfoto span small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.gfoto .fplay{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);width:46px;height:46px;border-radius:50%;background:rgb(0 0 0/.55);color:#fff;display:grid;place-items:center;font-style:normal;font-size:18px;padding-left:3px;pointer-events:none}
+.fotobig video{width:100%;max-height:70vh;border-radius:12px;background:#000;display:block}
 .fotoinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .fotoinfo dt{font-size:12px;color:var(--mute);font-weight:700}.fotoinfo dd{margin:0;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.fotoinfo .icx,.fotoinfo .icm{width:16px;height:16px}
 .rfdet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.rfdet .rfobs{grid-column:1/-1}.rfdet input,.rfdet select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font-size:16px;width:100%}
@@ -2757,7 +2759,7 @@ function esquecidasHtml(){const l=semCobranca();if(!l.length)return '';
 
 /* ---------- ficha ---------- */
 function renderFicha(p){
-  const tabs=[['resumo','Histórico'],['fotos','Fotos'+((FOTOS[p.id]||[]).length?' ('+FOTOS[p.id].length+')':'')],...MODS.filter(m=>modVis(m,p)).map(m=>[m.key,tabDe(m)+((p[m.key]||[]).length?' ('+p[m.key].length+')':'')]),...(PROP()?[['gastos','Gastos']]:[]),['anexos','Anexos'+((p.anexos||[]).length?' ('+p.anexos.length+')':'')],['docs','Documentos'],['dados','Dados']].filter(([k])=>!(k==='fin'&&(!pode('financeiro')||PROP()))&&!(k==='docs'&&(!pode('prescrever')||PROP())));
+  const tabs=[['resumo','Histórico'],['fotos','Fotos/Vídeos'+((FOTOS[p.id]||[]).length?' ('+FOTOS[p.id].length+')':'')],...MODS.filter(m=>modVis(m,p)).map(m=>[m.key,tabDe(m)+((p[m.key]||[]).length?' ('+p[m.key].length+')':'')]),...(PROP()?[['gastos','Gastos']]:[]),['anexos','Anexos'+((p.anexos||[]).length?' ('+p.anexos.length+')':'')],['docs','Documentos'],['dados','Dados']].filter(([k])=>!(k==='fin'&&(!pode('financeiro')||PROP()))&&!(k==='docs'&&(!pode('prescrever')||PROP())));
   if(!tabs.some(t=>t[0]===S.tab))S.tab='resumo';
   $('ficha').innerHTML=`<button class="btn ghost sm" data-back>← Voltar</button>
   <div class="head"><button class="fotobtn" data-fotopac aria-label="${p.foto?'Trocar':'Adicionar'} foto de ${esc(p.nome)}">${avatar(p)}<span class="cam">${p.foto?'Trocar':'+ Foto'}</span></button><div class="grow"><h2>${esc(p.nome)}</h2><div class="meta">${esc([p.especie,p.raca,p.sexo,p.categoria,p.castrado==='Sim'?'castrado(a)':'',idade(p.nasc),p.modalidade].filter(Boolean).join(' · '))}<br>${esc(p.tutor||'—')}${p.tel?' · '+esc(p.tel):''}${p.prop?' · '+esc(p.prop):''}${p.lote?' · '+esc(p.lote):''}</div>${fichaDados(p)}</div>
@@ -2792,7 +2794,7 @@ function atalhosFicha(p){
   if(vis('exames'))add('data-add="exames"','tubo','Exame','#c4453c');
   if(vis('vacinas'))add('data-add="vacinas"','seringa','Vacina / vermífugo','#c98a12');
   if(vis('meds'))add('data-add="meds"','pilula','Medicação / receita','#7a4bb0');
-  add('data-fadd','camera','Fotos','#1f5f8b');
+  add('data-fadd','camera','Fotos/Vídeos','#1f5f8b');
   add('data-tab="docs"','doc','Documento','#2e8b4a');
   if(p.status==='internado'&&vis('evolucao'))add('data-add="evolucao"','prancheta','Evolução','#9b2f3a');else add('data-hinternar','prancheta','Internar','#9b2f3a');
   if(vis('agend'))add('data-add="agend"','calendario','Agendar','#3d6b5a');
@@ -3243,13 +3245,35 @@ function comprimir(file,lado,q){return new Promise((ok,erro)=>{const u=URL.creat
 async function salvarFotos(p,files,meta){
   if(!db){toast('As fotos precisam da conta conectada.');return}
   let n=0;const tot=files.length;
-  for(const f of files){if(!/^image\//.test(f.type)){continue}
+  for(const f of files){if(/^video\//.test(f.type)){n+=await salvarVideo(p,f,meta,n,tot);continue}
+    if(!/^image\//.test(f.type)){continue}
     try{toast(`Salvando foto ${n+1} de ${tot}…`);const hd=await comprimir(f,1600,.8),mini=await comprimir(f,420,.7),id=uid();
       const base={data:meta.data||hoje(),rotulo:meta.rotulo||'Sem nome',obs:meta.obs||'',criado:Date.now()+n,por:meId(),w:hd.w,h:hd.h,...(meta.secao?{secao:String(meta.secao).slice(0,30)}:{}),...(meta.ref?{ref:String(meta.ref).slice(0,80)}:{}),...(meta.det?{det:String(meta.det).slice(0,300)}:{})};
       const w=Promise.all([fotosCol(p.id,true).doc(id).set({img:hd.d}),fotosCol(p.id).doc(id).set({...base,img:mini.d})]);FOTOS_HD[id]=hd.d;n++;fotoPend(w);
       if(navigator.onLine)await Promise.race([w,new Promise(r=>setTimeout(r,6000))])}
     catch(e){toast('Não foi possível salvar uma das fotos'+(e&&e.code?' ('+errMsg(e)+')':''))}}
-  if(n)toast((n===1?'Foto salva':n+' fotos salvas')+(navigator.onLine?'':' no aparelho · envia quando a internet voltar'));
+  if(n)toast((n===1?'Salvo':n+' arquivos salvos')+(navigator.onLine?'':' no aparelho · envia quando a internet voltar'));
+}
+/* vídeo: o arquivo vai para o Storage; na lista fica só uma miniatura (um quadro do vídeo) com o endereço */
+function posterVideo(file){return new Promise(ok=>{const u=URL.createObjectURL(file),v=document.createElement('video');let feito=0;
+  const fim=r=>{if(feito)return;feito=1;try{v.removeAttribute('src');v.load()}catch(e){}URL.revokeObjectURL(u);ok(r)};
+  v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+  v.onloadeddata=()=>{try{v.currentTime=Math.min(1,(v.duration||2)/2)}catch(e){fim(null)}};
+  v.onseeked=()=>{try{const W=v.videoWidth,H=v.videoHeight;if(!W||!H)return fim(null);const r=Math.min(1,420/Math.max(W,H)),w=Math.round(W*r),h=Math.round(H*r);
+    const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(v,0,0,w,h);fim({d:cv.toDataURL('image/jpeg',.72),w:W,h:H})}catch(e){fim(null)}};
+  v.onerror=()=>fim(null);setTimeout(()=>fim(null),8000);v.src=u;try{v.load()}catch(e){}})}
+function posterPadrao(){const cv=document.createElement('canvas');cv.width=420;cv.height=315;const c=cv.getContext('2d');c.fillStyle='#3a2414';c.fillRect(0,0,420,315);
+  c.fillStyle='#e8c9a0';c.beginPath();c.moveTo(180,115);c.lineTo(180,200);c.lineTo(255,157);c.closePath();c.fill();c.font='bold 22px system-ui,sans-serif';c.textAlign='center';c.fillText('Vídeo',210,250);
+  return {d:cv.toDataURL('image/jpeg',.8),w:420,h:315}}
+async function salvarVideo(p,f,meta,n,tot){
+  if(!assets){toast('Para guardar vídeos, entre na sua conta do VetCamp.');return 0}
+  if(!navigator.onLine){toast('Vídeos precisam de internet para enviar. Tente de novo quando estiver conectado.');return 0}
+  if(f.size>200*1024*1024){toast(`"${f.name}" passou de 200 MB (cerca de 1 a 2 minutos). Grave um trecho menor.`);return 0}
+  try{toast(`Enviando vídeo ${n+1} de ${tot}… pode levar alguns minutos, não feche o app.`);
+    const [pv,r]=await Promise.all([posterVideo(f),assets.upload(f)]);const po=pv||posterPadrao(),id=uid();
+    const base={data:meta.data||hoje(),rotulo:meta.rotulo||'Sem nome',obs:meta.obs||'',criado:Date.now()+n,por:meId(),w:po.w,h:po.h,vid:String(r.id),...(meta.secao?{secao:String(meta.secao).slice(0,30)}:{}),...(meta.ref?{ref:String(meta.ref).slice(0,80)}:{}),...(meta.det?{det:String(meta.det).slice(0,300)}:{})};
+    await fotosCol(p.id).doc(id).set({...base,img:po.d});return 1}
+  catch(e){toast('Não foi possível enviar o vídeo'+(e&&e.message?': '+e.message:''));return 0}
 }
 async function fotoHd(pid,f){if(FOTOS_HD[f.id])return FOTOS_HD[f.id];
   try{const s=await new Promise((ok,erro)=>{const ref=db.doc(`${BASE}/pacientes/${pid}/fotosHd/${f.id}`);let u=null;u=ref.onSnapshot(x=>{try{u&&u()}catch(e){}ok(x)},erro)});
@@ -3261,42 +3285,44 @@ function fotosTab(p){
   const secs=[...new Set(l.map(f=>f.secao||''))],fs0=S.fSec!=null&&secs.includes(S.fSec)?S.fSec:null,l1=fs0===null?l:l.filter(f=>(f.secao||'')===fs0);
   const rots=[...new Set(l1.map(f=>f.rotulo))],fr=S.fRot&&rots.includes(S.fRot)?S.fRot:'',vis=fr?l1.filter(f=>f.rotulo===fr):l1;
   const porDia={};for(const f of [...vis].reverse())(porDia[f.data]=porDia[f.data]||[]).push(f);
-  const comp=fr?l.filter(f=>f.rotulo===fr).length>=2:rots.some(r=>l.filter(f=>f.rotulo===r).length>=2);
-  return `<div class="bar"><h3>Fotos do atendimento</h3><div class="btns">${comp?'<button class="btn sm" data-fcomp>Comparar primeira × última</button>':''}<button class="btn pri sm" data-fadd>+ Adicionar fotos</button></div></div>
-  <p class="hint">Todas as fotos do animal: as tiradas dentro de cada consulta, exame, casco ou odontologia e as gerais. Filtre pela seção, toque para ver os detalhes e compare a primeira com a última do mesmo nome.</p>
+  const lf=l.filter(f=>!f.vid),comp=fr?lf.filter(f=>f.rotulo===fr).length>=2:rots.some(r=>lf.filter(f=>f.rotulo===r).length>=2);
+  return `<div class="bar"><h3>Fotos e vídeos do atendimento</h3><div class="btns">${comp?'<button class="btn sm" data-fcomp>Comparar primeira × última</button>':''}<button class="btn pri sm" data-fadd>+ Fotos/vídeos</button></div></div>
+  <p class="hint">Todas as fotos e vídeos do animal: as tiradas dentro de cada consulta, exame, casco ou odontologia e as gerais. Filtre pela seção, toque para ver os detalhes e compare a primeira com a última do mesmo nome.</p>
   ${secs.length>1?`<div class="chips fsecs"><button class="chipb" data-fsec="__todas" aria-pressed="${fs0===null}">Todas (${l.length})</button>${secs.map(k=>`<button class="chipb" data-fsec="${esc(k)}" aria-pressed="${fs0===k}">${ico(FOTO_IC[k]||'camera')}${esc(nomeSec(k))} (${l.filter(f=>(f.secao||'')===k).length})</button>`).join('')}</div>`:''}
   ${rots.length>1?`<div class="chips"><button class="btn sm${!fr?' pri':''}" data-frot="">Todos os nomes (${l1.length})</button>${rots.map(r=>`<button class="btn sm${fr===r?' pri':''}" data-frot="${esc(r)}">${esc(r)} (${l.filter(f=>f.rotulo===r).length})</button>`).join('')}</div>`:''}
-  ${l.length?Object.entries(porDia).map(([d,fs])=>`<h3 class="dayh">${br(d)} <span class="meta">· ${quando0(d)}</span></h3><div class="galeria">${fs.map(f=>`<button class="gfoto" data-fver="${esc(f.id)}" aria-label="Abrir foto ${esc(f.rotulo)} de ${br(f.data)}"><img src="${f.img}" alt="" loading="lazy">${f.secao?`<i class="fsecb">${ico(FOTO_IC[f.secao]||'camera')}${esc(nomeSec(f.secao))}</i>`:''}<span>${esc(f.rotulo)}${f.det?`<small>${esc(f.det)}</small>`:''}</span></button>`).join('')}</div>`).join('')
-   :'<div class="empty"><h2>Nenhuma foto ainda</h2><p>Tire ou escolha fotos do atendimento de hoje. Dê um nome para acompanhar a evolução (ferida, casco, olho…).</p><button class="btn pri" data-fadd>+ Adicionar fotos</button></div>'}`;
+  ${l.length?Object.entries(porDia).map(([d,fs])=>`<h3 class="dayh">${br(d)} <span class="meta">· ${quando0(d)}</span></h3><div class="galeria">${fs.map(f=>`<button class="gfoto" data-fver="${esc(f.id)}" aria-label="Abrir ${f.vid?'vídeo':'foto'} ${esc(f.rotulo)} de ${br(f.data)}"><img src="${f.img}" alt="" loading="lazy">${f.vid?'<i class="fplay" aria-hidden="true">▶</i>':''}${f.secao?`<i class="fsecb">${ico(FOTO_IC[f.secao]||'camera')}${esc(nomeSec(f.secao))}</i>`:''}<span>${esc(f.rotulo)}${f.det?`<small>${esc(f.det)}</small>`:''}</span></button>`).join('')}</div>`).join('')
+   :'<div class="empty"><h2>Nenhuma foto ou vídeo ainda</h2><p>Tire ou escolha fotos e vídeos do atendimento de hoje. Dê um nome para acompanhar a evolução (ferida, casco, claudicação…).</p><button class="btn pri" data-fadd>+ Fotos/vídeos</button></div>'}`;
 }
 const quando0=d=>{const n=dias(d);return n===0?'hoje':n===-1?'ontem':n<0?`há ${-n} dias`:`em ${n} dias`};
 function pedirFotos(p){
-  $('card').innerHTML=`<h2>Fotos · ${esc(p.nome)}</h2><form id="ffrm" class="f">
-   <div class="fld"><label for="ff_arq">Fotos</label><input id="ff_arq" type="file" accept="image/*" multiple></div>
+  $('card').innerHTML=`<h2>Fotos/vídeos · ${esc(p.nome)}</h2><form id="ffrm" class="f">
+   <div class="fld"><label for="ff_arq">Fotos/vídeos</label><input id="ff_arq" type="file" accept="image/*,video/*" multiple><p class="meta" style="margin:4px 0 0">Vídeo até 200 MB (cerca de 1 a 2 minutos) e precisa de internet para enviar.</p></div>
    <div class="fld h"><label for="ff_rot">Nome / região *</label><input id="ff_rot" list="dl_frot" value="${esc(S.fRot||'')}" placeholder="Ex.: Ferida membro anterior esquerdo"><datalist id="dl_frot">${ROT_SUG().map(r=>`<option value="${esc(r)}">`).join('')}</datalist></div>
    <div class="fld h"><label for="ff_data">Data</label><input id="ff_data" type="date" value="${hoje()}"></div>
    <div class="fld"><label for="ff_obs">Observação</label><input id="ff_obs" placeholder="Opcional"></div>
-   <div class="acts"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri" id="ff_ok">Salvar fotos</button></div></form>`;
+   <div class="acts"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri" id="ff_ok">Salvar</button></div></form>`;
   $('sheet').classList.add('on');$('cancel').onclick=fechar;
   $('ffrm').onsubmit=async e=>{e.preventDefault();const fs=[...$('ff_arq').files];const rot=$('ff_rot').value.trim();
-    if(!fs.length){toast('Escolha ou tire pelo menos uma foto');return}if(!rot){toast('Dê um nome para as fotos');$('ff_rot').focus();return}
-    if(fs.length>20){toast('Até 20 fotos por vez');return}
+    if(!fs.length){toast('Escolha ou grave pelo menos uma foto ou vídeo');return}if(!rot){toast('Dê um nome para as fotos/vídeos');$('ff_rot').focus();return}
+    if(fs.length>20){toast('Até 20 arquivos por vez');return}
     $('ff_ok').disabled=true;$('ff_ok').textContent='Salvando…';await salvarFotos(p,fs,{rotulo:rot.slice(0,80),data:$('ff_data').value,obs:$('ff_obs').value.trim().slice(0,300)});fechar()};
 }
 async function verFoto(p,id){
-  const l=FOTOS[p.id]||[],f=l.find(x=>x.id===id);if(!f)return;const mesmo=l.filter(x=>x.rotulo===f.rotulo);
-  $('card').innerHTML=`<h2>${esc(f.rotulo)} · ${br(f.data)}</h2><div class="fotobig"><img id="fv_img" src="${f.img}" alt="${esc(f.rotulo)}"></div>${fotoInfo(p,f)}${f.obs?`<p>${esc(f.obs)}</p>`:''}
-   <p class="meta">${esc(p.nome)} · ${mesmo.length} foto(s) com este nome</p>
-   <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button>${mesmo.length>=2?`<button type="button" class="btn" data-fcomp="${esc(f.rotulo)}">Comparar</button>`:''}<button type="button" class="btn" id="fv_exp">Exportar</button>${navigator.share?'<button type="button" class="btn" id="fv_sh">Compartilhar</button>':''}<button type="button" class="btn" id="fv_ed">Editar</button><button type="button" class="btn ghost del" id="fv_del">Excluir</button></div>`;
+  const l=FOTOS[p.id]||[],f=l.find(x=>x.id===id);if(!f)return;const mesmo=l.filter(x=>x.rotulo===f.rotulo&&!x.vid);
+  $('card').innerHTML=`<h2>${esc(f.rotulo)} · ${br(f.data)}</h2><div class="fotobig">${f.vid?`<video src="${esc(blobSrc(f.vid))}" poster="${f.img}" controls playsinline preload="metadata"></video>`:`<img id="fv_img" src="${f.img}" alt="${esc(f.rotulo)}">`}</div>${fotoInfo(p,f)}${f.obs?`<p>${esc(f.obs)}</p>`:''}
+   <p class="meta">${esc(p.nome)} · ${l.filter(x=>x.rotulo===f.rotulo).length} arquivo(s) com este nome</p>
+   <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button>${!f.vid&&mesmo.length>=2?`<button type="button" class="btn" data-fcomp="${esc(f.rotulo)}">Comparar</button>`:''}<button type="button" class="btn" id="fv_exp">Exportar</button>${navigator.share?'<button type="button" class="btn" id="fv_sh">Compartilhar</button>':''}<button type="button" class="btn" id="fv_ed">Editar</button><button type="button" class="btn ghost del" id="fv_del">Excluir</button></div>`;
   $('sheet').classList.add('on');$('cancel').onclick=fechar;
-  fotoHd(p.id,f).then(d=>{if($('fv_img'))$('fv_img').src=d});
+  if(f.vid){const url=blobSrc(f.vid);$('fv_exp').textContent='Baixar vídeo';$('fv_exp').onclick=()=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.download='';document.body.appendChild(a);a.click();a.remove()};
+    if($('fv_sh'))$('fv_sh').onclick=async()=>{try{await navigator.share({title:`${p.nome} · ${f.rotulo}`,text:`${p.nome} · ${f.rotulo} · ${br(f.data)}`,url})}catch(e){}};}
+  else fotoHd(p.id,f).then(d=>{if($('fv_img'))$('fv_img').src=d});
   const blobDe=async()=>{const d=await fotoHd(p.id,f);return await (await fetch(d)).blob()};
   const nomeArq=`${p.nome} - ${f.rotulo} - ${br(f.data).replace(/\//g,'-')}.jpg`;
-  $('fv_exp').onclick=async()=>{exportarBlob(await blobDe(),nomeArq)};
-  if($('fv_sh'))$('fv_sh').onclick=async()=>compartilharBlob(await blobDe(),nomeArq,`${p.nome} · ${f.rotulo} · ${br(f.data)}`);
-  $('fv_ed').onclick=()=>abrirForm('Editar foto',[{k:'rotulo',l:'Nome / região',req:1,list:ROT_SUG()},{k:'data',l:'Data',t:'date',h:1},{k:'obs',l:'Observação'}],{rotulo:f.rotulo,data:f.data,obs:f.obs||''},{},o=>{const {id,...resto}=f;fotosCol(p.id).doc(id).set({...resto,rotulo:String(o.rotulo).slice(0,80),data:o.data||f.data,obs:String(o.obs||'').slice(0,300)}).catch(e=>toast(errMsg(e)))});
+  if(!f.vid)$('fv_exp').onclick=async()=>{exportarBlob(await blobDe(),nomeArq)};
+  if($('fv_sh')&&!f.vid)$('fv_sh').onclick=async()=>compartilharBlob(await blobDe(),nomeArq,`${p.nome} · ${f.rotulo} · ${br(f.data)}`);
+  $('fv_ed').onclick=()=>abrirForm(f.vid?'Editar vídeo':'Editar foto',[{k:'rotulo',l:'Nome / região',req:1,list:ROT_SUG()},{k:'data',l:'Data',t:'date',h:1},{k:'obs',l:'Observação'}],{rotulo:f.rotulo,data:f.data,obs:f.obs||''},{},o=>{const {id,...resto}=f;fotosCol(p.id).doc(id).set({...resto,rotulo:String(o.rotulo).slice(0,80),data:o.data||f.data,obs:String(o.obs||'').slice(0,300)}).catch(e=>toast(errMsg(e)))});
   let arm=0;$('fv_del').onclick=async()=>{if(!arm){arm=1;$('fv_del').textContent='Toque de novo para excluir';return}
-    try{await fotosCol(p.id).doc(f.id).delete();await fotosCol(p.id,true).doc(f.id).delete();delete FOTOS_HD[f.id];fechar();toast('Foto excluída')}catch(e){toast(errMsg(e))}};
+    try{await fotosCol(p.id).doc(f.id).delete();await fotosCol(p.id,true).doc(f.id).delete();delete FOTOS_HD[f.id];if(f.vid&&assets&&assets.remove)assets.remove(f.vid).catch(()=>{});fechar();toast(f.vid?'Vídeo excluído':'Foto excluída')}catch(e){toast(errMsg(e))}};
 }
 function exportarBlob(blob,nome){if(!dl){toast('Download indisponível aqui.');return}dl.save({filename:nome,data:blob}).then(r=>{if(r&&r.status==='saved')toast('Imagem salva')}).catch(()=>toast('Não foi possível salvar.'))}
 async function compartilharBlob(blob,nome,txt){
@@ -3316,7 +3342,7 @@ async function montarComparacao(p,a,b){
   return await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.86));
 }
 async function compararFotos(p,rot){
-  const l=FOTOS[p.id]||[];const rots=[...new Set(l.map(f=>f.rotulo))].filter(r=>l.filter(f=>f.rotulo===r).length>=2);
+  const l=(FOTOS[p.id]||[]).filter(f=>!f.vid);const rots=[...new Set(l.map(f=>f.rotulo))].filter(r=>l.filter(f=>f.rotulo===r).length>=2);
   rot=rot&&rots.includes(rot)?rot:(S.fRot&&rots.includes(S.fRot)?S.fRot:rots[0]);if(!rot){toast('Adicione pelo menos duas fotos com o mesmo nome');return}
   const fs=l.filter(f=>f.rotulo===rot),opt=sel=>fs.map(f=>`<option value="${esc(f.id)}"${f.id===sel?' selected':''}>${br(f.data)}${f.obs?' · '+esc(f.obs.slice(0,30)):''}</option>`).join('');
   let A=fs[0],B=fs[fs.length-1];
@@ -4024,7 +4050,7 @@ function fabHtml(p){
   if(vis('vacinas'))add('data-add="vacinas"','seringa','Vacina / vermífugo');
   if(vis('meds'))add('data-add="meds"','pilula','Medicação');
   if(vis('evolucao'))add('data-add="evolucao"','prancheta','Evolução da internação');
-  add('data-fadd','camera','Foto do atendimento');
+  add('data-fadd','camera','Foto/vídeo do atendimento');
   if(vis('pesagem'))add('data-add="pesagem"','balanca','Peso');
   if(vis('casco'))add('data-add="casco"','ferradura','Casco / ferrageamento');
   if(vis('repro'))add('data-add="repro"','coracao','Reprodução');
