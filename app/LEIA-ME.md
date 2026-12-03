@@ -346,7 +346,7 @@ comando › Configurações, escolha "Asaas" e marque "Cobrança de planos ligad
 
 ### Modelo atual (sem plano gratuito)
 Essencial R$ 59,90 (R$ 599/ano), Pro R$ 79,90 (R$ 799/ano), Clínica R$ 299,90 (R$ 2.999/ano, 5 vets + 5 auxiliares).
-Teste de 14 dias só no plano Essencial e só ao assinar (uma vez por conta): a primeira cobrança vai para o fim do teste; cancelando antes, não paga. Pro e Clínica cobram já na assinatura (o servidor ignora dias de teste do catálogo nesses planos). Os cartões de planos crescem com borda dourada ao passar o mouse.
+Teste de 14 dias nos planos Essencial e Pro, só ao assinar (uma vez por conta): a primeira cobrança vai para o fim do teste; cancelando antes, não paga. A Clínica cobra já na assinatura (o servidor ignora dias de teste do catálogo nesses planos). Os cartões de planos crescem com borda na cor do tema ao passar o mouse.
 Estagiário IA: Essencial 30 min, Pro 90 min, Clínica 300 min compartilhados (os minutos só aparecem no painel).
 Com "Cobrança de planos ligada", quem está sem plano continua vendo tudo, mas não cadastra animais novos até assinar.
 ### 8. Estagiário IA (Claude Haiku)
