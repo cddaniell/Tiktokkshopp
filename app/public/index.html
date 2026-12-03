@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-eBiwQ5loYuXIPkZfU1oPFXI2h81Wi7C2EJ85FKXm1ho=' 'sha256-5CLD6PtEqflGEa7vVhFQhuuR59sGDp84B0krBD8L+SY=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-eBiwQ5loYuXIPkZfU1oPFXI2h81Wi7C2EJ85FKXm1ho=' 'sha256-bqLSKnLamtJQPSKZHduQVw2vLNjGXr75sEIyG+4jMaA=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -208,7 +208,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .res small{font:400 14px var(--body);color:var(--mute);display:block}
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .thumb{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
-.thumb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;max-width:100%}
+.thumb img,.thumb video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;max-width:100%;background:#000}
 .thumb .ph{aspect-ratio:4/3;display:grid;place-items:center;background:var(--panel);font:800 20px var(--display);color:var(--brand)}
 .thumb div.t{padding:8px;font-size:13px}
 .sheet{position:fixed;inset:0;z-index:20;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center}
@@ -821,7 +821,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="card" id="card"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="rede" id="rede" role="alert" hidden></div>
-<input type="file" id="fileup" hidden accept="image/*,application/pdf">
+<input type="file" id="fileup" hidden accept="image/*,video/*,application/pdf">
 <input type="file" id="fileimp" hidden accept="application/json,.json">
 <input type="file" id="fotoup" hidden accept="image/*">
 
@@ -4341,9 +4341,9 @@ function anexos(p){
   const u=a=>esc(blobSrc(a.assetId));
   const A=imgs.find(a=>a.id===S.cmpA)||imgs[imgs.length-1],B=imgs.find(a=>a.id===S.cmpB)||imgs[0];
   return `<div class="bar"><h3>Fotos, laudos e exames</h3>${assets?'<button class="btn pri sm" data-upload>+ Anexar arquivo</button>':''}</div>
-  <p class="hint">${assets?'Fotos de feridas, radiografias, laudos em PDF. Ficam guardados junto da ficha.':db?'Só quem tem acesso de edição ao VetCamp pode anexar arquivos.':'Anexos precisam do login: abra o VetCamp pelo link do Claude.'}</p>
+  <p class="hint">${assets?'Fotos de feridas, radiografias, vídeos de claudicação e laudos em PDF (vídeo até 200 MB). Ficam guardados junto da ficha.':db?'Só quem tem acesso de edição ao VetCamp pode anexar arquivos.':'Anexos precisam do login: abra o VetCamp pelo link do Claude.'}</p>
   ${imgs.length>1?`<div class="box"><h3>Antes e depois</h3><div class="cmp"><div><select id="cmpA" aria-label="Foto de antes">${imgs.map(a=>`<option value="${esc(a.id)}"${a===A?' selected':''}>${br(a.data)} · ${esc(a.desc||a.nome)}</option>`).join('')}</select><img src="${u(A)}" alt="Antes"></div><div><select id="cmpB" aria-label="Foto de depois">${imgs.map(a=>`<option value="${esc(a.id)}"${a===B?' selected':''}>${br(a.data)} · ${esc(a.desc||a.nome)}</option>`).join('')}</select><img src="${u(B)}" alt="Depois"></div></div>${A&&B&&A.data&&B.data?`<p class="meta" style="margin:6px 0 0">${Math.abs(dias(B.data)-dias(A.data))} dia(s) entre as fotos</p>`:''}</div>`:''}
-  ${l.length?`<div class="thumbs">${l.map(a=>`<div class="thumb">${/^image\//.test(a.tipo)?`<a href="${u(a)}" target="_blank" rel="noopener"><img src="${u(a)}" alt="${esc(a.desc||a.nome)}" loading="lazy"></a>`:`<a href="${u(a)}" target="_blank" rel="noopener" class="ph">PDF</a>`}<div class="t"><b>${esc(a.desc||a.nome)}</b><br><span class="meta">${br(a.data)}${a.regiao?' · '+esc(a.regiao):''}</span><br><div class="btns"><button class="btn sm ghost" data-anexoedit="${esc(a.id)}">Legenda</button><button class="btn sm ghost" data-rmanexo="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`:'<div class="empty"><p>Nenhum anexo.</p></div>'}`;
+  ${l.length?`<div class="thumbs">${l.map(a=>`<div class="thumb">${/^image\//.test(a.tipo)?`<a href="${u(a)}" target="_blank" rel="noopener"><img src="${u(a)}" alt="${esc(a.desc||a.nome)}" loading="lazy"></a>`:/^video\//.test(a.tipo)?`<video src="${u(a)}" controls playsinline preload="metadata"></video>`:`<a href="${u(a)}" target="_blank" rel="noopener" class="ph">PDF</a>`}<div class="t"><b>${esc(a.desc||a.nome)}</b><br><span class="meta">${br(a.data)}${a.regiao?' · '+esc(a.regiao):''}</span><br><div class="btns"><button class="btn sm ghost" data-anexoedit="${esc(a.id)}">Legenda</button><button class="btn sm ghost" data-rmanexo="${esc(a.id)}">Remover</button></div></div></div>`).join('')}</div>`:'<div class="empty"><p>Nenhum anexo.</p></div>'}`;
 }
 const SISTEMAS=['Consciência e comportamento','Apetite','Hidratação','Cardiovascular','Respiratório','Digestório','Locomotor','Neurológico','Tegumentar (pele)','Oftálmico','Reprodutivo','Urinário'];
 const lerSistemas=v=>{const o={};for(const x of String(v||'').split('; ')){const i=x.indexOf(': ');if(i>0){const r=x.slice(i+2),m=r.match(/^Alterado \((.*)\)$/);o[x.slice(0,i)]=m?'Alterado':r;if(m)o['obs:'+x.slice(0,i)]=m[1]}}return o};
@@ -5020,9 +5020,11 @@ document.addEventListener('change',e=>{if(e.target&&e.target.type==='tel'&&e.tar
   if(e.target.id==='st'){const p=cur();if(p){const v=e.target.value,x={...p,status:v};if(v==='internado'&&p.status!=='internado'){x.internadoEm=hoje();x.internadoPor=meId();x.motivoInt=(ult(p).find(c=>c.diag)||{}).diag||p.motivoInt||''}if(v!=='internado'&&p.status==='internado')x.altaIntEm=hoje();salvar(x);toast(v==='internado'?'Internado hoje. Registre a evolução de cada turno.':'Status atualizado')}}});
 $('fileup').onchange=async e=>{
   const f=e.target.files[0],p=cur();e.target.value='';if(!f||!p||!assets)return;
-  if(f.size>20*1024*1024){toast('Arquivo grande demais: o limite é 20 MB.');return}
-  if(!/^image\//.test(f.type)&&f.type!=='application/pdf'){toast('Envie uma imagem (foto, raio-X) ou um PDF.');return}
-  toast('Enviando…');
+  const ehVid=/^video\//.test(f.type);
+  if(!/^image\//.test(f.type)&&!ehVid&&f.type!=='application/pdf'){toast('Envie uma foto, um vídeo ou um PDF.');return}
+  if(ehVid&&f.size>200*1024*1024){toast('Vídeo grande demais: o limite é 200 MB (cerca de 1 a 2 minutos). Grave um trecho menor.');return}
+  if(!ehVid&&f.size>20*1024*1024){toast('Arquivo grande demais: o limite é 20 MB.');return}
+  toast(ehVid?'Enviando o vídeo… pode levar alguns minutos, não feche o app.':'Enviando…');
   try{const r=await assets.upload(f);const q=cur()||p;salvar({...q,anexos:[...(q.anexos||[]),{id:uid(),assetId:r.id,nome:f.name,tipo:r.contentType||f.type,data:hoje()}]});toast('Anexo salvo')}
   catch(err){toast(err&&err.message?'Não foi possível anexar: '+err.message:'Não foi possível anexar.')}
 };
