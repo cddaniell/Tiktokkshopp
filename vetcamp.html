@@ -3488,7 +3488,7 @@ const iaBloq=tipo=>{const s=IA.saldo;if(!s||s.erro)return '';if(!s.ativo)return 
 function iaEnviar(sid,mid){IA.fila=IA.fila.then(()=>iaProcessa(sid,mid)).catch(()=>{});return IA.fila}
 async function iaProcessa(sid,mid){let s=iaSessoes().find(x=>x.id===sid);if(!s)return;let m=s.msgs.find(x=>x.id===mid);if(!m||m.estado==='ok')return;
   const marca=(o)=>{s=iaSessoes().find(x=>x.id===sid)||s;m=s.msgs.find(x=>x.id===mid)||m;Object.assign(m,o);iaSalvar(s,true);iaPinta()};
-  if(!navigator.onLine){marca({estado:'pendente',erro:'Sem internet. Envio sozinho quando a conexão voltar.'});return}
+  if(!navigator.onLine){marca({estado:'pendente',erro:'Sem internet. Envio sozinho quando a conexão voltar.'});iaLocal(sid,mid,1);return}
   marca({estado:'enviando',erro:''});
   const corpo={reqId:m.reqId,tipo:m.tipo,hoje:hoje(),animalEmFoco:s.pacNome||(s.animal&&s.animal.nome)||'',contexto:iaContexto(s,m),org:CLIN&&CLIN.cid||''};
   try{if(m.tipo==='audio'){const a=await iaAudio('get',m.reqId);if(!a){marca({estado:'erro',erro:'Este áudio não está mais no aparelho.',semRetry:1});return}corpo.audio=await b64(a.blob);corpo.mime=a.mime;corpo.dur=a.dur}else corpo.texto=m.texto;
@@ -3499,12 +3499,13 @@ async function iaProcessa(sid,mid){let s=iaSessoes().find(x=>x.id===sid);if(!s)r
   catch(e){const st=e&&e.status;
     if(st&&st<500&&![409,429].includes(st)){marca({estado:'erro',erro:e.message,semRetry:[400,413,415].includes(st)?1:0});if([400,413,415].includes(st)&&m.tipo==='audio')iaAudio('del',m.reqId).catch(()=>{});if(st===402)iaAtualizaSaldo();
       if(st===402||st===503)iaLocal(sid,mid)}
-    else marca({estado:navigator.onLine?'erro':'pendente',erro:st?e.message:'Sem conexão com o servidor. A mensagem está guardada no aparelho.'})}}
+    else{marca({estado:navigator.onLine?'erro':'pendente',erro:st?e.message:'Sem conexão com o servidor. A mensagem está guardada no aparelho.'});if(!st)iaLocal(sid,mid,1)}}}
 // sem crédito ou IA desligada: organizador simples e gratuito do próprio app (palavras-chave)
-function iaLocal(sid,mid){const s=iaSessoes().find(x=>x.id===sid);if(!s)return;const m=s.msgs.find(x=>x.id===mid);if(!m||m.tipo!=='texto'||m.local)return;
-  let o={};try{o=lerDitado(m.texto)}catch(e){}const ks=Object.keys(o).filter(k=>o[k]!==undefined&&o[k]!==''&&k!=='diagTipo'),R=iaRot();if(!ks.length)return;
-  m.local=1;const campos=ks.filter(k=>R[k]).map(k=>({campo:k,valor:String(o[k]),modo:'definir'}));const mud=iaMesclar(s,m,{campos,sistemas:[],medicamentos:[]});
-  iaMsg(s,'Organizei com o leitor simples do app (sem IA): '+mud.join(', ')+'. Confira na prévia.');iaSalvar(s,true);iaPinta()}
+function iaLocal(sid,mid,offline){const s=iaSessoes().find(x=>x.id===sid);if(!s)return;const m=s.msgs.find(x=>x.id===mid);if(!m||m.tipo!=='texto'||m.local)return;
+  let o={};try{o=lerDitado(m.texto)}catch(e){}const meds=o.__meds||[];delete o.__meds;const ks=Object.keys(o).filter(k=>o[k]!==undefined&&o[k]!==''&&k!=='diagTipo'),R=iaRot();if(!ks.length&&!meds.length)return;
+  m.local=1;const campos=ks.filter(k=>R[k]).map(k=>({campo:k,valor:String(o[k]),modo:'definir'}));if(o.diagTipo&&R.diagTipo)campos.push({campo:'diagTipo',valor:o.diagTipo,modo:'definir'});
+  const mud=iaMesclar(s,m,{campos,sistemas:[],medicamentos:meds});if(!mud.length)return;
+  iaMsg(s,(offline?'Sem internet: organizei com o leitor do próprio app: ':'Organizei com o leitor simples do app (sem IA): ')+mud.join(', ')+'.'+(offline?' Quando a internet voltar, a IA confere a mensagem.':'')+' Confira na prévia.');iaSalvar(s,true);iaPinta()}
 // as últimas falas (só desta conversa) para entender "esse animal", "ele", "marca o retorno" e respostas às perguntas do Estagiário
 function iaContexto(s,m){const l=[];for(const x of s.msgs){if(x.id===m.id)break;const t=x.de==='eu'?(x.transcricao||x.texto):x.de==='ia'?x.texto:'';if(t&&t.trim())l.push((x.de==='eu'?'Veterinário: ':'Estagiário: ')+t.trim().slice(0,380))}return l.slice(-6)}
 function iaRetomar(){if(!iaPode())return;for(const s of iaSessoes())for(const m of s.msgs)if(m.de==='eu'&&['pendente','enviando'].includes(m.estado))iaEnviar(s.id,m.id)}
@@ -3719,7 +3720,7 @@ function iaPinta(rolar){const w=$('iapanel');if(!w)return;const s=iaSess(),sd=IA
     corpo=`<div class="iasec"><b>Conversas</b><button type="button" class="btn sm" data-ia="nova">+ Novo atendimento</button></div>`+(l.length?l.map(x=>`<div class="iaconv${s&&x.id===s.id?' at':''}"><button type="button" data-iasess="${esc(x.id)}"><b>${esc(x.pacNome||(x.animal&&x.animal.nome)||'Sem animal')}</b><span>${esc(new Date(x.atualizado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${x.msgs.filter(m=>m.de==='eu').length} mensagem(ns) · ${({aberto:'em andamento',aplicado:'aplicado, falta salvar',salvo:'salvo na ficha',cancelado:'cancelado'})[x.status]||x.status}</span></button><button type="button" class="btn sm ghost" data-iaapaga="${esc(x.id)}" aria-label="Apagar conversa">Apagar</button></div>`).join(''):'<p class="meta">Nenhuma conversa ainda.</p>')}
   else if(IA.aba==='previa'&&s){corpo=iaPrevia(s,R)}
   else{const ms=s?s.msgs:[];
-    corpo=(ms.length?'':`<div class="iaola"><div class="iaolat">${IA_LOGO}<div><b>Olá! Sou o seu Estagiário IA.</b><p>Me passe as tarefas por voz ou texto, do jeito que falaria com um estagiário. Eu organizo a ficha, a vacina, o retorno, a cobrança e o lembrete, e você confere antes de salvar.</p></div></div><div class="iaex">${['Atendi o Trovão do João, temperatura 38,5 e FC 40','Apliquei a vacina de influenza e cobra 180 do proprietário','Marca o retorno para daqui a 15 dias','Quem precisa retornar esta semana?','Me lembre de ligar para o João amanhã às 9h'].map(t=>`<button type="button" data-iaex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="meta">${iaUsaAparelho()?'A voz é transcrita no próprio celular; só o texto vai para o servidor do VetCamp.':'O áudio vai para o servidor do VetCamp, é transcrito e descartado.'} A interpretação usa a OpenAI. Nada vai para a ficha sem você salvar.</p></div>`)+
+    corpo=(ms.length?'':`<div class="iaola"><div class="iaolat">${IA_LOGO}<div><b>Olá! Sou o seu Estagiário IA.</b><p>Me passe as tarefas por voz ou texto, do jeito que falaria com um estagiário. Eu organizo a ficha, a vacina, o retorno, a cobrança e o lembrete, e você confere antes de salvar.</p></div></div><div class="iaex">${['Atendi o Trovão do João, temperatura 38,5 e FC 40','Apliquei a vacina de influenza e cobra 180 do proprietário','Marca o retorno para daqui a 15 dias','Quem precisa retornar esta semana?','Me lembre de ligar para o João amanhã às 9h'].map(t=>`<button type="button" data-iaex="${esc(t)}">${esc(t)}</button>`).join('')}</div><p class="meta">${iaUsaAparelho()?'A voz é transcrita no próprio celular; só o texto vai para o servidor do VetCamp.':'O áudio vai para o servidor do VetCamp, é transcrito e descartado.'} A interpretação usa a IA Claude, da Anthropic. Sem internet, o leitor do próprio app organiza o básico. Nada vai para a ficha sem você salvar.</p></div>`)+
       ms.map(m=>iaBalao(m,s).replace('class="iam ',IA.vistos.has(m.id)?'class="iam ':'class="iam nova ')).join('')+(ms.some(m=>m.de==='eu'&&m.estado==='enviando')?`<div class="iam ia iadig"><span class="iadots"><i></i><i></i><i></i></span>${ms.some(m=>m.de==='eu'&&m.estado==='enviando'&&m.tipo==='audio'&&!m.transcricao)?'Transcrevendo o áudio…':'Organizando…'}</div>`:'')}
   const pend=s&&s.pend&&IA.aba==='chat'?iaPendHtml(s):'';
   const rec=IA.rec;
@@ -4617,7 +4618,39 @@ function lerDitado(t){
   const pos=[];for(const [k,re] of SEC){const g=new RegExp(re.source,'gi');let m;while((m=g.exec(tx))){pos.push({k,i:m.index,f:m.index+m[0].length})}}
   pos.sort((a,b)=>a.i-b.i);for(let j=0;j<pos.length;j++){const seg=tx.slice(pos[j].f,j+1<pos.length?pos[j+1].i:tx.length).trim().replace(/^[,.;:]\s*/,'').replace(/[,;]\s*$/,'');const fr_=[];for(const f of seg.split(/(?<=[.!?])\s+/)){if(fr_.length&&/temperatura|frequ[eê]ncia|mucosas?\b|\btpc\b|\bpeso\b|escore|hidrata|desidrata|retorno (?:em|daqui)/i.test(f))break;if(!fr_.length&&/^(?:temperatura|frequ[eê]ncia|mucosas?|tpc|retorno (?:em|daqui))/i.test(f))break;fr_.push(f)}const sg=fr_.join(' ').trim();if(sg&&!o[pos[j].k])o[pos[j].k]=sg.charAt(0).toUpperCase()+sg.slice(1)}
   if(o.diag&&/suspeita/i.test(tx))o.diagTipo='Suspeita';
+  lerDitadoMais(tx,o);
   const ret=tx.match(/retorno (?:em|daqui a) (\d{1,3}) dias/i);if(ret)o.retorno=addD(hoje(),+ret[1]);
+  return o}
+/* leitor sem internet: vocabulário veterinário de grandes animais (fica no próprio app, não precisa baixar nada) */
+const MED_LISTA=['fenilbutazona','flunixin meglumina','flunixina','flunixin','dipirona','metamizol','meloxicam','firocoxib','cetoprofeno','dexametasona','prednisolona','triancinolona','ceftiofur','penicilina','benzilpenicilina','gentamicina','amicacina','enrofloxacina','oxitetraciclina','doxiciclina','sulfametoxazol','trimetoprim','sulfa','metronidazol','omeprazol','ranitidina','sucralfato','ivermectina','moxidectina','abamectina','praziquantel','fenbendazol','febendazol','albendazol','xilazina','detomidina','romifidina','butorfanol','acepromazina','cetamina','lidocaína','escopolamina','hioscina','buscopan','óleo mineral','dimetilsulfóxido','dmso','furosemida','clenbuterol','imidocarb','diminazeno','amoxicilina','cefalexina','cefquinoma','tramadol','morfina','gabapentina','ringer lactato','soro fisiológico','glicose','cálcio','vitamina b1','vitamina e','vitamina ad','complexo b','ferro','ocitocina','prostaglandina','cloprostenol','dinoprost','gonadotrofina','hcg','deslorelina','altrenogest','progesterona','estradiol','heparina','acetilcisteína','bromexina','dexametasona'];
+function lerDitadoMais(tx,o){
+  const sel=(re,k,v)=>{if(o[k]===undefined&&re.test(tx))o[k]=v};
+  sel(/dor (?:intrat[aá]vel|incontrol[aá]vel|refrat[aá]ria)/i,'dor','Intratável');sel(/dor (?:severa|intensa|forte|grave)/i,'dor','Severa');sel(/dor moderada/i,'dor','Moderada');sel(/dor (?:leve|discreta)/i,'dor','Leve');sel(/sem (?:sinais de )?dor|n[aã]o (?:apresenta|demonstra) dor/i,'dor','Sem dor');
+  sel(/(?:aus[eê]ncia de|sem) (?:motilidade|borborigmos?|ru[ií]dos intestinais|peristaltismo)|(?:motilidade|borborigmos?|peristaltismo)[^.]{0,20}ausentes?/i,'motGI','Ausente');
+  sel(/hipomotilidade|(?:motilidade|borborigmos?|peristaltismo)[^.]{0,20}(?:diminu[ií]d|reduzid)/i,'motGI','Diminuída');
+  sel(/hipermotilidade|(?:motilidade|borborigmos?|peristaltismo)[^.]{0,20}aumentad/i,'motGI','Aumentada');
+  sel(/(?:motilidade|borborigmos?|peristaltismo)[^.]{0,20}(?:normal|presentes?)/i,'motGI','Normal');
+  sel(/pulso digital[^.]{0,40}(?:quatro|4) membros/i,'pulso','Aumentado nos 4 membros');sel(/pulso digital[^.]{0,40}(?:aumentado|forte|amplo)[^.]{0,30}anteriores|pulso digital[^.]{0,15}anteriores[^.]{0,20}(?:aumentado|forte)/i,'pulso','Aumentado em anteriores');
+  sel(/pulso digital[^.]{0,40}(?:aumentado|forte|amplo)[^.]{0,30}posteriores|pulso digital[^.]{0,15}posteriores[^.]{0,20}(?:aumentado|forte)/i,'pulso','Aumentado em posteriores');sel(/pulso digital (?:normal|fraco|n[aã]o aumentado)/i,'pulso','Normal');
+  sel(/fezes (?:ressecadas|secas|duras)/i,'fezes','Ressecadas');sel(/fezes pastosas/i,'fezes','Pastosas');sel(/diarr[eé]ia|fezes (?:diarreicas|l[ií]quidas|aquosas)/i,'fezes','Diarreicas');sel(/(?:sem|aus[eê]ncia de) fezes|n[aã]o defecou/i,'fezes','Ausentes');sel(/fezes (?:normais|normal|de aspecto normal)/i,'fezes','Normais');
+  const rf=tx.match(/refluxo (?:de |com )?(\d+(?:[,.]\d+)?) ?(?:litros|l)\b/i);if(rf){o.sonda=o.sonda||'Com refluxo';if(o.refluxo===undefined)o.refluxo=NUMBR(rf[1])}else{sel(/sem refluxo|refluxo negativo|n[aã]o (?:houve|teve) refluxo/i,'sonda','Sem refluxo');sel(/com refluxo|refluxo positivo/i,'sonda','Com refluxo')}
+  sel(/turgor[^.]{0,20}(?:muito diminu[ií]do|mais de 4)/i,'turgor','Muito diminuído (mais de 4 s)');sel(/turgor[^.]{0,20}(?:diminu[ií]do|aumentado|lento)/i,'turgor','Diminuído (2 a 4 s)');sel(/turgor[^.]{0,20}normal/i,'turgor','Normal (até 2 s)');
+  const ru=tx.match(/(\d) (?:movimentos ruminais|movimentos de r[uú]men)/i);if(ru&&o.rumen===undefined)o.rumen=ru[1];
+  sel(/progn[oó]stico (?:desfavor[aá]vel|ruim|grave)/i,'prognostico','Desfavorável');sel(/progn[oó]stico reservado/i,'prognostico','Reservado');sel(/progn[oó]stico (?:favor[aá]vel|bom)/i,'prognostico','Favorável');
+  const cl=tx.match(/(claudica[cç][aã]o[^.;]{0,120})/i);if(cl&&o.locoAv===undefined)o.locoAv=cl[1].split(/,\s*(?=prescrev|apliq|receit|trat|cobr|fiz|realiz|recomend|retorno|valor)/i)[0].trim();
+  const vl=tx.match(/(?:cobr(?:a|ar|ei|o)|valor(?: do atendimento| da consulta)?(?: de)?|total(?: de)?)\s*(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+|\d{1,6})(?:,(\d{2}))?(?:\s*reais)?/i);if(vl&&o.valor===undefined)o.valor=vl[1].replace(/\./g,'')+(vl[2]?'.'+vl[2]:'');
+  if(o.retorno===undefined){const rs=tx.match(/retorno (?:em|daqui a) (\d{1,2}|uma|duas|tr[eê]s|quatro) semanas?/i),N={uma:1,duas:2,'três':3,tres:3,quatro:4};if(rs)o.retorno=addD(hoje(),7*(+rs[1]||N[rs[1].toLowerCase()]||1));else if(/retorno amanh[aã]/i.test(tx))o.retorno=addD(hoje(),1);else{const rm=tx.match(/retorno (?:em|daqui a) (\d{1,2}|um) m[eê]s(?:es)?/i);if(rm)o.retorno=addD(hoje(),30*(+rm[1]||1))}}
+  // medicamentos: nome, dose, via e frequência quando ditos logo depois do nome
+  const sa=semAcento(tx).toLowerCase(),meds=[],vistos=new Set();
+  const sit=/apliquei|administr|foi aplicad|fiz |realizad|medicad/i.test(tx)?'administrado':/prescrev|receitei|receita|recomend|manter|continuar/i.test(tx)?'prescrito':'mencionado';
+  for(const nome of MED_LISTA){const n=semAcento(nome);const i=sa.indexOf(n);if(i<0||vistos.has(n))continue;if([...vistos].some(v=>v.includes(n)||n.includes(v)))continue;vistos.add(n);
+    const tr=tx.slice(i+n.length,i+n.length+70).split(/[.;]| e (?=[a-zà-ú]{4,} )/i)[0];
+    const d=tr.match(/(\d+(?:[,.]\d+)?)\s?(mg\/kg|ml\/kg|ui\/kg|mcg\/kg|µg\/kg|mg|ml|g|ui|comprimidos?|cp)\b/i);
+    const v=tr.match(/\b(iv|ev|im|vo|sc|intravenos[oa]|endovenos[oa]|intramuscular|oral|via oral|subcut[aâ]ne[oa]|t[oó]pic[oa])\b/i);
+    const f=tr.match(/(?:a cada|de) (\d{1,2}) ?(?:em \d{1,2} )?h(?:oras)?|(\d) vezes ao dia|\b(sid|bid|tid|qid)\b|uma vez ao dia|dose [uú]nica/i);
+    const du=tr.match(/(?:por|durante) (\d{1,2}) dias/i);
+    meds.push({nome:nome.replace(/^./,c=>c.toUpperCase()),dose:d?d[1]+' '+d[2]:'',via:v?({ev:'IV',intravenoso:'IV',intravenosa:'IV',endovenoso:'IV',endovenosa:'IV',intramuscular:'IM',oral:'VO','via oral':'VO',subcutaneo:'SC',subcutanea:'SC',topico:'Tópica',topica:'Tópica'}[semAcento(v[1]).toLowerCase()]||v[1].toUpperCase()):'',frequencia:f?f[0]:'',duracao:du?du[1]+' dias':'',situacao:sit})}
+  if(meds.length)o.__meds=meds.slice(0,8);
   return o}
 const ROT_DIT={queixa:'S · Queixa / anamnese',temp:'Temperatura (°C)',fc:'FC (bpm)',fr:'FR (mpm)',tpc:'TPC (s)',peso:'Peso (kg)',ecc:'Escore corporal',mucosas:'Mucosas',hidr:'Hidratação',ausc:'Auscultação',exame:'O · Achados do exame',diag:'A · Diagnóstico',diagTipo:'O diagnóstico é',trat:'P · Tratamento / conduta',orient:'P · Orientações',retorno:'Retorno'};
 const ESSENC=['queixa','temp','fc','fr','mucosas','tpc','hidr','diag','trat'];
