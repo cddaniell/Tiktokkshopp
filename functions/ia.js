@@ -242,9 +242,12 @@ function provedorOpenAI(chave, base = 'https://api.openai.com/v1', fetchFn = fet
       let r;
       try { r = await req('/audio/transcriptions', { method: 'POST', body: fd }, 90000); }
       catch (e) {
-        // modelo novo recusado (nome ou parâmetro): tenta uma vez o modelo de reserva
-        const reserva = cfg.modeloTranscricaoReserva;
-        if (!modelo && reserva && reserva !== cfg.modeloTranscricao && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) return this.transcrever(buf, mime, cfg, reserva);
+        // modelo recusado (nome desligado ou parâmetro): tenta uma vez o outro modelo. Se o painel guardou como principal
+        // o mesmo nome da reserva (ex.: o antigo gpt-4o-mini-transcribe), a reserva passa a ser o modelo atual.
+        const principal = cfg.modeloTranscricao;
+        const reserva = cfg.modeloTranscricaoReserva && cfg.modeloTranscricaoReserva !== principal ? cfg.modeloTranscricaoReserva
+          : [CONFIG_PADRAO.modeloTranscricao, CONFIG_PADRAO.modeloTranscricaoReserva].find(m => m && m !== principal);
+        if (!modelo && reserva && reserva !== principal && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) return this.transcrever(buf, mime, cfg, reserva);
         throw e;
       }
       return { texto: String(r.text || ''), segundos: r.usage && r.usage.type === 'duration' ? +r.usage.seconds || 0 : 0 };

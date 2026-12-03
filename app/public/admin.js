@@ -749,7 +749,7 @@ function editarMembro(a){const novo=!a;a=a||{papel:'suporte',ativo:true};
 // INTELIGÊNCIA ARTIFICIAL (VetCamp IA): ligar, modelos, preços, limites, custos, falhas e créditos
 // A chave do provedor (OPENAI_API_KEY) nunca passa por aqui: fica só nos segredos do servidor.
 // ======================================================================
-const IA_PADRAO={ativo:false,provedor:'openai',modeloTranscricao:'gpt-4o-mini-transcribe',modeloTexto:'gpt-4o-mini',precoTranscricaoMin:0.003,precoEntradaM:0.15,precoSaidaM:0.6,dolar:5.5,maxSegAudio:180,porMinuto:8,alertaPct:70,modoAudio:'aparelho',audioReserva:true,compraCreditos:false,limites:{sem:{min:0,msgs:0},teste:{min:0,msgs:0},essencial:{min:0,msgs:0},pro:{min:250,msgs:900},clinica:{min:300,msgs:3000}}};
+const IA_PADRAO={ativo:false,provedor:'openai',modeloTranscricao:'gpt-transcribe',modeloTexto:'gpt-4o-mini',precoTranscricaoMin:0.003,precoEntradaM:0.15,precoSaidaM:0.6,dolar:5.5,maxSegAudio:180,porMinuto:8,alertaPct:70,modoAudio:'aparelho',audioReserva:true,compraCreditos:false,limites:{sem:{min:0,msgs:0},teste:{min:0,msgs:0},essencial:{min:0,msgs:0},pro:{min:250,msgs:900},clinica:{min:300,msgs:3000}}};
 async function iaMod(){const doc=async p=>{try{const s=await db.doc(p).get();return s.exists?s.data():null}catch(e){return null}};
   const mes=isoDia(Date.now()).slice(0,7);
   const [cfg0,st,usos,dias,falhas,extras]=await Promise.all([doc('admin/ia'),doc('admin/iaStatus'),q(db.collection('iaUso').where('mes','==',mes).limit(2000)).catch(()=>[]),
