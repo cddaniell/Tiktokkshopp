@@ -253,7 +253,9 @@ service cloud.firestore {
           'tel', 'cidade', 'uf', 'crmv', 'tipo', 'usoMods', 'acessos',
           'authCriado', 'authUltimo', 'desativado', 'provedor', 'cadastro', 'pl', 'st', 'obsAdm'])
         && d.diff(antes).affectedKeys().hasOnly(['email', 'nome', 'criado', 'ultimo', 'nPac', 'nCli', 'nCons', 'plataforma', 'versao', 'clinica',
-          'tel', 'cidade', 'uf', 'crmv', 'tipo', 'usoMods', 'acessos'])
+          'tel', 'cidade', 'uf', 'crmv', 'tipo', 'usoMods', 'acessos', 'cadastro'])
+        && (resource == null || !('cadastro' in d.diff(antes).affectedKeys()))
+        && (!('cadastro' in d) || d.cadastro is number)
         && (!('email' in d) || d.email == meuEmail())
         && (!('nome' in d) || texto(d.nome, 120)) && (!('clinica' in d) || texto(d.clinica, 120))
         && (!('tel' in d) || texto(d.tel, 30)) && (!('cidade' in d) || texto(d.cidade, 80)) && (!('uf' in d) || texto(d.uf, 2))

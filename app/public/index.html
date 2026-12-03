@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-j7jOC+ex8xsXJ49g4rCcSMl1vckRaMwFXAi7TiOXAD0=' 'sha256-zW1JtGdyEsKxBA1F4Owx8t4Xx7k5wuN0My2s9xTpUcQ=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-j7jOC+ex8xsXJ49g4rCcSMl1vckRaMwFXAi7TiOXAD0=' 'sha256-QdmAjCT2DHSQlqI7hULlT2WcHa6pBxbxJFBxEjaVp7M=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -4453,7 +4453,7 @@ async function ladoAdmin(){
       d.tel=String(S.cfg.telc||'').slice(0,30);d.cidade=cid.replace(/[\s\/,-]+[A-Za-z]{2}\s*$/,'').trim().slice(0,80);d.uf=mUf?mUf[1].toUpperCase():'';d.crmv=String(S.cfg.crmv||'').slice(0,40);d.tipo=CLIN?'clinica':'autonomo';
       const n=k=>S.pac.reduce((t,p)=>t+((p[k]||[]).length),0);
       d.usoMods={consultas:n('consultas'),meds:n('meds'),vacinas:n('vacinas'),exames:n('exames'),agenda:n('agend'),financeiro:n('fin'),docs:n('docs'),repro:n('repro'),casco:n('casco'),odonto:n('odonto'),evolucao:n('evolucao'),orcamentos:(S.orc||[]).length,estoque:(S.est||[]).length,despesas:(S.desp||[]).length};
-      const sn=await ref.get();if(!sn.exists)d.criado=agora;
+      const sn=await ref.get();if(!sn.exists){d.criado=agora;d.cadastro=agora}// cadastro já entra na lista do painel; o robô corrige depois com a data do login
       const hoje0=new Date(agora-new Date(agora).getTimezoneOffset()*6e4).toISOString().slice(0,10),ac=sn.exists&&Array.isArray(sn.data().acessos)?sn.data().acessos.filter(x=>typeof x==='string'):[];
       d.acessos=[...new Set([hoje0,...ac])].slice(0,30);
       await ref.set(d,{merge:true});LS.set('vetcamp-conta-reg-'+uid,agora)}}catch(e){}

@@ -4015,7 +4015,7 @@ async function ladoAdmin(){
       d.tel=String(S.cfg.telc||'').slice(0,30);d.cidade=cid.replace(/[\s\/,-]+[A-Za-z]{2}\s*$/,'').trim().slice(0,80);d.uf=mUf?mUf[1].toUpperCase():'';d.crmv=String(S.cfg.crmv||'').slice(0,40);d.tipo=CLIN?'clinica':'autonomo';
       const n=k=>S.pac.reduce((t,p)=>t+((p[k]||[]).length),0);
       d.usoMods={consultas:n('consultas'),meds:n('meds'),vacinas:n('vacinas'),exames:n('exames'),agenda:n('agend'),financeiro:n('fin'),docs:n('docs'),repro:n('repro'),casco:n('casco'),odonto:n('odonto'),evolucao:n('evolucao'),orcamentos:(S.orc||[]).length,estoque:(S.est||[]).length,despesas:(S.desp||[]).length};
-      const sn=await ref.get();if(!sn.exists)d.criado=agora;
+      const sn=await ref.get();if(!sn.exists){d.criado=agora;d.cadastro=agora}// cadastro já entra na lista do painel; o robô corrige depois com a data do login
       const hoje0=new Date(agora-new Date(agora).getTimezoneOffset()*6e4).toISOString().slice(0,10),ac=sn.exists&&Array.isArray(sn.data().acessos)?sn.data().acessos.filter(x=>typeof x==='string'):[];
       d.acessos=[...new Set([hoje0,...ac])].slice(0,30);
       await ref.set(d,{merge:true});LS.set('vetcamp-conta-reg-'+uid,agora)}}catch(e){}

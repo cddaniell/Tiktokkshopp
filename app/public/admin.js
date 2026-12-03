@@ -515,10 +515,10 @@ const CAT_DESP=['Hospedagem e servidor','Domínio','Sistemas e ferramentas','Des
 const CAT_REC=['Assinaturas (fora do sistema)','Pagamentos avulsos','Serviços adicionais','Outras receitas'];
 let FAB='resumo';
 async function financeiro(){const pr=periodo();
-  app.innerHTML=`<div class="cab"><div><h1>Financeiro da empresa</h1><p class="sub">As finanças do VetCamp (não é o financeiro dos veterinários). Faturado ≠ recebido ≠ lucro.</p></div><div class="btns">${pode('fin.editar')?'<button class="btn pri" id="fl_novo">+ Lançamento</button>':''}</div></div>
+  app.innerHTML=`<div class="cab"><div><h1>Financeiro da empresa</h1><p class="sub">As finanças do VetCamp (não é o financeiro dos veterinários). Faturado ≠ recebido ≠ lucro.</p></div><div class="btns">${pode('fin.editar')?'<button class="btn" id="fl_fixos">Gastos do VetCamp</button><button class="btn pri" id="fl_novo">+ Lançamento</button>':''}</div></div>
    ${chipsPeriodo('fp')}<div class="chips" id="fa">${[['resumo','Resumo'],['lanc','Lançamentos'],['fluxo','Fluxo de caixa'],['rel','Relatório']].map(([k,t])=>`<button class="chip" data-a="${k}" aria-pressed="${FAB===k}">${t}</button>`).join('')}</div><div id="fcorpo"><div class="card"><span class="esq"></span><span class="esq"></span></div></div>`;
   ligarPeriodo('fp',financeiro);$('fa').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;FAB=b.dataset.a;financeiro()};
-  if($('fl_novo'))$('fl_novo').onclick=()=>editarLanc(null);
+  if($('fl_novo'))$('fl_novo').onclick=()=>editarLanc(null);if($('fl_fixos'))$('fl_fixos').onclick=gastosFixos;
   const [P1,F]=await Promise.all([pagsPeriodo(pr.a,pr.b),finPeriodo(pr.a,pr.b)]);
   const recA=P1.pagos.reduce((t,p)=>t+(+p.valor||0),0),fat=P1.emitidos.filter(p=>p.status!=='cancelado').reduce((t,p)=>t+(+p.valor||0),0),aRec=P1.emitidos.filter(p=>p.status==='pendente').reduce((t,p)=>t+(+p.valor||0),0);
   const estorn=P1.emitidos.filter(p=>['reembolsado','estornado'].includes(p.status)).reduce((t,p)=>t+(+p.valor||0),0);
@@ -554,6 +554,21 @@ async function financeiro(){const pr=periodo();
 function carregarJsPdf(){if(window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API.autoTable)return Promise.resolve();
   const s=src=>new Promise((ok,erro)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=()=>erro(new Error('não carregou '+src));document.head.appendChild(x)});
   return s('lib/jspdf.umd.min.js').then(()=>s('lib/jspdf.plugin.autotable.min.js'))}
+// gastos de infraestrutura do VetCamp: lança vários de uma vez (só os que tiverem valor)
+const GASTOS_FIXOS=[['Firebase (plano Blaze) · pré-pagamento Google Cloud','Hospedagem e servidor',170,'cartao'],['Domínio vetcamp.com.br (Registro.br)','Domínio','','pix'],['Hospedagem CloudPG (vetcamp.com.br)','Hospedagem e servidor','','pix']];
+function gastosFixos(){const hoje=isoDia(Date.now());
+  folha('Gastos do VetCamp',`<p class="sub">Confira os valores e a data. Só entram as linhas com valor. Ficam como despesas pagas em Lançamentos.</p>
+   ${GASTOS_FIXOS.map(([d,c,v,fo],i)=>`<div class="card" style="padding:10px 12px"><div class="fld"><label for="gf_d${i}">Descrição</label><input id="gf_d${i}" maxlength="200" value="${esc(d)}"></div>
+    <div class="fgrid"><div class="fld"><label for="gf_v${i}">Valor (R$)</label><input id="gf_v${i}" inputmode="decimal" value="${esc(v)}" placeholder="0,00"></div><div class="fld"><label for="gf_dt${i}">Data</label><input type="date" id="gf_dt${i}" value="${hoje}"></div>
+    <div class="fld"><label for="gf_f${i}">Forma</label><select id="gf_f${i}">${['pix','cartao','boleto','transferencia','debito automatico'].map(x=>`<option${fo===x?' selected':''}>${x}</option>`).join('')}</select></div><div class="fld"><label>Categoria</label><input value="${esc(c)}" disabled></div></div></div>`).join('')}
+   <button class="btn pri" id="gf_ok" style="width:100%">Lançar gastos</button>`,()=>{
+    $('gf_ok').onclick=e=>uma(e.target,async()=>{let n=0,tot=0;
+      for(let i=0;i<GASTOS_FIXOS.length;i++){const v=nIn($('gf_v'+i).value),desc=$('gf_d'+i).value.trim().slice(0,200),dt=$('gf_dt'+i).value;if(!(v>0)||!desc||!dt)continue;
+        const id='f-'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,6);
+        await db.doc('financeiro/'+id).set({tipo:'despesa',categoria:GASTOS_FIXOS[i][1],descricao:desc,valor:v,data:dt,forma:$('gf_f'+i).value,status:'pago',obs:'',criado:Date.now(),por:U.uid,atualizado:Date.now()});
+        await audit('lançamento criado','financeiro/'+id,'','despesa '+R$(v)+' · '+desc,null,{valor:v,status:'pago'});n++;tot+=v}
+      if(!n){toast('Preencha o valor de pelo menos um gasto',true);return}
+      toast(n+(n>1?' gastos lançados':' gasto lançado')+' · '+R$(tot));fecharFolha();financeiro()})})}
 function editarLanc(f){if(f&&!pode('fin.editar')){folha('Lançamento',`<dl class="dl"><dt>Descrição</dt><dd>${esc(f.descricao)}</dd><dt>Valor</dt><dd>${R$(f.valor)}</dd><dt>Data</dt><dd>${esc(f.data)}</dd><dt>Categoria</dt><dd>${esc(f.categoria)}</dd></dl>`);return}
   const novo=!f;f=f||{tipo:'despesa',status:'pago',data:isoDia(Date.now())};
   folha(novo?'Novo lançamento':'Editar lançamento',`<div class="chips" id="el_t"><button class="chip" data-t="despesa" aria-pressed="${f.tipo==='despesa'}">Despesa</button><button class="chip" data-t="receita" aria-pressed="${f.tipo==='receita'}">Receita</button></div>
