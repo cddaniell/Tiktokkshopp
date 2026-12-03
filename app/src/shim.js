@@ -203,7 +203,7 @@
   const msg=(t,tipo='err')=>{const m=$('a_msg');m.textContent=t||'';m.className='msg'+(t?' on '+tipo:'')};
   const ERROS={'auth/invalid-email':'E-mail inválido. Confira se digitou certo.','auth/missing-email':'Digite seu e-mail.','auth/user-not-found':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/invalid-login-credentials':'E-mail ou senha incorretos.',
     'auth/email-already-in-use':'Já existe uma conta com este e-mail. Toque em Entrar.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos e tente de novo.','auth/network-request-failed':'Sem internet. Conecte e tente de novo.','auth/missing-password':'Digite sua senha.',
-    'auth/operation-not-allowed':'O login com Google ainda não foi ligado no Firebase (Authentication › Método de login › Google).','auth/unauthorized-domain':'Este endereço não está liberado para login. Adicione-o em Authentication › Configurações › Domínios autorizados.',
+    'auth/operation-not-allowed':'O login com Google ainda não foi ligado no Firebase (Authentication › Método de login › Google).','auth/unauthorized-domain':'O login com Google ainda não foi liberado neste endereço.','auth/firebase-app-check-token-is-invalid':'A verificação de segurança deste endereço ainda não foi liberada.',
     'auth/account-exists-with-different-credential':'Já existe uma conta com este e-mail usando senha. Entre com e-mail e senha.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Tente de novo.','auth/web-storage-unsupported':'Este navegador está bloqueando o login. Desative a navegação privada e tente de novo.'};
   const traduz=e=>ERROS[e&&e.code]||('Não foi possível concluir ('+((e&&e.code)||'erro')+').');
   function setModo(m){modo=m;recuperar=false;
@@ -308,6 +308,11 @@
     }catch(err){
       if(err&&['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/cancelled-popup-request'].includes(err.code)){try{await redirecionar();return}catch(e2){err=e2}}
       entrando(false);
+      // endereço novo (ex.: vetcamp.com.br) ainda não liberado no Firebase: oferece entrar pelo endereço principal
+      const PRINC='vetcamp.web.app';
+      if(err&&['auth/unauthorized-domain','auth/firebase-app-check-token-is-invalid','auth/invalid-api-key','auth/app-not-authorized'].includes(err.code)&&location.hostname!==PRINC&&!DEMO){
+        msg(traduz(err)+' Enquanto isso, entre pelo endereço principal:');const m=$('a_msg'),a=document.createElement('a');a.href='https://'+PRINC+'/';a.textContent=' abrir '+PRINC;a.style.fontWeight='700';m.appendChild(a);
+        console.warn('Google login bloqueado em',location.hostname,err.code,'› Firebase › Authentication › Configurações › Domínios autorizados');return}
       if(!err||!['auth/popup-closed-by-user','auth/cancelled-popup-request','auth/user-cancelled'].includes(err.code))msg(traduz(err));
     }finally{b.disabled=false}
   }

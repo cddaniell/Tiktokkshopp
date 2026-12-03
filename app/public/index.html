@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-j7jOC+ex8xsXJ49g4rCcSMl1vckRaMwFXAi7TiOXAD0=' 'sha256-QdmAjCT2DHSQlqI7hULlT2WcHa6pBxbxJFBxEjaVp7M=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-ognVhvFBAPwEQHTNxypiEqp16mEukNITfXnfQKdJ260=' 'sha256-QdmAjCT2DHSQlqI7hULlT2WcHa6pBxbxJFBxEjaVp7M=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -1129,7 +1129,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   const msg=(t,tipo='err')=>{const m=$('a_msg');m.textContent=t||'';m.className='msg'+(t?' on '+tipo:'')};
   const ERROS={'auth/invalid-email':'E-mail inválido. Confira se digitou certo.','auth/missing-email':'Digite seu e-mail.','auth/user-not-found':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/invalid-login-credentials':'E-mail ou senha incorretos.',
     'auth/email-already-in-use':'Já existe uma conta com este e-mail. Toque em Entrar.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/too-many-requests':'Muitas tentativas. Espere alguns minutos e tente de novo.','auth/network-request-failed':'Sem internet. Conecte e tente de novo.','auth/missing-password':'Digite sua senha.',
-    'auth/operation-not-allowed':'O login com Google ainda não foi ligado no Firebase (Authentication › Método de login › Google).','auth/unauthorized-domain':'Este endereço não está liberado para login. Adicione-o em Authentication › Configurações › Domínios autorizados.',
+    'auth/operation-not-allowed':'O login com Google ainda não foi ligado no Firebase (Authentication › Método de login › Google).','auth/unauthorized-domain':'O login com Google ainda não foi liberado neste endereço.','auth/firebase-app-check-token-is-invalid':'A verificação de segurança deste endereço ainda não foi liberada.',
     'auth/account-exists-with-different-credential':'Já existe uma conta com este e-mail usando senha. Entre com e-mail e senha.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Tente de novo.','auth/web-storage-unsupported':'Este navegador está bloqueando o login. Desative a navegação privada e tente de novo.'};
   const traduz=e=>ERROS[e&&e.code]||('Não foi possível concluir ('+((e&&e.code)||'erro')+').');
   function setModo(m){modo=m;recuperar=false;
@@ -1234,6 +1234,11 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
     }catch(err){
       if(err&&['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/cancelled-popup-request'].includes(err.code)){try{await redirecionar();return}catch(e2){err=e2}}
       entrando(false);
+      // endereço novo (ex.: vetcamp.com.br) ainda não liberado no Firebase: oferece entrar pelo endereço principal
+      const PRINC='vetcamp.web.app';
+      if(err&&['auth/unauthorized-domain','auth/firebase-app-check-token-is-invalid','auth/invalid-api-key','auth/app-not-authorized'].includes(err.code)&&location.hostname!==PRINC&&!DEMO){
+        msg(traduz(err)+' Enquanto isso, entre pelo endereço principal:');const m=$('a_msg'),a=document.createElement('a');a.href='https://'+PRINC+'/';a.textContent=' abrir '+PRINC;a.style.fontWeight='700';m.appendChild(a);
+        console.warn('Google login bloqueado em',location.hostname,err.code,'› Firebase › Authentication › Configurações › Domínios autorizados');return}
       if(!err||!['auth/popup-closed-by-user','auth/cancelled-popup-request','auth/user-cancelled'].includes(err.code))msg(traduz(err));
     }finally{b.disabled=false}
   }
