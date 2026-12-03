@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-eBiwQ5loYuXIPkZfU1oPFXI2h81Wi7C2EJ85FKXm1ho=' 'sha256-s4be0V+PESlySb4kZtNBEI+LK/JLCTEB4ktRjB9A0Co=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-eBiwQ5loYuXIPkZfU1oPFXI2h81Wi7C2EJ85FKXm1ho=' 'sha256-wIrCA6dptoUHRRdilHm78j1L5EVDjHP+lss9O9+EZCk=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -328,6 +328,17 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 /* botões de ação do formulário ocupam a linha inteira (não ficam presos na 1ª coluna) */
 .f>.acts{grid-column:1/-1}
 .combotx{margin-top:6px;width:100%}
+.supaviso{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--note);font-size:14.5px}
+.suph{margin:14px 0 8px;font-size:15px;color:var(--brand)}
+.suplista{display:grid;gap:8px}
+.supch{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.supch:hover{border-color:var(--act)}.supch.nova{border:2px solid var(--act)}
+.supt{grid-column:1;font-weight:700;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
+.supi{grid-column:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--mute)}
+.supseta{grid-column:2;grid-row:1/3;font-size:24px;color:var(--mute)}
+.supst{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:var(--panel);color:var(--ink)}
+.supst.ab{background:#f3e1bf}.supst.and{background:#dbe7f6;color:#1f4f8f}.supst.agu{background:#f6d9d6;color:#7d1d1d}.supst.ok{background:#d9eedd;color:#22603a}
+.supnova{color:var(--act);font-size:12.5px}
 .supmsgs{display:grid;gap:8px;margin:8px 0 12px}.supm{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card)}.supm.eq{border-color:var(--act);background:var(--panel)}.supm p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .plsit{padding:10px 12px;border-radius:12px;background:var(--panel);margin-bottom:10px}
 .plgrid{display:grid;gap:10px;margin:10px 0}@media(min-width:760px){.plgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -4105,12 +4116,14 @@ const ST_SUP={aberto:'Aberto',andamento:'Em andamento',aguardando:'Aguardando vo
 async function abrirSuporte(){if(!db||!meId())return;const uid=meId();
   $('card').innerHTML='<h2>Ajuda e suporte</h2><p class="meta">Carregando…</p>';$('sheet').classList.add('on');
   let l=[];try{l=(await db.collection('chamados').where('uid','==',uid).limit(50).get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.atualizado||0)-(a.atualizado||0))}catch(e){}
-  $('card').innerHTML=`<h2>Ajuda e suporte</h2><p class="hint">Conte o que aconteceu. A equipe do VetCamp responde por aqui.</p>
+  const stCls={aberto:'ab',andamento:'and',aguardando:'agu',resolvido:'ok',fechado:'ok'};
+  $('card').innerHTML=`<h2>Ajuda e suporte</h2><p class="supaviso">⏱ Respondemos em média em até <b>48 horas</b>. A resposta aparece aqui, em Conta › Ajuda e suporte.</p>
+   ${l.length?`<h3 class="suph">Seus chamados</h3><div class="suplista">${l.map(c=>`<button type="button" class="supch${c.ultimaDe==='equipe'&&!['resolvido','fechado'].includes(c.status)?' nova':''}" data-chamado="${esc(c.id)}"><span class="supt">${esc(c.assunto||'(sem assunto)')}</span><span class="supi"><span class="supst ${stCls[c.status]||'ab'}">${esc(ST_SUP[c.status]||c.status||'Aberto')}</span><span>${br(new Date(c.criado||0).toISOString().slice(0,10))}</span>${c.ultimaDe==='equipe'?'<b class="supnova">Nova resposta</b>':''}</span><span class="supseta" aria-hidden="true">›</span></button>`).join('')}</div>`:''}
+   <h3 class="suph">Abrir novo chamado</h3>
    <div class="fld"><label for="sp_cat">Assunto</label><select id="sp_cat">${CAT_SUP.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>
    <div class="fld"><label for="sp_tit">Resumo (uma linha)</label><input id="sp_tit" maxlength="140" placeholder="Ex.: não consigo salvar a foto"></div>
    <div class="fld"><label for="sp_txt">Mensagem</label><textarea id="sp_txt" rows="4" maxlength="4000"></textarea></div>
    <div class="acts" style="justify-content:flex-start"><button type="button" class="btn pri" id="sp_env">Enviar chamado</button></div>
-   ${l.length?`<h3 style="margin-top:14px">Seus chamados</h3>${l.map(c=>`<button type="button" class="row" data-chamado="${esc(c.id)}" style="width:100%"><span><h3>${esc(c.assunto||'')}</h3><span class="meta">${br(new Date(c.criado||0).toISOString().slice(0,10))} · ${esc(ST_SUP[c.status]||c.status||'')}${c.ultimaDe==='equipe'?' · <b>nova resposta</b>':''}</span></span></button>`).join('')}`:''}
    <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button></div>`;
   $('cancel').onclick=fechar;
   $('sp_env').onclick=async()=>{const tit=$('sp_tit').value.trim(),txt=$('sp_txt').value.trim();if(!tit||!txt){toast('Preencha o resumo e a mensagem');return}
