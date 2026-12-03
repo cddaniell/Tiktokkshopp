@@ -31,7 +31,7 @@ const CONFIG_PADRAO = {
   porMinuto: 8,
   alertaPct: 70,
   // limites por plano (minutos de áudio e mensagens por mês); "sem" = conta sem plano (fase de testes)
-  limites: { sem: { min: 0, msgs: 0 }, gratuito: { min: 0, msgs: 0 }, teste: { min: 30, msgs: 300 }, essencial: { min: 30, msgs: 300 }, pro: { min: 250, msgs: 900 }, clinica: { min: 300, msgs: 3000 } },
+  limites: { sem: { min: 0, msgs: 0 }, gratuito: { min: 0, msgs: 0 }, teste: { min: 0, msgs: 0 }, essencial: { min: 0, msgs: 0 }, pro: { min: 250, msgs: 900 }, clinica: { min: 300, msgs: 3000 } },
   // 'aparelho': o celular transcreve de graça (reconhecimento de voz do sistema) e só o texto vem para cá;
   // 'servidor': grava o áudio e transcreve aqui (pago por minuto). audioReserva: usa o servidor quando o aparelho não transcreve.
   modoAudio: 'aparelho',
@@ -337,8 +337,10 @@ function chavePlano(p, agora) {
   if (['ativa', 'cortesia'].includes(st)) return p.plano || 'pro';
   return 'sem';
 }
+// o Estagiário IA é só do Pro para cima: o Essencial não tem IA, mesmo que o painel tenha guardado outro limite
+const SEM_IA = ['essencial'];
 function saldoDe(cfg, plano, uso, extra) {
-  const lim = cfg.limites[plano] || cfg.limites.sem || { min: 0, msgs: 0 };
+  const lim = SEM_IA.includes(plano) ? { min: 0, msgs: 0 } : (cfg.limites[plano] || cfg.limites.sem || { min: 0, msgs: 0 });
   const limSeg = Math.round((+lim.min || 0) * 60), limMsgs = Math.round(+lim.msgs || 0);
   const usoSeg = +uso.seg || 0, usoMsgs = +uso.msgs || 0, extraSeg = Math.max(0, +extra.saldoSeg || 0), extraMsgs = Math.max(0, +extra.saldoMsgs || 0);
   const restSeg = Math.max(0, limSeg - usoSeg) + extraSeg, restMsgs = Math.max(0, limMsgs - usoMsgs) + extraMsgs;

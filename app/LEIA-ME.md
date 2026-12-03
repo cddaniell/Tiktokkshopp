@@ -347,7 +347,7 @@ comando › Configurações, escolha "Asaas" e marque "Cobrança de planos ligad
 ### Modelo atual (sem plano gratuito)
 Essencial R$ 59,90 (R$ 599/ano), Pro R$ 79,90 (R$ 799/ano), Clínica R$ 299,90 (R$ 2.999/ano, 5 vets + 5 auxiliares).
 Teste de 14 dias nos planos Essencial e Pro, só ao assinar (uma vez por conta): a primeira cobrança vai para o fim do teste; cancelando antes, não paga. A Clínica cobra já na assinatura (o servidor ignora dias de teste do catálogo nesses planos). Os cartões de planos crescem com borda e brilho dourados suaves (reflexo que atravessa o cartão) e os ✓ são selinhos dourados animados ao passar o mouse.
-Estagiário IA: Essencial 30 min, Pro 90 min, Clínica 300 min compartilhados (os minutos só aparecem no painel).
+Estagiário IA: só do Pro para cima. Essencial sem IA (o servidor força limite zero mesmo que o painel guarde outro valor); Pro 250 min, Clínica 300 min compartilhados (os minutos só aparecem no painel).
 Com "Cobrança de planos ligada", quem está sem plano continua vendo tudo, mas não cadastra animais novos até assinar.
 ### 8. Estagiário IA (Claude Haiku)
 1. Crie uma chave em https://platform.claude.com (Settings › API keys) e coloque crédito em Billing.

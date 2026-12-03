@@ -5,7 +5,7 @@
 const DIA = 864e5;
 // sem plano gratuito: três planos pagos; só Essencial e Pro têm teste grátis, que começa depois de assinar (primeira cobrança no fim do teste)
 const PADRAO = {
-  essencial: { nome: 'VetCamp Essencial', mensal: 59.9, anual: 599, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 30, testeDias: 14 },
+  essencial: { nome: 'VetCamp Essencial', mensal: 59.9, anual: 599, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 0, testeDias: 14 },
   pro: { nome: 'VetCamp Pro', mensal: 79.9, anual: 799, limAnimais: 0, vagasVet: 1, vagasAux: 0, iaMin: 250, testeDias: 14 },
   clinica: { nome: 'VetCamp Clínica', mensal: 299.9, anual: 2999, limAnimais: 0, vagasVet: 5, vagasAux: 5, iaMin: 300, precoVetExtra: 39.9, precoAuxExtra: 9.9, testeDias: 0 }
 };
