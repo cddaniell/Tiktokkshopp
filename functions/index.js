@@ -74,3 +74,6 @@ exports.vetcampIA = ia.criarFuncao(functions, admin);
 const assinaturas = require('./assinaturas');
 exports.vetcampAssinatura = assinaturas.criarFuncao(functions, admin);
 exports._teste = { montarEmail, enviarBoasVindas, primeiroNome };
+// medição de visitas do site (contadores por dia, visitantes agora e erros do app; sem dados pessoais)
+const eventos = require('./eventos');
+exports.vetcampEvento = eventos.criarFuncao(functions, admin);

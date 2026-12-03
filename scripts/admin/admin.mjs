@@ -123,6 +123,16 @@ async function metricas() {
   const atrasados = pags.filter(p => p.status === 'pendente' && p.venc && p.venc < AGORA);
   const geo = {}; for (const c of contas) if (c.uf) geo[c.uf] = (geo[c.uf] || 0) + 1;
   const mods = {}; for (const c of contas) for (const [k, v] of Object.entries(c.usoMods || {})) if (typeof v === 'number') { mods[k] = mods[k] || { contas: 0, registros: 0 }; if (v > 0) mods[k].contas++; mods[k].registros += v; }
+  // uso por plano e contas mais ativas (só totais por módulo; nada de conteúdo clínico)
+  const plDe = Object.fromEntries(planos.map(p => [p.id, ['ativa', 'teste', 'cortesia'].includes(sit[p.id]) ? (p.plano || '?') : 'sem']));
+  const modsPlano = {}, usoTot = [];
+  for (const c of contas) {
+    const tot = Object.values(c.usoMods || {}).reduce((t, v) => t + (typeof v === 'number' && v > 0 ? v : 0), 0);
+    if (!tot) continue;
+    const k = plDe[c.id] || 'sem'; modsPlano[k] = modsPlano[k] || { contas: 0, registros: 0 }; modsPlano[k].contas++; modsPlano[k].registros += tot;
+    usoTot.push({ id: c.id, email: c.email || '', total: tot });
+  }
+  const topUso = usoTot.sort((a, b) => b.total - a.total).slice(0, 10);
 
   // série por dia (o histórico antigo é mantido; os dias recalculáveis são refeitos a partir dos registros)
   const dias = {};
@@ -157,7 +167,7 @@ async function metricas() {
     fin: { mrr: Math.round(mrr * 100) / 100, arr: Math.round(mrr * 12 * 100) / 100, ticket: ativasL.length ? Math.round(mrr / ativasL.length * 100) / 100 : 0,
       inadimplencia: Math.round(inad * 100) / 100, atrasados: atrasados.length, pendentes: pags.filter(p => p.status === 'pendente').length },
     suporte: { abertos: chamS.docs.filter(d => ['aberto', 'andamento', 'aguardando'].includes(d.data().status)).length },
-    geo, mods, dias
+    geo, mods, modsPlano, topUso, usoContas: usoTot.length, dias
   };
   if (!SIMULAR) await db.doc('admin/metricas').set(m);
   log('métricas calculadas: contas', contas.length, '· assinaturas ativas', ativasL.length);
@@ -202,8 +212,67 @@ async function limparIA() {
   }
 }
 
+// ---------------- operação: disponibilidade, incidentes e limpeza da medição de visitas ----------------
+// Verifica de verdade (requisição real) o site, o domínio próprio, o painel, as funções do servidor e o banco.
+// Falhou → abre um incidente automático (e avisa a equipe). Voltou → fecha o incidente com o horário.
+function alvosMonitor() {
+  if (process.env.MONITOR_ALVOS) { try { return JSON.parse(process.env.MONITOR_ALVOS); } catch (e) { return []; } }
+  const proj = process.env.GCLOUD_PROJECT || process.env.FIREBASE_PROJECT_ID || 'vetcamp-1704e';
+  const fn = n => `https://southamerica-east1-${proj}.cloudfunctions.net/${n}`;
+  return [['site', 'Site principal (vetcamp.web.app)', 'https://vetcamp.web.app/', 'GET', 'critica'],
+    ['dominio', 'Domínio próprio (vetcamp.com.br)', 'https://vetcamp.com.br/', 'GET', 'alta'],
+    ['painel', 'Painel administrativo', 'https://vetcamp.web.app/admin', 'GET', 'media'],
+    ['ia', 'Servidor do Estagiário IA', fn('vetcampIA'), 'OPTIONS', 'alta'],
+    ['assinatura', 'Servidor de assinaturas', fn('vetcampAssinatura'), 'OPTIONS', 'alta'],
+    ['webhook', 'Webhook de pagamentos (Asaas)', fn('pagamentoAsaas'), 'OPTIONS', 'alta'],
+    ['eventos', 'Medição de visitas', fn('vetcampEvento'), 'OPTIONS', 'baixa']];
+}
+async function checar([chave, nome, url, metodo, grav]) {
+  const t0 = Date.now();
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(url, { method: metodo, signal: ctl.signal, redirect: 'follow', headers: { Origin: 'https://vetcamp.web.app', 'User-Agent': 'VetCamp-monitor' } });
+    clearTimeout(tm);
+    return { chave, nome, grav, ok: r.status < 500, status: r.status, ms: Date.now() - t0 };
+  } catch (e) { return { chave, nome, grav, ok: false, status: 0, ms: Date.now() - t0, erro: String(e.name === 'AbortError' ? 'sem resposta em 15 s' : (e.cause && e.cause.code) || e.message).slice(0, 120) }; }
+}
+async function monitorar() {
+  const checks = await Promise.all(alvosMonitor().map(checar));
+  const t0 = Date.now();
+  try { await db.doc('admin/config').get(); checks.push({ chave: 'banco', nome: 'Banco de dados (Firestore)', grav: 'critica', ok: true, status: 200, ms: Date.now() - t0 }); }
+  catch (e) { checks.push({ chave: 'banco', nome: 'Banco de dados (Firestore)', grav: 'critica', ok: false, status: 0, ms: Date.now() - t0, erro: String(e.code || e.message).slice(0, 120) }); }
+  // falhas do Estagiário IA nas últimas 24 h (registradas pelo próprio servidor)
+  const fIA = await db.collection('iaFalhas').where('em', '>=', AGORA - DIA).get().then(q => q.size).catch(() => 0);
+  const erros24 = await db.collection('erros').where('ultimo', '>=', AGORA - DIA).get().then(q => q.docs.reduce((t, d) => t + (((d.data().dias || {})[dia(AGORA)]) || 0), 0)).catch(() => 0);
+  if (SIMULAR) { log('monitor:', checks.map(c => c.chave + '=' + (c.ok ? 'ok' : 'FALHA')).join(' ')); return; }
+  await db.doc('admin/saude').set({ em: AGORA, checks, iaFalhas24h: fIA, errosApp24h: erros24 });
+  await db.doc('monitor/' + AGORA).set({ em: AGORA, checks: checks.map(({ chave, ok, status, ms }) => ({ chave, ok, status, ms })) });
+  const abertos = await db.collection('incidentes').where('status', '==', 'aberto').where('origem', '==', 'robo').get();
+  const porChave = new Map(abertos.docs.map(d => [d.data().chave, d]));
+  const problemas = checks.filter(c => !c.ok).map(c => ({ chave: c.chave, area: c.nome, grav: c.grav, desc: `${c.nome} não respondeu corretamente (${c.status ? 'código ' + c.status : c.erro || 'sem resposta'}, ${c.ms} ms).` }));
+  if (fIA >= 10) problemas.push({ chave: 'ia-falhas', area: 'Estagiário IA', grav: 'media', desc: `${fIA} falhas do Estagiário IA nas últimas 24 horas.` });
+  if (erros24 >= 50) problemas.push({ chave: 'app-erros', area: 'Aplicativo (navegador)', grav: 'media', desc: `${erros24} erros registrados no aplicativo hoje.` });
+  const ativos = new Set(problemas.map(p => p.chave));
+  for (const p of problemas) {
+    if (porChave.has(p.chave)) { await porChave.get(p.chave).ref.update({ ultimaFalha: AGORA, descricao: p.desc }); continue; }
+    await db.collection('incidentes').add({ tipo: p.chave.startsWith('ia') || p.chave.startsWith('app') ? 'falhas' : 'disponibilidade', area: p.area, gravidade: p.grav, descricao: p.desc, status: 'aberto', em: AGORA, ultimaFalha: AGORA, origem: 'robo', chave: p.chave });
+    await db.doc('notifAdmin/inc-' + p.chave + '-' + AGORA).set({ tipo: 'falha', texto: 'Incidente: ' + p.desc, ref: 'operacao', em: AGORA, lidas: {} });
+  }
+  for (const [chave, d] of porChave) if (!ativos.has(chave)) await d.ref.update({ status: 'resolvido', resolvidoEm: AGORA, nota: 'Voltou a funcionar (verificação automática).' });
+  log('monitor:', checks.filter(c => c.ok).length + '/' + checks.length, 'ok · incidentes abertos', problemas.length);
+}
+async function limparMedicao() {
+  if (SIMULAR) return;
+  // visitantes agora: só interessa a última hora; marcas de visitante único: 120 dias; histórico do monitor: 30 dias
+  for (const [ref, campo, corte] of [[db.collection('online'), 'em', AGORA - DIA], [db.collection('visitantes'), 'dia', dia(AGORA - 120 * DIA)], [db.collection('monitor'), 'em', AGORA - 30 * DIA]]) {
+    const q = await ref.where(campo, '<', corte).limit(400).get().catch(() => ({ empty: true }));
+    if (q.empty) continue;
+    const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit();
+    log('limpeza:', q.size, 'registros antigos');
+  }
+}
 let falhou = null;
-for (const [nome, fn] of [['administradores', liberarAdmins], ['pedidos', executarPedidos], ['contas', sincronizarContas], ['ia', limparIA]]) {
+for (const [nome, fn] of [['administradores', liberarAdmins], ['pedidos', executarPedidos], ['contas', sincronizarContas], ['ia', limparIA], ['monitor', monitorar], ['limpeza', limparMedicao]]) {
   try { await fn(); } catch (e) { falhou = nome + ': ' + (e.code || e.message); log('erro em', nome, e.code || e.message); }
 }
 try { const r = await metricas(); await notificar(r); } catch (e) { falhou = 'métricas: ' + (e.code || e.message); log('erro nas métricas', e.code || e.message); }

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-z5yzXwo6RQzJcPgdkZfSEjQwBOXPxQIhqZdXocoGcFk=' 'sha256-fFee/wYo8WAGPiS+/I5WhQYW7JconESMinEDrRV4iM0=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-+mIASDB4tYGB8b/CjkewXgT+P4c/RaDUe4sMfdLAhiQ=' 'sha256-aTQEd0qde0VcJtdQhNpRZ/vlczHriJirVshg0GCiXXY=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -978,6 +978,35 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   const configurado=!!(CFG.apiKey&&CFG.projectId);
   const DEMO=String(CFG.projectId||'').startsWith('demo-');
 
+  /* ---------- medição de visitas (própria e anônima: sem IP, nome, e-mail ou o que a pessoa digita) ---------- */
+  const VC=(()=>{const nada={pag(){},ev(){},logado(){},atual:()=>null};
+    const URL_=window.SAMVET_EVENTO_URL||(configurado&&!DEMO?'https://southamerica-east1-'+CFG.projectId+'.cloudfunctions.net/vetcampEvento':'');
+    if(!URL_||!window.crypto||!crypto.getRandomValues)return nada;
+    const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('')+Date.now().toString(36);
+    const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}},ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}};
+    let vid=ls('vetcamp-vid'),nv=ss('vetcamp-nv')==='1';if(!vid){vid=rid();ls('vetcamp-vid',vid);nv=true;ss('vetcamp-nv','1')}
+    let sid=ss('vetcamp-sid'),fonte=ss('vetcamp-fonte'),ns=false;
+    const calcFonte=()=>{const u=new URLSearchParams(location.search),utm=(u.get('utm_source')||'').toLowerCase();
+      if(utm)return /insta/.test(utm)?'instagram':/face|^fb|meta/.test(utm)?'facebook':/whats|^wa/.test(utm)?'whatsapp':/google/.test(utm)?'google':'campanha';
+      let h='';try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
+      if(!h||h===location.hostname||/vetcamp/.test(h))return 'direto';if(/(^|\.)google\./.test(h))return 'google';if(/instagram/.test(h))return 'instagram';
+      if(/facebook|^fb\.|messenger/.test(h))return 'facebook';if(/whatsapp|wa\.me/.test(h))return 'whatsapp';if(/bing|yahoo|duckduckgo|ecosia|yandex|baidu/.test(h))return 'buscadores';return 'links'};
+    if(!sid){sid=rid();ns=true;fonte=calcFonte();ss('vetcamp-sid',sid);ss('vetcamp-fonte',fonte)}
+    let pag=null,desde=0,log=0,fila=[],tm=0,nErros=0;const feitos=new Set();
+    const flush=()=>{clearTimeout(tm);if(!fila.length)return;const b=JSON.stringify(fila.splice(0,10));
+      try{if(navigator.sendBeacon&&navigator.sendBeacon(URL_,new Blob([b],{type:'text/plain'})))return}catch(e){}
+      try{fetch(URL_,{method:'POST',body:b,keepalive:true,mode:'no-cors',headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}};
+    const env=(o,ja)=>{o.v=vid;o.s=sid;o.f=fonte;o.l=log;if(nv)o.nv=1;fila.push(o);if(ja||fila.length>=8)flush();else{clearTimeout(tm);tm=setTimeout(flush,500)}};
+    const api={pag(p){if(!p||p===pag)return;const agora=Date.now();env({t:'pv',p,a:pag||undefined,d:pag?agora-desde:0,ns:ns?1:undefined});ns=false;pag=p;desde=agora},
+      ev(e,umaVez){if(umaVez!==false){if(feitos.has(e))return;feitos.add(e)}env({t:'ev',e,p:pag||undefined})},logado(b){log=b?1:0},atual:()=>pag};
+    setInterval(()=>{if(!document.hidden&&pag)env({t:'hb',p:pag},true)},60e3);
+    addEventListener('pagehide',()=>{if(pag)env({t:'sair',p:pag,d:Date.now()-desde},true);flush()});
+    addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+    addEventListener('error',e=>{if(nErros++>=5||!e||!e.message)return;env({t:'erro',m:String(e.message)+(e.lineno?' (linha '+e.lineno+')':''),p:pag||undefined})});
+    addEventListener('unhandledrejection',e=>{if(nErros++>=5)return;const m=e&&e.reason&&(e.reason.message||String(e.reason));if(m&&!/network|Failed to fetch|offline|permission/i.test(m))env({t:'erro',m:'Promessa: '+m,p:pag||undefined})});
+    return api})();
+  window.vcPagina=p=>VC.pag(p);window.vcEvento=(e,u)=>VC.ev(e,u);
+
   /* ---------- tela de login ---------- */
   const css=`
   #auth{position:fixed;inset:0;z-index:100;background:var(--bg,#f6eee3);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px)) 24px max(16px,env(safe-area-inset-right,0px));overflow:auto}
@@ -1176,14 +1205,19 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
     'auth/operation-not-allowed':'O login com Google ainda não foi ligado no Firebase (Authentication › Método de login › Google).','auth/unauthorized-domain':'O login com Google ainda não foi liberado neste endereço.','auth/firebase-app-check-token-is-invalid':'A verificação de segurança deste endereço ainda não foi liberada.',
     'auth/account-exists-with-different-credential':'Já existe uma conta com este e-mail usando senha. Entre com e-mail e senha.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Tente de novo.','auth/web-storage-unsupported':'Este navegador está bloqueando o login. Desative a navegação privada e tente de novo.'};
   const traduz=e=>ERROS[e&&e.code]||('Não foi possível concluir ('+((e&&e.code)||'erro')+').');
-  function setModo(m){modo=m;recuperar=false;
+  const vcTela=()=>{if(tela.hidden)return;VC.pag(tela.classList.contains('lp-on')?'inicio':modo==='criar'?'cadastro':'login')};
+  function setModo(m){modo=m;recuperar=false;if(m==='criar')VC.ev('cadClique');setTimeout(vcTela,0);
     tela.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
     $('l_nome').hidden=$('l_senha2').hidden=m!=='criar';$('l_senha').hidden=false;$('a_esq').hidden=m!=='entrar';
     $('a_senha').autocomplete=m==='criar'?'new-password':'current-password';$('a_ok').textContent=m==='criar'?'Criar conta':'Entrar';$('a_gtxt').textContent=m==='criar'?'Criar conta com Google':'Entrar com Google';msg('')}
   tela.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setModo(b.dataset.m)});
   // apresentação: aparece para quem ainda não tem conta lembrada neste aparelho
   const abrirLogin=m=>{tela.classList.remove('lp-on');setModo(m);tela.scrollTop=0;setTimeout(()=>{try{(m==='criar'?$('a_nome'):($('a_email').value?$('a_senha'):$('a_email'))).focus()}catch(e){}},50)};
-  const abrirLp=()=>{tela.classList.add('lp-on');tela.scrollTop=0};
+  const abrirLp=()=>{tela.classList.add('lp-on');tela.scrollTop=0;vcTela()};
+  new MutationObserver(vcTela).observe(tela,{attributes:true,attributeFilter:['class','hidden']});
+  // quem começa a preencher o cadastro (só marca que começou; nada do que foi digitado sai do aparelho)
+  tela.addEventListener('input',e=>{if(modo==='criar'&&e.target.closest('#a_nome,#a_email,#a_senha,#a_senha2'))VC.ev('cadInicio')});
+  tela.addEventListener('click',e=>{if(modo==='criar'&&e.target.closest('#a_google'))VC.ev('cadInicio')});
   tela.addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(b){abrirLogin(b.dataset.lp);return}
     if(e.target.closest('#a_voltalp'))abrirLp();
     const cic=e.target.closest('[data-lpciclo]');if(cic){const an=cic.dataset.lpciclo==='anual',sec=cic.closest('.lpprecos');sec.classList.toggle('anual',an);
@@ -1207,6 +1241,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   tela.addEventListener('scroll',()=>{if(!cavQ)cavQ=requestAnimationFrame(cavalinho)},{passive:true});
   addEventListener('resize',()=>{if(!cavQ)cavQ=requestAnimationFrame(cavalinho)});
   const querLp=()=>{const l=lerL();return !(l&&l.email)};
+  try{const sp=tela.querySelector('#lp-planos');if(sp&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&tela.classList.contains('lp-on')){VC.ev('planos');io.disconnect()}},{threshold:.25});io.observe(sp)}}catch(e){}
 
   /* ---------- lembrar a conta neste aparelho ---------- */
   // Fica conectado; só pede login de novo depois de 4 dias sem abrir o VetCamp (e-mail e nome continuam salvos).
@@ -1258,9 +1293,10 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
         const trocou=appIniciado&&usuario&&usuario.uid!==u.uid;
         usuario=u;lembrar(u);entrando(false);
         if(trocou||(appIniciado&&!tela.hidden&&tela.dataset.reabrir==='1')){location.reload();return}
-        tela.hidden=true;barraVerificacao();appIniciado=true;resolverPronto(true)}
+        tela.hidden=true;barraVerificacao();appIniciado=true;resolverPronto(true);VC.logado(true);if(!document.getElementById('plpage'))VC.pag('app');
+        try{const cr=Date.parse(u.metadata&&u.metadata.creationTime)||0,k='vetcamp-cadfim-'+u.uid;if(cr&&Date.now()-cr<15*60e3&&!localStorage.getItem(k)){localStorage.setItem(k,'1');VC.ev('cadFim',false)}}catch(e){}}
       else{
-        usuario=null;entrando(false);
+        usuario=null;entrando(false);VC.logado(false);
         if(appIniciado){tela.dataset.reabrir='1';const lv=lerL();if(lv){lv.ultimo=0;gravarL(lv)}}
         mostrarVolta();if(!appIniciado&&querLp()&&tela.dataset.reabrir!=='1')abrirLp();tela.hidden=false;if(!tela.classList.contains('lp-on'))setTimeout(()=>{try{($('a_email').value?$('a_senha'):$('a_email')).focus()}catch(e){}},50)}
     });
@@ -4404,7 +4440,7 @@ const PLN={com:{cobranca:false,tolerancia:5,gateway:'nenhum'},meu:null,cat:{},li
 const plR=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function planoVigiar(){if(PLN.lig||!STANDALONE||!db||!meId())return;PLN.lig=true;const uid=meId();
   db.doc('publico/comercial').onSnapshot(s=>{PLN.com={...PLN.com,...(s.exists?s.data():{})}},()=>{});
-  db.doc('planos/'+uid).onSnapshot(s=>{const antes=PLN.meu&&PLN.meu.status;PLN.meu=s.exists?s.data():null;if(antes==='pendente'&&PLN.meu&&PLN.meu.status==='ativa'){toast('Pagamento confirmado! '+planoNome(PLN.meu.plano)+' ativo.');if($('plpage'))abrirPlano()}},()=>{});
+  db.doc('planos/'+uid).onSnapshot(s=>{const antes=PLN.meu&&PLN.meu.status;PLN.meu=s.exists?s.data():null;if(antes==='pendente'&&PLN.meu&&PLN.meu.status==='ativa'){vcE('assinFim');toast('Pagamento confirmado! '+planoNome(PLN.meu.plano)+' ativo.');if($('plpage'))abrirPlano()}},()=>{});
   db.collection('catalogo').get().then(q=>{q.forEach(d=>PLN.cat[d.id]=d.data())}).catch(()=>{})}
 const planoDe=id=>({...(PL_PADRAO[id]||{}),...(PLN.cat[id]||{})});
 const planoNome=id=>planoDe(id).nome||id||'—';
@@ -4476,7 +4512,8 @@ const PL_SELOS=[['<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M
   ['<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/>','Feito seguindo a LGPD','Seus dados só seus; exclua quando quiser'],
   ['<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>','Seus dados sempre seus','Backup e exportação a qualquer momento'],
   ['<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19a3 3 0 0 1-3 2.5h-3"/>','Suporte humano','Resposta em até 48 horas']];
-function plFechar(volta){const w=$('plpage');if(!w)return;w.remove();document.body.style.overflow='';if(!volta&&location.hash==='#planos')history.back()}
+const vcP=p=>{try{window.vcPagina&&window.vcPagina(p)}catch(e){}},vcE=e=>{try{window.vcEvento&&window.vcEvento(e)}catch(e2){}};
+function plFechar(volta){const w=$('plpage');if(!w)return;w.remove();vcP('app');document.body.style.overflow='';if(!volta&&location.hash==='#planos')history.back()}
 addEventListener('popstate',()=>{if($('plpage')&&location.hash!=='#planos')plFechar(true)});
 function plPagina(conteudo){let w=$('plpage');const nova=!w;
   if(nova){w=document.createElement('div');w.id='plpage';w.className='plpage';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Planos e pagamento');document.body.appendChild(w);document.body.style.overflow='hidden';
@@ -4487,7 +4524,7 @@ function plPagina(conteudo){let w=$('plpage');const nova=!w;
 function plCavalo(w){const c=w.querySelector('.plcav'),h=w.querySelector('.plhead');if(!c||!h)return;const max=w.scrollHeight-w.clientHeight,p=max>0?Math.min(1,Math.max(0,w.scrollTop/max)):0;
   const cw=c.offsetWidth,x=-cw+(h.clientWidth+cw)*p;if(w._x!=null&&Math.abs(x-w._x)>.5)c.dataset.dir=x>w._x?1:-1;w._x=x;
   c.style.backgroundPosition=(Math.floor(Math.abs(x)/14)%9*12.5)+'% 0';c.style.opacity=p>0&&p<1?1:0;c.style.transform=`translateX(${x}px) scaleX(${c.dataset.dir||1})`}
-function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').classList.contains('on'))fechar();
+function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').classList.contains('on'))fechar();vcP('planos');
   const at=planoAtual(),p=PLN.meu,ck=p&&p.status==='pendente'&&p.checkout;
   const temTeste=!(p&&(p.testeUsado||['ativa','cortesia'].includes(p.status)));
   const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -4545,7 +4582,7 @@ async function plContratar(id){const x=planoDe(id);
   w.querySelector('[data-plvoltar]').onclick=abrirPlano;let forma='pix';
   w.querySelectorAll('[data-forma]').forEach(b=>b.onclick=()=>{forma=b.dataset.forma;w.querySelectorAll('[data-forma]').forEach(z=>z.setAttribute('aria-checked',z===b))});
   $('pl_ok').onclick=async()=>{const b=$('pl_ok');if(b.disabled)return;b.disabled=true;b.textContent='Gerando a cobrança…';
-    try{const ck=await plChamar({acao:'checkout',plano:id,ciclo:plCiclo,forma,nome:$('pl_nome').value,cpfCnpj:$('pl_doc').value});
+    try{const ck=await plChamar({acao:'checkout',plano:id,ciclo:plCiclo,forma,nome:$('pl_nome').value,cpfCnpj:$('pl_doc').value});vcE('assinInicio');if(ck.teste)vcE('assinFim');else vcP('pagamento');
       if(ck.teste){const dt=ck.primeiraCobranca?br(ck.primeiraCobranca):'';plPagina(`${plEtapas(3)}<section class="plbloco plcentro plok2"><div class="plcheck">✓</div><h2>Seu teste de ${ck.testeDias} dias começou!</h2><p>O <b>${esc(planoNome(ck.plano))}</b> já está liberado. A primeira cobrança de <b>${plR(ck.total)}</b> será em <b>${dt}</b>${ck.forma==='pix'?', por Pix (enviamos o código por e-mail antes do vencimento)':', no cartão'}.</p><p class="meta">Cancele a qualquer momento antes dessa data em Conta › Planos e não paga nada.</p>${ck.link&&/^https:\/\//.test(ck.link)&&ck.forma==='cartao'?`<p><a class="btn" href="${esc(ck.link)}" target="_blank" rel="noopener">Cadastrar o cartão (página segura)</a></p>`:''}<button type="button" class="btn pri" data-plvolta2>Começar a usar</button></section>`);$('plpage').querySelector('[data-plvolta2]').onclick=()=>plFechar();return}
       plPagina(`${plEtapas(2)}<section class="plbloco plcentro"><h2>Pagamento</h2><div class="plpix" id="pl_pend"></div><p class="meta">Pode fechar esta tela: avisamos aqui quando o pagamento for confirmado.</p><button type="button" class="btn" data-plvoltar>Voltar aos planos</button></section>`);
       $('plpage').querySelector('[data-plvoltar]').onclick=abrirPlano;plMostrarPagamento(ck,$('pl_pend'))}

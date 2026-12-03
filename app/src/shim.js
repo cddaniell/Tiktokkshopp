@@ -9,6 +9,35 @@
   const configurado=!!(CFG.apiKey&&CFG.projectId);
   const DEMO=String(CFG.projectId||'').startsWith('demo-');
 
+  /* ---------- medição de visitas (própria e anônima: sem IP, nome, e-mail ou o que a pessoa digita) ---------- */
+  const VC=(()=>{const nada={pag(){},ev(){},logado(){},atual:()=>null};
+    const URL_=window.SAMVET_EVENTO_URL||(configurado&&!DEMO?'https://southamerica-east1-'+CFG.projectId+'.cloudfunctions.net/vetcampEvento':'');
+    if(!URL_||!window.crypto||!crypto.getRandomValues)return nada;
+    const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('')+Date.now().toString(36);
+    const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}},ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}};
+    let vid=ls('vetcamp-vid'),nv=ss('vetcamp-nv')==='1';if(!vid){vid=rid();ls('vetcamp-vid',vid);nv=true;ss('vetcamp-nv','1')}
+    let sid=ss('vetcamp-sid'),fonte=ss('vetcamp-fonte'),ns=false;
+    const calcFonte=()=>{const u=new URLSearchParams(location.search),utm=(u.get('utm_source')||'').toLowerCase();
+      if(utm)return /insta/.test(utm)?'instagram':/face|^fb|meta/.test(utm)?'facebook':/whats|^wa/.test(utm)?'whatsapp':/google/.test(utm)?'google':'campanha';
+      let h='';try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
+      if(!h||h===location.hostname||/vetcamp/.test(h))return 'direto';if(/(^|\.)google\./.test(h))return 'google';if(/instagram/.test(h))return 'instagram';
+      if(/facebook|^fb\.|messenger/.test(h))return 'facebook';if(/whatsapp|wa\.me/.test(h))return 'whatsapp';if(/bing|yahoo|duckduckgo|ecosia|yandex|baidu/.test(h))return 'buscadores';return 'links'};
+    if(!sid){sid=rid();ns=true;fonte=calcFonte();ss('vetcamp-sid',sid);ss('vetcamp-fonte',fonte)}
+    let pag=null,desde=0,log=0,fila=[],tm=0,nErros=0;const feitos=new Set();
+    const flush=()=>{clearTimeout(tm);if(!fila.length)return;const b=JSON.stringify(fila.splice(0,10));
+      try{if(navigator.sendBeacon&&navigator.sendBeacon(URL_,new Blob([b],{type:'text/plain'})))return}catch(e){}
+      try{fetch(URL_,{method:'POST',body:b,keepalive:true,mode:'no-cors',headers:{'Content-Type':'text/plain'}}).catch(()=>{})}catch(e){}};
+    const env=(o,ja)=>{o.v=vid;o.s=sid;o.f=fonte;o.l=log;if(nv)o.nv=1;fila.push(o);if(ja||fila.length>=8)flush();else{clearTimeout(tm);tm=setTimeout(flush,500)}};
+    const api={pag(p){if(!p||p===pag)return;const agora=Date.now();env({t:'pv',p,a:pag||undefined,d:pag?agora-desde:0,ns:ns?1:undefined});ns=false;pag=p;desde=agora},
+      ev(e,umaVez){if(umaVez!==false){if(feitos.has(e))return;feitos.add(e)}env({t:'ev',e,p:pag||undefined})},logado(b){log=b?1:0},atual:()=>pag};
+    setInterval(()=>{if(!document.hidden&&pag)env({t:'hb',p:pag},true)},60e3);
+    addEventListener('pagehide',()=>{if(pag)env({t:'sair',p:pag,d:Date.now()-desde},true);flush()});
+    addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+    addEventListener('error',e=>{if(nErros++>=5||!e||!e.message)return;env({t:'erro',m:String(e.message)+(e.lineno?' (linha '+e.lineno+')':''),p:pag||undefined})});
+    addEventListener('unhandledrejection',e=>{if(nErros++>=5)return;const m=e&&e.reason&&(e.reason.message||String(e.reason));if(m&&!/network|Failed to fetch|offline|permission/i.test(m))env({t:'erro',m:'Promessa: '+m,p:pag||undefined})});
+    return api})();
+  window.vcPagina=p=>VC.pag(p);window.vcEvento=(e,u)=>VC.ev(e,u);
+
   /* ---------- tela de login ---------- */
   const css=`
   #auth{position:fixed;inset:0;z-index:100;background:var(--bg,#f6eee3);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px)) 24px max(16px,env(safe-area-inset-right,0px));overflow:auto}
@@ -207,14 +236,19 @@
     'auth/operation-not-allowed':'O login com Google ainda não foi ligado no Firebase (Authentication › Método de login › Google).','auth/unauthorized-domain':'O login com Google ainda não foi liberado neste endereço.','auth/firebase-app-check-token-is-invalid':'A verificação de segurança deste endereço ainda não foi liberada.',
     'auth/account-exists-with-different-credential':'Já existe uma conta com este e-mail usando senha. Entre com e-mail e senha.','auth/popup-blocked':'O navegador bloqueou a janela do Google. Tente de novo.','auth/web-storage-unsupported':'Este navegador está bloqueando o login. Desative a navegação privada e tente de novo.'};
   const traduz=e=>ERROS[e&&e.code]||('Não foi possível concluir ('+((e&&e.code)||'erro')+').');
-  function setModo(m){modo=m;recuperar=false;
+  const vcTela=()=>{if(tela.hidden)return;VC.pag(tela.classList.contains('lp-on')?'inicio':modo==='criar'?'cadastro':'login')};
+  function setModo(m){modo=m;recuperar=false;if(m==='criar')VC.ev('cadClique');setTimeout(vcTela,0);
     tela.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
     $('l_nome').hidden=$('l_senha2').hidden=m!=='criar';$('l_senha').hidden=false;$('a_esq').hidden=m!=='entrar';
     $('a_senha').autocomplete=m==='criar'?'new-password':'current-password';$('a_ok').textContent=m==='criar'?'Criar conta':'Entrar';$('a_gtxt').textContent=m==='criar'?'Criar conta com Google':'Entrar com Google';msg('')}
   tela.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setModo(b.dataset.m)});
   // apresentação: aparece para quem ainda não tem conta lembrada neste aparelho
   const abrirLogin=m=>{tela.classList.remove('lp-on');setModo(m);tela.scrollTop=0;setTimeout(()=>{try{(m==='criar'?$('a_nome'):($('a_email').value?$('a_senha'):$('a_email'))).focus()}catch(e){}},50)};
-  const abrirLp=()=>{tela.classList.add('lp-on');tela.scrollTop=0};
+  const abrirLp=()=>{tela.classList.add('lp-on');tela.scrollTop=0;vcTela()};
+  new MutationObserver(vcTela).observe(tela,{attributes:true,attributeFilter:['class','hidden']});
+  // quem começa a preencher o cadastro (só marca que começou; nada do que foi digitado sai do aparelho)
+  tela.addEventListener('input',e=>{if(modo==='criar'&&e.target.closest('#a_nome,#a_email,#a_senha,#a_senha2'))VC.ev('cadInicio')});
+  tela.addEventListener('click',e=>{if(modo==='criar'&&e.target.closest('#a_google'))VC.ev('cadInicio')});
   tela.addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(b){abrirLogin(b.dataset.lp);return}
     if(e.target.closest('#a_voltalp'))abrirLp();
     const cic=e.target.closest('[data-lpciclo]');if(cic){const an=cic.dataset.lpciclo==='anual',sec=cic.closest('.lpprecos');sec.classList.toggle('anual',an);
@@ -238,6 +272,7 @@
   tela.addEventListener('scroll',()=>{if(!cavQ)cavQ=requestAnimationFrame(cavalinho)},{passive:true});
   addEventListener('resize',()=>{if(!cavQ)cavQ=requestAnimationFrame(cavalinho)});
   const querLp=()=>{const l=lerL();return !(l&&l.email)};
+  try{const sp=tela.querySelector('#lp-planos');if(sp&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&tela.classList.contains('lp-on')){VC.ev('planos');io.disconnect()}},{threshold:.25});io.observe(sp)}}catch(e){}
 
   /* ---------- lembrar a conta neste aparelho ---------- */
   // Fica conectado; só pede login de novo depois de 4 dias sem abrir o VetCamp (e-mail e nome continuam salvos).
@@ -289,9 +324,10 @@
         const trocou=appIniciado&&usuario&&usuario.uid!==u.uid;
         usuario=u;lembrar(u);entrando(false);
         if(trocou||(appIniciado&&!tela.hidden&&tela.dataset.reabrir==='1')){location.reload();return}
-        tela.hidden=true;barraVerificacao();appIniciado=true;resolverPronto(true)}
+        tela.hidden=true;barraVerificacao();appIniciado=true;resolverPronto(true);VC.logado(true);if(!document.getElementById('plpage'))VC.pag('app');
+        try{const cr=Date.parse(u.metadata&&u.metadata.creationTime)||0,k='vetcamp-cadfim-'+u.uid;if(cr&&Date.now()-cr<15*60e3&&!localStorage.getItem(k)){localStorage.setItem(k,'1');VC.ev('cadFim',false)}}catch(e){}}
       else{
-        usuario=null;entrando(false);
+        usuario=null;entrando(false);VC.logado(false);
         if(appIniciado){tela.dataset.reabrir='1';const lv=lerL();if(lv){lv.ultimo=0;gravarL(lv)}}
         mostrarVolta();if(!appIniciado&&querLp()&&tela.dataset.reabrir!=='1')abrirLp();tela.hidden=false;if(!tela.classList.contains('lp-on'))setTimeout(()=>{try{($('a_email').value?$('a_senha'):$('a_email')).focus()}catch(e){}},50)}
     });

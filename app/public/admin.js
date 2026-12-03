@@ -36,7 +36,7 @@ const IC={
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 
 // ---------- papéis e permissões (espelho das regras do servidor) ----------
-const PAPEIS={super:'Superadministrador',admin:'Administrador',financeiro:'Financeiro',suporte:'Suporte',leitura:'Visualizador'};
+const PAPEIS={super:'Superadministrador',admin:'Administrador',financeiro:'Financeiro',suporte:'Suporte',leitura:'Analista (indicadores e relatórios)'};
 const PERM={
   super:['*'],
   admin:['ver','usuarios.editar','assin.editar','pag.editar','fin.editar','fin.ver','cupons.editar','planos.editar','suporte.editar','avisos','contas.suspender','contas.servidor','config','auditoria','relatorios'],
@@ -82,12 +82,14 @@ async function audit(acao,alvo,alvoEmail,detalhe,antes,depois){
 
 // ---------- navegação ----------
 const MODS=[
-  ['Visão geral',[['dashboard','Dashboard','inicio','ver'],['relatorios','Relatórios','relat','relatorios'],['crescimento','Metas de crescimento','meta','relatorios']]],
-  ['Clientes',[['usuarios','Usuários','usuarios','ver']]],
-  ['Comercial',[['assinaturas','Assinaturas','assin','ver'],['planos','Planos','planos','ver'],['cupons','Cupons e promoções','cupom','cupons.editar'],['testes','Testes grátis','teste','ver']]],
-  ['Financeiro',[['financeiro','Receitas e despesas','fin','fin.ver'],['cobranca','Cobrança e inadimplência','cobranca','ver']]],
-  ['Relacionamento',[['suporte','Suporte','suporte','ver'],['avisos','Avisos aos usuários','aviso','avisos'],['notificacoes','Notificações','notif','ver']]],
-  ['Sistema',[['ia','Estagiário IA','ia','relatorios'],['equipe','Equipe e permissões','equipe','ver'],['config','Configurações','config','config'],['auditoria','Auditoria','audit','auditoria']]]];
+  ['Visão geral',[['dashboard','Dashboard','inicio','ver'],['saude','Saúde do negócio','saude','relatorios'],['operacao','Operação e incidentes','operacao','ver'],['crescimento','Metas de crescimento','meta','relatorios']]],
+  ['Clientes',[['usuarios','Usuários','usuarios','ver'],['suporte','Suporte','suporte','ver']]],
+  ['Comercial',[['planos','Planos','planos','ver'],['assinaturas','Assinaturas','assin','ver'],['testes','Testes grátis','teste','ver'],['cupons','Cupons e promoções','cupom','cupons.editar']]],
+  ['Financeiro',[['financeiro','Receitas e despesas','fin','fin.ver'],['cobranca','Cobrança e inadimplência','cobranca','ver'],['relatorios','Relatórios','relat','relatorios']]],
+  ['Analytics',[['visitas','Visitas e funil','visitas','relatorios']]],
+  ['Utilização',[['uso','Uso da plataforma','uso','relatorios'],['ia','Estagiário IA','ia','relatorios']]],
+  ['Comunicação',[['avisos','Avisos aos usuários','aviso','avisos'],['notificacoes','Notificações da equipe','notif','ver']]],
+  ['Administração',[['equipe','Equipe e permissões','equipe','ver'],['config','Configurações','config','config'],['auditoria','Auditoria','audit','auditoria']]]];
 const BNAV=[['dashboard','Início','inicio'],['usuarios','Usuários','usuarios'],['assinaturas','Assinaturas','assin'],['financeiro','Financeiro','fin'],['menu','Menu','menu']];
 function montarMoldura(){
   $('side').hidden=false;$('bnav').hidden=false;$('b_busca').hidden=false;$('b_notif').hidden=false;
@@ -105,7 +107,7 @@ function marcar(k){const base=k.split('/')[0];document.querySelectorAll('[data-i
   document.querySelectorAll(`[data-ir="${base}"]`).forEach(b=>b.setAttribute('aria-current','page'));
   if(!document.querySelector(`.bnav [data-ir="${base}"]`)){const m=document.querySelector('.bnav [data-ir="menu"]');if(m)m.setAttribute('aria-current','page')}}
 function rota(){const h=(location.hash||'#/dashboard').slice(2)||'dashboard',[k,arg]=h.split('/');marcar(h);scrollTo(0,0);fecharFolha();
-  const f={ia:iaMod,dashboard,usuarios,usuario:()=>perfil(arg),assinaturas,planos,cupons,testes,financeiro,cobranca,suporte,chamado:()=>verChamado(arg),avisos,notificacoes,relatorios,crescimento,equipe,config,auditoria}[k]||dashboard;
+  const f={visitas,operacao,saude,uso,ia:iaMod,dashboard,usuarios,usuario:()=>perfil(arg),assinaturas,planos,cupons,testes,financeiro,cobranca,suporte,chamado:()=>verChamado(arg),avisos,notificacoes,relatorios,crescimento,equipe,config,auditoria}[k]||dashboard;
   const m=MODS.flatMap(x=>x[1]).find(x=>x[0]===k);if(m&&!pode(m[3])){app.innerHTML='<div class="centro card"><h1>Sem acesso</h1><p>O seu papel não inclui este módulo.</p></div>';return}
   try{const r=f();if(r&&r.catch)r.catch(e=>{console.error(e);app.innerHTML='<div class="card aviso ruim">Erro ao carregar: '+esc(e.message||e)+'</div>'})}catch(e){console.error(e)}}
 function abrirMenu(){folha('Menu',`<div class="mais">${MODS.map(([g,l])=>{const v=l.filter(m=>pode(m[3]));return v.length?`<h4>${g}</h4>`+v.map(([k,t,i])=>`<button data-ir="${k}">${icon(i)}${t}</button>`).join(''):''}).join('')}
@@ -123,9 +125,9 @@ async function uma(btn,fn){if(btn.disabled)return;btn.disabled=true;const t=btn.
 function confirma(msg,frase){if(frase){const t=prompt(msg+'\n\nPara confirmar, digite: '+frase);return t!=null&&t.trim().toLowerCase()===String(frase).toLowerCase()}return confirm(msg)}
 
 // ---------- período ----------
-const PERIODOS=[['hoje','Hoje'],['7d','7 dias'],['30d','30 dias'],['90d','90 dias'],['mes','Este mês'],['mesant','Mês anterior'],['ano','Este ano'],['custom','Período…']];
+const PERIODOS=[['hoje','Hoje'],['ontem','Ontem'],['7d','7 dias'],['15d','15 dias'],['30d','30 dias'],['90d','90 dias'],['mes','Este mês'],['mesant','Mês anterior'],['ano','Este ano'],['custom','Período…']];
 function periodo(){const agora=Date.now(),h=inicioDia(agora),d=new Date();let a,b=agora;
-  switch(S.periodo){case 'hoje':a=h;break;case '7d':a=h-6*DIA;break;case '30d':a=h-29*DIA;break;case '90d':a=h-89*DIA;break;
+  switch(S.periodo){case 'hoje':a=h;break;case 'ontem':a=h-DIA;b=h-1;break;case '7d':a=h-6*DIA;break;case '15d':a=h-14*DIA;break;case '30d':a=h-29*DIA;break;case '90d':a=h-89*DIA;break;
     case 'mes':a=new Date(d.getFullYear(),d.getMonth(),1).getTime();break;case 'mesant':a=new Date(d.getFullYear(),d.getMonth()-1,1).getTime();b=new Date(d.getFullYear(),d.getMonth(),1).getTime()-1;break;
     case 'ano':a=new Date(d.getFullYear(),0,1).getTime();break;case 'custom':a=S.pIni?deIso(S.pIni)-12*3600e3:h-29*DIA;b=S.pFim?deIso(S.pFim)+12*3600e3-1:agora;break;default:a=h-29*DIA}
   const dias=Math.max(1,Math.round((b-a)/DIA));return{a,b,dias,rot:(PERIODOS.find(p=>p[0]===S.periodo)||[,''])[1]}}
@@ -143,7 +145,7 @@ function serieDias(bs,campo,modo){const dias=(S.met&&S.met.dias)||{};return bs.m
 
 // ---------- gráficos (SVG, sem biblioteca) ----------
 function grafico(bs,series,opt={}){const base=(app.clientWidth||640)-34,W=Math.round(Math.max(330,Math.min(1300,opt.meio&&innerWidth>=760?base/2-24:base))),H=W<520?220:250,pl=46,pr=8,pt=12,pb=26,n=bs.length||1,iw=W-pl-pr,ih=H-pt-pb;
-  const vals=series.flatMap(s=>s.v.filter(v=>v!=null));const mx=Math.max(1,...vals.map(v=>Math.abs(v)));const fmt=opt.fmt||(v=>Math.round(v).toLocaleString('pt-BR'));
+  const vals=series.flatMap(s=>s.v.filter(v=>v!=null));let mx=Math.max(1,...vals.map(v=>Math.abs(v)));if(!opt.fmt&&!opt.curto&&vals.every(v=>Number.isInteger(v)))mx=Math.max(3,Math.ceil(mx/3)*3);const fmt=opt.fmt||(v=>Math.round(v).toLocaleString('pt-BR'));
   const y=v=>pt+ih-(v/mx)*ih,bw=Math.max(2,iw/n*(series.filter(s=>s.tipo!=='linha').length>1?.38:.62));
   let g='';for(let i=0;i<=3;i++){const v=mx*i/3,yy=y(v);g+=`<line class="grade" x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}"/><text x="${pl-6}" y="${yy+3}" text-anchor="end">${esc(opt.curto?opt.curto(v):fmt(v))}</text>`}
   const passo=Math.ceil(n/Math.max(4,Math.floor(W/62)));bs.forEach((x,i)=>{if(i%passo===0)g+=`<text x="${pl+iw/n*(i+.5)}" y="${H-8}" text-anchor="middle">${esc(x.rot)}</text>`});
@@ -710,7 +712,7 @@ async function relatorios(){const m=S.met,pr=periodo(),bs=baldes(pr.a,pr.b);
     <div class="card"><h2>Distribuição geográfica</h2>${Object.keys(m.geo||{}).length?barrasH(Object.entries(m.geo).sort((a,b)=>b[1]-a[1]).slice(0,15)):semDados('A UF vem da "Cidade / UF" que cada veterinário preenche em Conta. Ainda sem dados.')}</div></div>
    <div class="grid g2"><div class="card"><h2>Funcionalidades mais usadas</h2>${Object.keys(m.mods||{}).length?barrasH(Object.entries(m.mods).map(([k,v])=>[MODN[k]||k,v.contas]).sort((a,b)=>b[1]-a[1]),v=>v+' contas'):semDados('Aparece quando as contas abrirem o app novo.')}</div>
     <div class="card"><h2>Cancelamentos ao longo do tempo</h2>${grafico(bs,[{nome:'Cancelamentos',v:serieDias(bs,'cancel'),cls:'bar2'}],{meio:true})}</div></div>
-   <div class="card"><h2>Conversão de visitantes em usuários</h2>${semDados('Indisponível: o site não registra visitas (não há ferramenta de análise ligada). Dá para ligar o Google Analytics ou similar no futuro.')}</div>`;
+   <div class="card"><h2>Conversão de visitantes em usuários</h2><p class="meta">Visitas, origem do tráfego e o funil completo (visita → planos → cadastro → assinatura) ficam em <button class="btn sm" data-ir="visitas">Visitas e funil</button></p></div>`;
   ligarPeriodo('rp',relatorios);
   $('rl_csv').onclick=()=>{const dias=m.dias||{};baixarCSV('vetcamp-metricas-diarias',['dia','novos','receita','despesas','novas_assinaturas','cancelamentos','testes','conversoes','ativos7','inadimplencia','mrr'],Object.keys(dias).sort().map(k=>{const v=dias[k];return [k,v.novos||0,v.receita||0,v.despesas||0,v.novasAssin||0,v.cancel||0,v.testes||0,v.conversoes||0,v.ativos7??'',v.inadimplencia??'',v.mrr??'']}))}}
 
@@ -737,7 +739,7 @@ async function crescimento(){const doc=async p=>{try{const s=await db.doc(p).get
 // ======================================================================
 // EQUIPE E PERMISSÕES
 // ======================================================================
-const DESC_PAPEL={super:'Tudo, inclusive a equipe e apagar contas.',admin:'Tudo, menos mexer na equipe e apagar contas.',financeiro:'Assinaturas, pagamentos, financeiro da empresa e cupons. Lê usuários.',suporte:'Responde chamados e consulta usuários e assinaturas.',leitura:'Só consulta (inclusive financeiro). Não muda nada.'};
+const DESC_PAPEL={super:'Tudo, inclusive a equipe e apagar contas.',admin:'Tudo, menos mexer na equipe e apagar contas.',financeiro:'Assinaturas, pagamentos, financeiro da empresa e cupons. Lê usuários.',suporte:'Responde chamados e consulta usuários e assinaturas.',leitura:'Analista: indicadores, relatórios, visitas e financeiro só para consulta. Não muda nada.'};
 async function equipe(){try{S.equipe=await q(db.collection('admins'))}catch(e){S.equipe=[]}const sup=P.papel==='super';
   app.innerHTML=`<div class="cab"><div><h1>Equipe e permissões</h1><p class="sub">Quem acessa o centro de comando e o que cada um pode fazer. Conferido no servidor.</p></div>${sup?'<button class="btn pri" id="eq_novo">+ Adicionar pessoa</button>':''}</div>
    <div class="lista">${S.equipe.map(a=>`<div class="li" style="cursor:default"><span class="av">${esc(ini(a.nome||a.email))}</span><span class="tx"><b>${esc(a.nome||a.email||a.id)}${a.id===U.uid?' (você)':''}</b><span>${esc(a.email||a.id)}</span></span><span class="dir"><span class="tag ${a.ativo===false?'t-warn':''}">${esc(PAPEIS[a.papel||'super'])}${a.ativo===false?' · inativo':''}</span>${sup&&a.id!==U.uid?`<button class="btn sm" data-eq="${esc(a.id)}" style="display:block;margin-top:4px">Editar</button>`:''}</span></div>`).join('')}</div>
@@ -861,4 +863,229 @@ function bloquear(){if($('bloq'))return;fecharFolha();const w=document.createEle
   document.body.appendChild(w);app.style.visibility='hidden';
   $('bl_ok').onclick=async()=>{try{await auth.currentUser.getIdToken(true);const s=await db.doc('admins/'+auth.currentUser.uid).get();if(!s.exists||s.data().ativo===false){location.reload();return}}catch(e){location.reload();return}
     w.remove();app.style.visibility='';sessao()}}
+
+/* ===== Central de controle ===== */
+/* VetCamp · Central de controle: Visitas e funil, Operação, Saúde do negócio e Uso da plataforma.
+   Usa os mesmos componentes do painel (admin.js). Tudo vem de dados reais:
+   - visitas: contadores gravados pelo servidor (função vetcampEvento) em analytics/<dia> e online/<aba>;
+   - operação: verificações reais feitas pelo robô (admin/saude, monitor, incidentes) e erros do app (erros);
+   - saúde e uso: métricas calculadas pelo robô (admin/metricas) e pelo servidor da IA (iaDia).
+   Quando um dado não existe, a tela diz isso; nada é estimado sem aviso. */
+Object.assign(IC, {
+  visitas: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  operacao: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  saude: '<path d="M12 21s-7.5-4.6-9.3-9.3C1.4 8.2 3.6 4.5 7.2 4.5c2 0 3.4 1.1 4.8 2.8 1.4-1.7 2.8-2.8 4.8-2.8 3.6 0 5.8 3.7 4.5 7.2C19.5 16.4 12 21 12 21z"/>',
+  uso: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+});
+const PAG_N = { inicio: 'Página inicial', planos: 'Planos', cadastro: 'Cadastro', login: 'Login', app: 'Dentro do app', pagamento: 'Pagamento', privacidade: 'Privacidade', portal: 'Link do proprietário' };
+const FONTE_N = { google: 'Google', instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp', buscadores: 'Outros buscadores', links: 'Links de outros sites', direto: 'Acesso direto', campanha: 'Campanhas (UTM)' };
+const DISP_N = { celular: 'Celular', computador: 'Computador', tablet: 'Tablet' };
+const ETAPA_N = [['visita', 'Visitaram o site'], ['planos', 'Viram os planos'], ['cadClique', 'Clicaram em cadastrar'], ['cadInicio', 'Começaram o cadastro'], ['cadFim', 'Concluíram o cadastro'], ['assinInicio', 'Iniciaram a assinatura'], ['assinFim', 'Assinaram (pagamento ou teste)']];
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+const fmtPct = v => v == null ? '—' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+const dur = ms => { if (!ms) return '—'; const s = Math.round(ms / 1000); return s < 60 ? s + ' s' : Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s'; };
+const vari = (a, b) => b ? ((a - b) / b * 100) : null;
+const docD = async p => { try { const s = await db.doc(p).get(); return s.exists ? s.data() : null; } catch (e) { return null; } };
+async function analyticsDias(a, b) {
+  const FP = firebase.firestore.FieldPath.documentId();
+  return q(db.collection('analytics').where(FP, '>=', isoDia(a)).where(FP, '<=', isoDia(b)).limit(400));
+}
+// soma um campo (com pontos: "funil.cadFim") em vários dias
+const somaA = (l, campo) => l.reduce((t, d) => t + (+campo.split('.').reduce((o, k) => o && o[k], d) || 0), 0);
+// junta mapas de contagem (fonte, disp, pag...) de vários dias
+function juntar(l, campo) { const r = {}; for (const d of l) for (const [k, v] of Object.entries(d[campo] || {})) { if (typeof v === 'number') r[k] = (r[k] || 0) + v; else if (v && typeof v === 'object') { r[k] = r[k] || {}; for (const [k2, v2] of Object.entries(v)) r[k][k2] = (r[k][k2] || 0) + (+v2 || 0); } } return r; }
+const serieA = (bs, l, campo) => bs.map(x => l.filter(d => d.id >= x.de && d.id <= x.ate).reduce((t, d) => t + (+campo.split('.').reduce((o, k) => o && o[k], d) || 0), 0));
+const linhaLista = (t, d, dir) => `<div class="li sem"><span class="tx"><b>${t}</b><span class="meta">${d || ''}</span></span>${dir ? `<span class="dir">${dir}</span>` : ''}</div>`;
+
+// ======================================================================
+// VISITAS E FUNIL
+// ======================================================================
+let VIS_T = null;
+addEventListener('hashchange', () => { if (!/^#\/visitas/.test(location.hash)) { clearInterval(VIS_T); VIS_T = null; } });
+async function visitas() {
+  clearInterval(VIS_T);
+  const pr = periodo(), ant = { a: pr.a - (pr.b - pr.a) - 1, b: pr.a - 1 };
+  app.innerHTML = `<div class="cab"><div><h1>Visitas e funil</h1><p class="sub" id="vs_ini">Carregando…</p></div><button class="btn sm" id="vs_csv">Exportar CSV</button></div>
+    <div class="card vsag"><div class="vsn"><b id="vs_on">—</b><span>pessoas no site agora</span></div><div id="vs_onl"></div>
+     <p class="meta">Atualiza sozinho a cada 20 segundos. Conta as abas com atividade nos últimos 3 minutos. Visitantes anônimos não têm nome, e-mail nem IP guardados.</p></div>
+    ${chipsPeriodo('vp')}<div id="vcorpo"><div class="card"><span class="esq"></span><span class="esq"></span></div></div>`;
+  ligarPeriodo('vp', visitas);
+  const agora = async () => {
+    if (!$('vs_on')) { clearInterval(VIS_T); return; }
+    let l = [];
+    try { l = await q(db.collection('online').where('em', '>=', Date.now() - 3 * 60e3).limit(500)); } catch (e) { $('vs_onl').innerHTML = semDados('Sem permissão para ver os visitantes agora.'); return; }
+    if (!$('vs_on')) return;
+    const log = l.filter(x => x.logado).length;
+    $('vs_on').textContent = l.length;
+    const porPag = {}; l.forEach(x => { const k = PAG_N[x.p] || x.p; porPag[k] = (porPag[k] || 0) + 1; });
+    $('vs_onl').innerHTML = l.length ? `<p class="meta"><b>${l.length - log}</b> visitante(s) anônimo(s) · <b>${log}</b> usuário(s) logado(s)</p>${barrasH(Object.entries(porPag).sort((a, b) => b[1] - a[1]))}
+      <details class="vsdet"><summary>Ver cada acesso</summary><div class="lista">${l.sort((a, b) => b.em - a.em).slice(0, 40).map(x => linhaLista(esc(PAG_N[x.p] || x.p), esc((DISP_N[x.disp] || x.disp || '') + ' · ' + (FONTE_N[x.fonte] || x.fonte || '') + ' · ' + (x.logado ? 'usuário logado' : 'visitante')), 'há ' + Math.max(0, Math.round((Date.now() - x.em) / 1000)) + ' s')).join('')}</div></details>`
+      : '<p class="meta">Ninguém no site neste momento.</p>';
+  };
+  agora(); VIS_T = setInterval(agora, 20000);
+  const [ini, L1, L0] = await Promise.all([docD('admin/analytics'), analyticsDias(pr.a, pr.b).catch(() => null), analyticsDias(ant.a, ant.b).catch(() => [])]);
+  if (!$('vcorpo')) return;
+  $('vs_ini').textContent = ini && ini.inicio ? 'Coleta própria desde ' + dth(ini.inicio) + '. Antes dessa data não existem dados de visitas (nada é estimado).' : 'A coleta ainda não começou: os números aparecem a partir da primeira visita ao site publicado.';
+  if (!L1) { $('vcorpo').innerHTML = '<div class="aviso ruim">Sem permissão para ver as visitas.</div>'; return; }
+  const s = c => somaA(L1, c), s0 = c => somaA(L0, c), bs = baldes(pr.a, pr.b);
+  const pag = juntar(L1, 'pag'), tempo = juntar(L1, 'tempo'), saida = juntar(L1, 'saida');
+  const fun = ETAPA_N.map(([k, t]) => [k, t, s('funil.' + k)]);
+  let pior = null; for (let i = 1; i < fun.length; i++) { const a = fun[i - 1][2], b = fun[i][2]; if (a > 0) { const p = (a - b) / a; if (!pior || p > pior.p) pior = { p, de: fun[i - 1][1], para: fun[i][1] }; } }
+  const pags = Object.entries(pag).map(([k, v]) => { const t = tempo[k] || {}; return { k, n: v, tm: t.n ? t.ms / t.n : 0, sai: saida[k] || 0 }; }).sort((a, b) => b.n - a.n);
+  const maisTempo = pags.filter(p => p.tm && p.n >= 3).sort((a, b) => b.tm - a.tm)[0], maisSai = pags.filter(p => p.n >= 3).sort((a, b) => b.sai / b.n - a.sai / a.n)[0];
+  const horas = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')), hj = juntar(L1, 'hora');
+  const novosCad = serieDias(bs, 'novos');
+  $('vcorpo').innerHTML = `${!L1.length ? '<div class="aviso info">Nenhuma visita registrada neste período.</div>' : ''}
+   <div class="sec-t">Tráfego · ${esc(pr.rot)}</div>
+   <div class="kpis">${kpi(s('visitas'), 'Visitas (sessões)', { var: vari(s('visitas'), s0('visitas')) })}${kpi(s('unicos'), 'Visitantes únicos', { var: vari(s('unicos'), s0('unicos')) })}${kpi(s('pv'), 'Páginas vistas', { var: vari(s('pv'), s0('pv')) })}${kpi(s('visitas') ? (s('pv') / s('visitas')).toFixed(1) : '—', 'Páginas por visita')}
+    ${kpi(s('novos'), 'Visitantes novos')}${kpi(s('recorrentes'), 'Visitantes que voltaram')}${kpi(s('pag.planos') + s('funil.planos'), 'Visualizações dos planos')}${kpi(s('pag.pagamento'), 'Viram a página de pagamento')}</div>
+   <div class="card"><h2>Evolução do tráfego</h2>${grafico(bs, [{ nome: 'Visitas', v: serieA(bs, L1, 'visitas') }, { nome: 'Visitantes únicos', v: serieA(bs, L1, 'unicos'), cls: 'bar2' }, { nome: 'Páginas vistas', v: serieA(bs, L1, 'pv'), tipo: 'linha' }], { titulo: 'Tráfego' })}</div>
+   <div class="card"><h2>Cadastros e conversões</h2>${grafico(bs, [{ nome: 'Cadastros concluídos (site)', v: serieA(bs, L1, 'funil.cadFim') }, { nome: 'Assinaturas (site)', v: serieA(bs, L1, 'funil.assinFim'), cls: 'bar2' }, { nome: 'Contas novas (todas)', v: novosCad, tipo: 'linha' }], { titulo: 'Conversões' })}
+    <p class="meta">"Contas novas" vem do cadastro real de contas (inclui quem se cadastrou antes da medição começar ou com bloqueador de medição).</p></div>
+   <div class="sec-t">Funil de conversão</div>
+   <div class="card"><div class="funil">${fun.map(([k, t, n], i) => { const p0 = pct(n, fun[0][2]), pa = i ? pct(n, fun[i - 1][2]) : null;
+      return `<div class="fe"><div class="fet"><b>${esc(t)}</b><span>${n.toLocaleString('pt-BR')} pessoa(s)${i ? ' · ' + fmtPct(pa) + ' da etapa anterior' : ''}</span></div><div class="feb"><i style="width:${Math.max(n ? 2 : 0, p0 || 0)}%"></i></div></div>`; }).join('')}</div>
+    ${pior && pior.p > 0 ? `<p class="aviso ${pior.p > .7 ? 'ruim' : ''}">Maior perda: de "${esc(pior.de)}" para "${esc(pior.para)}" (${fmtPct(pior.p * 100)} não seguiram).</p>` : ''}
+    <p class="meta">Cada pessoa conta uma vez por etapa por dia. As duas últimas etapas acontecem dentro do app (contratação pela página de planos).</p></div>
+   <div class="sec-t">De onde vêm e como acessam</div>
+   <div class="grid g2"><div class="card"><h2>Origem das visitas</h2>${barrasH(Object.entries(juntar(L1, 'fonte')).map(([k, v]) => [FONTE_N[k] || k, v]).sort((a, b) => b[1] - a[1]))}<p class="meta">Pelo site de onde a pessoa veio ou pelo parâmetro utm_source do link. Links do WhatsApp e do Instagram nem sempre informam a origem e podem aparecer como acesso direto.</p></div>
+    <div class="card"><h2>Dispositivos</h2>${barrasH(Object.entries(juntar(L1, 'disp')).map(([k, v]) => [DISP_N[k] || k, v]).sort((a, b) => b[1] - a[1]))}</div></div>
+   <div class="grid g2"><div class="card"><h2>Navegadores</h2>${barrasH(Object.entries(juntar(L1, 'nav')).map(([k, v]) => [k.replace(/_/g, ' '), v]).sort((a, b) => b[1] - a[1]))}</div>
+    <div class="card"><h2>Sistemas</h2>${barrasH(Object.entries(juntar(L1, 'so')).sort((a, b) => b[1] - a[1]))}</div></div>
+   <div class="card"><h2>Páginas</h2>${pags.length ? `<div class="lista">${pags.map(p => linhaLista(esc(PAG_N[p.k] || p.k), 'Tempo médio ' + dur(p.tm) + ' · saíram por aqui ' + fmtPct(pct(p.sai, p.n)), '<b>' + p.n.toLocaleString('pt-BR') + '</b> vistas')).join('')}</div>
+     ${maisTempo ? `<p class="meta">Mais tempo de permanência: <b>${esc(PAG_N[maisTempo.k] || maisTempo.k)}</b> (${dur(maisTempo.tm)}).</p>` : ''}${maisSai ? `<p class="meta">Maior abandono: <b>${esc(PAG_N[maisSai.k] || maisSai.k)}</b> (${fmtPct(pct(maisSai.sai, maisSai.n))} das visitas terminaram aqui).</p>` : ''}` : semDados('Sem páginas vistas no período.')}</div>
+   <div class="card"><h2>Horários de acesso</h2>${grafico(horas.map(h => ({ rot: h + 'h' })), [{ nome: 'Páginas vistas', v: horas.map(h => hj[h] || 0) }], { titulo: 'Horários' })}<p class="meta">Horário de Brasília.</p></div>
+   <div class="card"><h2>Como a medição funciona</h2><p class="meta">Medição própria do VetCamp, sem Google Analytics: o navegador envia só a página, a etapa do funil, o tipo de aparelho e a origem. Não guarda IP, nome, e-mail nem o que a pessoa digita. Localização não é coletada (exigiria guardar o IP ou um serviço de geolocalização). Robôs de busca são ignorados.</p></div>`;
+  $('vs_csv').onclick = () => baixarCSV('vetcamp-visitas', ['dia', 'visitas', 'unicos', 'paginas_vistas', 'novos', 'recorrentes', ...ETAPA_N.map(e => 'funil_' + e[0])],
+    L1.sort((a, b) => a.id.localeCompare(b.id)).map(d => [d.id, d.visitas || 0, d.unicos || 0, d.pv || 0, d.novos || 0, d.recorrentes || 0, ...ETAPA_N.map(e => (d.funil || {})[e[0]] || 0)]));
+}
+
+// ======================================================================
+// OPERAÇÃO: disponibilidade, incidentes, erros e integrações
+// ======================================================================
+const GRAV = { critica: ['Crítica', 't-warn'], alta: ['Alta', 't-warn'], media: ['Média', 't-al'], baixa: ['Baixa', 't-info'] };
+async function operacao() {
+  app.innerHTML = `<div class="cab"><div><h1>Operação</h1><p class="sub">Disponibilidade, incidentes, erros e integrações</p></div></div><div id="ocorpo"><div class="card"><span class="esq"></span><span class="esq"></span></div></div>`;
+  const [sd, robo, inc, erros, mon, iaS, com, an] = await Promise.all([docD('admin/saude'), docD('admin/robo'),
+    q(db.collection('incidentes').orderBy('em', 'desc').limit(80)).catch(() => []), q(db.collection('erros').orderBy('ultimo', 'desc').limit(40)).catch(() => []),
+    q(db.collection('monitor').orderBy('em', 'desc').limit(24 * 30)).catch(() => []), docD('admin/iaStatus'), docD('publico/comercial'), docD('admin/analytics')]);
+  if (!$('ocorpo')) return;
+  const ab = inc.filter(i => i.status === 'aberto'), checks = (sd && sd.checks) || [];
+  const disp = {}; for (const m of mon) for (const c of m.checks || []) { disp[c.chave] = disp[c.chave] || { ok: 0, n: 0, ms: 0 }; disp[c.chave].n++; if (c.ok) { disp[c.chave].ok++; disp[c.chave].ms += c.ms || 0; } }
+  const site = [...mon].reverse().map(m => (m.checks || []).find(c => c.chave === 'site')).filter(Boolean);
+  const velho = sd && Date.now() - sd.em > 3 * 3600e3;
+  const ed = pode('config');
+  $('ocorpo').innerHTML = `${!sd ? '<div class="aviso info">O robô ainda não fez a primeira verificação. Ela acontece na próxima execução da ação "Administração do VetCamp" (de hora em hora).</div>' : velho ? `<div class="aviso">Última verificação ${desde(sd.em)} (${dth(sd.em)}). O robô roda pelo GitHub Actions e pode atrasar.</div>` : ''}
+   ${ab.length ? `<div class="aviso ruim">${ab.length} incidente(s) em aberto.</div>` : sd ? '<div class="aviso ok">Tudo funcionando na última verificação.</div>' : ''}
+   <div class="sec-t">Disponibilidade${sd ? ' · verificado ' + dth(sd.em) : ''}</div>
+   <div class="kpis">${checks.map(c => kpi(c.ok ? 'No ar' : 'Falha', `${esc(c.nome)}<br><small>${c.ok ? (c.ms + ' ms') : esc(c.erro || 'código ' + c.status)}${disp[c.chave] ? ' · ' + fmtPct(pct(disp[c.chave].ok, disp[c.chave].n)) + ' no ar (30 dias)' : ''}</small>`, { cls: c.ok ? 'ok' : 'ruim' })).join('') || semDados('Sem verificações ainda.')}</div>
+   ${site.length > 1 ? `<div class="card"><h2>Tempo de resposta do site</h2>${grafico(site.map((c, i) => ({ rot: i % 6 ? '' : String(i) })), [{ nome: 'Milissegundos', v: site.map(c => c.ok ? c.ms : 0), tipo: 'linha' }], { titulo: 'Tempo de resposta' })}<p class="meta">Últimas ${site.length} verificações (uma por execução do robô).</p></div>` : ''}
+   <div class="sec-t">Incidentes</div>
+   <div class="card">${ed ? '<div class="btns"><button class="btn sm" id="op_novo">Registrar incidente</button></div>' : ''}
+    ${inc.length ? `<div class="lista">${inc.map(i => { const [gt, gc] = GRAV[i.gravidade] || [i.gravidade, ''];
+      return `<div class="li sem"><span class="tx"><b>${esc(i.area || i.tipo)}</b> <span class="tag ${gc}">${gt}</span> ${i.status === 'aberto' ? '<span class="tag t-warn">Aberto</span>' : '<span class="tag t-ok">Resolvido</span>'}<span class="meta" style="display:block">${esc(i.descricao || '')}</span>
+       <span class="meta" style="display:block">${dth(i.em)}${i.origem === 'robo' ? ' · detectado automaticamente' : ' · registrado ' + esc(i.porEmail || '')}${i.resolvidoEm ? ' · resolvido ' + dth(i.resolvidoEm) : ''}${i.nota ? ' · ' + esc(i.nota) : ''}</span></span>
+       ${ed && i.status === 'aberto' ? `<span class="dir"><button class="btn sm" data-resolver="${esc(i.id)}">Resolver</button></span>` : ''}</div>`; }).join('')}</div>` : '<p class="meta">Nenhum incidente registrado.</p>'}</div>
+   <div class="sec-t">Erros do aplicativo (navegador dos usuários)</div>
+   <div class="card">${erros.length ? `<div class="lista">${erros.map(e => linhaLista(esc(e.msg), esc((PAG_N[e.pag] || e.pag || '') + ' · último ' + dth(e.ultimo)), '<b>' + (e.n || 0) + '</b>×')).join('')}</div>` : '<p class="meta">Nenhum erro registrado.' + (an && an.inicio ? '' : ' A coleta começa junto com a medição de visitas.') + '</p>'}
+    <p class="meta">Mensagens sem links e sem e-mails. Repetidas são agrupadas.</p></div>
+   <div class="sec-t">Integrações</div>
+   <div class="card"><dl class="dl">
+    <dt>Pagamentos (Asaas)</dt><dd>${com && com.gateway === 'asaas' ? '<span class="tag t-ok">Contratação online ligada</span>' : '<span class="tag t-al">Contratação online desligada</span>'} ${(checks.find(c => c.chave === 'webhook') || {}).ok ? '<span class="meta">webhook respondendo</span>' : ''}</dd>
+    <dt>Estagiário IA</dt><dd>${iaS && iaS.temChave ? '<span class="tag t-ok">Chave configurada</span>' : '<span class="tag t-al">Ainda sem uso registrado</span>'}${iaS && iaS.ultimoUso ? ' <span class="meta">último uso ' + dth(iaS.ultimoUso) + '</span>' : ''}${iaS && iaS.ultimoErro ? '<br><span class="meta">Último erro: ' + esc(iaS.ultimoErro) + ' · ' + dth(iaS.emErro) + '</span>' : ''}${sd ? '<br><span class="meta">Falhas nas últimas 24 h: ' + (sd.iaFalhas24h || 0) + '</span>' : ''}</dd>
+    <dt>Medição de visitas</dt><dd>${an && an.inicio ? '<span class="tag t-ok">Coletando desde ' + dt(an.inicio) + '</span>' : '<span class="tag t-al">Aguardando a primeira visita</span>'}</dd>
+    <dt>E-mail de boas-vindas (Brevo)</dt><dd><span class="meta">Sem verificação automática: o resultado de cada envio fica no registro da função no Firebase.</span></dd>
+    <dt>Robô da administração</dt><dd>${robo ? (robo.ok ? '<span class="tag t-ok">OK</span>' : '<span class="tag t-warn">Com problema</span> <span class="meta">' + esc(robo.erro || '') + '</span>') + ' <span class="meta">última execução ' + dth(robo.ultimaExec) + '</span>' : '<span class="tag t-al">Ainda não rodou</span>'}</dd></dl>
+    <p class="meta">Chaves e senhas ficam só nos segredos do GitHub e no servidor. O painel nunca as recebe nem mostra.</p></div>`;
+  ligarContas($('ocorpo'));
+  if ($('op_novo')) $('op_novo').onclick = () => folha('Registrar incidente', `<div class="fgrid"><div class="fld"><label for="in_a">Área afetada</label><input id="in_a" maxlength="60" placeholder="Ex.: Pagamentos"></div>
+    <div class="fld"><label for="in_g">Gravidade</label><select id="in_g"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option><option value="critica">Crítica</option></select></div></div>
+    <div class="fld"><label for="in_d">O que aconteceu</label><textarea id="in_d" maxlength="1000" rows="4"></textarea></div><div class="btns"><button class="btn pri" id="in_ok">Registrar</button></div>`, () => {
+    $('in_ok').onclick = () => uma($('in_ok'), async () => {
+      const area = $('in_a').value.trim(), d = $('in_d').value.trim(); if (!area || !d) { toast('Preencha a área e a descrição', true); return; }
+      const reg = { tipo: 'manual', area, gravidade: $('in_g').value, descricao: d, status: 'aberto', em: Date.now(), por: U.uid, porEmail: U.email || '', origem: 'manual' };
+      await db.collection('incidentes').add(reg); await audit('incidente registrado', '', '', area + ': ' + d.slice(0, 200), null, reg.gravidade);
+      toast('Incidente registrado'); fecharFolha(); operacao(); });
+  });
+  $('ocorpo').querySelectorAll('[data-resolver]').forEach(b => b.onclick = () => {
+    const i = inc.find(x => x.id === b.dataset.resolver);
+    folha('Resolver incidente', `<p>${esc(i.area)}: ${esc(i.descricao)}</p><div class="fld"><label for="rs_n">O que foi feito</label><textarea id="rs_n" maxlength="1000" rows="3"></textarea></div><div class="btns"><button class="btn pri" id="rs_ok">Marcar como resolvido</button></div>`, () => {
+      $('rs_ok').onclick = () => uma($('rs_ok'), async () => {
+        await db.doc('incidentes/' + i.id).update({ status: 'resolvido', resolvidoEm: Date.now(), nota: $('rs_n').value.trim().slice(0, 1000), porRes: U.uid });
+        await audit('incidente resolvido', '', '', i.area, 'aberto', 'resolvido'); toast('Incidente resolvido'); fecharFolha(); operacao(); });
+    });
+  });
+}
+
+// ======================================================================
+// SAÚDE DO NEGÓCIO
+// ======================================================================
+async function saude() {
+  const m = S.met, pr = periodo(), ant = { a: pr.a - (pr.b - pr.a) - 1, b: pr.a - 1 };
+  app.innerHTML = `<div class="cab"><div><h1>Saúde do negócio</h1><p class="sub">${m ? 'Métricas da base atualizadas ' + desde(m.atualizado) + '.' : 'As métricas ainda não foram calculadas pelo robô.'}</p></div></div>${chipsPeriodo('sp')}<div id="scorpo"><div class="card"><span class="esq"></span></div></div>`;
+  ligarPeriodo('sp', saude);
+  if (!m) { $('scorpo').innerHTML = '<div class="aviso info">A saúde do negócio usa as métricas calculadas pelo robô (ação "Administração do VetCamp" no GitHub, de hora em hora).</div>'; return; }
+  const [A1, A0, ia1, ia0] = await Promise.all([analyticsDias(pr.a, pr.b).catch(() => []), analyticsDias(ant.a, ant.b).catch(() => []),
+    q(db.collection('iaDia').where('dia', '>=', isoDia(pr.a)).where('dia', '<=', isoDia(pr.b)).limit(400)).catch(() => []), q(db.collection('iaDia').where('dia', '>=', isoDia(ant.a)).where('dia', '<=', isoDia(ant.b)).limit(400)).catch(() => [])]);
+  if (!$('scorpo')) return;
+  const sd = c => somaDias(c, pr.a, pr.b), sd0 = c => somaDias(c, ant.a, ant.b);
+  const ultimo = (c, ate) => { const d = m.dias || {}; const k = Object.keys(d).filter(x => x <= isoDia(ate) && d[x][c] != null).sort().pop(); return k ? +d[k][c] : null; };
+  const assinIni = ultimo('assinAtivas', pr.a - DIA), assinFim = m.assin.ativas || 0;
+  const rec = sd('receita'), rec0 = sd0('receita'), desp = sd('despesas'), desp0 = sd0('despesas'), iaC = ia1.reduce((t, d) => t + (+d.custoBrl || 0), 0), iaC0 = ia0.reduce((t, d) => t + (+d.custoBrl || 0), 0);
+  const canc = sd('cancel'), novasA = sd('novasAssin'), base = (assinIni != null ? assinIni : assinFim) + novasA;
+  const vis = somaA(A1, 'funil.visita'), cad = somaA(A1, 'funil.cadFim'), vis0 = somaA(A0, 'funil.visita'), cad0 = somaA(A0, 'funil.cadFim');
+  const testes = sd('testes'), conv = sd('conversoes'), ativos30 = m.usuarios.ativos30 || 0, total = m.usuarios.total || 0;
+  const ativos7I = ultimo('ativos7', pr.a - DIA), ativos7 = m.usuarios.ativos7 || 0;
+  // cada indicador: valor, comparação, situação (bom / atenção / problema / sem dados) e se é calculado ou estimativa
+  const I = [];
+  const add = (nome, valor, comp, sit, nota, tipo) => I.push({ nome, valor, comp, sit, nota, tipo: tipo || 'calculado' });
+  const tend = (a, b, inv) => { if (b == null || (!a && !b)) return 'sem'; const v = vari(a, b); if (v == null) return a > 0 ? (inv ? 'atencao' : 'bom') : 'sem'; return (inv ? -v : v) >= 5 ? 'bom' : (inv ? -v : v) <= -15 ? 'problema' : 'atencao'; };
+  const cmp = (a, b, f) => b == null ? 'sem base de comparação' : (f || (x => x))(b) + ' no período anterior' + (vari(a, b) != null ? ` (${vari(a, b) >= 0 ? '+' : ''}${vari(a, b).toFixed(0)}%)` : '');
+  add('Crescimento de usuários', sd('novos') + ' contas novas', cmp(sd('novos'), sd0('novos')), tend(sd('novos'), sd0('novos')));
+  add('Assinantes pagantes', assinFim + ' ativos', assinIni == null ? 'sem foto do início do período' : assinIni + ' no início do período', assinIni == null ? 'sem' : assinFim > assinIni ? 'bom' : assinFim === assinIni ? 'atencao' : 'problema');
+  add('Faturamento recebido', R$(rec), cmp(rec, rec0, R$), tend(rec, rec0));
+  add('Receita recorrente (MRR)', R$(m.fin.mrr || 0), 'ARR projetado ' + R$((m.fin.mrr || 0) * 12), (m.fin.mrr || 0) > 0 ? 'bom' : 'sem', 'ARR = MRR × 12', 'estimativa');
+  add('Retenção (ativos nos últimos 30 dias)', fmtPct(pct(ativos30, total)), ativos30 + ' de ' + total + ' contas', !total ? 'sem' : ativos30 / total >= .5 ? 'bom' : ativos30 / total >= .3 ? 'atencao' : 'problema');
+  add('Usuários ativos (7 dias)', ativos7, ativos7I == null ? 'sem foto do início do período' : ativos7I + ' no início do período', ativos7I == null ? 'sem' : ativos7 >= ativos7I ? 'bom' : ativos7 >= ativos7I * .85 ? 'atencao' : 'problema');
+  add('Taxa de cancelamento', base ? fmtPct(pct(canc, base)) : '—', canc + ' cancelamento(s) no período', !base ? 'sem' : canc / base <= .03 ? 'bom' : canc / base <= .08 ? 'atencao' : 'problema');
+  add('Conversão de visitantes em cadastro', vis ? fmtPct(pct(cad, vis)) : '—', vis0 ? fmtPct(pct(cad0, vis0)) + ' no período anterior' : 'sem base de comparação', !vis ? 'sem' : vis < 30 ? 'sem' : cad / vis >= .03 ? 'bom' : cad / vis >= .01 ? 'atencao' : 'problema', vis && vis < 30 ? 'Menos de 30 visitantes: amostra pequena demais para avaliar.' : '');
+  add('Conversão de testes grátis', testes ? fmtPct(pct(conv, testes)) : '—', conv + ' de ' + testes + ' teste(s)', testes < 5 ? 'sem' : conv / testes >= .25 ? 'bom' : conv / testes >= .1 ? 'atencao' : 'problema', testes && testes < 5 ? 'Menos de 5 testes no período: amostra pequena.' : '');
+  add('Inadimplência', R$(m.fin.inadimplencia || 0), (m.fin.atrasados || 0) + ' pagamento(s) atrasado(s)', !(m.fin.mrr || 0) && !(m.fin.inadimplencia || 0) ? 'sem' : (m.fin.inadimplencia || 0) <= (m.fin.mrr || 0) * .05 ? 'bom' : (m.fin.inadimplencia || 0) <= (m.fin.mrr || 0) * .15 ? 'atencao' : 'problema');
+  add('Custo operacional (despesas pagas)', R$(desp), cmp(desp, desp0, R$), desp0 ? tend(desp, desp0, true) : 'sem', 'Lançadas em Financeiro › Receitas e despesas.');
+  add('Custo da inteligência artificial', R$(iaC), cmp(iaC, iaC0, R$), iaC0 ? tend(iaC, iaC0, true) : 'sem', 'Calculado pelo servidor com os preços configurados em Estagiário IA.');
+  add('Margem operacional', rec > 0 ? fmtPct(pct(rec - desp - iaC, rec)) : '—', rec > 0 ? R$(rec - desp - iaC) + ' (receita − despesas − IA)' : 'sem receita no período', rec <= 0 ? 'sem' : rec - desp - iaC > 0 ? 'bom' : 'problema', 'Sem impostos e taxas do gateway que não foram lançados.', 'estimativa');
+  const grupos = { bom: ['Indo bem', 'ok'], atencao: ['Pontos de atenção', ''], problema: ['Precisa de intervenção', 'ruim'], sem: ['Sem dados suficientes', 'info'] };
+  const SIT = { bom: ['Bom', 't-ok'], atencao: ['Atenção', 't-al'], problema: ['Problema', 't-warn'], sem: ['Sem dados', ''] };
+  $('scorpo').innerHTML = `<div class="grid g3">${['bom', 'atencao', 'problema'].map(k => `<div class="card"><h2>${grupos[k][0]}</h2>${I.filter(x => x.sit === k).map(x => `<p class="saude-it ${k}">${esc(x.nome)}: <b>${esc(String(x.valor))}</b></p>`).join('') || '<p class="meta">Nenhum.</p>'}</div>`).join('')}</div>
+   <div class="card"><h2>Indicadores · ${esc(pr.rot)}</h2><div class="lista">${I.map(x => { const [t, c] = SIT[x.sit]; return `<div class="li sem"><span class="tx"><b>${esc(x.nome)}</b> <span class="tag ${c}">${t}</span>${x.tipo === 'estimativa' ? ' <span class="tag">Estimativa</span>' : ''}<span class="meta" style="display:block">${esc(x.comp)}${x.nota ? ' · ' + esc(x.nota) : ''}</span></span><span class="dir"><b>${esc(String(x.valor))}</b></span></div>`; }).join('')}</div>
+    <p class="meta">"Sem dados" aparece quando não há base suficiente para julgar; nenhum diagnóstico é dado sem números. Critérios: crescimento ≥ 5% é bom e queda de 15% ou mais é problema; cancelamento até 3% é bom e acima de 8% é problema; inadimplência até 5% do MRR é boa e acima de 15% é problema.</p></div>`;
+}
+
+// ======================================================================
+// USO DA PLATAFORMA (contagens agregadas: nenhum conteúdo clínico)
+// ======================================================================
+const MOD_N = { consultas: 'Consultas', meds: 'Medicação', vacinas: 'Vacinas e vermífugos', exames: 'Exames', agenda: 'Agenda', financeiro: 'Financeiro do animal', docs: 'Documentos', repro: 'Reprodução', casco: 'Casco', odonto: 'Odontologia', evolucao: 'Internação e evolução', orcamentos: 'Orçamentos', estoque: 'Estoque', despesas: 'Despesas' };
+async function uso() {
+  const m = S.met;
+  app.innerHTML = `<div class="cab"><div><h1>Uso da plataforma</h1><p class="sub">${m ? 'Contagens agregadas por conta, atualizadas ' + desde(m.atualizado) + '. Nenhum conteúdo de prontuário aparece aqui.' : 'Aguardando o robô calcular as métricas.'}</p></div>${m ? '<button class="btn sm" id="us_csv">Exportar CSV</button>' : ''}</div><div id="ucorpo"></div>`;
+  if (!m) return;
+  const mods = Object.entries(m.mods || {}).map(([k, v]) => ({ k, n: MOD_N[k] || k, contas: v.contas || 0, reg: v.registros || 0 })).sort((a, b) => b.reg - a.reg);
+  const total = m.usuarios.total || 0, comUso = m.usoContas || 0;
+  const pl = m.modsPlano || {}, top = m.topUso || [];
+  const cs = top.length ? await contasDe(top.map(t => t.id)) : [];
+  if (!$('ucorpo')) return;
+  const menos = [...mods].filter(x => x.contas > 0).sort((a, b) => a.contas - b.contas).slice(0, 4);
+  $('ucorpo').innerHTML = `<div class="kpis">${kpi(total, 'Contas')}${kpi(comUso, 'Contas com algum registro')}${kpi(mods.reduce((t, x) => t + x.reg, 0).toLocaleString('pt-BR'), 'Registros no total')}${kpi(m.usuarios.ativos7 ?? '—', 'Ativas nos últimos 7 dias')}</div>
+   ${mods.length ? `<div class="grid g2"><div class="card"><h2>Funcionalidades mais usadas</h2>${barrasH(mods.map(x => [x.n, x.reg]), v => v.toLocaleString('pt-BR') + ' reg.')}</div>
+    <div class="card"><h2>Quantas contas usam cada uma</h2>${barrasH([...mods].sort((a, b) => b.contas - a.contas).map(x => [x.n, x.contas]), v => v + ' (' + fmtPct(pct(v, total)) + ')')}</div></div>
+    <div class="card"><h2>Menos usadas</h2>${menos.length ? `<p class="meta">Podem precisar de melhoria ou de divulgação dentro do app:</p>${menos.map(x => `<p>${esc(x.n)}: <b>${x.contas}</b> conta(s) · ${x.reg} registro(s)</p>`).join('')}` : semDados()}
+     ${mods.filter(x => !x.contas).length ? `<p class="meta">Nenhuma conta usou ainda: ${mods.filter(x => !x.contas).map(x => esc(x.n)).join(', ')}.</p>` : ''}</div>` : '<div class="aviso info">Os contadores de uso aparecem quando as contas abrem a versão atual do app (cada conta envia só os totais por módulo).</div>'}
+   ${Object.keys(pl).length ? `<div class="card"><h2>Uso por plano</h2><div class="lista">${Object.entries(pl).sort((a, b) => b[1].registros - a[1].registros).map(([k, v]) => linhaLista(esc(k === 'sem' ? 'Sem plano' : nomePlano(k)), v.contas + ' conta(s) · ' + (v.contas ? Math.round(v.registros / v.contas) : 0) + ' registros por conta', '<b>' + v.registros.toLocaleString('pt-BR') + '</b> reg.')).join('')}</div></div>` : ''}
+   ${top.length ? `<div class="card"><h2>Contas mais ativas</h2><div class="lista">${top.map((t, i) => liConta(cs[i] || { id: t.id, email: t.email }, `<b>${t.total.toLocaleString('pt-BR')}</b><span class="meta" style="display:block">registros</span>`)).join('')}</div></div>` : ''}
+   <div class="card"><h2>Estagiário IA</h2><p class="meta">Consumo, custos, falhas e uso por plano ficam em <button class="btn sm" data-ir="ia">Estagiário IA</button></p></div>
+   <p class="meta">Horário de uso por funcionalidade não é medido (o app só envia totais). Os horários de acesso ao site estão em Visitas e funil.</p>`;
+  ligarContas($('ucorpo'));
+  if ($('us_csv')) $('us_csv').onclick = () => baixarCSV('vetcamp-uso', ['funcionalidade', 'contas', 'registros'], mods.map(x => [x.n, x.contas, x.reg]));
+}
+
 })();

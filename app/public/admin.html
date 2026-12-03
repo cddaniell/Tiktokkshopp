@@ -119,6 +119,18 @@ code{background:var(--panel);padding:2px 6px;border-radius:6px;word-break:break-
 .mais{display:grid;gap:4px}.mais h4{margin:12px 4px 2px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .mais button{display:flex;align-items:center;gap:12px;border:0;background:var(--card);border-radius:12px;padding:12px 14px;font-weight:700;text-align:left;cursor:pointer;min-height:50px;color:var(--ink)}
 input.cel{width:96px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px;text-align:right;min-height:36px;font-size:15px}input.cel.txt{width:100%;text-align:left}
+.g3{grid-template-columns:1fr}@media(min-width:760px){.g3{grid-template-columns:repeat(3,1fr)}}
+/* central de controle: visitas, funil, operação e saúde */
+.vsag{display:grid;gap:8px}.vsn{display:flex;align-items:baseline;gap:10px}.vsn b{font-size:44px;line-height:1;color:var(--act);font-variant-numeric:tabular-nums}.vsn span{color:var(--mute)}
+.vsdet summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--act);font-weight:600}
+.li.sem{cursor:default}.li.sem .tx{min-width:0;overflow-wrap:anywhere}
+.li .tx .tag{display:inline-block;width:auto;margin:3px 4px 0 0}.li.sem .tx b,.li.sem .tx>span{white-space:normal}
+.funil{display:grid;gap:12px}.fet{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;font-size:14px}.fet span{color:var(--mute);font-size:13px}
+.feb{height:14px;border-radius:7px;background:var(--panel);overflow:hidden;margin-top:4px}.feb i{display:block;height:100%;background:var(--act);border-radius:7px;transition:width .4s}
+.aviso.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.kpi.ok b{color:var(--ok)}.kpi small{display:block;color:var(--mute);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.saude-it{margin:6px 0;padding-left:14px;position:relative;font-size:14px}.saude-it::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.saude-it.bom::before{background:var(--ok)}.saude-it.atencao::before{background:var(--alerta)}.saude-it.problema::before{background:var(--warn)}
 </style>
 </head>
 <body>

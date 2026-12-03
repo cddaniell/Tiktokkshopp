@@ -268,12 +268,24 @@ inferior (Início, Usuários, Assinaturas, Financeiro, Menu) e listas em cartõe
 
 | Grupo | Módulos |
 |---|---|
-| Visão geral | Dashboard com filtros (hoje, 7, 30, 90 dias, este mês, mês anterior, este ano, período), Relatórios, Metas de crescimento |
-| Clientes | Usuários: busca por nome, e-mail ou telefone, filtros, ordem, páginas de 40, CSV e perfil completo com ações |
-| Comercial | Assinaturas, Planos (catálogo e comparação), Cupons e promoções, Testes grátis (conversão) |
-| Financeiro | Receitas e despesas da empresa (comprovante, fluxo de caixa, relatório em PDF e CSV), Cobrança e inadimplência |
-| Relacionamento | Suporte (chamados abertos pelos usuários em Conta › Ajuda e suporte, resposta e anotações internas), Avisos, Notificações |
-| Sistema | Equipe e permissões, Configurações, Auditoria (registro de toda ação, que ninguém altera nem apaga) |
+| Visão geral | Dashboard com filtros (hoje, ontem, 7, 15, 30, 90 dias, este mês, mês anterior, este ano, período), Saúde do negócio, Operação e incidentes, Metas de crescimento |
+| Clientes | Usuários (busca, filtros, CSV, perfil completo com ações) e Suporte (chamados) |
+| Comercial | Planos, Assinaturas, Testes grátis (conversão), Cupons e promoções |
+| Financeiro | Receitas e despesas (comprovante, fluxo de caixa, PDF e CSV), Cobrança e inadimplência, Relatórios |
+| Analytics | Visitas e funil: pessoas no site agora, visitantes únicos/novos/recorrentes, origem, aparelho, navegador, páginas, tempo, abandono e funil visita → planos → cadastro → assinatura |
+| Utilização | Uso da plataforma (módulos, por plano, contas que mais usam; sem conteúdo de prontuário) e Estagiário IA |
+| Comunicação | Avisos aos usuários e Notificações da equipe |
+| Administração | Equipe e permissões, Configurações, Auditoria (registro de toda ação, que ninguém altera nem apaga) |
+
+**Medição de visitas (própria, sem terceiros):** o site manda eventos curtos para a função `vetcampEvento`, que grava
+contadores por dia em `analytics/<AAAA-MM-DD>`, presença em `online/<aba>` e erros do app agrupados em `erros/`.
+Não guarda IP, nome, e-mail nem o que a pessoa digita; robôs são ignorados; limite de 90 eventos por minuto por endereço.
+Os números começam no primeiro evento recebido (`admin/analytics.inicio`): nada é preenchido para trás.
+
+**Operação:** a cada hora o robô (`scripts/admin/admin.mjs`) faz requisições reais ao site, ao domínio, ao painel, às
+funções e ao banco; grava `admin/saude` e `monitor/<hora>`; abre um incidente (e avisa a equipe) quando algo falha e
+fecha sozinho quando volta. A disponibilidade de 30 dias vem desse histórico (verificação de hora em hora, não a cada minuto).
+Os alvos podem ser trocados pela variável `MONITOR_ALVOS` (JSON).
 
 Papéis (conferidos no servidor, em `firestore.rules`):
 
@@ -282,8 +294,8 @@ Papéis (conferidos no servidor, em `firestore.rules`):
 | Superadministrador | Tudo, inclusive a equipe e apagar contas. Não consegue mudar o próprio papel (evita se trancar fora) |
 | Administrador | Tudo menos a equipe e apagar contas |
 | Financeiro | Assinaturas, pagamentos manuais, financeiro da empresa e cupons. Não apaga lançamento nem suspende conta |
-| Suporte | Responde chamados; consulta usuários e assinaturas |
-| Visualizador | Só consulta, inclusive o financeiro |
+| Suporte | Responde chamados; consulta usuários e assinaturas. Não vê visitas nem o funil |
+| Analista | Só consulta: indicadores, visitas, uso, financeiro e relatórios. Não registra incidente nem altera nada |
 
 Usuário comum nunca lê nada do painel. Nenhuma ação do painel mexe em animais, consultas ou fotos: o painel lê só
 o resumo que cada conta grava em `contas/<id>` (quantidades, uso por módulo, dias de acesso, cidade/UF).

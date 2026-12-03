@@ -426,7 +426,30 @@ service cloud.firestore {
     // dados do painel (configurações, metas, funil, custos, métricas calculadas pelo robô)
     match /admin/{doc} {
       allow read: if equipe();
-      allow write: if admin() && !(doc in ['metricas', 'iaStatus', 'robo']);
+      allow write: if admin() && !(doc in ['metricas', 'iaStatus', 'robo', 'analytics', 'saude']);
+    }
+    // ---------- medição de visitas e operação ----------
+    // contadores por dia, visitantes agora, erros do app e verificações de disponibilidade:
+    // só o servidor (função vetcampEvento e o robô) grava; só a equipe do painel lê.
+    function analista() { return equipe() && papelAdm() in ['super', 'admin', 'financeiro', 'leitura']; }
+    match /analytics/{dia} {
+      allow read: if analista();
+      allow write: if false;
+    }
+    match /visitantes/{id} { allow read, write: if false; }
+    match /online/{sid} { allow read: if analista(); allow write: if false; }
+    match /erros/{id} { allow read: if equipe(); allow write: if false; }
+    match /monitor/{id} { allow read: if equipe(); allow write: if false; }
+    // incidentes: o robô abre e fecha os automáticos; a administração registra e atualiza os manuais
+    match /incidentes/{id} {
+      allow read: if equipe();
+      allow create: if admin() && request.resource.data.keys().hasOnly(['tipo', 'area', 'gravidade', 'descricao', 'status', 'em', 'por', 'porEmail', 'origem'])
+        && request.resource.data.origem == 'manual' && request.resource.data.por == request.auth.uid
+        && request.resource.data.gravidade in ['baixa', 'media', 'alta', 'critica'] && request.resource.data.status in ['aberto', 'resolvido']
+        && texto(request.resource.data.descricao, 1000) && texto(request.resource.data.area, 60) && agoraOk(request.resource.data.em);
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvidoEm', 'nota', 'porRes'])
+        && request.resource.data.status in ['aberto', 'resolvido'] && texto(request.resource.data.get('nota', ''), 1000);
+      allow delete: if false;
     }
     // ---------- VetCamp IA ----------
     // consumo, pedidos, falhas e totais por dia: só o servidor grava (função vetcampIA)
