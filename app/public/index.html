@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-eBiwQ5loYuXIPkZfU1oPFXI2h81Wi7C2EJ85FKXm1ho=' 'sha256-zYMtGtYgW81/h2Eq/LntxcWpl/cqYGcOTNNU8b98euE=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-eBiwQ5loYuXIPkZfU1oPFXI2h81Wi7C2EJ85FKXm1ho=' 'sha256-5CLD6PtEqflGEa7vVhFQhuuR59sGDp84B0krBD8L+SY=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para equinos e grandes animais.">
@@ -383,13 +383,19 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plgar{display:grid;gap:12px}@media(min-width:760px){.plgar{grid-template-columns:repeat(3,1fr)}}.plgar div{display:grid;gap:4px}.plgar span{font-size:14px;color:var(--mute)}
 .plfaq{border-bottom:1px solid var(--line);padding:4px 0}.plfaq summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}.plfaq summary::after{content:"+";font-size:20px;color:var(--act);transition:transform .2s}.plfaq[open] summary::after{transform:rotate(45deg)}.plfaq p{margin:0 0 10px;color:var(--mute)}
 .plrod{text-align:center}
+.plselos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 8px}@media(min-width:760px){.plselos{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1000px){.plselos{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.plselo{display:grid;justify-items:center;align-content:start;text-align:center;gap:4px;padding:14px 10px;border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid var(--line);animation:plsobe .45s ease-out both;animation-delay:calc(var(--i) * .07s)}
+.plsic{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 26%,#8a5a2e,var(--brand) 72%);color:#f6e8d4;box-shadow:0 0 0 3px #e8c9a0,0 4px 12px rgb(60 35 15/.25);overflow:hidden;margin-bottom:4px}
+.plsic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plsic::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgb(255 255 255/.35) 50%,transparent 65%);transform:translateX(-110%);animation:plbrilho 3.6s ease-in-out infinite;animation-delay:calc(1.2s + var(--i) * .25s)}
+.plselo>b{font-family:var(--display);font-size:14px;color:var(--brand);line-height:1.2}.plselo>span:last-child{font-size:12.5px;color:var(--mute);line-height:1.3}
 .plsteps{display:flex;justify-content:center;gap:6px;list-style:none;padding:0;margin:6px 0 14px;flex-wrap:wrap}.plsteps li{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);font-weight:600}.plsteps li+li::before{content:"";width:22px;height:2px;background:var(--line);margin-right:4px}
 .plsteps span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:13px}.plsteps .at{color:var(--ink)}.plsteps .at span{border-color:var(--act);background:var(--act);color:var(--actink)}.plsteps .ok span{border-color:var(--okc);background:var(--okc);color:#fff}
 .plchk{display:grid;gap:0 16px}@media(min-width:900px){.plchk{grid-template-columns:1.4fr 1fr;align-items:start}.plresumo{position:sticky;top:76px}}
 .plforma{display:grid;gap:8px}.plforma button{display:grid;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}.plforma button span{font-size:13px;color:var(--mute)}.plforma [aria-checked=true]{border:2px solid var(--act);background:var(--card)}
 .plcentro{text-align:center;max-width:560px;margin-left:auto;margin-right:auto}.plcentro .btns{justify-content:center}
 .plaguarda{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}.plaguarda i{width:10px;height:10px;border-radius:50%;background:var(--act);animation:iapul 1.2s infinite}
-@media(prefers-reduced-motion:reduce){.plcav{display:none}.plpage,.plc,.plval,.plfita::after,.plaguarda i{animation:none}.plc,.pltogbg{transition:none}}
+@media(prefers-reduced-motion:reduce){.plcav{display:none}.plselo,.plsic::after,.plpage,.plc,.plval,.plfita::after,.plaguarda i{animation:none}.plc,.pltogbg{transition:none}}
 .folg{margin:8px 0}.folg svg{width:100%;max-width:520px;height:auto;display:block}
 /* VetCamp IA: balão e chat */
 .iabolha{position:fixed;z-index:24;width:54px;height:54px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#c98a4b,var(--act) 55%,var(--brand));color:#fff;box-shadow:0 6px 18px rgb(60 35 15/.35),0 0 0 3px var(--card);cursor:grab;touch-action:none;transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
@@ -4120,6 +4126,13 @@ const PL_FAQ=[['Posso cancelar quando quiser?','Sim. O plano continua valendo at
   ['Como funciona o plano anual?','Você paga uma vez por ano, à vista, e economiza em relação a 12 mensalidades. O valor total aparece antes de você confirmar.'],
   ['Quais formas de pagamento?','Pix (QR Code ou copia e cola) e cartão de crédito com renovação automática. O cartão é digitado na página segura do Asaas: o VetCamp nunca vê o número.'],
   ['E se minha clínica tiver mais gente?','O Clínica inclui 5 veterinários e 5 auxiliares. Cada vaga extra custa um valor mensal fixo, e convites ainda não aceitos não são cobrados.']];
+// selos verdadeiros (nada de certificação que o VetCamp não tem)
+const PL_SELOS=[['<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>','Conexão segura','HTTPS: tudo criptografado'],
+  ['<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.8 8.2 4 4 0 0 1 17.5 18z"/><path d="m9.5 13 2 2 3.5-3.5"/>','Google Cloud','Site e dados no Firebase, do Google'],
+  ['<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>','Pagamento via Asaas','Pix e cartão; o VetCamp nunca vê o cartão'],
+  ['<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/>','Feito seguindo a LGPD','Seus dados só seus; exclua quando quiser'],
+  ['<path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>','Seus dados sempre seus','Backup e exportação a qualquer momento'],
+  ['<path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19a3 3 0 0 1-3 2.5h-3"/>','Suporte humano','Resposta em até 48 horas']];
 function plFechar(volta){const w=$('plpage');if(!w)return;w.remove();document.body.style.overflow='';if(!volta&&location.hash==='#planos')history.back()}
 addEventListener('popstate',()=>{if($('plpage')&&location.hash!=='#planos')plFechar(true)});
 function plPagina(conteudo){let w=$('plpage');const nova=!w;
@@ -4148,6 +4161,7 @@ function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').cla
    <section class="plbloco"><h2>Compare os planos</h2><div class="pltw"><table class="pltab"><thead><tr><th>Recurso</th><th>Gratuito</th><th class="pop">Pro</th><th>Clínica</th></tr></thead><tbody>${PL_TAB.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map((c,i)=>`<td${i===1?' class="pop"':''}>${c==='✓'?'<span class="plok" aria-label="Incluído">✓</span>':c==='—'?'<span class="plno" aria-label="Não incluído">—</span>':esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
    <section class="plbloco plgar"><div><b>🔒 Pagamento seguro</b><span>Pix ou cartão pelo Asaas. O VetCamp nunca vê o número do seu cartão.</span></div><div><b>🗂 Seus dados são seus</b><span>Nada é apagado ou bloqueado por causa do plano.</span></div><div><b>↺ Sem fidelidade</b><span>Cancele quando quiser, direto por aqui.</span></div></section>
    <section class="plbloco"><h2>Perguntas frequentes</h2>${PL_FAQ.map(([q,r])=>`<details class="plfaq"><summary>${esc(q)}</summary><p>${esc(r)}</p></details>`).join('')}</section>
+   <section class="plselos" aria-label="Garantias">${PL_SELOS.map(([ic,t,d],i)=>`<div class="plselo" style="--i:${i}"><span class="plsic"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg></span><b>${t}</b><span>${d}</span></div>`).join('')}</section>
    ${p&&['ativa','pendente'].includes(p.status)&&(!CLIN||CLIN.papel==='dono')?'<p class="plrod"><button type="button" class="btn ghost sm" id="pl_canc">Cancelar assinatura</button></p>':''}`);
   if(ck)plMostrarPagamento(ck,$('pl_pend'));
   w.querySelectorAll('[data-ciclo]').forEach(b=>b.onclick=()=>{if(plCiclo===b.dataset.ciclo)return;plCiclo=b.dataset.ciclo;const y=w.scrollTop;abrirPlano();$('plpage').scrollTop=y});
