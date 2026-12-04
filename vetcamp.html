@@ -49,6 +49,13 @@ a{color:inherit}
 .item.alim.falta{border-color:var(--warn)}
 #notifbar{position:sticky;top:0;z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px max(16px,env(safe-area-inset-left,0px));background:var(--note,#f3e1bf);color:var(--ink);font-size:14px;border-bottom:1px solid var(--line)}
 #notifbar .nbic{font-size:20px}#notifbar .nbtx{flex:1 1 220px}#notifbar .nbbt{display:flex;gap:6px;flex-wrap:wrap}
+/* balões de aviso (confirmar e-mail, ativar notificações): descem logo abaixo da barra do topo, um de cada vez */
+#verifbar.vcbalao,#notifbar.vcbalao{position:fixed;left:50%;top:var(--baltop,72px);z-index:60;width:min(440px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 10px;padding:14px 46px 14px 14px;background:var(--card,#fbf6ef);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px rgba(51,33,15,.22);font-size:14px;line-height:1.4;justify-content:flex-start;opacity:0;transform:translate(-50%,-18px) scale(.97);transition:opacity .28s ease,transform .38s cubic-bezier(.2,.9,.3,1.25);pointer-events:none}
+.vcbalao.on{opacity:1!important;transform:translate(-50%,0) scale(1)!important;pointer-events:auto!important}
+.vcbalao .nbic{font-size:22px;line-height:1}.vcbalao .nbtx{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.vcbalao .nbbt{display:flex;gap:6px;flex-wrap:wrap;width:100%;padding-left:32px}
+.vcbalao .nbbt button{min-height:38px}#verifbar.vcbalao .nbbt button{border:1px solid var(--line);background:var(--panel,#f3e8d8);border-radius:10px;padding:0 12px;font-weight:700;color:inherit}
+.vcbalao .nbx{position:absolute;top:6px;right:6px;width:38px;height:38px;border:0;background:none;border-radius:50%;font-size:22px;line-height:1;color:var(--mute,#7a6450);cursor:pointer}.vcbalao .nbx:hover{background:var(--panel,#f3e8d8)}#verifbar.vcbalao .nbx{border:0;background:none;min-height:0;padding:0}#verifbar.vcbalao .nbx:hover{background:var(--panel,#f3e8d8)}
+@media (prefers-reduced-motion:reduce){.vcbalao{transition:opacity .2s}}
 .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 0 12px}
 .gfoto{position:relative;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;background:var(--bg);aspect-ratio:1;cursor:pointer}
 .gfoto img{width:100%;height:100%;object-fit:cover;display:block}
@@ -4191,9 +4198,21 @@ async function ladoAdmin(){
     b.querySelector('button').onclick=()=>{LS.set('vetcamp-aviso-visto',String(a.id||''));b.remove()}},()=>{})}catch(e){}
   try{const sn=await db.doc('admins/'+uid).get();souAdmin=sn.exists;if(souAdmin&&S.vis==='conta')render()}catch(e){}
 }
+/* fila de balões: o primeiro desce 5 s depois de entrar no app; o próximo só quando o anterior é fechado */
+const BALOES=[];let balaoAt=null;
+function vcBalao(el,prio){el.classList.add('vcbalao');el._prio=prio||5;BALOES.push(el);BALOES.sort((a,b)=>a._prio-b._prio);
+  const t0=window.vcEntrou||(window.vcEntrou=Date.now());setTimeout(balaoProx,Math.max(0,t0+5000-Date.now()))}
+function balaoProx(){if(balaoAt&&balaoAt.isConnected)return;balaoAt=null;let el;while((el=BALOES.shift())&&el._cancel);if(!el)return;
+  const h=document.querySelector('header.top'),r=h&&h.getBoundingClientRect();el.style.setProperty('--baltop',Math.max(10,(r&&r.bottom>0?r.bottom:0)+10)+'px');
+  document.body.appendChild(el);balaoAt=el;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}
+function vcBalaoFechar(el){if(!el)return;el._cancel=true;if(!el.isConnected)return;el.classList.remove('on');setTimeout(()=>el.remove(),320)}
+window.vcBalao=vcBalao;window.vcBalaoFechar=vcBalaoFechar;
+// quando um balão sai da tela (fechado, confirmado ou trocado), o próximo da fila desce
+new MutationObserver(()=>{if(balaoAt&&!balaoAt.isConnected){balaoAt=null;setTimeout(balaoProx,900)}}).observe(document.body,{childList:true});
 function bannerNotif(){
-  const velho=$('notifbar');if(velho)velho.remove();
+  const velho=$('notifbar');if(velho){velho._cancel=true;velho.remove()}
   if(!STANDALONE||!db||!me)return;
+  try{if(sessionStorage.getItem('vetcamp-nb-x'))return}catch(e){}
   const c=notifCfg(),adiado=LS.get('vetcamp-notifbar-ate',0)>Date.now();if(adiado)return;
   let txt='',btn='';
   if(!('Notification' in window)){if(ehIOS()&&!instaladoApp()){txt='No iPhone, os alertas chegam quando o VetCamp está na tela de início. Instale e abra por lá para ativar.';btn='<button type="button" class="btn sm pri" data-nbinst>Como instalar</button>'}else return}
@@ -4203,11 +4222,12 @@ function bannerNotif(){
   else if(Notification.permission==='denied'){if(!c.on&&LS.get('vetcamp-notif-pediu',0)>2)return;txt='Os alertas estão bloqueados neste navegador. Para continuar recebendo, libere as notificações do site '+location.hostname+' nas configurações do navegador e toque em Já liberei.';btn='<button type="button" class="btn sm pri" data-nbrecheck>Já liberei</button>'}
   else{if(!c.on&&!LS.get('vetcamp-notif-decidiu',0)){LS.set(NOTIF_K,{...c,on:true});LS.set('vetcamp-notif-decidiu',1)}return}
   const b=document.createElement('div');b.id='notifbar';b.setAttribute('role','region');b.setAttribute('aria-label','Alertas do VetCamp');
-  b.innerHTML=`<span class="nbic" aria-hidden="true">🔔</span><span class="nbtx"></span><span class="nbbt">${btn}<button type="button" class="btn sm ghost" data-nbdepois>Agora não</button></span>`;
-  b.querySelector('.nbtx').textContent=txt;document.body.prepend(b);
+  b.innerHTML=`<span class="nbic" aria-hidden="true">🔔</span><span class="nbtx"><b>Ative as notificações</b><br><span></span></span><span class="nbbt">${btn}<button type="button" class="btn sm ghost" data-nbdepois>Agora não</button></span><button type="button" class="nbx" data-nbx aria-label="Fechar aviso">×</button>`;
+  b.querySelector('.nbtx span').textContent=txt;vcBalao(b,2);
 }
 document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('#notifbar button');if(!t)return;const d=t.dataset;
-  if('nbdepois' in d){LS.set('vetcamp-notifbar-ate',Date.now()+3*864e5);LS.set('vetcamp-notif-pediu',LS.get('vetcamp-notif-pediu',0)+1);$('notifbar').remove()}
+  if('nbx' in d){try{sessionStorage.setItem('vetcamp-nb-x','1')}catch(e2){}vcBalaoFechar($('notifbar'))}
+  else if('nbdepois' in d){LS.set('vetcamp-notifbar-ate',Date.now()+3*864e5);LS.set('vetcamp-notif-pediu',LS.get('vetcamp-notif-pediu',0)+1);vcBalaoFechar($('notifbar'))}
   else if('nbinst' in d){$('notifbar').remove();S.vis='conta';S.sel=null;LS.set('vetcamp-conta-abertas',[...new Set([...LS.get('vetcamp-conta-abertas',[]),'Instalar o VetCamp no celular'])]);render();scrollTo(0,0)}
   else if('nbok' in d){LS.set('vetcamp-notif-decidiu',1);await ativarNotif();bannerNotif()}
   else if('nbrecheck' in d){if(Notification.permission==='granted'){LS.set(NOTIF_K,{...notifCfg(),on:true});await salvarAgendaNotif();toast('Alertas liberados de novo');bannerNotif()}else{const p=await Notification.requestPermission().catch(()=>'denied');if(p==='granted'){LS.set(NOTIF_K,{...notifCfg(),on:true});await salvarAgendaNotif();toast('Alertas liberados')}else toast('Ainda bloqueado: libere nas configurações do navegador (cadeado ao lado do endereço).');bannerNotif()}}
@@ -5242,7 +5262,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
   const idle=()=>!$('sheet').classList.contains('on');
   const ouvir=(ref,ok,erro)=>STANDALONE&&window.firebase&&firebase.firestore?ref.onSnapshot({includeMetadataChanges:true},ok,erro):ref.onSnapshot(ok,erro);
   ouvir(colRef('pacientes'),snap=>{
-    if(!snap.metadata.fromCache){clearTimeout(timer);note('');if(!dadosProntos){dadosProntos=true;setTimeout(checarPerfilNovo,400);setTimeout(ladoAdmin,2500);setTimeout(()=>checarNotif(),3000);setTimeout(()=>{if(!$('sheet').classList.contains('on'))bannerNotif()},4500)}}
+    if(!snap.metadata.fromCache){clearTimeout(timer);note('');if(!dadosProntos){dadosProntos=true;setTimeout(checarPerfilNovo,400);setTimeout(ladoAdmin,2500);setTimeout(()=>checarNotif(),3000);setTimeout(()=>{if(!$('sheet').classList.contains('on'))bannerNotif()},2500)}}
     S.pac=mesclarSnap('pacientes',snap.docs.map(d=>normPac({...d.data(),id:d.id})),S.pac);cacheLater(PFX+'cache-pacientes',S.pac);avisoPend();
     if(S.sel&&!cur())S.sel=null;
     if(idle()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#view .calc,#view #cfgf,#view .box input')))renderLogo();
