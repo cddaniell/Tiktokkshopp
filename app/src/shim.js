@@ -259,7 +259,7 @@
   function cavalinho(){cavQ=0;if(!tela.classList.contains('lp-on'))return;
     const bar=tela.querySelector('.lpbar'),cav=tela.querySelector('.lpcav'),alvo=tela.querySelector('.lpbar [data-lp=entrar]');if(!bar||!cav||!alvo)return;
     const max=tela.scrollHeight-tela.clientHeight,p=max>0?Math.min(1,Math.max(0,tela.scrollTop/max)):0;
-    const w=cav.offsetWidth,ini=-w,fim=alvo.offsetLeft-w-10,x=ini+(fim-ini)*p,frente=x+w;
+    const w=cav.offsetWidth,ini=0,fim=Math.max(ini,alvo.offsetLeft-w-10),x=ini+(fim-ini)*p,frente=x+w;
     // indo para a direita olha para a direita; voltando (rolando para cima) vira para a esquerda
     if(cavX0!==null&&Math.abs(x-cavX0)>.5)cav.dataset.dir=x>cavX0?1:-1;cavX0=x;
     const q=Math.floor(Math.abs(x)/14)%9;cav.style.backgroundPosition=(q*12.5)+'% 0';
