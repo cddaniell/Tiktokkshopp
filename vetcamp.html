@@ -1404,6 +1404,8 @@ function alertas(p){
 
 /* ---------- gravação ---------- */
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// toda vez que o site abre, as seções de abrir e fechar começam minimizadas (a pessoa abre o que quiser)
+try{['vetcamp-secoes','vetcamp-secgrp','vetcamp-conta-abertas'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 const errMsg=e=>e&&['invalid_argument','permission-denied','invalid-argument'].includes(e.code)?'Seu acesso não permite salvar. Peça ao dono do VetCamp para te convidar com acesso de uso.':e&&e.code==='quota_exceeded'?'Limite de armazenamento atingido.':'Não salvou. Tente de novo.';
 const COLS={pacientes:'pac',estoque:'est',clientes:'cli',orcamentos:'orc',despesas:'desp'};
 const colRef=c=>db.collection(BASE+'/'+c);
@@ -4194,7 +4196,7 @@ const PV_VALOR=[['centro','Mais organização na rotina','Atendimentos, agenda e
   ['equipe','Pronto para equipes','No Clínica, a equipe compartilha o mesmo sistema, com papéis e auditoria.']];
 function pvComp(){const cel=v=>v===1?'<span class="pvsim" aria-label="Incluído">✓</span>':v===0?'<span class="pvnao" aria-label="Não incluído">—</span>':`<span class="pvtx">${esc(v)}</span>`;
   return plComp().map(([nome,linhas],i)=>{const dif=linhas.filter(l=>!(l[1]===l[2]&&l[2]===l[3])).length;
-    return `<details class="pvcg"${i===0?' open':''}><summary><span>${esc(nome)}</span><small>${dif?dif+(dif>1?' itens variam':' item varia'):'Igual nos 3 planos'}</small></summary>
+    return `<details class="pvcg"><summary><span>${esc(nome)}</span><small>${dif?dif+(dif>1?' itens variam':' item varia'):'Igual nos 3 planos'}</small></summary>
       <div class="pvct" role="table" aria-label="${esc(nome)}"><div class="pvcr pvch" role="row"><span role="columnheader">Recurso</span><span role="columnheader">Essencial</span><span role="columnheader" class="pop">Pro</span><span role="columnheader">Clínica</span></div>
       ${linhas.map(l=>`<div class="pvcr${l[1]===l[2]&&l[2]===l[3]?'':' dif'}" role="row"><span role="cell">${esc(l[0])}</span>${l.slice(1).map((v,j)=>`<span role="cell"${j===1?' class="pop"':''}>${cel(v)}</span>`).join('')}</div>`).join('')}</div></details>`}).join('')}
 // modo 'lp' (visitante: botões levam ao cadastro) ou 'app' (assinante: botões contratam de verdade)
