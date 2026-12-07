@@ -442,8 +442,8 @@
   let redir=false;try{redir=sessionStorage.getItem('vetcamp-redir')==='1';sessionStorage.removeItem('vetcamp-redir')}catch(e){}
   if(rapida)tela.hidden=true;else if(redir)entrando(true);else if(querLp())tela.classList.add('lp-on');
   // tela de carregamento (cavalinho) da abertura: some quando o login ou o app já está desenhado, sem piscar telas no meio
-  {const tira=()=>{const b=document.getElementById('vc-boot');if(!b)return;b.classList.add('sai');setTimeout(()=>b.remove(),400)};
-   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(tira,40));else setTimeout(tira,40)}
+  {const tira=()=>{const b=document.getElementById('vc-boot');if(!b)return;b.classList.add('sai');setTimeout(()=>b.remove(),200)};
+   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tira);else tira()}
   // vindo do site: /app?criar=1 abre o cadastro; /app?entrar=1 abre o login
   let MODO0='entrar';try{const qp=new URLSearchParams(location.search);if(!rapida&&!redir&&(qp.has('criar')||qp.has('entrar'))){tela.classList.remove('lp-on');if(qp.has('criar'))MODO0='criar'}}catch(e){}
 

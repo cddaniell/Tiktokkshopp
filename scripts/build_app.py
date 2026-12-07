@@ -48,7 +48,7 @@ location.replace('https://vetcamp.web.app'+location.pathname+location.search+loc
 </head>
 <body>
 <div class="vcboot" id="vc-boot" role="status">{carrega_html}</div>
-<script>setTimeout(function(){{var b=document.getElementById('vc-boot');if(b)b.remove()}},12000)</script>
+<script>setTimeout(function(){{var b=document.getElementById('vc-boot');if(b){{b.classList.add('sai');setTimeout(function(){{b.remove()}},200)}}}},1000)</script>
 {conteudo}
 </body>
 </html>
