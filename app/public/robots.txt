@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /portal
+Disallow: /ir/
+
+Sitemap: https://vetcamp.com.br/sitemap.xml

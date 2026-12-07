@@ -368,9 +368,61 @@ async function contaIA(db, uid, org, agora) {
 async function saldo(db, uid, agora = Date.now(), org) {
   const ct = await contaIA(db, uid, org, agora);
   const cfg = await lerConfig(db);
-  const [pl, uso, ex] = await Promise.all([ct.plRef.get(), db.doc('iaUso/' + ct.chave + '_' + mesBR(agora)).get(), db.doc('iaCreditos/' + uid).get()]);
+  const [pl, uso, ex, ps] = await Promise.all([ct.plRef.get(), db.doc('iaUso/' + ct.chave + '_' + mesBR(agora)).get(), db.doc('iaCreditos/' + uid).get(), db.doc('iaPasse/' + uid).get()]);
   const plano = chavePlano(pl.exists ? pl.data() : null, agora);
-  return { ativo: !!cfg.ativo, maxSegAudio: cfg.maxSegAudio, compraCreditos: !!cfg.compraCreditos, modoAudio: cfg.modoAudio === 'servidor' ? 'servidor' : 'aparelho', audioReserva: cfg.audioReserva !== false, ...saldoDe(cfg, plano, uso.exists ? uso.data() : {}, ex.exists ? ex.data() : {}) };
+  const sd = saldoDe(cfg, plano, uso.exists ? uso.data() : {}, ex.exists ? ex.data() : {}), pm = passeMsgs(ps.exists ? ps.data() : null, agora);
+  return { ativo: !!cfg.ativo, maxSegAudio: cfg.maxSegAudio, compraCreditos: !!cfg.compraCreditos, modoAudio: cfg.modoAudio === 'servidor' ? 'servidor' : 'aparelho', audioReserva: cfg.audioReserva !== false, ...sd,
+    restMsgs: sd.restMsgs + pm, passeMsgs: pm, passeAte: pm ? ps.data().ate : 0 };
+}
+
+// ---------------- passe de IA liberado por anúncio premiado (Grátis e Essencial) ----------------
+// Configuração em publico/monetizacao.passeIA (painel). Desligado por padrão.
+// Limitação conhecida: na web, a confirmação de que o anúncio terminou vem do navegador (o Google não oferece verificação
+// no servidor para anúncio premiado na web). Por isso: ficha única (nonce) por anúncio, tempo mínimo entre começar e concluir,
+// limite por dia e por conta, intervalo entre passes, teto diário global e só mensagens de texto. O pior caso fica limitado.
+const PASSE_PADRAO = { ativo: false, mensagens: 5, horas: 24, maxDia: 2, intervaloMin: 30, tetoDiario: 300, minSegundos: 15, adUnitPath: '' };
+const passeMsgs = (p, agora) => (p && p.ate > agora ? Math.max(0, Math.round(+p.msgs || 0)) : 0);
+async function passeCfg(db) { const s = await db.doc('publico/monetizacao').get(); return { ...PASSE_PADRAO, ...((s.exists && s.data().passeIA) || {}) }; }
+async function passe(db, uid, corpo, agora = Date.now(), gerarId = () => require('crypto').randomBytes(16).toString('hex')) {
+  const cfg = await passeCfg(db);
+  if (!cfg.ativo || !cfg.adUnitPath) throw erroHttp(503, 'passe_desligado', 'A liberação por anúncio não está disponível.');
+  const pl = await db.doc('planos/' + uid).get(), plano = chavePlano(pl.exists ? pl.data() : null, agora);
+  if (!['sem', 'teste', 'gratuito', 'essencial'].includes(plano)) throw erroHttp(409, 'tem_ia', 'Seu plano já inclui o Estagiário IA.');
+  const dia = diaBR(agora), pRef = db.doc('iaPasse/' + uid), gRef = db.doc('iaPasseDia/' + dia);
+  const checar = (p, g) => {
+    const nDia = p.dia === dia ? (+p.nDia || 0) : 0;
+    if (nDia >= cfg.maxDia) throw erroHttp(429, 'limite_dia', `Você já usou as ${cfg.maxDia} liberações de hoje. Volte amanhã ou conheça os planos.`);
+    if (p.ultimo && agora - p.ultimo < cfg.intervaloMin * 60000) throw erroHttp(429, 'intervalo', `Aguarde ${Math.ceil((cfg.intervaloMin * 60000 - (agora - p.ultimo)) / 60000)} min para liberar de novo.`);
+    if ((+g.n || 0) >= cfg.tetoDiario) throw erroHttp(429, 'teto', 'As liberações de hoje se esgotaram. Tente amanhã.');
+    return nDia;
+  };
+  if (corpo.etapa === 'iniciar') {
+    const [p, g] = await Promise.all([pRef.get(), gRef.get()]);
+    checar(p.exists ? p.data() : {}, g.exists ? g.data() : {});
+    const nonce = gerarId();
+    await db.doc('iaPasseTok/' + uid + '_' + nonce).set({ uid, em: agora, usado: false });
+    return { nonce, adUnitPath: cfg.adUnitPath, minSegundos: cfg.minSegundos };
+  }
+  if (corpo.etapa === 'concluir') {
+    const nonce = String(corpo.nonce || '');
+    if (!/^[a-f0-9]{32}$/.test(nonce)) throw erroHttp(400, 'invalido', 'Ficha inválida.');
+    const tRef = db.doc('iaPasseTok/' + uid + '_' + nonce);
+    return db.runTransaction(async tx => {
+      const [t, p, g] = await Promise.all([tx.get(tRef), tx.get(pRef), tx.get(gRef)]);
+      if (!t.exists || t.data().uid !== uid || t.data().usado) throw erroHttp(409, 'ficha', 'Esta liberação já foi usada ou não existe.');
+      const dt = agora - t.data().em;
+      if (dt < cfg.minSegundos * 1000) throw erroHttp(409, 'cedo', 'O anúncio não foi concluído.');
+      if (dt > 15 * 60000) throw erroHttp(409, 'expirou', 'A liberação expirou. Assista de novo.');
+      const pd = p.exists ? p.data() : {}, nDia = checar(pd, g.exists ? g.data() : {});
+      const ate = agora + cfg.horas * 3600e3, msgs = Math.round(cfg.mensagens);
+      tx.set(tRef, { usado: true, usadoEm: agora }, { merge: true });
+      tx.set(pRef, { uid, msgs, ate, dia, nDia: nDia + 1, ultimo: agora, total: (+pd.total || 0) + 1 }, { merge: true });
+      tx.set(gRef, { dia, n: (+((g.exists && g.data().n) || 0)) + 1 }, { merge: true });
+      tx.set(db.collection('iaPasseLog').doc(), { uid, em: agora, dia, msgs, horas: cfg.horas, plano });
+      return { ok: true, msgs, ate };
+    });
+  }
+  throw erroHttp(400, 'acao', 'Etapa inválida.');
 }
 
 // ---------------- processamento de um pedido ----------------
@@ -407,17 +459,20 @@ async function processar(db, uid, corpo, deps) {
 
   const ct = await contaIA(db, uid, corpo.org, agora);
   const reqRef = db.doc('iaReq/' + uid + '_' + reqId), mes = mesBR(agora), usoRef = db.doc('iaUso/' + ct.chave + '_' + mes), exRef = db.doc('iaCreditos/' + uid);
+  const psRef = db.doc('iaPasse/' + uid);
   const plRef = ct.plRef;
   // 1) reserva: idempotência, limite por minuto e créditos
   const pre = await db.runTransaction(async tx => {
-    const [r, u, e, p] = await Promise.all([tx.get(reqRef), tx.get(usoRef), tx.get(exRef), tx.get(plRef)]);
+    const [r, u, e, p, ps] = await Promise.all([tx.get(reqRef), tx.get(usoRef), tx.get(exRef), tx.get(plRef), tx.get(psRef)]);
     if (r.exists) {
       const d = r.data();
       if (d.status === 'ok') return { repetido: d.resultado };
       if (d.status === 'processando' && agora - (d.em || 0) < 150000) throw erroHttp(409, 'em_andamento', 'Este pedido já está sendo processado.');
     }
     const uso = u.exists ? u.data() : {}, plano = chavePlano(p.exists ? p.data() : null, agora), sd = saldoDe(cfg, plano, uso, e.exists ? e.data() : {});
-    if (sd.restMsgs <= 0) throw erroHttp(402, 'sem_creditos', 'Seus créditos de mensagens deste mês acabaram.');
+    // passe por anúncio: só mensagens de texto, só quando a franquia e os créditos acabaram
+    const usaPasse = sd.restMsgs <= 0 && !buf && passeMsgs(ps.exists ? ps.data() : null, agora) > 0;
+    if (sd.restMsgs <= 0 && !usaPasse) throw erroHttp(402, 'sem_creditos', 'Seus créditos de mensagens deste mês acabaram.');
     if (buf && sd.restSeg <= 0) throw erroHttp(402, 'sem_creditos', 'Seus minutos de áudio deste mês acabaram.');
     if (buf && segEstim > sd.restSeg + 5) throw erroHttp(402, 'sem_creditos', `Este áudio tem ${segEstim} s e restam ${sd.restSeg} s de crédito.`);
     const janela = Math.floor(agora / 60000);
@@ -425,7 +480,7 @@ async function processar(db, uid, corpo, deps) {
     if (nJ >= cfg.porMinuto) throw erroHttp(429, 'muitos', 'Muitos pedidos seguidos. Espere um minuto.');
     tx.set(usoRef, { uid: ct.chave, ...(ct.org ? { org: ct.org, pool: true } : {}), mes, janela, nJanela: nJ + 1 }, { merge: true });
     tx.set(reqRef, { uid, status: 'processando', em: agora, tipo });
-    return { plano };
+    return { plano, usaPasse };
   });
   if (pre.repetido) return { ...pre.repetido, repetido: true };
 
@@ -470,14 +525,15 @@ async function processar(db, uid, corpo, deps) {
   const custoUsd = custoTransUsd + custoTextoUsd;
   const resultado = { reqId, tipo, transcricao: buf ? transcricao : '', segAudio, extracao: ext, falhaInterpretacao: !!falhaInterp };
   await db.runTransaction(async tx => {
-    const [r, e] = await Promise.all([tx.get(reqRef), tx.get(exRef)]);
+    const [r, e, ps] = await Promise.all([tx.get(reqRef), tx.get(exRef), tx.get(psRef)]);
     if (r.exists && r.data().status === 'ok') return;
     const u = await tx.get(usoRef), uso = u.exists ? u.data() : {};
+    if (pre.usaPasse && ps.exists) tx.set(psRef, { msgs: Math.max(0, (+ps.data().msgs || 0) - 1), usadas: (+ps.data().usadas || 0) + 1 }, { merge: true });
     const sd = saldoDe(cfg, pre.plano, uso, e.exists ? e.data() : {});
     // o que passar da franquia do mês sai dos créditos extras
     const sobraSeg = Math.max(0, sd.limSeg - sd.usoSeg), sobraMsgs = Math.max(0, sd.limMsgs - sd.usoMsgs);
     const tiraSeg = Math.max(0, segAudio - sobraSeg), tiraMsgs = Math.max(0, 1 - sobraMsgs);
-    if ((tiraSeg || tiraMsgs) && e.exists) tx.set(exRef, { saldoSeg: Math.max(0, sd.extraSeg - tiraSeg), saldoMsgs: Math.max(0, sd.extraMsgs - tiraMsgs), atualizado: agora }, { merge: true });
+    if (!pre.usaPasse && (tiraSeg || tiraMsgs) && e.exists) tx.set(exRef, { saldoSeg: Math.max(0, sd.extraSeg - tiraSeg), saldoMsgs: Math.max(0, sd.extraMsgs - tiraMsgs), atualizado: agora }, { merge: true });
     tx.set(usoRef, { uid: ct.chave, ...(ct.org ? { org: ct.org, pool: true } : {}), mes, plano: pre.plano, seg: inc(deps, segAudio), msgs: inc(deps, 1), audios: inc(deps, buf ? 1 : 0), tokIn: inc(deps, tokIn), tokOut: inc(deps, tokOut),
       custoTransUsd: inc(deps, custoTransUsd), custoTextoUsd: inc(deps, custoTextoUsd), custoUsd: inc(deps, custoUsd), custoBrl: inc(deps, custoUsd * (+cfg.dolar || 0)),
       modeloTexto: cfg.modeloTexto, modeloTranscricao: cfg.modeloTranscricao, atualizado: agora }, { merge: true });
@@ -515,6 +571,7 @@ function criarFuncao(functions, admin) {
       if ((await db.doc('bloqueios/' + u.uid).get()).exists) throw erroHttp(403, 'suspensa', 'Conta suspensa.');
       const corpo = typeof req.body === 'object' && req.body ? req.body : {};
       if (corpo.acao === 'saldo') { res.json(await saldo(db, u.uid, Date.now(), corpo.org)); return; }
+      if (corpo.acao === 'passe') { res.json(await passe(db, u.uid, corpo)); return; }
       const chave = process.env.OPENAI_API_KEY || '', chaveClaude = process.env.ANTHROPIC_API_KEY || '';
       const provedor = provedorCombinado(chaveClaude ? provedorAnthropic(chaveClaude) : null, chave ? provedorOpenAI(chave, process.env.OPENAI_BASE_URL || undefined) : null);
       const r = await processar(db, u.uid, corpo, { provedor, inc: n => admin.firestore.FieldValue.increment(n) });
@@ -527,4 +584,4 @@ function criarFuncao(functions, admin) {
   });
 }
 
-module.exports = { processar, saldo, validarExtracao, provedorOpenAI, provedorAnthropic, provedorCombinado, jsonDoTexto, criarFuncao, CONFIG_PADRAO, ESQUEMA, INSTRUCOES, CAMPOS, SEL, saldoDe, chavePlano };
+module.exports = { processar, saldo, passe, PASSE_PADRAO, validarExtracao, provedorOpenAI, provedorAnthropic, provedorCombinado, jsonDoTexto, criarFuncao, CONFIG_PADRAO, ESQUEMA, INSTRUCOES, CAMPOS, SEL, saldoDe, chavePlano };

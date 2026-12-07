@@ -314,8 +314,12 @@ service cloud.firestore {
     // regras comerciais públicas (cobrança ligada, tolerância, gateway): o app lê; só a administração muda
     match /publico/{doc} {
       allow read: if logado();
-      allow write: if admin() && request.resource.data.keys().hasOnly(['cobranca', 'tolerancia', 'gateway', 'atualizado'])
-        && request.resource.data.get('cobranca', false) is bool && request.resource.data.get('tolerancia', 5) is number;
+      allow write: if admin() && (
+        (doc != 'monetizacao' && request.resource.data.keys().hasOnly(['cobranca', 'tolerancia', 'gateway', 'atualizado'])
+          && request.resource.data.get('cobranca', false) is bool && request.resource.data.get('tolerancia', 5) is number)
+        // monetização: passe de IA por anúncio e AdSense da Central (desligados por padrão)
+        || (doc == 'monetizacao' && request.resource.data.keys().hasOnly(['passeIA', 'adsense', 'atualizado'])
+          && request.resource.data.get('passeIA', {}) is map && request.resource.data.get('adsense', {}) is map));
     }
     match /catalogo/{id} {
       allow read: if logado();
@@ -491,6 +495,80 @@ service cloud.firestore {
         && request.resource.data.estado == 'pendente' && request.resource.data.por == request.auth.uid && texto(request.resource.data.uid, 128);
       allow update: if false;
     }
+
+    // ---------- sugestões dos usuários ----------
+    // cada pessoa vê só as próprias; a equipe vê todas, muda a situação e responde. Votos ("mesma ideia") só pela equipe.
+    function sugOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['uid', 'email', 'nome', 'titulo', 'categoria', 'descricao', 'anexo', 'status', 'criado', 'atualizado'])
+        && d.uid == request.auth.uid && d.status == 'nova' && agoraOk(d.criado)
+        && d.categoria in ['funcionalidade', 'melhoria', 'ia', 'problema', 'experiencia', 'outros']
+        && texto(d.titulo, 140) && d.titulo.size() >= 3 && texto(d.descricao, 4000) && d.descricao.size() >= 5
+        && texto(d.get('email', ''), 200) && texto(d.get('nome', ''), 120)
+        && (!('anexo' in d) || (d.anexo is string && d.anexo.size() < 700000 && d.anexo.matches('^data:image/(jpeg|png|webp);base64,.*')));
+    }
+    match /sugestoes/{id} {
+      allow read: if equipe() || (logado() && resource.data.uid == request.auth.uid);
+      allow create: if logado() && idOk(id) && sugOk();
+      allow update: if suporte() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resposta', 'respondidoEm', 'respPor', 'atualizado', 'pedidos', 'igualA'])
+        && request.resource.data.status in ['nova', 'analise', 'aprovada', 'implementada', 'recusada']
+        && texto(request.resource.data.get('resposta', ''), 2000);
+      allow delete: if admin();
+    }
+
+    // ---------- Mercado VetCamp (vitrine comercial) ----------
+    // produtos ativos: qualquer pessoa logada lê; só a administração cadastra. Cliques: só o servidor conta.
+    function textoOpc(d, k, max) { return !(k in d) || texto(d[k], max); }
+    function semMexer(k) { return resource == null ? !(k in request.resource.data) : request.resource.data.get(k, 0) == resource.data.get(k, 0); }
+    function urlHttps(d, k) { return !(k in d) || d[k] == '' || (d[k] is string && d[k].size() <= 2000 && d[k].matches('^https://[^ ]+$')); }
+    match /mercado/{id} {
+      allow read: if (logado() && resource.data.get('ativo', true) == true) || equipe();
+      allow write: if admin() && idOk(id) && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['nome', 'descricao', 'categoria', 'empresa', 'parceiro', 'imagem', 'link', 'campanha', 'tipo', 'comercial', 'preco', 'ativo', 'ordem', 'destaque', 'criado', 'atualizado', 'cliques', 'ultimoClique'])
+        && texto(request.resource.data.nome, 120) && textoOpc(request.resource.data, 'descricao', 1200) && textoOpc(request.resource.data, 'comercial', 400)
+        && request.resource.data.categoria in ['medicamentos', 'equipamentos', 'suplementos', 'casqueamento', 'manejo', 'campo', 'cursos', 'servicos']
+        && request.resource.data.tipo in ['afiliado', 'parceiro', 'patrocinado']
+        && urlHttps(request.resource.data, 'link') && request.resource.data.link != '' && urlHttps(request.resource.data, 'imagem')
+        && semMexer('cliques')));
+    }
+    match /parceiros/{id} {
+      allow read: if equipe();
+      allow write: if admin() && idOk(id) && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['nome', 'site', 'tipo', 'programa', 'comissao', 'contato', 'notas', 'ativo', 'criado', 'atualizado'])
+        && texto(request.resource.data.nome, 120) && request.resource.data.tipo in ['afiliado', 'acordo'] && textoOpc(request.resource.data, 'notas', 2000)));
+    }
+    // conversões e comissões: só entram quando confirmadas pelo parceiro (lançadas pela administração). Nunca estimadas.
+    match /conversoes/{id} {
+      allow read: if equipe() && papelAdm() in ['super', 'admin', 'financeiro', 'leitura'];
+      allow create, update: if fin() && request.resource.data.keys().hasOnly(['produto', 'parceiro', 'data', 'valorVenda', 'comissao', 'status', 'ref', 'obs', 'criado', 'por'])
+        && request.resource.data.status in ['pendente', 'confirmada', 'paga', 'cancelada'] && request.resource.data.comissao is number && request.resource.data.comissao >= 0;
+      allow delete: if admin();
+    }
+    match /cliquesDia/{dia} { allow read: if equipe(); allow write: if false; }
+
+    // ---------- Central de Conhecimento (conteúdo público servido pelo servidor) ----------
+    match /artigos/{slug} {
+      allow read: if equipe();
+      allow write: if admin() && slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && slug.size() <= 90 && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['titulo', 'categoria', 'resumo', 'seoTitulo', 'capa', 'capaAlt', 'autor', 'revisor', 'conteudo', 'referencias', 'status', 'publicadoEm', 'criado', 'atualizado', 'por', 'visitas'])
+        && texto(request.resource.data.titulo, 160) && texto(request.resource.data.get('resumo', ''), 320) && texto(request.resource.data.get('seoTitulo', ''), 70)
+        && texto(request.resource.data.get('conteudo', ''), 200000) && texto(request.resource.data.get('referencias', ''), 10000)
+        && request.resource.data.status in ['rascunho', 'agendado', 'publicado']
+        && request.resource.data.categoria in ['doencas-equinas', 'vacinacao', 'calendario-sanitario', 'manejo', 'reproducao', 'nutricao', 'casqueamento', 'primeiros-cuidados', 'medicina-preventiva', 'mercado']
+        && urlHttps(request.resource.data, 'capa') && semMexer('visitas')));
+    }
+    match /conhecimentoDia/{dia} { allow read: if equipe(); allow write: if false; }
+    // campanhas de publicidade direta (Central e Mercado)
+    match /campanhas/{id} {
+      allow read: if equipe();
+      allow write: if admin() && idOk(id) && (request.resource == null || (
+        request.resource.data.keys().hasOnly(['nome', 'anunciante', 'imagem', 'link', 'texto', 'inicio', 'fim', 'posicoes', 'ativo', 'valor', 'criado', 'atualizado', 'cliques', 'ultimoClique'])
+        && texto(request.resource.data.nome, 120) && textoOpc(request.resource.data, 'texto', 300) && urlHttps(request.resource.data, 'link') && urlHttps(request.resource.data, 'imagem')
+        && request.resource.data.get('posicoes', []) is list && semMexer('cliques')));
+    }
+    // passe de IA por anúncio: só o servidor grava; a equipe acompanha
+    match /iaPasseLog/{id} { allow read: if equipe(); allow write: if false; }
+    match /iaPasseDia/{dia} { allow read: if equipe(); allow write: if false; }
 
     // qualquer outro caminho fica fechado
     match /{caminho=**} {

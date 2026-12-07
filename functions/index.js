@@ -82,5 +82,8 @@ exports.vetcampConciliar = functions.region('southamerica-east1').runWith({ maxI
   });
 exports._teste = { montarEmail, enviarBoasVindas, primeiroNome };
 // medição de visitas do site (contadores por dia, visitantes agora e erros do app; sem dados pessoais)
+// área pública: Central de Conhecimento (SEO), sitemap e saídas comerciais com contagem de cliques
+const publico = require('./publico');
+exports.vetcampPublico = publico.criarFuncao(functions, admin);
 const eventos = require('./eventos');
 exports.vetcampEvento = eventos.criarFuncao(functions, admin);

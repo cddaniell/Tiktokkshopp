@@ -1,6 +1,6 @@
 /* VetCamp · guarda a página para o aplicativo abrir mesmo com sinal fraco.
    Os dados em si ficam no banco do Firebase, que já funciona sem internet. */
-const CACHE = 'samvet-5b77ff742b';
+const CACHE = 'samvet-231d110a7f';
 const BASICO = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png',
   'lib/firebase-app-compat.js', 'lib/firebase-app-check-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js',
   'lib/firebase-storage-compat.js', 'lib/firebase-messaging-compat.js'];
@@ -24,6 +24,7 @@ self.addEventListener('fetch', e => {
   const proprio = u.origin === location.origin;
   if (proprio && u.pathname.startsWith('/__/')) return; // páginas de login do Firebase: sempre direto
   if (proprio && /^\/admin(\.html|\.js)?$/.test(u.pathname)) return; // painel de administração: sempre da rede
+  if (proprio && /^\/(conhecimento|ir|sitemap\.xml|robots\.txt)(\/|$)/.test(u.pathname)) return; // área pública do servidor (Central, saídas comerciais): sempre da rede
   const sdk = u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/');
   const libs = u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
   if (!proprio && !sdk && !libs) return;

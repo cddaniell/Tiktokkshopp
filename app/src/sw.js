@@ -24,6 +24,7 @@ self.addEventListener('fetch', e => {
   const proprio = u.origin === location.origin;
   if (proprio && u.pathname.startsWith('/__/')) return; // páginas de login do Firebase: sempre direto
   if (proprio && /^\/admin(\.html|\.js)?$/.test(u.pathname)) return; // painel de administração: sempre da rede
+  if (proprio && /^\/(conhecimento|ir|sitemap\.xml|robots\.txt)(\/|$)/.test(u.pathname)) return; // área pública do servidor (Central, saídas comerciais): sempre da rede
   const sdk = u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/');
   const libs = u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com';
   if (!proprio && !sdk && !libs) return;
