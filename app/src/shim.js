@@ -110,7 +110,7 @@
   #auth .volta b{font-size:18px}#auth .volta span{color:var(--mute,#76583d);font-size:14px;word-break:break-all}
   #auth.entrando .ab>*:not(.alogo):not(h1):not(#a_carr){display:none!important}
   #auth #a_carr{display:none;text-align:center;color:var(--mute,#76583d);font-weight:700}#auth.entrando #a_carr{display:block}
-  #auth #a_carr .vcl{color:var(--mute,#76583d)}#auth #a_carr .vcl-pista{background:linear-gradient(180deg,#4a2d15,#2a1a0c)}#auth #a_carr .vcl-pts i{animation-name:vclPontoC}@keyframes vclPontoC{0%,30%,100%{background:#d8c1a2;transform:scale(1);box-shadow:none}12%{background:#965a27;transform:scale(1.35);box-shadow:0 0 10px rgba(150,90,39,.6)}}
+  #auth #a_carr .vcl{color:var(--mute,#76583d)}#auth #a_carr .vcl-pts i{animation-name:vclPontoC}@keyframes vclPontoC{0%,30%,100%{background:#d8c1a2;transform:scale(1);box-shadow:none}12%{background:#965a27;transform:scale(1.35);box-shadow:0 0 10px rgba(150,90,39,.6)}}
   @keyframes agira{to{transform:rotate(360deg)}}
   #auth .rod{font-size:12px;color:var(--mute,#76583d);text-align:center}#auth .rod a{color:inherit}
   /* ---------- página de apresentação (antes do login) ---------- */
