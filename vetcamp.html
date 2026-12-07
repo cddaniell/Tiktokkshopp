@@ -336,7 +336,7 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plres{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.plres div{display:flex;justify-content:space-between;gap:10px}.plres .tot{border-top:1px solid var(--line);padding-top:6px;font-size:17px}
 .plpix{border:2px solid var(--act);border-radius:12px;padding:12px;margin:8px 0}.plqr{display:block;width:200px;height:200px;margin:8px auto;image-rendering:pixelated;background:#fff}
 /* página de planos e pagamento */
-.plpage{position:fixed;inset:0;z-index:27;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 90%,transparent)),url(img/lp-haras.jpg) 70% center/cover no-repeat,var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:plentra .25s ease-out}
+.plpage{position:fixed;inset:0;z-index:27;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 90%,transparent)),url(img/lp-haras.webp) 70% center/cover no-repeat,var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:plentra .25s ease-out}
 @keyframes plentra{from{opacity:0;transform:translateY(12px)}}
 .plhead{position:sticky;top:0;z-index:2;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--bar);color:var(--barink)}
 .plhead b{font-family:var(--display);font-size:17px;text-align:center}
@@ -3695,7 +3695,7 @@ async function compararFotos(p,rot){
 /* O aparelho recebe um código (token) do Firebase Cloud Messaging. A agenda dos próximos dias fica em notif/<conta>;
    um robô de hora em hora (GitHub Actions) manda o aviso no horário escolhido, mesmo com o VetCamp fechado. */
 const PUSH_CFG=()=>(window.SAMVET_FIREBASE||{});
-const pushPossivel=()=>STANDALONE&&!!db&&!!meId()&&'Notification' in window&&'serviceWorker' in navigator&&!!(window.firebase&&firebase.messaging)&&!!PUSH_CFG().vapidKey;
+const pushPossivel=()=>STANDALONE&&!!db&&!!meId()&&'Notification' in window&&'serviceWorker' in navigator&&!!(window.firebase&&(firebase.messaging||window.SAMVET_SDK))&&!!PUSH_CFG().vapidKey;
 const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const instaladoApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const pushAtivo=()=>!!LS.get('vetcamp-push-ok',0);
@@ -3705,7 +3705,7 @@ async function sincronizarPush(porDia){
   try{
     const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(ok=>setTimeout(()=>ok(null),4000))]);if(!reg)return false;
     let tok=LS.get('vetcamp-push-token',null);
-    if(!tok||Date.now()-(tok.em||0)>7*864e5){const t=await firebase.messaging().getToken({vapidKey:PUSH_CFG().vapidKey,serviceWorkerRegistration:reg});if(!t)return false;tok={t,em:Date.now()};LS.set('vetcamp-push-token',tok)}
+    if(!tok||Date.now()-(tok.em||0)>7*864e5){if(!firebase.messaging&&window.SAMVET_SDK)await window.SAMVET_SDK('messaging');const t=await firebase.messaging().getToken({vapidKey:PUSH_CFG().vapidKey,serviceWorkerRegistration:reg});if(!t)return false;tok={t,em:Date.now()};LS.set('vetcamp-push-token',tok)}
     const c=notifCfg(),ref=db.doc('notif/'+meId());
     const corpo={on:true,hora:num(c.hora),dia:!!c.dia,motiv:!!c.motiv,perfil:MODO,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo',porDia:porDia||{}};
     const assin=JSON.stringify([corpo,tok.t]);if(LS.get('vetcamp-push-assin','')===assin&&pushAtivo())return true;

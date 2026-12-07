@@ -18,6 +18,7 @@ SHIM = RAIZ / "app" / "src" / "shim.js"
 SAIDA = RAIZ / "app" / "public"
 FIREBASE_VERSAO = "10.12.2"
 SDK = ["app", "app-check", "auth", "firestore", "storage", "messaging"]
+SDK_SOB_DEMANDA = ["storage", "messaging"]
 
 PAGINA = """<!doctype html>
 <html lang="pt-BR">
@@ -51,8 +52,12 @@ def main() -> None:
     fonte = FONTE.read_text(encoding="utf-8")
     scripts = "".join(
         f'<script src="lib/firebase-{m}-compat.js"></script>\n'
-        for m in SDK
+        for m in SDK if m not in SDK_SOB_DEMANDA
     )
+    # módulos pesados e raros (fotos na nuvem, notificações) carregam só quando forem usados
+    scripts += ('<script>window.SAMVET_SDK=(function(){var p={};return function(m){if(!/^(' + "|".join(SDK_SOB_DEMANDA) + ')$/.test(m))return Promise.reject(new Error("sdk"));'
+                'return p[m]||(p[m]=new Promise(function(ok,erro){var s=document.createElement("script");s.src="lib/firebase-"+m+"-compat.js";s.onload=ok;'
+                's.onerror=function(){delete p[m];erro(new Error("Sem conexão para carregar "+m))};document.head.appendChild(s)}))}})();</script>\n')
     scripts += '<script src="firebase-config.js"></script>\n<script>\n' + SHIM.read_text(encoding="utf-8") + "\n</script>\n"
     # a ponte precisa rodar antes do script principal do VetCamp
     partes = re.split(r"(?m)^<script>$", fonte, maxsplit=1)

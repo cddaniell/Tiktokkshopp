@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-kxJ+6OhTj9KRUiCTGqBtZnwDrI1+m7/AN3l+VxkbHzE=' 'sha256-Bi35Zbg1eHyLSqm0EcNTuW61x5d7LBtnTiUT6r6LXqE=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-7wJ4uPxc9S83tp1rBUBHTJds6nuzitMEmagJswvOCEc=' 'sha256-beBGCCQJ1NUgSjWvNxCLTZsi47NxqOJaJZlyUTcM0N0=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
@@ -357,7 +357,7 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plres{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.plres div{display:flex;justify-content:space-between;gap:10px}.plres .tot{border-top:1px solid var(--line);padding-top:6px;font-size:17px}
 .plpix{border:2px solid var(--act);border-radius:12px;padding:12px;margin:8px 0}.plqr{display:block;width:200px;height:200px;margin:8px auto;image-rendering:pixelated;background:#fff}
 /* página de planos e pagamento */
-.plpage{position:fixed;inset:0;z-index:27;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 90%,transparent)),url(img/lp-haras.jpg) 70% center/cover no-repeat,var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:plentra .25s ease-out}
+.plpage{position:fixed;inset:0;z-index:27;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 90%,transparent)),url(img/lp-haras.webp) 70% center/cover no-repeat,var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:plentra .25s ease-out}
 @keyframes plentra{from{opacity:0;transform:translateY(12px)}}
 .plhead{position:sticky;top:0;z-index:2;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--bar);color:var(--barink)}
 .plhead b{font-family:var(--display);font-size:17px;text-align:center}
@@ -1098,8 +1098,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 <script src="lib/firebase-app-check-compat.js"></script>
 <script src="lib/firebase-auth-compat.js"></script>
 <script src="lib/firebase-firestore-compat.js"></script>
-<script src="lib/firebase-storage-compat.js"></script>
-<script src="lib/firebase-messaging-compat.js"></script>
+<script>window.SAMVET_SDK=(function(){var p={};return function(m){if(!/^(storage|messaging)$/.test(m))return Promise.reject(new Error("sdk"));return p[m]||(p[m]=new Promise(function(ok,erro){var s=document.createElement("script");s.src="lib/firebase-"+m+"-compat.js";s.onload=ok;s.onerror=function(){delete p[m];erro(new Error("Sem conexão para carregar "+m))};document.head.appendChild(s)}))}})();</script>
 <script src="firebase-config.js"></script>
 <script>
 /* VetCamp · versão site próprio.
@@ -1149,14 +1148,14 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   #auth .ab{width:min(420px,100%);display:grid;gap:14px;margin:auto;position:relative}
   #auth{flex-direction:column;justify-content:flex-start;padding:0 0 24px}
   #auth .ab{padding:0 max(16px,env(safe-area-inset-left,0px));box-sizing:border-box;width:min(452px,100%);margin-top:-46px}
-  #auth .acena{position:relative;flex:none;width:100%;height:270px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--bg,#f6eee3) 28%,transparent),color-mix(in srgb,var(--bg,#f6eee3) 28%,transparent)),#e9c48f url(img/login-campo.jpg) 52% 30%/cover no-repeat}
+  #auth .acena{position:relative;flex:none;width:100%;height:270px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--bg,#f6eee3) 28%,transparent),color-mix(in srgb,var(--bg,#f6eee3) 28%,transparent)),#e9c48f url(img/login-campo.webp) 52% 30%/cover no-repeat}
   #auth .acena::after{content:"";position:absolute;inset:auto 0 0 0;height:110px;background:linear-gradient(transparent,var(--bg,#f6eee3))}
   #auth .acena .frase{display:none}
   #auth .ab .alogo{background:var(--card,#fbf6ef);-webkit-mask:none;mask:none;border-radius:50%;width:92px;height:92px;box-shadow:0 4px 14px rgb(60 30 10/.25);display:grid;place-items:center;border:3px solid var(--card,#fbf6ef)}
   #auth .ab .alogo::before{content:"";width:62px;height:62px;background:var(--brand,#5b381b);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
   @media (min-width:900px){
     #auth{flex-direction:row;padding:0;align-items:stretch}
-    #auth .acena{position:fixed;inset:0;width:auto;height:auto;z-index:0;background:var(--bg,#f6eee3) url(img/login-campo.jpg) no-repeat;background-size:auto 100%;background-position:calc(46vw - 107vh) center}
+    #auth .acena{position:fixed;inset:0;width:auto;height:auto;z-index:0;background:var(--bg,#f6eee3) url(img/login-campo.webp) no-repeat;background-size:auto 100%;background-position:calc(46vw - 107vh) center}
     #auth .acena::after{inset:0;height:auto;background:linear-gradient(90deg,color-mix(in srgb,var(--bg,#f6eee3) 30%,transparent) 0%,color-mix(in srgb,var(--bg,#f6eee3) 30%,transparent) 44%,color-mix(in srgb,var(--bg,#f6eee3) 85%,transparent) 60%,var(--bg,#f6eee3) 68%)}
     #auth .acena .frase{z-index:1;right:auto;left:5vw;width:min(30vw,520px)}
     #auth .acena .frase{display:block;position:absolute;left:8%;right:8%;top:9%;color:#3d2410}
@@ -1230,7 +1229,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   .lp .bt{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:10px;font-weight:700;font-size:15px;border:1px solid var(--act,#965a27);cursor:pointer;text-decoration:none;white-space:nowrap}
   .lp .bt.cheio{background:var(--act,#965a27);color:var(--actink,#fff)}.lp .bt.vazio{background:transparent;color:var(--act,#965a27)}
   .lp .bt.gr{min-height:52px;padding:0 24px;font-size:17px}
-  .lp .hero{position:relative;display:flex;align-items:flex-end;background:var(--bg,#f6eee3) url(img/login-campo.jpg) 44% top/auto 52vh no-repeat}
+  .lp .hero{position:relative;display:flex;align-items:flex-end;background:var(--bg,#f6eee3) url(img/login-campo.webp) 44% top/auto 52vh no-repeat}
   .lp .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg,#f6eee3) 22%,transparent) 0%,color-mix(in srgb,var(--bg,#f6eee3) 30%,transparent) 36vh,var(--bg,#f6eee3) 52vh)}
   .lp .hero>div{position:relative;z-index:1;padding:40vh max(16px,4vw) 40px;max-width:640px}
   .lp .selo{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--act,#965a27);margin-bottom:10px}
@@ -1248,7 +1247,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   .lp .ic .lpvac{width:30px;height:30px;color:currentColor}
   .lp .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .lp .faixa{position:relative;background:var(--panel,#ecdcc6) center/cover no-repeat}
-  .lp .faixa.f1{background-image:url(img/lp-baias.jpg);background-position:70% center}.lp .faixa.f2{background-image:url(img/lp-haras.jpg);background-position:75% 60%}
+  .lp .faixa.f1{background-image:url(img/lp-baias.webp);background-position:70% center}.lp .faixa.f2{background-image:url(img/lp-haras.webp);background-position:75% 60%}
   .lp .faixa::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg,#f6eee3) 0%,color-mix(in srgb,var(--bg,#f6eee3) 84%,transparent) 14%,color-mix(in srgb,var(--bg,#f6eee3) 58%,transparent) 50%,color-mix(in srgb,var(--bg,#f6eee3) 70%,transparent) 86%,var(--bg,#f6eee3) 100%)}
   .lp .faixa>section{position:relative}
   .lp .faixa h3,.lp .faixa .lead{text-shadow:0 1px 10px color-mix(in srgb,var(--bg,#f6eee3) 90%,transparent)}
@@ -1559,7 +1558,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
     if(DEMO){auth.useEmulator('http://'+location.hostname+':9099',{disableWarnings:true});fs.useEmulator(location.hostname,8080)}
     fs.settings({ignoreUndefinedProperties:true,merge:true});
     fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
-    if(CFG.storageBucket&&CFG.storage!==false&&firebase.storage){storage=firebase.storage();if(DEMO)storage.useEmulator(location.hostname,9199)}
+    // Storage e Messaging carregam sob demanda (menos JavaScript na abertura do app): ver window.SAMVET_SDK
     auth.languageCode='pt';
     if(rapida)resolverPronto(true); // abre já com a conta guardada; o Firebase confirma a sessão em seguida
     auth.getRedirectResult().catch(err=>{entrando(false);if(err&&err.code)msg(traduz(err))});
@@ -1656,10 +1655,12 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
     profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{id:i,name:i===usuario.uid?nomeDe(usuario):'',isMe:i===usuario.uid}]))};
   const nomeArquivo=n=>String(n||'arquivo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .()-]/g,'-').replace(/\s+/g,' ').trim()||'arquivo';
   const downloadsNs={save:async({filename,data})=>{filename=nomeArquivo(filename);const blob=data instanceof Blob?data:new Blob([data]);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);return{status:'saved'}}};
-  const assetsNs=()=>storage&&{upload:async blob=>{const tipo=blob.type||'application/octet-stream';const ext=(tipo.split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5);
+  const temStorage=()=>!!(CFG.storageBucket&&CFG.storage!==false);
+  const garanteStorage=async()=>{if(storage)return storage;await window.SAMVET_SDK('storage');if(!storage){storage=firebase.storage();if(DEMO)storage.useEmulator(location.hostname,9199)}return storage};
+  const assetsNs=()=>temStorage()&&{upload:async blob=>{await garanteStorage();const tipo=blob.type||'application/octet-stream';const ext=(tipo.split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5);
     const ref=storage.ref(`users/${usuario.uid}/arquivos/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}.${ext}`);
     const s=await ref.put(blob,{contentType:tipo});const url=await s.ref.getDownloadURL();return{id:url,url,sizeBytes:blob.size,contentType:tipo}},
-    remove:async url=>{if(/^https:\/\/firebasestorage\./.test(String(url)))await storage.refFromURL(url).delete()}};
+    remove:async url=>{if(/^https:\/\/firebasestorage\./.test(String(url)))await (await garanteStorage()).refFromURL(url).delete()}};
   function dictationNs(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
     let rec=null,cbs={state:[],final:[],partial:[]};const emit=(k,v)=>cbs[k].forEach(f=>{try{f(v)}catch(e){}});
@@ -4322,7 +4323,7 @@ async function compararFotos(p,rot){
 /* O aparelho recebe um código (token) do Firebase Cloud Messaging. A agenda dos próximos dias fica em notif/<conta>;
    um robô de hora em hora (GitHub Actions) manda o aviso no horário escolhido, mesmo com o VetCamp fechado. */
 const PUSH_CFG=()=>(window.SAMVET_FIREBASE||{});
-const pushPossivel=()=>STANDALONE&&!!db&&!!meId()&&'Notification' in window&&'serviceWorker' in navigator&&!!(window.firebase&&firebase.messaging)&&!!PUSH_CFG().vapidKey;
+const pushPossivel=()=>STANDALONE&&!!db&&!!meId()&&'Notification' in window&&'serviceWorker' in navigator&&!!(window.firebase&&(firebase.messaging||window.SAMVET_SDK))&&!!PUSH_CFG().vapidKey;
 const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const instaladoApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const pushAtivo=()=>!!LS.get('vetcamp-push-ok',0);
@@ -4332,7 +4333,7 @@ async function sincronizarPush(porDia){
   try{
     const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(ok=>setTimeout(()=>ok(null),4000))]);if(!reg)return false;
     let tok=LS.get('vetcamp-push-token',null);
-    if(!tok||Date.now()-(tok.em||0)>7*864e5){const t=await firebase.messaging().getToken({vapidKey:PUSH_CFG().vapidKey,serviceWorkerRegistration:reg});if(!t)return false;tok={t,em:Date.now()};LS.set('vetcamp-push-token',tok)}
+    if(!tok||Date.now()-(tok.em||0)>7*864e5){if(!firebase.messaging&&window.SAMVET_SDK)await window.SAMVET_SDK('messaging');const t=await firebase.messaging().getToken({vapidKey:PUSH_CFG().vapidKey,serviceWorkerRegistration:reg});if(!t)return false;tok={t,em:Date.now()};LS.set('vetcamp-push-token',tok)}
     const c=notifCfg(),ref=db.doc('notif/'+meId());
     const corpo={on:true,hora:num(c.hora),dia:!!c.dia,motiv:!!c.motiv,perfil:MODO,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo',porDia:porDia||{}};
     const assin=JSON.stringify([corpo,tok.t]);if(LS.get('vetcamp-push-assin','')===assin&&pushAtivo())return true;

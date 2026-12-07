@@ -45,14 +45,14 @@
   #auth .ab{width:min(420px,100%);display:grid;gap:14px;margin:auto;position:relative}
   #auth{flex-direction:column;justify-content:flex-start;padding:0 0 24px}
   #auth .ab{padding:0 max(16px,env(safe-area-inset-left,0px));box-sizing:border-box;width:min(452px,100%);margin-top:-46px}
-  #auth .acena{position:relative;flex:none;width:100%;height:270px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--bg,#f6eee3) 28%,transparent),color-mix(in srgb,var(--bg,#f6eee3) 28%,transparent)),#e9c48f url(img/login-campo.jpg) 52% 30%/cover no-repeat}
+  #auth .acena{position:relative;flex:none;width:100%;height:270px;overflow:hidden;background:linear-gradient(color-mix(in srgb,var(--bg,#f6eee3) 28%,transparent),color-mix(in srgb,var(--bg,#f6eee3) 28%,transparent)),#e9c48f url(img/login-campo.webp) 52% 30%/cover no-repeat}
   #auth .acena::after{content:"";position:absolute;inset:auto 0 0 0;height:110px;background:linear-gradient(transparent,var(--bg,#f6eee3))}
   #auth .acena .frase{display:none}
   #auth .ab .alogo{background:var(--card,#fbf6ef);-webkit-mask:none;mask:none;border-radius:50%;width:92px;height:92px;box-shadow:0 4px 14px rgb(60 30 10/.25);display:grid;place-items:center;border:3px solid var(--card,#fbf6ef)}
   #auth .ab .alogo::before{content:"";width:62px;height:62px;background:var(--brand,#5b381b);-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
   @media (min-width:900px){
     #auth{flex-direction:row;padding:0;align-items:stretch}
-    #auth .acena{position:fixed;inset:0;width:auto;height:auto;z-index:0;background:var(--bg,#f6eee3) url(img/login-campo.jpg) no-repeat;background-size:auto 100%;background-position:calc(46vw - 107vh) center}
+    #auth .acena{position:fixed;inset:0;width:auto;height:auto;z-index:0;background:var(--bg,#f6eee3) url(img/login-campo.webp) no-repeat;background-size:auto 100%;background-position:calc(46vw - 107vh) center}
     #auth .acena::after{inset:0;height:auto;background:linear-gradient(90deg,color-mix(in srgb,var(--bg,#f6eee3) 30%,transparent) 0%,color-mix(in srgb,var(--bg,#f6eee3) 30%,transparent) 44%,color-mix(in srgb,var(--bg,#f6eee3) 85%,transparent) 60%,var(--bg,#f6eee3) 68%)}
     #auth .acena .frase{z-index:1;right:auto;left:5vw;width:min(30vw,520px)}
     #auth .acena .frase{display:block;position:absolute;left:8%;right:8%;top:9%;color:#3d2410}
@@ -126,7 +126,7 @@
   .lp .bt{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border-radius:10px;font-weight:700;font-size:15px;border:1px solid var(--act,#965a27);cursor:pointer;text-decoration:none;white-space:nowrap}
   .lp .bt.cheio{background:var(--act,#965a27);color:var(--actink,#fff)}.lp .bt.vazio{background:transparent;color:var(--act,#965a27)}
   .lp .bt.gr{min-height:52px;padding:0 24px;font-size:17px}
-  .lp .hero{position:relative;display:flex;align-items:flex-end;background:var(--bg,#f6eee3) url(img/login-campo.jpg) 44% top/auto 52vh no-repeat}
+  .lp .hero{position:relative;display:flex;align-items:flex-end;background:var(--bg,#f6eee3) url(img/login-campo.webp) 44% top/auto 52vh no-repeat}
   .lp .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg,#f6eee3) 22%,transparent) 0%,color-mix(in srgb,var(--bg,#f6eee3) 30%,transparent) 36vh,var(--bg,#f6eee3) 52vh)}
   .lp .hero>div{position:relative;z-index:1;padding:40vh max(16px,4vw) 40px;max-width:640px}
   .lp .selo{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--act,#965a27);margin-bottom:10px}
@@ -144,7 +144,7 @@
   .lp .ic .lpvac{width:30px;height:30px;color:currentColor}
   .lp .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .lp .faixa{position:relative;background:var(--panel,#ecdcc6) center/cover no-repeat}
-  .lp .faixa.f1{background-image:url(img/lp-baias.jpg);background-position:70% center}.lp .faixa.f2{background-image:url(img/lp-haras.jpg);background-position:75% 60%}
+  .lp .faixa.f1{background-image:url(img/lp-baias.webp);background-position:70% center}.lp .faixa.f2{background-image:url(img/lp-haras.webp);background-position:75% 60%}
   .lp .faixa::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--bg,#f6eee3) 0%,color-mix(in srgb,var(--bg,#f6eee3) 84%,transparent) 14%,color-mix(in srgb,var(--bg,#f6eee3) 58%,transparent) 50%,color-mix(in srgb,var(--bg,#f6eee3) 70%,transparent) 86%,var(--bg,#f6eee3) 100%)}
   .lp .faixa>section{position:relative}
   .lp .faixa h3,.lp .faixa .lead{text-shadow:0 1px 10px color-mix(in srgb,var(--bg,#f6eee3) 90%,transparent)}
@@ -455,7 +455,7 @@
     if(DEMO){auth.useEmulator('http://'+location.hostname+':9099',{disableWarnings:true});fs.useEmulator(location.hostname,8080)}
     fs.settings({ignoreUndefinedProperties:true,merge:true});
     fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
-    if(CFG.storageBucket&&CFG.storage!==false&&firebase.storage){storage=firebase.storage();if(DEMO)storage.useEmulator(location.hostname,9199)}
+    // Storage e Messaging carregam sob demanda (menos JavaScript na abertura do app): ver window.SAMVET_SDK
     auth.languageCode='pt';
     if(rapida)resolverPronto(true); // abre já com a conta guardada; o Firebase confirma a sessão em seguida
     auth.getRedirectResult().catch(err=>{entrando(false);if(err&&err.code)msg(traduz(err))});
@@ -552,10 +552,12 @@
     profiles:async ids=>Object.fromEntries((ids||[]).map(i=>[i,{id:i,name:i===usuario.uid?nomeDe(usuario):'',isMe:i===usuario.uid}]))};
   const nomeArquivo=n=>String(n||'arquivo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .()-]/g,'-').replace(/\s+/g,' ').trim()||'arquivo';
   const downloadsNs={save:async({filename,data})=>{filename=nomeArquivo(filename);const blob=data instanceof Blob?data:new Blob([data]);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);return{status:'saved'}}};
-  const assetsNs=()=>storage&&{upload:async blob=>{const tipo=blob.type||'application/octet-stream';const ext=(tipo.split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5);
+  const temStorage=()=>!!(CFG.storageBucket&&CFG.storage!==false);
+  const garanteStorage=async()=>{if(storage)return storage;await window.SAMVET_SDK('storage');if(!storage){storage=firebase.storage();if(DEMO)storage.useEmulator(location.hostname,9199)}return storage};
+  const assetsNs=()=>temStorage()&&{upload:async blob=>{await garanteStorage();const tipo=blob.type||'application/octet-stream';const ext=(tipo.split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5);
     const ref=storage.ref(`users/${usuario.uid}/arquivos/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}.${ext}`);
     const s=await ref.put(blob,{contentType:tipo});const url=await s.ref.getDownloadURL();return{id:url,url,sizeBytes:blob.size,contentType:tipo}},
-    remove:async url=>{if(/^https:\/\/firebasestorage\./.test(String(url)))await storage.refFromURL(url).delete()}};
+    remove:async url=>{if(/^https:\/\/firebasestorage\./.test(String(url)))await (await garanteStorage()).refFromURL(url).delete()}};
   function dictationNs(){
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
     let rec=null,cbs={state:[],final:[],partial:[]};const emit=(k,v)=>cbs[k].forEach(f=>{try{f(v)}catch(e){}});
