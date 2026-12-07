@@ -187,7 +187,16 @@ A política agora diz claramente:
 | Regras de segurança do Firestore (incluindo as áreas novas) | 47/47 |
 | Painel no navegador, celular e computador (sugestões, mercado, central, publicidade, indicadores, permissões) | 35/35 |
 | Carregamento sob demanda do Storage e do Messaging, imagens WebP | 16/16 |
-| Regressão completa do app (baterias anteriores) | ver o resumo na mensagem de entrega |
+| Envio de foto pelo app com o Storage sob demanda (imagem aceita, texto recusado) | ok |
+| Regressão completa do app (≈70 baterias antigas, celular e computador) | sem falha causada por estas fases (detalhes abaixo) |
+
+As falhas que apareceram na regressão foram todas conferidas:
+- **Testes desatualizados por mudanças antigas** (já falhavam na versão anterior, fc2d2d8):
+  - t8 (título a 320 px), t13 (seção que não existe mais), t16 (preferência em arquivo local), t30 (aba Fotos), t33 (faixa "Agora não"), tf2 a 1366 px;
+  - t55: nomes antigos do menu e preço antigo do Pro (hoje é R$ 79,90).
+- **Ajudantes de teste corrigidos:**
+  - as seções da ficha começam fechadas desde uma melhoria anterior; com o ajudante corrigido, t4, t5, t10 e t11 passam;
+  - o t15 chamava o Storage direto; o envio real pelo app foi testado à parte e funciona.
 
 ## 12. O que depende de você
 
