@@ -32,14 +32,19 @@ const IC={
  config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  ia:'<rect x="4.5" y="5" width="12.5" height="16" rx="2.2"/><path d="M8 3.5h5.5v3H8zM7.5 10.5l1.2 1.2 2-2.2M7.5 15.5l1.2 1.2 2-2.2"/><circle cx="18" cy="18" r="4.2"/><path d="M18 16v4M16 18h4"/>',
  audit:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 13h6M9 17h4"/>',
- meta:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};
+ meta:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+ ideia:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+ loja:'<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11z"/><path d="M5 13v7h14v-7"/>',
+ livro:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
+ mega:'<path d="M3 10v4h3l7 4V6L6 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+ graf:'<path d="M4 20V4M4 20h16"/><path d="M8 16l4-5 3 3 5-6"/>'};
 const icon=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||''}</svg>`;
 
 // ---------- papéis e permissões (espelho das regras do servidor) ----------
 const PAPEIS={super:'Superadministrador',admin:'Administrador',financeiro:'Financeiro',suporte:'Suporte',leitura:'Analista (indicadores e relatórios)'};
 const PERM={
   super:['*'],
-  admin:['ver','usuarios.editar','assin.editar','pag.editar','fin.editar','fin.ver','cupons.editar','planos.editar','suporte.editar','avisos','contas.suspender','contas.servidor','config','auditoria','relatorios'],
+  admin:['ver','usuarios.editar','assin.editar','pag.editar','fin.editar','fin.ver','cupons.editar','planos.editar','suporte.editar','avisos','contas.suspender','contas.servidor','config','auditoria','relatorios','conteudo'],
   financeiro:['ver','assin.editar','pag.editar','fin.editar','fin.ver','cupons.editar','relatorios'],
   suporte:['ver','suporte.editar'],
   leitura:['ver','fin.ver','relatorios']};
@@ -88,6 +93,7 @@ const MODS=[
   ['Financeiro',[['financeiro','Receitas e despesas','fin','fin.ver'],['cobranca','Cobrança e inadimplência','cobranca','ver'],['relatorios','Relatórios','relat','relatorios']]],
   ['Analytics',[['visitas','Visitas e funil','visitas','relatorios']]],
   ['Utilização',[['uso','Uso da plataforma','uso','relatorios'],['ia','Estagiário IA','ia','relatorios']]],
+  ['Plataforma',[['plataforma','Indicadores da plataforma','graf','relatorios'],['sugestoes','Sugestões','ideia','ver'],['mercado','Mercado VetCamp','loja','ver'],['conteudo','Central de Conhecimento','livro','ver'],['publicidade','Publicidade','mega','ver']]],
   ['Comunicação',[['avisos','Avisos aos usuários','aviso','avisos'],['notificacoes','Notificações da equipe','notif','ver']]],
   ['Administração',[['equipe','Equipe e permissões','equipe','ver'],['config','Configurações','config','config'],['auditoria','Auditoria','audit','auditoria']]]];
 const BNAV=[['dashboard','Início','inicio'],['usuarios','Usuários','usuarios'],['assinaturas','Assinaturas','assin'],['financeiro','Financeiro','fin'],['menu','Menu','menu']];
@@ -107,7 +113,7 @@ function marcar(k){const base=k.split('/')[0];document.querySelectorAll('[data-i
   document.querySelectorAll(`[data-ir="${base}"]`).forEach(b=>b.setAttribute('aria-current','page'));
   if(!document.querySelector(`.bnav [data-ir="${base}"]`)){const m=document.querySelector('.bnav [data-ir="menu"]');if(m)m.setAttribute('aria-current','page')}}
 function rota(){const h=(location.hash||'#/dashboard').slice(2)||'dashboard',[k,arg]=h.split('/');marcar(h);scrollTo(0,0);fecharFolha();
-  const f={visitas,operacao,saude,uso,ia:iaMod,dashboard,usuarios,usuario:()=>perfil(arg),assinaturas,planos,cupons,testes,financeiro,cobranca,suporte,chamado:()=>verChamado(arg),avisos,notificacoes,relatorios,crescimento,equipe,config,auditoria}[k]||dashboard;
+  const f={visitas,operacao,saude,uso,ia:iaMod,dashboard,usuarios,usuario:()=>perfil(arg),assinaturas,planos,cupons,testes,financeiro,cobranca,suporte,chamado:()=>verChamado(arg),avisos,notificacoes,relatorios,crescimento,equipe,config,auditoria,plataforma,sugestoes,mercado:mercadoAdm,conteudo,publicidade}[k]||dashboard;
   const m=MODS.flatMap(x=>x[1]).find(x=>x[0]===k);if(m&&!pode(m[3])){app.innerHTML='<div class="centro card"><h1>Sem acesso</h1><p>O seu papel não inclui este módulo.</p></div>';return}
   try{const r=f();if(r&&r.catch)r.catch(e=>{console.error(e);app.innerHTML='<div class="card aviso ruim">Erro ao carregar: '+esc(e.message||e)+'</div>'})}catch(e){console.error(e)}}
 function abrirMenu(){folha('Menu',`<div class="mais">${MODS.map(([g,l])=>{const v=l.filter(m=>pode(m[3]));return v.length?`<h4>${g}</h4>`+v.map(([k,t,i])=>`<button data-ir="${k}">${icon(i)}${t}</button>`).join(''):''}).join('')}
@@ -1100,5 +1106,242 @@ async function uso() {
   ligarContas($('ucorpo'));
   if ($('us_csv')) $('us_csv').onclick = () => baixarCSV('vetcamp-uso', ['funcionalidade', 'contas', 'registros'], mods.map(x => [x.n, x.contas, x.reg]));
 }
+
+// ======================================================================
+// PLATAFORMA: sugestões, Mercado VetCamp, Central de Conhecimento, publicidade e indicadores
+// Tudo lido/gravado direto no Firestore; as regras do servidor conferem cada papel de novo.
+// ======================================================================
+const SG_CAT={funcionalidade:'Nova funcionalidade',melhoria:'Melhoria',ia:'Inteligência artificial',problema:'Problema / erro',experiencia:'Experiência de uso',outros:'Outros'};
+const SG_ST={nova:['Nova',''],analise:['Em análise','t-at'],aprovada:['Aprovada','t-ok'],implementada:['Implementada','t-ok'],recusada:['Recusada','t-ruim']};
+const MK_CAT={medicamentos:'Medicamentos veterinários',equipamentos:'Equipamentos veterinários',suplementos:'Suplementos para cavalos',casqueamento:'Materiais de casqueamento',manejo:'Produtos de manejo',campo:'Equipamentos de campo',cursos:'Cursos e especializações',servicos:'Serviços especializados'};
+const MK_TIPO={afiliado:'Link de afiliado',parceiro:'Parceiro',patrocinado:'Patrocinado'};
+const AR_CAT={'doencas-equinas':'Doenças equinas',vacinacao:'Guias de vacinação','calendario-sanitario':'Calendário sanitário',manejo:'Dicas de manejo',reproducao:'Reprodução equina',nutricao:'Nutrição',casqueamento:'Casqueamento','primeiros-cuidados':'Primeiros cuidados','medicina-preventiva':'Medicina preventiva',mercado:'Notícias do mercado veterinário'};
+const CV_ST={pendente:['Pendente (aguardando o parceiro)','t-at'],confirmada:['Confirmada (a receber)','t-ok'],paga:['Paga (recebida)','t-ok'],cancelada:['Cancelada','t-ruim']};
+const urlOkA=u=>!u||/^https:\/\/[^\s"'<>]+$/.test(u);
+const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(Array.isArray(v)?v[0]:v)}</option>`).join('');
+const novoId=()=>db.collection('x').doc().id;
+const dtLocal=ms=>{if(!ms)return '';const d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const deLocal=s=>s?new Date(s).getTime():0;
+async function porDias(col,dias){const ini=isoDia(Date.now()-(dias-1)*DIA);
+  try{return await q(db.collection(col).where(firebase.firestore.FieldPath.documentId(),'>=',ini).limit(400))}catch(e){return []}}
+
+// ---------- SUGESTÕES ----------
+let SGF={cat:'',st:'',ord:'recentes'};
+async function sugestoes(){let l=[];try{l=await q(db.collection('sugestoes').orderBy('criado','desc').limit(500))}catch(e){app.innerHTML='<div class="card aviso ruim">Não foi possível ler as sugestões: '+esc(e.message||e)+'</div>';return}
+  const filhos={};l.forEach(s=>{if(s.igualA)filhos[s.igualA]=(filhos[s.igualA]||0)+1});
+  const peso=s=>1+(+s.pedidos||0)+(filhos[s.id]||0);
+  let v=l.filter(s=>!s.igualA&&(!SGF.cat||s.categoria===SGF.cat)&&(!SGF.st||s.status===SGF.st));
+  if(SGF.ord==='pedidas')v.sort((a,b)=>peso(b)-peso(a)||b.criado-a.criado);
+  const cont=k=>l.filter(s=>(s.status||'nova')===k).length;
+  app.innerHTML=`<div class="cab"><div><h1>Sugestões dos usuários</h1><p class="sub">Enviadas pelo app em "Ajude a melhorar o VetCamp". Junte as repetidas para ver o que é mais pedido. A resposta aparece para quem enviou.</p></div>${l.length?'<button class="btn" id="sg_csv">Baixar CSV</button>':''}</div>
+   <div class="kpis">${kpi(l.length,'Total recebidas')}${kpi(cont('nova'),'Novas')}${kpi(cont('analise'),'Em análise')}${kpi(cont('aprovada'),'Aprovadas')}${kpi(cont('implementada'),'Implementadas')}</div>
+   <div class="card"><div class="fgrid"><div class="fld"><label for="sg_c">Categoria</label><select id="sg_c"><option value="">Todas</option>${opts(SG_CAT,SGF.cat)}</select></div>
+    <div class="fld"><label for="sg_s">Situação</label><select id="sg_s"><option value="">Todas</option>${opts(SG_ST,SGF.st)}</select></div>
+    <div class="fld"><label for="sg_o">Ordem</label><select id="sg_o"><option value="recentes">Mais recentes</option><option value="pedidas"${SGF.ord==='pedidas'?' selected':''}>Mais solicitadas</option></select></div></div></div>
+   <div class="lista">${v.length?v.map(s=>{const st=SG_ST[s.status||'nova']||SG_ST.nova,p=peso(s);
+     return `<button class="li" data-sg="${esc(s.id)}"><span class="av">${p>1?p:'💡'}</span><span class="tx"><b>${esc(s.titulo)}</b><span>${esc(SG_CAT[s.categoria]||s.categoria)} · ${esc(s.nome||s.email||'usuário')} · ${dt(s.criado)}${p>1?' · pedida por '+p+' pessoas':''}</span></span><span class="dir"><span class="tag ${st[1]}">${st[0]}</span>${s.resposta?'<span class="meta" style="display:block">respondida</span>':''}</span></button>`}).join(''):'<div class="card vazio">Nenhuma sugestão com esses filtros.</div>'}</div>`;
+  $('sg_c').onchange=e=>{SGF.cat=e.target.value;sugestoes()};$('sg_s').onchange=e=>{SGF.st=e.target.value;sugestoes()};$('sg_o').onchange=e=>{SGF.ord=e.target.value;sugestoes()};
+  if($('sg_csv'))$('sg_csv').onclick=()=>baixarCSV('vetcamp-sugestoes',['data','categoria','titulo','descricao','situacao','pedidos','email','resposta'],l.map(s=>[dt(s.criado),SG_CAT[s.categoria]||s.categoria,s.titulo,s.descricao,(SG_ST[s.status]||SG_ST.nova)[0],peso(s),s.email||'',s.resposta||'']));
+  app.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>verSugestao(l.find(s=>s.id===b.dataset.sg),l,peso))}
+function verSugestao(s,l,peso){const ed=pode('suporte.editar'),outras=l.filter(x=>x.id!==s.id&&!x.igualA&&x.categoria===s.categoria),junt=l.filter(x=>x.igualA===s.id);
+  folha('Sugestão',`<p><span class="tag">${esc(SG_CAT[s.categoria]||s.categoria)}</span> <span class="meta">${dth(s.criado)} · ${esc(s.nome||'')} ${esc(s.email||'')}</span></p>
+   <h3 style="margin:8px 0">${esc(s.titulo)}</h3><p style="white-space:pre-wrap">${esc(s.descricao)}</p>
+   ${s.anexo&&/^data:image\/(jpeg|png|webp);base64,/.test(s.anexo)?`<img src="${s.anexo}" alt="Imagem anexada" style="max-width:100%;border-radius:10px;margin:8px 0">`:''}
+   <p class="meta">Pedida por ${peso(s)} pessoa(s)${junt.length?' · '+junt.length+' sugestão(ões) iguais juntadas aqui':''}</p>
+   ${ed?`<div class="fld"><label for="vs_st">Situação</label><select id="vs_st">${opts(SG_ST,s.status||'nova')}</select></div>
+   <div class="fld"><label for="vs_r">Resposta para o usuário (aparece no app)</label><textarea id="vs_r" maxlength="2000">${esc(s.resposta||'')}</textarea></div>
+   <button class="btn pri" id="vs_ok" style="width:100%">Salvar</button>
+   ${outras.length?`<div class="fld" style="margin-top:14px"><label for="vs_ig">É igual a outra sugestão? Junte para somar os pedidos</label><select id="vs_ig"><option value="">Escolha a sugestão principal…</option>${outras.slice(0,200).map(x=>`<option value="${esc(x.id)}">${esc(x.titulo.slice(0,80))}</option>`).join('')}</select></div><button class="btn" id="vs_jn" style="width:100%">Juntar a esta</button>`:''}
+   <button class="btn" id="vs_mais" style="width:100%;margin-top:8px">+1 pedido (alguém pediu isto por outro canal)</button>`:'<p class="meta">O seu papel só permite ver.</p>'}`,()=>{
+    if(!ed)return;
+    $('vs_ok').onclick=e=>uma(e.target,async()=>{const st=$('vs_st').value,r=$('vs_r').value.trim().slice(0,2000),d={status:st,atualizado:Date.now()};
+      if(r!==(s.resposta||'')){d.resposta=r;d.respondidoEm=Date.now();d.respPor=U.uid}
+      await db.doc('sugestoes/'+s.id).update(d);await audit('sugestão atualizada','sugestoes/'+s.id,s.email||'',(SG_ST[st]||[st])[0]+(d.resposta?' · respondida':''));toast('Sugestão salva');fecharFolha();sugestoes()});
+    $('vs_mais').onclick=e=>uma(e.target,async()=>{await db.doc('sugestoes/'+s.id).update({pedidos:(+s.pedidos||0)+1,status:s.status||'nova',atualizado:Date.now()});toast('Pedido somado');fecharFolha();sugestoes()});
+    if($('vs_jn'))$('vs_jn').onclick=e=>{const alvo=$('vs_ig').value;if(!alvo){toast('Escolha a sugestão principal',true);return}
+      uma(e.target,async()=>{await db.doc('sugestoes/'+s.id).update({igualA:alvo,status:s.status||'nova',atualizado:Date.now()});await audit('sugestão juntada','sugestoes/'+s.id,'','igual a '+alvo);toast('Sugestões juntadas');fecharFolha();sugestoes()})}})}
+
+// ---------- MERCADO VETCAMP ----------
+let MKA='produtos';
+async function mercadoAdm(){const ed=pode('conteudo'),vf=pode('fin.ver');
+  const [prod,parc,conv,cd]=await Promise.all([q(db.collection('mercado').limit(500)).catch(()=>[]),q(db.collection('parceiros').limit(300)).catch(()=>[]),vf?q(db.collection('conversoes').orderBy('data','desc').limit(500)).catch(()=>[]):[],porDias('cliquesDia',30)]);
+  prod.sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.nome).localeCompare(b.nome));
+  const cl30={};cd.forEach(d=>Object.entries(d.produtos||{}).forEach(([k,n])=>cl30[k]=(cl30[k]||0)+(+n||0)));
+  const tot30=Object.values(cl30).reduce((a,b)=>a+b,0),soma=st=>conv.filter(c=>c.status===st).reduce((a,c)=>a+(+c.comissao||0),0);
+  const abas=[['produtos','Produtos ('+prod.length+')'],['parceiros','Parceiros ('+parc.length+')']].concat(vf?[['conversoes','Conversões e comissões']]:[]);
+  let corpo='';
+  if(MKA==='produtos')corpo=`${ed?'<div class="btns"><button class="btn pri" id="mk_novo">+ Novo produto</button></div>':''}<div class="lista">${prod.length?prod.map(p=>`<button class="li" data-mk="${esc(p.id)}"><span class="av">${p.imagem&&urlOkA(p.imagem)?`<img src="${esc(p.imagem)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:'🛒'}</span><span class="tx"><b>${esc(p.nome)}</b><span>${esc(MK_CAT[p.categoria]||p.categoria)} · ${esc(MK_TIPO[p.tipo]||p.tipo)}${p.empresa?' · '+esc(p.empresa):''}</span></span><span class="dir">${p.ativo!==false?'<span class="tag t-ok">No ar</span>':'<span class="tag">Fora do ar</span>'}<span class="meta" style="display:block">${cl30[p.id]||0} cliques/30d · ${p.cliques||0} no total</span></span></button>`).join(''):'<div class="card vazio">Nenhum produto cadastrado. A vitrine do app só aparece com produtos ativos.</div>'}</div>`;
+  else if(MKA==='parceiros')corpo=`${ed?'<div class="btns"><button class="btn pri" id="pa_novo">+ Novo parceiro</button></div>':''}<div class="lista">${parc.length?parc.map(p=>`<button class="li" data-pa="${esc(p.id)}"><span class="av">🤝</span><span class="tx"><b>${esc(p.nome)}</b><span>${p.tipo==='acordo'?'Acordo direto':'Programa de afiliados'}${p.programa?' · '+esc(p.programa):''}${p.comissao?' · comissão '+esc(p.comissao):''}</span></span><span class="dir">${p.ativo!==false?'<span class="tag t-ok">Ativo</span>':'<span class="tag">Inativo</span>'}<span class="meta" style="display:block">${prod.filter(x=>x.parceiro===p.id).length} produto(s)</span></span></button>`).join(''):'<div class="card vazio">Nenhum parceiro cadastrado.</div>'}</div>`;
+  else corpo=`<div class="card aviso"><p>Só lance aqui vendas <b>informadas pelo parceiro</b> (relatório do programa de afiliados ou acordo). O VetCamp conta cliques, mas não sabe se houve compra: clique não é venda.</p></div>
+   <div class="kpis">${kpi(R$(soma('paga')),'Comissões recebidas',{cls:'ok'})}${kpi(R$(soma('confirmada')),'Confirmadas, a receber')}${kpi(R$(soma('pendente')),'Pendentes (podem não se confirmar)')}${kpi(conv.filter(c=>c.status!=='cancelada').length,'Vendas informadas')}</div>
+   ${pode('fin.editar')?'<div class="btns"><button class="btn pri" id="cv_novo">+ Lançar venda informada</button>'+(conv.length?'<button class="btn" id="cv_csv">Baixar CSV</button>':'')+'</div>':''}
+   <div class="lista">${conv.length?conv.map(c=>{const p=prod.find(x=>x.id===c.produto),pa=parc.find(x=>x.id===c.parceiro),st=CV_ST[c.status]||CV_ST.pendente;return `<button class="li" data-cv="${esc(c.id)}"><span class="av">R$</span><span class="tx"><b>${R$(c.comissao)}</b><span>${dt(c.data)} · ${esc(p?p.nome:(c.produto||'—'))} · ${esc(pa?pa.nome:'')}</span></span><span class="dir"><span class="tag ${st[1]}">${st[0]}</span></span></button>`}).join(''):'<div class="card vazio">Nenhuma venda informada ainda.</div>'}</div>`;
+  app.innerHTML=`<div class="cab"><div><h1>Mercado VetCamp</h1><p class="sub">Vitrine de produtos e serviços no app. Os links passam por /ir/p/… para contar cliques reais (robôs não contam). Comissão só entra quando o parceiro confirma.</p></div></div>
+   <div class="kpis">${kpi(prod.filter(p=>p.ativo!==false).length,'Produtos no ar')}${kpi(tot30,'Cliques nos últimos 30 dias')}${kpi(parc.filter(p=>p.ativo!==false).length,'Parceiros ativos')}${vf?kpi(R$(soma('paga')),'Comissões recebidas'):''}</div>
+   <div class="btns" role="tablist">${abas.map(([k,t])=>`<button class="btn${MKA===k?' pri':''}" data-mka="${k}" role="tab" aria-selected="${MKA===k}">${t}</button>`).join('')}</div>${corpo}`;
+  app.querySelectorAll('[data-mka]').forEach(b=>b.onclick=()=>{MKA=b.dataset.mka;mercadoAdm()});
+  if($('mk_novo'))$('mk_novo').onclick=()=>editarProduto(null,parc);
+  app.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>editarProduto(prod.find(x=>x.id===b.dataset.mk),parc,cl30));
+  if($('pa_novo'))$('pa_novo').onclick=()=>editarParceiro(null);
+  app.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>editarParceiro(parc.find(x=>x.id===b.dataset.pa)));
+  if($('cv_novo'))$('cv_novo').onclick=()=>editarConversao(null,prod,parc);
+  app.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>editarConversao(conv.find(x=>x.id===b.dataset.cv),prod,parc));
+  if($('cv_csv'))$('cv_csv').onclick=()=>baixarCSV('vetcamp-comissoes',['data','produto','parceiro','valor da venda','comissao','situacao','referencia'],conv.map(c=>[dt(c.data),(prod.find(x=>x.id===c.produto)||{}).nome||c.produto||'',(parc.find(x=>x.id===c.parceiro)||{}).nome||'',c.valorVenda||0,c.comissao||0,(CV_ST[c.status]||CV_ST.pendente)[0],c.ref||'']))}
+function editarProduto(p,parc,cl30){const novo=!p,ed=pode('conteudo');p=p||{tipo:'afiliado',categoria:'equipamentos',ativo:true,ordem:0};
+  folha(novo?'Novo produto':p.nome,`${!novo?`<p class="meta">${p.cliques||0} cliques no total · ${(cl30||{})[p.id]||0} nos últimos 30 dias${p.ultimoClique?' · último em '+dth(p.ultimoClique):''}</p>`:''}
+   <div class="fld"><label for="ep_n">Nome do produto ou serviço</label><input id="ep_n" maxlength="120" value="${esc(p.nome||'')}"></div>
+   <div class="fgrid"><div class="fld"><label for="ep_c">Categoria</label><select id="ep_c">${opts(MK_CAT,p.categoria)}</select></div><div class="fld"><label for="ep_t">Tipo de link</label><select id="ep_t">${opts(MK_TIPO,p.tipo)}</select></div>
+   <div class="fld"><label for="ep_e">Empresa</label><input id="ep_e" maxlength="120" value="${esc(p.empresa||'')}"></div><div class="fld"><label for="ep_pa">Parceiro</label><select id="ep_pa"><option value="">—</option>${parc.map(x=>`<option value="${esc(x.id)}"${x.id===p.parceiro?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></div></div>
+   <div class="fld"><label for="ep_d">Descrição</label><textarea id="ep_d" maxlength="1200">${esc(p.descricao||'')}</textarea></div>
+   <div class="fld"><label for="ep_cm">Condição comercial (opcional, ex.: 10% para usuários VetCamp)</label><input id="ep_cm" maxlength="400" value="${esc(p.comercial||'')}"></div>
+   <div class="fld"><label for="ep_l">Link de destino (https://, com o seu código de afiliado)</label><input id="ep_l" maxlength="2000" value="${esc(p.link||'')}"></div>
+   <div class="fgrid"><div class="fld"><label for="ep_cp">Campanha (vira utm_campaign; opcional)</label><input id="ep_cp" maxlength="60" value="${esc(p.campanha||'')}"></div><div class="fld"><label for="ep_o">Ordem na vitrine</label><input id="ep_o" inputmode="numeric" value="${esc(p.ordem??0)}"></div></div>
+   <div class="fld"><label for="ep_i">Imagem (https://, opcional)</label><input id="ep_i" maxlength="2000" value="${esc(p.imagem||'')}"></div>
+   <label class="chk"><input type="checkbox" id="ep_dt"${p.destaque?' checked':''}> Destaque</label> <label class="chk"><input type="checkbox" id="ep_a"${p.ativo!==false?' checked':''}> No ar</label>
+   ${ed?`<button class="btn pri" id="ep_ok" style="width:100%">Salvar produto</button>${!novo?'<button class="btn perigo" id="ep_del" style="width:100%;margin-top:8px">Apagar produto</button>':''}`:'<p class="meta">O seu papel só permite ver.</p>'}`,()=>{
+    if(!ed)return;
+    $('ep_ok').onclick=e=>uma(e.target,async()=>{const nome=$('ep_n').value.trim(),link=$('ep_l').value.trim(),img=$('ep_i').value.trim();
+      if(nome.length<2){toast('Escreva o nome',true);return}if(!/^https:\/\/[^\s]+$/.test(link)){toast('O link precisa começar com https://',true);return}if(!urlOkA(img)){toast('A imagem precisa começar com https://',true);return}
+      const id=novo?novoId():p.id,d={nome:nome.slice(0,120),categoria:$('ep_c').value,tipo:$('ep_t').value,empresa:$('ep_e').value.trim().slice(0,120),parceiro:$('ep_pa').value,descricao:$('ep_d').value.trim().slice(0,1200),comercial:$('ep_cm').value.trim().slice(0,400),link,campanha:$('ep_cp').value.trim().replace(/[^\w-]/g,'').slice(0,60),imagem:img,ordem:nIn($('ep_o').value),destaque:$('ep_dt').checked,ativo:$('ep_a').checked,criado:p.criado||Date.now(),atualizado:Date.now()};
+      await db.doc('mercado/'+id).set(d,{merge:true});await audit(novo?'produto criado':'produto editado','mercado/'+id,'',d.nome);toast('Produto salvo');fecharFolha();mercadoAdm()});
+    if($('ep_del'))$('ep_del').onclick=e=>{if(!confirma('Apagar o produto "'+p.nome+'"? Os cliques contados nos relatórios diários continuam.'))return;uma(e.target,async()=>{await db.doc('mercado/'+p.id).delete();await audit('produto apagado','mercado/'+p.id,'',p.nome);toast('Produto apagado');fecharFolha();mercadoAdm()})}})}
+function editarParceiro(p){const novo=!p,ed=pode('conteudo');p=p||{tipo:'afiliado',ativo:true};
+  folha(novo?'Novo parceiro':p.nome,`<div class="fld"><label for="pa_n">Nome</label><input id="pa_n" maxlength="120" value="${esc(p.nome||'')}"></div>
+   <div class="fgrid"><div class="fld"><label for="pa_t">Tipo</label><select id="pa_t"><option value="afiliado">Programa de afiliados</option><option value="acordo"${p.tipo==='acordo'?' selected':''}>Acordo direto</option></select></div><div class="fld"><label for="pa_p">Programa / plataforma</label><input id="pa_p" maxlength="120" value="${esc(p.programa||'')}" placeholder="Ex.: Amazon Associados"></div>
+   <div class="fld"><label for="pa_c">Comissão combinada</label><input id="pa_c" maxlength="60" value="${esc(p.comissao||'')}" placeholder="Ex.: 8% por venda"></div><div class="fld"><label for="pa_s">Site</label><input id="pa_s" maxlength="300" value="${esc(p.site||'')}"></div></div>
+   <div class="fld"><label for="pa_ct">Contato</label><input id="pa_ct" maxlength="200" value="${esc(p.contato||'')}"></div><div class="fld"><label for="pa_no">Anotações internas</label><textarea id="pa_no" maxlength="2000">${esc(p.notas||'')}</textarea></div>
+   <label class="chk"><input type="checkbox" id="pa_a"${p.ativo!==false?' checked':''}> Ativo</label>
+   ${ed?`<button class="btn pri" id="pa_ok" style="width:100%">Salvar parceiro</button>${!novo?'<button class="btn perigo" id="pa_del" style="width:100%;margin-top:8px">Apagar parceiro</button>':''}`:''}`,()=>{
+    if(!ed)return;
+    $('pa_ok').onclick=e=>uma(e.target,async()=>{const n=$('pa_n').value.trim();if(n.length<2){toast('Escreva o nome',true);return}const id=novo?novoId():p.id;
+      const d={nome:n.slice(0,120),tipo:$('pa_t').value,programa:$('pa_p').value.trim().slice(0,120),comissao:$('pa_c').value.trim().slice(0,60),site:$('pa_s').value.trim().slice(0,300),contato:$('pa_ct').value.trim().slice(0,200),notas:$('pa_no').value.slice(0,2000),ativo:$('pa_a').checked,criado:p.criado||Date.now(),atualizado:Date.now()};
+      await db.doc('parceiros/'+id).set(d);await audit(novo?'parceiro criado':'parceiro editado','parceiros/'+id,'',d.nome);toast('Parceiro salvo');fecharFolha();mercadoAdm()});
+    if($('pa_del'))$('pa_del').onclick=e=>{if(!confirma('Apagar o parceiro "'+p.nome+'"?'))return;uma(e.target,async()=>{await db.doc('parceiros/'+p.id).delete();await audit('parceiro apagado','parceiros/'+p.id,'',p.nome);toast('Parceiro apagado');fecharFolha();mercadoAdm()})}})}
+function editarConversao(c,prod,parc){const novo=!c,ed=pode('fin.editar');c=c||{status:'pendente',data:Date.now()};
+  folha(novo?'Lançar venda informada':'Venda informada',`<div class="fgrid"><div class="fld"><label for="cv_d">Data da venda</label><input type="date" id="cv_d" value="${isoDia(c.data||Date.now())}"></div>
+   <div class="fld"><label for="cv_s">Situação</label><select id="cv_s">${opts(CV_ST,c.status)}</select></div>
+   <div class="fld"><label for="cv_p">Produto</label><select id="cv_p"><option value="">—</option>${prod.map(x=>`<option value="${esc(x.id)}"${x.id===c.produto?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></div>
+   <div class="fld"><label for="cv_pa">Parceiro</label><select id="cv_pa"><option value="">—</option>${parc.map(x=>`<option value="${esc(x.id)}"${x.id===c.parceiro?' selected':''}>${esc(x.nome)}</option>`).join('')}</select></div>
+   <div class="fld"><label for="cv_v">Valor da venda (R$)</label><input id="cv_v" inputmode="decimal" value="${esc(c.valorVenda??'')}"></div><div class="fld"><label for="cv_c">Comissão (R$)</label><input id="cv_c" inputmode="decimal" value="${esc(c.comissao??'')}"></div></div>
+   <div class="fld"><label for="cv_r">Referência no relatório do parceiro</label><input id="cv_r" maxlength="120" value="${esc(c.ref||'')}"></div><div class="fld"><label for="cv_o">Observação</label><input id="cv_o" maxlength="500" value="${esc(c.obs||'')}"></div>
+   ${ed?`<button class="btn pri" id="cv_ok" style="width:100%">Salvar</button>${!novo&&pode('conteudo')?'<button class="btn perigo" id="cv_del" style="width:100%;margin-top:8px">Apagar lançamento</button>':''}`:''}`,()=>{
+    if(!ed)return;
+    $('cv_ok').onclick=e=>uma(e.target,async()=>{const com=nIn($('cv_c').value);if(!(com>=0)){toast('Comissão inválida',true);return}if(!$('cv_d').value){toast('Informe a data',true);return}const id=novo?novoId():c.id;
+      const d={data:deIso($('cv_d').value),status:$('cv_s').value,produto:$('cv_p').value,parceiro:$('cv_pa').value,valorVenda:nIn($('cv_v').value),comissao:com,ref:$('cv_r').value.trim().slice(0,120),obs:$('cv_o').value.trim().slice(0,500),criado:c.criado||Date.now(),por:c.por||U.uid};
+      await db.doc('conversoes/'+id).set(d);await audit(novo?'venda informada lançada':'venda informada editada','conversoes/'+id,'',R$(com)+' · '+(CV_ST[d.status]||[d.status])[0]);toast('Lançamento salvo');fecharFolha();mercadoAdm()});
+    if($('cv_del'))$('cv_del').onclick=e=>{if(!confirma('Apagar este lançamento?'))return;uma(e.target,async()=>{await db.doc('conversoes/'+c.id).delete();await audit('venda informada apagada','conversoes/'+c.id,'',R$(c.comissao));toast('Lançamento apagado');fecharFolha();mercadoAdm()})}})}
+
+// ---------- CENTRAL DE CONHECIMENTO ----------
+let ARF='';
+const slugDe=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,90).replace(/-+$/,'');
+const arSit=a=>a.status==='rascunho'?['Rascunho','']:(a.publicadoEm||0)>Date.now()?['Agendado','t-at']:['Publicado','t-ok'];
+async function conteudo(){let l=[];try{l=await q(db.collection('artigos').limit(500))}catch(e){app.innerHTML='<div class="card aviso ruim">Não foi possível ler os artigos: '+esc(e.message||e)+'</div>';return}
+  l.sort((a,b)=>(b.atualizado||0)-(a.atualizado||0));const v=ARF?l.filter(a=>a.categoria===ARF):l,pub=l.filter(a=>a.status!=='rascunho'&&(a.publicadoEm||0)<=Date.now());
+  app.innerHTML=`<div class="cab"><div><h1>Central de Conhecimento</h1><p class="sub">Artigos públicos em <a href="/conhecimento" target="_blank" rel="noopener">/conhecimento</a>, com endereço próprio, sitemap e dados para o Google. Conteúdo educativo: todo artigo mostra o aviso de que não substitui o veterinário.</p></div>${pode('conteudo')?'<button class="btn pri" id="ar_novo">+ Novo artigo</button>':''}</div>
+   <div class="kpis">${kpi(pub.length,'Publicados')}${kpi(l.filter(a=>a.status!=='rascunho'&&(a.publicadoEm||0)>Date.now()).length,'Agendados')}${kpi(l.filter(a=>a.status==='rascunho').length,'Rascunhos')}${kpi(l.reduce((s,a)=>s+(+a.visitas||0),0).toLocaleString('pt-BR'),'Leituras no total')}</div>
+   <div class="card"><div class="fld"><label for="ar_f">Categoria</label><select id="ar_f"><option value="">Todas</option>${opts(AR_CAT,ARF)}</select></div></div>
+   <div class="lista">${v.length?v.map(a=>{const s=arSit(a);return `<button class="li" data-ar="${esc(a.id)}"><span class="av">📄</span><span class="tx"><b>${esc(a.titulo)}</b><span>${a.status!=='rascunho'&&(a.publicadoEm||0)>Date.now()?'sai em '+dth(a.publicadoEm)+' · ':''}${esc(AR_CAT[a.categoria]||a.categoria)} · /${esc(a.id)}</span></span><span class="dir"><span class="tag ${s[1]}">${s[0]}</span><span class="meta" style="display:block">${(+a.visitas||0).toLocaleString('pt-BR')} leituras</span></span></button>`}).join(''):'<div class="card vazio">Nenhum artigo ainda.</div>'}</div>`;
+  $('ar_f').onchange=e=>{ARF=e.target.value;conteudo()};
+  if($('ar_novo'))$('ar_novo').onclick=()=>editarArtigo(null);
+  app.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>editarArtigo(l.find(a=>a.id===b.dataset.ar)))}
+function editarArtigo(a){const novo=!a,ed=pode('conteudo');a=a||{status:'rascunho',categoria:'doencas-equinas',autor:P.nome||''};
+  folha(novo?'Novo artigo':'Editar artigo',`<div class="fld"><label for="ea_t">Título</label><input id="ea_t" maxlength="160" value="${esc(a.titulo||'')}"></div>
+   <div class="fld"><label for="ea_sl">Endereço (só letras minúsculas, números e hífen)${novo?'':' — não muda depois de criado'}</label><input id="ea_sl" maxlength="90" value="${esc(a.id||'')}"${novo?'':' disabled'}></div>
+   <div class="fgrid"><div class="fld"><label for="ea_c">Categoria</label><select id="ea_c">${opts(AR_CAT,a.categoria)}</select></div><div class="fld"><label for="ea_st">Situação</label><select id="ea_st"><option value="rascunho">Rascunho (não aparece)</option><option value="publicado"${a.status!=='rascunho'?' selected':''}>Publicar (na data abaixo)</option></select></div>
+   <div class="fld"><label for="ea_dt">Data de publicação (no futuro = agendado)</label><input type="datetime-local" id="ea_dt" value="${dtLocal(a.publicadoEm||Date.now())}"></div><div class="fld"><label for="ea_seo">Título para o Google (até 70 letras; opcional)</label><input id="ea_seo" maxlength="70" value="${esc(a.seoTitulo||'')}"></div>
+   <div class="fld"><label for="ea_au">Autor</label><input id="ea_au" maxlength="120" value="${esc(a.autor||'')}"></div><div class="fld"><label for="ea_rv">Revisão técnica (opcional, ex.: Dra. Fulana, CRMV-XX 0000)</label><input id="ea_rv" maxlength="160" value="${esc(a.revisor||'')}"></div></div>
+   <div class="fld"><label for="ea_r">Resumo (aparece no Google e na lista; até 320 letras)</label><textarea id="ea_r" maxlength="320">${esc(a.resumo||'')}</textarea></div>
+   <div class="fgrid"><div class="fld"><label for="ea_cp">Imagem de capa (https://, opcional)</label><input id="ea_cp" maxlength="2000" value="${esc(a.capa||'')}"></div><div class="fld"><label for="ea_ca">Descrição da imagem (acessibilidade)</label><input id="ea_ca" maxlength="200" value="${esc(a.capaAlt||'')}"></div></div>
+   <div class="fld"><label for="ea_tx">Texto do artigo</label><textarea id="ea_tx" maxlength="200000" style="min-height:300px;font-family:ui-monospace,monospace">${esc(a.conteudo||'')}</textarea>
+    <p class="meta">Formatação: <code>## Seção</code>, <code>### Subseção</code>, <code>**negrito**</code>, <code>*itálico*</code>, <code>- item</code>, <code>1. item</code>, <code>&gt; destaque</code>, <code>[texto](https://…)</code>, <code>![descrição](https://…imagem)</code>. As seções viram o sumário.</p></div>
+   <div class="fld"><label for="ea_rf">Referências (uma por linha)</label><textarea id="ea_rf" maxlength="10000">${esc(a.referencias||'')}</textarea></div>
+   ${ed?`<button class="btn pri" id="ea_ok" style="width:100%">Salvar</button>${!novo&&a.status!=='rascunho'?`<a class="btn" style="width:100%;margin-top:8px;text-align:center" href="/conhecimento/${esc(a.categoria)}/${esc(a.id)}" target="_blank" rel="noopener">Abrir a página publicada</a>`:''}${!novo?'<button class="btn perigo" id="ea_del" style="width:100%;margin-top:8px">Apagar artigo</button>':''}`:'<p class="meta">O seu papel só permite ver.</p>'}`,()=>{
+    if(!ed)return;
+    if(novo)$('ea_t').oninput=()=>{if(!$('ea_sl').dataset.mexeu)$('ea_sl').value=slugDe($('ea_t').value)};
+    if(novo)$('ea_sl').oninput=()=>{$('ea_sl').dataset.mexeu=1};
+    $('ea_ok').onclick=e=>uma(e.target,async()=>{const t=$('ea_t').value.trim(),slug=novo?slugDe($('ea_sl').value):a.id,capa=$('ea_cp').value.trim(),st=$('ea_st').value,quando=deLocal($('ea_dt').value)||Date.now();
+      if(t.length<5){toast('Título muito curto',true);return}if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)){toast('Endereço inválido',true);return}if(!urlOkA(capa)){toast('A capa precisa começar com https://',true);return}
+      if(st!=='rascunho'&&$('ea_tx').value.trim().length<200){toast('O texto está muito curto para publicar (mínimo 200 letras)',true);return}
+      if(novo){let ex=false;try{ex=(await db.doc('artigos/'+slug).get()).exists}catch(x){}if(ex){toast('Já existe um artigo com esse endereço',true);return}}
+      const d={titulo:t.slice(0,160),categoria:$('ea_c').value,status:st==='rascunho'?'rascunho':(quando>Date.now()?'agendado':'publicado'),publicadoEm:quando,seoTitulo:$('ea_seo').value.trim().slice(0,70),autor:$('ea_au').value.trim().slice(0,120),revisor:$('ea_rv').value.trim().slice(0,160),
+        resumo:$('ea_r').value.trim().slice(0,320),capa,capaAlt:$('ea_ca').value.trim().slice(0,200),conteudo:$('ea_tx').value.slice(0,200000),referencias:$('ea_rf').value.slice(0,10000),criado:a.criado||Date.now(),atualizado:Date.now(),por:U.uid};
+      if(d.status!=='rascunho'&&!confirma(d.status==='agendado'?'Agendar este artigo para '+dth(quando)+'? Ele fica público nessa hora.':'Publicar este artigo agora? Ele fica aberto para qualquer pessoa e para o Google.'))return;
+      await db.doc('artigos/'+slug).set(d,{merge:true});await audit(novo?'artigo criado':'artigo editado','artigos/'+slug,'',d.status+' · '+d.titulo.slice(0,120));toast(d.status==='rascunho'?'Rascunho salvo':d.status==='agendado'?'Artigo agendado':'Artigo publicado (pode levar até 15 min para aparecer)');fecharFolha();conteudo()});
+    if($('ea_del'))$('ea_del').onclick=e=>{if(!confirma('Apagar o artigo "'+a.titulo+'"? O endereço deixa de funcionar.','apagar'))return;uma(e.target,async()=>{await db.doc('artigos/'+a.id).delete();await audit('artigo apagado','artigos/'+a.id,'',a.titulo);toast('Artigo apagado');fecharFolha();conteudo()})}})}
+
+// ---------- PUBLICIDADE ----------
+const POS={'conhecimento-meio':'Central: no meio do artigo e nas listas','conhecimento-lateral':'Central: fim do artigo'};
+async function publicidade(){const ed=pode('conteudo');let mon={},camp=[];
+  try{const s=await db.doc('publico/monetizacao').get();mon=s.exists?s.data():{}}catch(e){}
+  try{camp=await q(db.collection('campanhas').limit(200))}catch(e){}
+  const pi={ativo:false,mensagens:5,horas:24,maxDia:2,intervaloMin:30,tetoDiario:300,minSegundos:15,adUnitPath:'',...(mon.passeIA||{})},ad={ativo:false,client:'',slotMeio:'',slotLateral:'',...(mon.adsense||{})};
+  const agora=Date.now(),vig=c=>c.ativo!==false&&(!c.inicio||c.inicio<=agora)&&(!c.fim||c.fim>=agora);
+  app.innerHTML=`<div class="cab"><div><h1>Publicidade</h1><p class="sub">Campanhas diretas (vendidas por você) têm prioridade sobre o Google AdSense nos espaços da Central. Nada de anúncio aparece dentro do prontuário.</p></div></div>
+   <h2>Campanhas diretas</h2>${ed?'<div class="btns"><button class="btn pri" id="ca_novo">+ Nova campanha</button></div>':''}
+   <div class="lista">${camp.length?camp.map(c=>`<button class="li" data-ca="${esc(c.id)}"><span class="av">📣</span><span class="tx"><b>${esc(c.nome)}</b><span>${[c.anunciante?esc(c.anunciante):'',c.inicio||c.fim?(c.inicio?dt(c.inicio):'já')+' a '+(c.fim?dt(c.fim):'sem fim'):'sem data de fim'].filter(Boolean).join(' · ')} · ${(c.posicoes||[]).map(p=>esc((POS[p]||p).split(':')[1]||p)).join(', ')||'sem espaço'}</span></span><span class="dir">${vig(c)?'<span class="tag t-ok">No ar</span>':'<span class="tag">Fora do ar</span>'}<span class="meta" style="display:block">${c.cliques||0} cliques${c.valor?' · '+R$(c.valor):''}</span></span></button>`).join(''):'<div class="card vazio">Nenhuma campanha direta.</div>'}</div>
+   <h2 style="margin-top:22px">Google AdSense na Central</h2>
+   <div class="card"><p class="meta">Só funciona depois que o Google aprovar o site no AdSense. Quem visita vê primeiro um aviso de cookies (LGPD); sem permissão, os anúncios não são personalizados. A receita do AdSense é vista no painel do próprio Google.</p>
+    <label class="chk"><input type="checkbox" id="ad_a"${ad.ativo?' checked':''}${ed?'':' disabled'}> Ligar AdSense</label>
+    <div class="fgrid"><div class="fld"><label for="ad_c">ID do editor (ca-pub-…)</label><input id="ad_c" maxlength="40" value="${esc(ad.client)}"${ed?'':' disabled'}></div><div class="fld"><label for="ad_m">Bloco do meio (número)</label><input id="ad_m" inputmode="numeric" maxlength="20" value="${esc(ad.slotMeio)}"${ed?'':' disabled'}></div><div class="fld"><label for="ad_l">Bloco do fim (número)</label><input id="ad_l" inputmode="numeric" maxlength="20" value="${esc(ad.slotLateral)}"${ed?'':' disabled'}></div></div></div>
+   <h2 style="margin-top:22px">Estagiário IA liberado por anúncio</h2>
+   <div class="card"><p class="meta">Quem está sem mensagens de IA assiste a um anúncio premiado do Google Ad Manager e ganha algumas mensagens de texto. <b>Limite técnico:</b> no navegador o Google não envia confirmação ao servidor; o VetCamp confere tempo mínimo, código de uso único, limite por dia, intervalo e um teto diário geral. Ligue só depois que o bloco premiado for aprovado no Ad Manager.</p>
+    <label class="chk"><input type="checkbox" id="pi_a"${pi.ativo?' checked':''}${ed?'':' disabled'}> Ligar o passe por anúncio</label>
+    <div class="fgrid"><div class="fld"><label for="pi_u">Bloco premiado (caminho do Ad Manager, ex.: /1234567/vetcamp_premiado)</label><input id="pi_u" maxlength="200" value="${esc(pi.adUnitPath)}"${ed?'':' disabled'}></div>
+     <div class="fld"><label for="pi_m">Mensagens por anúncio</label><input id="pi_m" inputmode="numeric" value="${esc(pi.mensagens)}"${ed?'':' disabled'}></div><div class="fld"><label for="pi_h">Validade (horas)</label><input id="pi_h" inputmode="numeric" value="${esc(pi.horas)}"${ed?'':' disabled'}></div>
+     <div class="fld"><label for="pi_d">Anúncios por pessoa por dia</label><input id="pi_d" inputmode="numeric" value="${esc(pi.maxDia)}"${ed?'':' disabled'}></div><div class="fld"><label for="pi_i">Intervalo mínimo (minutos)</label><input id="pi_i" inputmode="numeric" value="${esc(pi.intervaloMin)}"${ed?'':' disabled'}></div>
+     <div class="fld"><label for="pi_s">Tempo mínimo do anúncio (segundos)</label><input id="pi_s" inputmode="numeric" value="${esc(pi.minSegundos)}"${ed?'':' disabled'}></div><div class="fld"><label for="pi_t">Teto diário geral (passes/dia na plataforma)</label><input id="pi_t" inputmode="numeric" value="${esc(pi.tetoDiario)}"${ed?'':' disabled'}></div></div></div>
+   ${ed?'<button class="btn pri" id="mo_ok" style="width:100%;margin-top:10px">Salvar AdSense e passe por anúncio</button>':''}`;
+  if(!ed)return;
+  $('ca_novo').onclick=()=>editarCampanha(null);app.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>editarCampanha(camp.find(x=>x.id===b.dataset.ca)));
+  $('mo_ok').onclick=e=>{const cl=$('ad_c').value.trim(),sm=$('ad_m').value.trim(),sl=$('ad_l').value.trim(),au=$('pi_u').value.trim();
+    if($('ad_a').checked&&!/^ca-pub-\d{10,20}$/.test(cl)){toast('ID do editor inválido (ca-pub- seguido de números)',true);return}
+    if((sm&&!/^\d{6,20}$/.test(sm))||(sl&&!/^\d{6,20}$/.test(sl))){toast('O bloco do AdSense é só números',true);return}
+    if($('pi_a').checked&&!/^\/\d+\/[\w.\-/]+$/.test(au)){toast('Informe o caminho do bloco premiado do Ad Manager',true);return}
+    const lim=(id,a,b)=>Math.min(b,Math.max(a,Math.round(nIn($(id).value))));
+    const d={adsense:{ativo:$('ad_a').checked,client:cl,slotMeio:sm,slotLateral:sl},passeIA:{ativo:$('pi_a').checked,adUnitPath:au,mensagens:lim('pi_m',1,50),horas:lim('pi_h',1,168),maxDia:lim('pi_d',1,10),intervaloMin:lim('pi_i',0,1440),minSegundos:lim('pi_s',5,120),tetoDiario:lim('pi_t',1,100000)},atualizado:Date.now()};
+    if((d.adsense.ativo&&!ad.ativo)||(d.passeIA.ativo&&!pi.ativo)){if(!confirma('Ligar anúncios agora? Confirme que o Google já aprovou a conta/bloco.'))return}
+    uma(e.target,async()=>{await db.doc('publico/monetizacao').set(d);await audit('monetização alterada','publico/monetizacao','','AdSense '+(d.adsense.ativo?'ligado':'desligado')+' · passe IA '+(d.passeIA.ativo?'ligado':'desligado'),{adsense:ad,passeIA:pi},{adsense:d.adsense,passeIA:d.passeIA});toast('Configuração salva');publicidade()})}}
+function editarCampanha(c){const novo=!c;c=c||{ativo:true,posicoes:['conhecimento-meio']};
+  folha(novo?'Nova campanha':c.nome,`${!novo?`<p class="meta">${c.cliques||0} cliques${c.ultimoClique?' · último em '+dth(c.ultimoClique):''}</p>`:''}
+   <div class="fgrid"><div class="fld"><label for="ec_n">Nome interno</label><input id="ec_n" maxlength="120" value="${esc(c.nome||'')}"></div><div class="fld"><label for="ec_an">Anunciante (aparece como "Patrocinado · …")</label><input id="ec_an" maxlength="120" value="${esc(c.anunciante||'')}"></div>
+   <div class="fld"><label for="ec_i">Início</label><input type="date" id="ec_i" value="${c.inicio?isoDia(c.inicio):''}"></div><div class="fld"><label for="ec_f">Fim</label><input type="date" id="ec_f" value="${c.fim?isoDia(c.fim):''}"></div>
+   <div class="fld"><label for="ec_v">Valor contratado (R$, para os indicadores)</label><input id="ec_v" inputmode="decimal" value="${esc(c.valor??'')}"></div></div>
+   <div class="fld"><label for="ec_tx">Texto (até 300 letras)</label><input id="ec_tx" maxlength="300" value="${esc(c.texto||'')}"></div>
+   <div class="fld"><label for="ec_l">Link de destino (https://)</label><input id="ec_l" maxlength="2000" value="${esc(c.link||'')}"></div><div class="fld"><label for="ec_im">Imagem (https://, opcional)</label><input id="ec_im" maxlength="2000" value="${esc(c.imagem||'')}"></div>
+   <div class="fld"><label>Onde aparece</label>${Object.entries(POS).map(([k,t])=>`<label class="chk"><input type="checkbox" data-pos="${k}"${(c.posicoes||[]).includes(k)?' checked':''}> ${esc(t)}</label>`).join('')}</div>
+   <label class="chk"><input type="checkbox" id="ec_a"${c.ativo!==false?' checked':''}> Ativa</label>
+   <button class="btn pri" id="ec_ok" style="width:100%">Salvar campanha</button>${!novo?'<button class="btn perigo" id="ec_del" style="width:100%;margin-top:8px">Apagar campanha</button>':''}`,w=>{
+    $('ec_ok').onclick=e=>uma(e.target,async()=>{const n=$('ec_n').value.trim(),l=$('ec_l').value.trim(),im=$('ec_im').value.trim();if(n.length<2){toast('Escreva o nome',true);return}
+      if(!/^https:\/\/[^\s]+$/.test(l)){toast('O link precisa começar com https://',true);return}if(!urlOkA(im)){toast('A imagem precisa começar com https://',true);return}
+      const id=novo?novoId():c.id,d={nome:n.slice(0,120),anunciante:$('ec_an').value.trim().slice(0,120),texto:$('ec_tx').value.trim().slice(0,300),link:l,imagem:im,inicio:$('ec_i').value?deIso($('ec_i').value)-12*3600e3:0,fim:$('ec_f').value?deIso($('ec_f').value)+12*3600e3:0,valor:nIn($('ec_v').value),posicoes:[...w.querySelectorAll('[data-pos]:checked')].map(x=>x.dataset.pos),ativo:$('ec_a').checked,criado:c.criado||Date.now(),atualizado:Date.now()};
+      await db.doc('campanhas/'+id).set(d,{merge:true});await audit(novo?'campanha criada':'campanha editada','campanhas/'+id,'',d.nome);toast('Campanha salva');fecharFolha();publicidade()});
+    if($('ec_del'))$('ec_del').onclick=e=>{if(!confirma('Apagar a campanha "'+c.nome+'"?'))return;uma(e.target,async()=>{await db.doc('campanhas/'+c.id).delete();await audit('campanha apagada','campanhas/'+c.id,'',c.nome);toast('Campanha apagada');fecharFolha();publicidade()})}})}
+
+// ---------- INDICADORES DA PLATAFORMA ----------
+async function plataforma(){const vf=pode('fin.ver'),D=30;
+  const [cd,kd,pd,sg,art,prod,parc,camp,conv]=await Promise.all([porDias('cliquesDia',D),porDias('conhecimentoDia',D),porDias('iaPasseDia',D),
+    q(db.collection('sugestoes').orderBy('criado','desc').limit(500)).catch(()=>[]),q(db.collection('artigos').limit(500)).catch(()=>[]),q(db.collection('mercado').limit(500)).catch(()=>[]),
+    q(db.collection('parceiros').limit(300)).catch(()=>[]),q(db.collection('campanhas').limit(200)).catch(()=>[]),vf?q(db.collection('conversoes').limit(1000)).catch(()=>[]):[]]);
+  const sum=(l,f)=>l.reduce((a,x)=>a+(+f(x)||0),0),ini=Date.now()-D*DIA;
+  const leit=sum(kd,d=>d.total),cliques=sum(cd,d=>d.total),cliP=sum(cd,d=>Object.values(d.produtos||{}).reduce((a,b)=>a+b,0)),cliC=sum(cd,d=>Object.values(d.campanhas||{}).reduce((a,b)=>a+b,0)),passes=sum(pd,d=>d.n);
+  const topArt={};kd.forEach(d=>Object.entries(d.art||{}).forEach(([k,n])=>topArt[k]=(topArt[k]||0)+n));
+  const topProd={};cd.forEach(d=>Object.entries(d.produtos||{}).forEach(([k,n])=>topProd[k]=(topProd[k]||0)+n));
+  const rank=(o,nome)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>`<li>${esc(nome(k))} — <b>${n.toLocaleString('pt-BR')}</b></li>`).join('')||'<li class="meta">Sem dados no período.</li>';
+  const conv30=conv.filter(c=>(c.data||0)>=ini),som=(l,st)=>sum(l.filter(c=>c.status===st),c=>c.comissao);
+  const campVig=camp.filter(c=>c.ativo!==false&&(c.inicio||0)<=Date.now()&&(!c.fim||c.fim>=Date.now()));
+  app.innerHTML=`<div class="cab"><div><h1>Indicadores da plataforma</h1><p class="sub">Últimos ${D} dias. Contagens reais feitas pelo servidor (robôs não contam). Receita recebida fica separada de valores a receber ou estimados.</p></div></div>
+   <h2>Audiência e engajamento</h2>
+   <div class="kpis">${kpi(leit.toLocaleString('pt-BR'),'Leituras na Central')}${kpi(art.filter(a=>a.status!=='rascunho'&&(a.publicadoEm||0)<=Date.now()).length,'Artigos publicados')}${kpi(cliP.toLocaleString('pt-BR'),'Cliques em produtos do Mercado')}${kpi(cliC.toLocaleString('pt-BR'),'Cliques em campanhas')}${kpi(passes.toLocaleString('pt-BR'),'Passes de IA por anúncio')}${kpi(sg.filter(s=>(s.criado||0)>=ini).length,'Sugestões recebidas')}</div>
+   <div class="fgrid"><div class="card"><h3>Artigos mais lidos</h3><ol>${rank(topArt,k=>(art.find(a=>a.id===k)||{}).titulo||k)}</ol></div>
+    <div class="card"><h3>Produtos mais clicados</h3><ol>${rank(topProd,k=>(prod.find(p=>p.id===k)||{}).nome||k)}</ol></div></div>
+   <h2 style="margin-top:22px">Parcerias e publicidade</h2>
+   <div class="kpis">${kpi(parc.filter(p=>p.ativo!==false).length,'Parceiros ativos')}${kpi(prod.filter(p=>p.ativo!==false).length,'Produtos no ar')}${kpi(campVig.length,'Campanhas no ar')}${vf?kpi(R$(sum(campVig,c=>c.valor)),'Valor das campanhas no ar (contratado)'):''}</div>
+   ${vf?`<h2 style="margin-top:22px">Comissões de afiliados</h2>
+   <div class="kpis">${kpi(R$(som(conv,'paga')),'Recebidas (total)',{cls:'ok'})}${kpi(R$(som(conv30,'paga')),'Recebidas nos últimos 30 dias')}${kpi(R$(som(conv,'confirmada')),'Confirmadas, a receber')}${kpi(R$(som(conv,'pendente')),'Pendentes (estimativa, podem cair)')}</div>
+   <p class="meta">Receita do Google AdSense não entra aqui: consulte o painel do AdSense. Cliques não são vendas; só lançamentos confirmados pelo parceiro contam como receita.</p>`:''}
+   <div class="btns" style="margin-top:14px"><button class="btn" id="pl_csv">Baixar CSV diário</button></div>`;
+  $('pl_csv').onclick=()=>{const dias=[...new Set([...cd,...kd,...pd].map(d=>d.id))].sort();
+    baixarCSV('vetcamp-plataforma',['dia','leituras central','cliques total','cliques produtos','cliques campanhas','passes IA'],dias.map(k=>{const c=cd.find(x=>x.id===k)||{},o=kd.find(x=>x.id===k)||{},p=pd.find(x=>x.id===k)||{};
+      return [k,o.total||0,c.total||0,Object.values(c.produtos||{}).reduce((a,b)=>a+b,0),Object.values(c.campanhas||{}).reduce((a,b)=>a+b,0),p.n||0]}))}}
 
 })();
