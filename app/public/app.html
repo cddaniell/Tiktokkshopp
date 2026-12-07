@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-ALxsi3nl9ToH4109L2TCIljfzdGi6HWC/mRcTAwrWH0=' 'sha256-4I0ZXxuVIlCPGid/HMbrbP3AiLQxFBqjstlrRG/+0v0=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-F0A77cG0Zr/qBbQb1s0fvmF+nOWXBHJMdE4J+fY398w=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-us4IDLI8eHaupX9t/CydzQO8pSYwGnoCjEVNXGf0F+8=' 'sha256-nMKFSa2tkEueiDreIb7bPgaru7vro3OSzK7qKOfxiAM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a110a">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
@@ -12,10 +12,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VetCamp">
 <script>
-/* endereço oficial: https://vetcamp.web.app — os endereços técnicos do projeto levam para ele */
-(function(){var h=location.hostname;if(h!=='vetcamp-1704e.web.app'&&h!=='vetcamp-1704e.firebaseapp.com')return;
+/* endereço oficial: https://vetcamp.com.br — vetcamp.web.app, www e os endereços técnicos levam para ele.
+   Reserva: vetcamp.web.app/?reserva=1 fica no web.app (se o .com.br estiver fora do ar). */
+(function(){var h=location.hostname;if(['vetcamp.web.app','www.vetcamp.com.br','vetcamp-1704e.web.app','vetcamp-1704e.firebaseapp.com'].indexOf(h)<0)return;
+if(location.pathname.indexOf('/__/')===0)return;
+try{if(/[?&]reserva=1/.test(location.search))sessionStorage.setItem('vetcamp-reserva','1');if(sessionStorage.getItem('vetcamp-reserva'))return}catch(e){}
 try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/pendentes$/.test(k)&&(JSON.parse(localStorage.getItem(k)||'[]')||[]).length)return}}catch(e){}
-location.replace('https://vetcamp.web.app'+location.pathname+location.search+location.hash)})();
+location.replace('https://vetcamp.com.br'+location.pathname+location.search+location.hash)})();
 </script>
 <style>/* tela de carregamento: cavalinho galopando sobre a grama e 4 pontinhos (usada no site, na abertura do app e ao entrar na conta) */
 .vcboot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#3b2218,#120b06);transition:opacity .2s ease}
@@ -1892,6 +1895,8 @@ html.tx-ouro body{background:#0f0905}
   let MODO0='entrar';try{const qp=new URLSearchParams(location.search);if(!rapida&&!redir&&(qp.has('criar')||qp.has('entrar'))){tela.classList.remove('lp-on');if(qp.has('criar'))MODO0='criar'}}catch(e){}
 
   /* ---------- Firebase ---------- */
+  // links de confirmação e de nova senha trazem a pessoa de volta ao vetcamp.com.br
+  const VC_ACS=()=>location.hostname==='vetcamp.com.br'?{url:'https://vetcamp.com.br/'}:undefined;
   let auth=null,fs=null,storage=null;
   let resolverPronto;const pronto=new Promise(r=>resolverPronto=r);
   let usuario=null,appIniciado=false;
@@ -1899,7 +1904,8 @@ html.tx-ouro body{background:#0f0905}
 
   function iniciar(){
     if(!configurado){msg('Configuração do Firebase pendente. Preencha o arquivo firebase-config.js.','inf');$('a_ok').disabled=true;return}
-    // o login com Google passa por CFG.authDomain (vetcamp.web.app), liberado no Google Cloud
+    // o login com Google passa pelo próprio endereço (vetcamp.com.br/__/auth/...), sem mostrar outro endereço
+    if(['vetcamp.com.br','vetcamp.web.app'].includes(location.hostname))CFG.authDomain=location.hostname;
     firebase.initializeApp(CFG);
     if(CFG.appCheckKey&&firebase.appCheck&&!DEMO){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(CFG.appCheckKey),true)}catch(e){}}
     auth=firebase.auth();fs=firebase.firestore();
@@ -1940,11 +1946,7 @@ html.tx-ouro body{background:#0f0905}
     }catch(err){
       if(err&&['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/cancelled-popup-request'].includes(err.code)){try{await redirecionar();return}catch(e2){err=e2}}
       entrando(false);
-      // endereço novo (ex.: vetcamp.com.br) ainda não liberado no Firebase: oferece entrar pelo endereço principal
-      const PRINC='vetcamp.web.app';
-      if(err&&['auth/unauthorized-domain','auth/firebase-app-check-token-is-invalid','auth/invalid-api-key','auth/app-not-authorized'].includes(err.code)&&location.hostname!==PRINC&&!DEMO){
-        msg(traduz(err)+' Enquanto isso, entre pelo endereço principal:');const m=$('a_msg'),a=document.createElement('a');a.href='https://'+PRINC+'/';a.textContent=' abrir '+PRINC;a.style.fontWeight='700';m.appendChild(a);
-        console.warn('Google login bloqueado em',location.hostname,err.code,'› Firebase › Authentication › Configurações › Domínios autorizados');return}
+      if(err&&['auth/unauthorized-domain','auth/firebase-app-check-token-is-invalid','auth/invalid-api-key','auth/app-not-authorized'].includes(err.code))console.warn('Google login bloqueado em',location.hostname,err.code,'› Firebase › Authentication › Configurações › Domínios autorizados');
       if(!err||!['auth/popup-closed-by-user','auth/cancelled-popup-request','auth/user-cancelled'].includes(err.code))msg(traduz(err));
     }finally{b.disabled=false}
   }
@@ -1962,7 +1964,7 @@ html.tx-ouro body{background:#0f0905}
     const espera=Math.ceil((bloqueioAte-Date.now())/1000);if(espera>0){msg('Muitas tentativas. Aguarde '+espera+' s e tente de novo.');return}
     $('a_ok').disabled=true;msg('');const txtOk=$('a_ok').textContent;if(!recuperar)$('a_ok').textContent=modo==='criar'?'Criando conta…':'Entrando…';
     try{
-      if(recuperar){await auth.sendPasswordResetEmail(email);msg('Enviamos um link para '+email+' criar uma nova senha. Confira também a caixa de spam.','inf');recuperar=false;$('l_senha').hidden=false;$('a_ok').textContent='Entrar'}
+      if(recuperar){await auth.sendPasswordResetEmail(email,VC_ACS());msg('Enviamos um link para '+email+' criar uma nova senha. Confira também a caixa de spam.','inf');recuperar=false;$('l_senha').hidden=false;$('a_ok').textContent='Entrar'}
       else if(modo==='criar'){
         const nome=$('a_nome').value.trim();
         if(!nome){msg('Digite seu nome.');return}
@@ -1973,7 +1975,7 @@ html.tx-ouro body{background:#0f0905}
         const r=await auth.createUserWithEmailAndPassword(email,senha);
         await r.user.updateProfile({displayName:nome});
         lembrar(r.user);
-        try{await r.user.sendEmailVerification()}catch(_){}
+        try{await r.user.sendEmailVerification(VC_ACS())}catch(_){}
       }else await auth.signInWithEmailAndPassword(email,senha);
       if(!recuperar)entrando(true);
     }catch(err){msg(traduz(err));if(err&&/credential|password|user-not-found/.test(err.code||'')){falhas++;if(falhas>=5){bloqueioAte=Date.now()+30000*Math.min(4,falhas-4);msg('Muitas tentativas erradas. Aguarde '+Math.round((bloqueioAte-Date.now())/1000)+' s. Se esqueceu a senha, use "Esqueci minha senha".')}}}
@@ -1989,7 +1991,7 @@ html.tx-ouro body{background:#0f0905}
     const msg=b.querySelector('.nbtx>span');msg.querySelector('b').textContent=usuario.email;
     const fechar=()=>{if(window.vcBalaoFechar)window.vcBalaoFechar(b);else b.remove()};
     if(window.vcBalao)window.vcBalao(b,1);else document.body.prepend(b);
-    b.querySelector('#vb_re').onclick=async()=>{try{await usuario.sendEmailVerification();msg.textContent='Link reenviado. Confira também a caixa de spam.'}catch(e){msg.textContent=traduz(e)}};
+    b.querySelector('#vb_re').onclick=async()=>{try{await usuario.sendEmailVerification(VC_ACS());msg.textContent='Link reenviado. Confira também a caixa de spam.'}catch(e){msg.textContent=traduz(e)}};
     b.querySelector('#vb_ok').onclick=async()=>{await usuario.reload();usuario=auth.currentUser;if(usuario.emailVerified)fechar();else msg.textContent='Ainda não confirmado. Abra o link do e-mail e toque aqui de novo.'};
     b.querySelector('#vb_x').onclick=fechar;
   }
@@ -2035,8 +2037,8 @@ html.tx-ouro body{background:#0f0905}
       try{Object.keys(localStorage).filter(k=>k.startsWith(pfx)).forEach(k=>localStorage.removeItem(k))}catch(e){}
       const lv=lerL();if(lv){lv.ultimo=0;gravarL(lv)}
       await auth.signOut();try{await fs.terminate();await fs.clearPersistence()}catch(e){}location.reload()},
-    async trocarSenha(){try{await auth.sendPasswordResetEmail(usuario.email);return 'Enviamos um link para '+usuario.email+' criar uma nova senha.'}catch(e){return traduz(e)}},
-    async reenviar(){try{await usuario.sendEmailVerification();return 'Link de confirmação reenviado para '+usuario.email+'.'}catch(e){return traduz(e)}}};
+    async trocarSenha(){try{await auth.sendPasswordResetEmail(usuario.email,VC_ACS());return 'Enviamos um link para '+usuario.email+' criar uma nova senha.'}catch(e){return traduz(e)}},
+    async reenviar(){try{await usuario.sendEmailVerification(VC_ACS());return 'Link de confirmação reenviado para '+usuario.email+'.'}catch(e){return traduz(e)}}};
   function confirm2(){const t=document.getElementById('toast');if(t){t.textContent='Você está sem internet. Conecte antes de sair, para não perder o que ainda não foi enviado.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4000)}return false}
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setModo(MODO0);iniciar()});else{setModo(MODO0);iniciar()}
@@ -3046,7 +3048,7 @@ function renderPrecos(){
   $('pr_km').addEventListener('change',e=>salvarCfg({...S.cfg,kmval:e.target.value.trim()},'Preço salvo',1));
   $('addsv').onsubmit=e=>{e.preventDefault();const nm=$('ns_nome').value.trim();if(!nm){toast('Digite o nome do serviço');$('ns_nome').focus();return}salvarCfg({...S.cfg,servicos:[...(S.cfg.servicos||[]),{id:uid(),nome:nm,tipo:$('ns_tipo').value,valor:$('ns_valor').value.trim()}]},'Serviço adicionado')};
 }
-const SITE_OFICIAL='https://vetcamp.web.app';
+const SITE_OFICIAL='https://vetcamp.com.br';
 function tutorialInstalar(){
   if(!S.instOS)S.instOS=/android/i.test(navigator.userAgent)?'android':'ios';
   const ios=S.instOS==='ios',instalado=STANDALONE&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);

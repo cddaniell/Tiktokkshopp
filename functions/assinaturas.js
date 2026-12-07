@@ -176,7 +176,7 @@ async function conciliar(db, deps) {
   return r;
 }
 
-const ORIGENS = ['https://vetcamp.web.app', 'https://vetcamp-1704e.web.app', 'https://vetcamp-1704e.firebaseapp.com'];
+const ORIGENS = ['https://vetcamp.com.br', 'https://www.vetcamp.com.br', 'https://vetcamp.web.app', 'https://vetcamp-1704e.web.app', 'https://vetcamp-1704e.firebaseapp.com'];
 function criarFuncao(functions, admin) {
   return functions.region('southamerica-east1').runWith({ maxInstances: 5, timeoutSeconds: 60 }).https.onRequest(async (req, res) => {
     const o = req.get('origin') || '';

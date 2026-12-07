@@ -2379,7 +2379,7 @@ function renderPrecos(){
   $('pr_km').addEventListener('change',e=>salvarCfg({...S.cfg,kmval:e.target.value.trim()},'Preço salvo',1));
   $('addsv').onsubmit=e=>{e.preventDefault();const nm=$('ns_nome').value.trim();if(!nm){toast('Digite o nome do serviço');$('ns_nome').focus();return}salvarCfg({...S.cfg,servicos:[...(S.cfg.servicos||[]),{id:uid(),nome:nm,tipo:$('ns_tipo').value,valor:$('ns_valor').value.trim()}]},'Serviço adicionado')};
 }
-const SITE_OFICIAL='https://vetcamp.web.app';
+const SITE_OFICIAL='https://vetcamp.com.br';
 function tutorialInstalar(){
   if(!S.instOS)S.instOS=/android/i.test(navigator.userAgent)?'android':'ios';
   const ios=S.instOS==='ios',instalado=STANDALONE&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true);

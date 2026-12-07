@@ -3,7 +3,7 @@
 // Configuração (arquivo .env gerado na publicação, nunca no repositório):
 //   BREVO_API_KEY    chave da API do Brevo
 //   EMAIL_REMETENTE  e-mail remetente verificado no Brevo (ex.: contato@seudominio.com.br)
-//   SITE_URL         endereço do site (padrão https://vetcamp.web.app)
+//   SITE_URL         endereço do site (padrão https://vetcamp.com.br)
 const functions = require('firebase-functions/v1');
 const admin = require('firebase-admin');
 admin.initializeApp();
@@ -49,7 +49,7 @@ async function enviarBoasVindas(user, deps = {}) {
   let nome = user.displayName;
   if (!nome) { await esperar(6000); try { nome = (await buscar(user.uid)).displayName; } catch (e) { /* segue com o e-mail */ } }
   const p = primeiroNome(nome, user.email);
-  const site = env.SITE_URL || 'https://vetcamp.web.app';
+  const site = env.SITE_URL || 'https://vetcamp.com.br';
   const m = montarEmail(p, site);
   const r = await fetchFn(env.BREVO_URL || 'https://api.brevo.com/v3/smtp/email', {
     method: 'POST',

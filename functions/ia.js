@@ -668,7 +668,7 @@ async function processar(db, uid, corpo, deps) {
 const inc = (deps, n) => deps.inc ? deps.inc(n) : n;
 
 // ---------------- função HTTPS ----------------
-const ORIGENS = ['https://vetcamp.web.app', 'https://vetcamp-1704e.web.app', 'https://vetcamp-1704e.firebaseapp.com'];
+const ORIGENS = ['https://vetcamp.com.br', 'https://www.vetcamp.com.br', 'https://vetcamp.web.app', 'https://vetcamp-1704e.web.app', 'https://vetcamp-1704e.firebaseapp.com'];
 function criarFuncao(functions, admin) {
   return functions.region('southamerica-east1').runWith({ maxInstances: 10, timeoutSeconds: 120, memory: '512MB' }).https.onRequest(async (req, res) => {
     const origem = req.get('origin') || '';

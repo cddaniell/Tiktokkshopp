@@ -459,6 +459,8 @@
   let MODO0='entrar';try{const qp=new URLSearchParams(location.search);if(!rapida&&!redir&&(qp.has('criar')||qp.has('entrar'))){tela.classList.remove('lp-on');if(qp.has('criar'))MODO0='criar'}}catch(e){}
 
   /* ---------- Firebase ---------- */
+  // links de confirmação e de nova senha trazem a pessoa de volta ao vetcamp.com.br
+  const VC_ACS=()=>location.hostname==='vetcamp.com.br'?{url:'https://vetcamp.com.br/'}:undefined;
   let auth=null,fs=null,storage=null;
   let resolverPronto;const pronto=new Promise(r=>resolverPronto=r);
   let usuario=null,appIniciado=false;
@@ -466,7 +468,8 @@
 
   function iniciar(){
     if(!configurado){msg('Configuração do Firebase pendente. Preencha o arquivo firebase-config.js.','inf');$('a_ok').disabled=true;return}
-    // o login com Google passa por CFG.authDomain (vetcamp.web.app), liberado no Google Cloud
+    // o login com Google passa pelo próprio endereço (vetcamp.com.br/__/auth/...), sem mostrar outro endereço
+    if(['vetcamp.com.br','vetcamp.web.app'].includes(location.hostname))CFG.authDomain=location.hostname;
     firebase.initializeApp(CFG);
     if(CFG.appCheckKey&&firebase.appCheck&&!DEMO){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(CFG.appCheckKey),true)}catch(e){}}
     auth=firebase.auth();fs=firebase.firestore();
@@ -507,11 +510,7 @@
     }catch(err){
       if(err&&['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/cancelled-popup-request'].includes(err.code)){try{await redirecionar();return}catch(e2){err=e2}}
       entrando(false);
-      // endereço novo (ex.: vetcamp.com.br) ainda não liberado no Firebase: oferece entrar pelo endereço principal
-      const PRINC='vetcamp.web.app';
-      if(err&&['auth/unauthorized-domain','auth/firebase-app-check-token-is-invalid','auth/invalid-api-key','auth/app-not-authorized'].includes(err.code)&&location.hostname!==PRINC&&!DEMO){
-        msg(traduz(err)+' Enquanto isso, entre pelo endereço principal:');const m=$('a_msg'),a=document.createElement('a');a.href='https://'+PRINC+'/';a.textContent=' abrir '+PRINC;a.style.fontWeight='700';m.appendChild(a);
-        console.warn('Google login bloqueado em',location.hostname,err.code,'› Firebase › Authentication › Configurações › Domínios autorizados');return}
+      if(err&&['auth/unauthorized-domain','auth/firebase-app-check-token-is-invalid','auth/invalid-api-key','auth/app-not-authorized'].includes(err.code))console.warn('Google login bloqueado em',location.hostname,err.code,'› Firebase › Authentication › Configurações › Domínios autorizados');
       if(!err||!['auth/popup-closed-by-user','auth/cancelled-popup-request','auth/user-cancelled'].includes(err.code))msg(traduz(err));
     }finally{b.disabled=false}
   }
@@ -529,7 +528,7 @@
     const espera=Math.ceil((bloqueioAte-Date.now())/1000);if(espera>0){msg('Muitas tentativas. Aguarde '+espera+' s e tente de novo.');return}
     $('a_ok').disabled=true;msg('');const txtOk=$('a_ok').textContent;if(!recuperar)$('a_ok').textContent=modo==='criar'?'Criando conta…':'Entrando…';
     try{
-      if(recuperar){await auth.sendPasswordResetEmail(email);msg('Enviamos um link para '+email+' criar uma nova senha. Confira também a caixa de spam.','inf');recuperar=false;$('l_senha').hidden=false;$('a_ok').textContent='Entrar'}
+      if(recuperar){await auth.sendPasswordResetEmail(email,VC_ACS());msg('Enviamos um link para '+email+' criar uma nova senha. Confira também a caixa de spam.','inf');recuperar=false;$('l_senha').hidden=false;$('a_ok').textContent='Entrar'}
       else if(modo==='criar'){
         const nome=$('a_nome').value.trim();
         if(!nome){msg('Digite seu nome.');return}
@@ -540,7 +539,7 @@
         const r=await auth.createUserWithEmailAndPassword(email,senha);
         await r.user.updateProfile({displayName:nome});
         lembrar(r.user);
-        try{await r.user.sendEmailVerification()}catch(_){}
+        try{await r.user.sendEmailVerification(VC_ACS())}catch(_){}
       }else await auth.signInWithEmailAndPassword(email,senha);
       if(!recuperar)entrando(true);
     }catch(err){msg(traduz(err));if(err&&/credential|password|user-not-found/.test(err.code||'')){falhas++;if(falhas>=5){bloqueioAte=Date.now()+30000*Math.min(4,falhas-4);msg('Muitas tentativas erradas. Aguarde '+Math.round((bloqueioAte-Date.now())/1000)+' s. Se esqueceu a senha, use "Esqueci minha senha".')}}}
@@ -556,7 +555,7 @@
     const msg=b.querySelector('.nbtx>span');msg.querySelector('b').textContent=usuario.email;
     const fechar=()=>{if(window.vcBalaoFechar)window.vcBalaoFechar(b);else b.remove()};
     if(window.vcBalao)window.vcBalao(b,1);else document.body.prepend(b);
-    b.querySelector('#vb_re').onclick=async()=>{try{await usuario.sendEmailVerification();msg.textContent='Link reenviado. Confira também a caixa de spam.'}catch(e){msg.textContent=traduz(e)}};
+    b.querySelector('#vb_re').onclick=async()=>{try{await usuario.sendEmailVerification(VC_ACS());msg.textContent='Link reenviado. Confira também a caixa de spam.'}catch(e){msg.textContent=traduz(e)}};
     b.querySelector('#vb_ok').onclick=async()=>{await usuario.reload();usuario=auth.currentUser;if(usuario.emailVerified)fechar();else msg.textContent='Ainda não confirmado. Abra o link do e-mail e toque aqui de novo.'};
     b.querySelector('#vb_x').onclick=fechar;
   }
@@ -602,8 +601,8 @@
       try{Object.keys(localStorage).filter(k=>k.startsWith(pfx)).forEach(k=>localStorage.removeItem(k))}catch(e){}
       const lv=lerL();if(lv){lv.ultimo=0;gravarL(lv)}
       await auth.signOut();try{await fs.terminate();await fs.clearPersistence()}catch(e){}location.reload()},
-    async trocarSenha(){try{await auth.sendPasswordResetEmail(usuario.email);return 'Enviamos um link para '+usuario.email+' criar uma nova senha.'}catch(e){return traduz(e)}},
-    async reenviar(){try{await usuario.sendEmailVerification();return 'Link de confirmação reenviado para '+usuario.email+'.'}catch(e){return traduz(e)}}};
+    async trocarSenha(){try{await auth.sendPasswordResetEmail(usuario.email,VC_ACS());return 'Enviamos um link para '+usuario.email+' criar uma nova senha.'}catch(e){return traduz(e)}},
+    async reenviar(){try{await usuario.sendEmailVerification(VC_ACS());return 'Link de confirmação reenviado para '+usuario.email+'.'}catch(e){return traduz(e)}}};
   function confirm2(){const t=document.getElementById('toast');if(t){t.textContent='Você está sem internet. Conecte antes de sair, para não perder o que ainda não foi enviado.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4000)}return false}
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setModo(MODO0);iniciar()});else{setModo(MODO0);iniciar()}

@@ -38,10 +38,13 @@ __CSP__
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VetCamp">
 <script>
-/* endereço oficial: https://vetcamp.web.app — os endereços técnicos do projeto levam para ele */
-(function(){{var h=location.hostname;if(h!=='vetcamp-1704e.web.app'&&h!=='vetcamp-1704e.firebaseapp.com')return;
+/* endereço oficial: https://vetcamp.com.br — vetcamp.web.app, www e os endereços técnicos levam para ele.
+   Reserva: vetcamp.web.app/?reserva=1 fica no web.app (se o .com.br estiver fora do ar). */
+(function(){{var h=location.hostname;if(['vetcamp.web.app','www.vetcamp.com.br','vetcamp-1704e.web.app','vetcamp-1704e.firebaseapp.com'].indexOf(h)<0)return;
+if(location.pathname.indexOf('/__/')===0)return;
+try{{if(/[?&]reserva=1/.test(location.search))sessionStorage.setItem('vetcamp-reserva','1');if(sessionStorage.getItem('vetcamp-reserva'))return}}catch(e){{}}
 try{{for(var i=0;i<localStorage.length;i++){{var k=localStorage.key(i);if(/pendentes$/.test(k)&&(JSON.parse(localStorage.getItem(k)||'[]')||[]).length)return}}}}catch(e){{}}
-location.replace('https://vetcamp.web.app'+location.pathname+location.search+location.hash)}})();
+location.replace('https://vetcamp.com.br'+location.pathname+location.search+location.hash)}})();
 </script>
 <style>{carrega_css}</style>
 <style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}html,body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}@supports (-webkit-touch-callout:none){{input:not([type=checkbox]):not([type=radio]),select,textarea{{font-size:max(16px,1em)}}}}</style>
