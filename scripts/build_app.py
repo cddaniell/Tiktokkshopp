@@ -43,9 +43,12 @@ __CSP__
 try{{for(var i=0;i<localStorage.length;i++){{var k=localStorage.key(i);if(/pendentes$/.test(k)&&(JSON.parse(localStorage.getItem(k)||'[]')||[]).length)return}}}}catch(e){{}}
 location.replace('https://vetcamp.web.app'+location.pathname+location.search+location.hash)}})();
 </script>
+<style>{carrega_css}</style>
 <style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}html,body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}@supports (-webkit-touch-callout:none){{input:not([type=checkbox]):not([type=radio]),select,textarea{{font-size:max(16px,1em)}}}}</style>
 </head>
 <body>
+<div class="vcboot" id="vc-boot" role="status">{carrega_html}</div>
+<script>setTimeout(function(){{var b=document.getElementById('vc-boot');if(b)b.remove()}},12000)</script>
 {conteudo}
 </body>
 </html>
@@ -86,7 +89,7 @@ PAGINA_PLANOS = ""
 
 def gerar_planos(tpl, compara, pl, curto, ordem):
     """Página /planos: a comparação completa, fora da página inicial."""
-    estilo = re.search(r"<style>.*?</style>", tpl, re.S).group(0)
+    estilo = max(re.findall(r"<style>.*?</style>", tpl, re.S), key=len)
     topo = re.search(r'<header class="topo".*?</header>', tpl, re.S).group(0)
     topo = topo.replace('href="#topo"', 'href="/"').replace('href="#', 'href="/#')
     rodape = re.search(r'<footer class="rod".*?</footer>', tpl, re.S).group(0).replace('href="#', 'href="/#')
@@ -112,7 +115,7 @@ __CSP__
 {estilo}
 <style>.pl-topo{{padding:clamp(40px,7vw,72px) 0 clamp(36px,6vw,56px)}}.pl-resumo{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}}
 .pl-res{{display:grid;gap:2px;padding:16px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none}}.pl-res span{{font-size:1.3rem;font-weight:800}}.pl-res small{{color:#e6d3b8}}
-.compara{{display:grid;gap:10px;margin:0}}.compara-acoes{{display:flex;justify-content:flex-end;margin-bottom:6px}}
+.compara{{display:grid;gap:14px;margin:0}}.compara-acoes{{display:flex;justify-content:flex-end;margin-bottom:6px}}.compara .grupo{{background:linear-gradient(180deg,rgba(58,36,18,.82),rgba(30,18,8,.9));border:1px solid rgba(232,185,127,.22);border-radius:18px;color:#f3e6d2;box-shadow:0 20px 40px -24px rgba(0,0,0,.8);transition:border-color .3s,box-shadow .3s}}.compara .grupo:hover,.compara .grupo[open]{{border-color:rgba(240,191,128,.55);box-shadow:0 20px 40px -24px rgba(0,0,0,.8),0 0 34px -10px rgba(240,191,128,.45)}}.compara summary{{gap:14px;padding:16px 18px}}.compara summary::after{{border-color:#f0bf80}}.compara .gi{{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(240,191,128,.14);flex:none}}.compara .gi .ic{{color:#f0bf80}}.compara .gn{{flex:1;display:grid;font-size:1.05rem;color:#fff}}.compara .gn small{{font-weight:600;font-size:.8rem;color:#d9c3a3}}.compara table{{color:#efe2cf}}.compara th,.compara td{{border-top:1px solid rgba(232,185,127,.14)}}.compara thead th{{background:rgba(0,0,0,.18);color:#e8b97f}}.compara thead th.cpro{{color:#2b1a0b;background:linear-gradient(90deg,#d99a55,#f0bf80)}}.compara tbody tr{{transition:background .2s}}.compara tbody tr:hover{{background:rgba(240,191,128,.07)}}.compara td.cpro{{background:rgba(240,191,128,.07)}}.compara .ok{{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(240,191,128,.16);box-shadow:0 0 10px rgba(240,191,128,.25)}}.compara .ok .ic{{width:16px;height:16px;color:#f0bf80}}.compara td .nao{{background:rgba(243,230,210,.25)}}.compara td small{{color:#f3e6d2}}.compara-acoes .bt-s{{color:#f3e6d2;border-color:rgba(232,185,127,.45)}}
 @media (max-width:620px){{.pl-resumo{{grid-template-columns:1fr;gap:8px}}.pl-res{{grid-template-columns:1fr auto;align-items:baseline;padding:12px 16px}}.pl-res span{{font-size:1.1rem}}.pl-res small{{grid-column:1/-1}}}}</style>
 </head>
 <body>
@@ -120,7 +123,7 @@ __CSP__
 <main id="conteudo">
 <section class="foto f-campo pl-topo" aria-labelledby="h-comp"><div class="cx"><div class="cab" style="margin-bottom:0"><span class="selo">Planos</span><h1 id="h-comp" style="font-size:clamp(2rem,1.4rem + 2.6vw,3rem)">Compare os planos em detalhe</h1>
 <p>Todos os recursos de cada plano, por assunto. Toque num assunto para abrir.</p></div><div class="pl-resumo">{resumo}</div></div></section>
-<section class="bege" style="padding-top:40px"><div class="cx"><div class="compara-acoes"><button type="button" class="bt bt-s" id="abre-tudo" aria-pressed="false">Abrir todos</button></div>
+<section class="foto f-baias" style="padding-top:40px"><div class="cx"><div class="compara-acoes"><button type="button" class="bt bt-s" id="abre-tudo" aria-pressed="false">Abrir todos</button></div>
 <div class="compara">
 {compara}
 </div>
@@ -135,6 +138,14 @@ __CSP__
     blocos = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
     hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in blocos)
     return html.replace("__CSP__", f'<meta http-equiv="Content-Security-Policy" content="script-src \'self\' {hashes}; object-src \'none\'; base-uri \'self\'">', 1)
+
+
+def carrega_css():
+    return (SITE / "carregando.css").read_text(encoding="utf-8")
+
+
+def carrega_html(txt):
+    return (SITE / "carregando.html").read_text(encoding="utf-8").strip().replace("__TXT__", txt)
 
 
 def gerar_site():
@@ -177,18 +188,26 @@ def gerar_site():
     planos = "\n".join(cartoes)
 
     # tabela de comparação (a mesma do app), um grupo por bloco
-    def cel(v):
+    def cel(v, col):
+        cls = ' class="cpro"' if col == 2 else ""
         if v == 1 or v is True:
-            return f"<td>{ic('ok')}<span class=\"sr\">Incluído</span></td>"
+            return f"<td{cls}><span class=\"ok\">{ic('ok')}</span><span class=\"sr\">Incluído</span></td>"
         if not v:
-            return '<td><span class="nao" aria-hidden="true"></span><span class="sr">Não incluído</span></td>'
-        return f"<td><small>{esc(v)}</small></td>"
+            return f'<td{cls}><span class="nao" aria-hidden="true"></span><span class="sr">Não incluído</span></td>'
+        return f"<td{cls}><small>{esc(v)}</small></td>"
+    def ic_grupo(nome):
+        for rx, k in ((r"Cadastro", "painel"), (r"Prontu", "hist"), (r"Reprod", "ok"), (r"Sanid", "ok"), (r"lote|campo", "centro"),
+                      (r"Agenda", "agenda"), (r"Document", "centro"), (r"Foto", "painel"), (r"Ferram", "ferr"), (r"Financ", "fin"),
+                      (r"Comunica", "equipe"), (r"Estagi", "hist"), (r"Equipe", "equipe"), (r"Seguran", "ok")):
+            if re.search(rx, nome):
+                return k
+        return "ok"
     grupos = []
     for i, (nome, linhas) in enumerate(dados["comp"]):
-        corpo = "".join(f"<tr><th scope=\"row\">{esc(l[0])}</th>{cel(l[1])}{cel(l[2])}{cel(l[3])}</tr>" for l in linhas)
+        corpo = "".join(f"<tr><th scope=\"row\">{esc(l[0])}</th>{cel(l[1], 1)}{cel(l[2], 2)}{cel(l[3], 3)}</tr>" for l in linhas)
         grupos.append(
-            f'      <details class="grupo"{" open" if i == 0 else ""}><summary>{esc(nome)}</summary><div class="tab"><table>'
-            f'<thead><tr><th scope="col">Recurso</th><th scope="col">Essencial</th><th scope="col">Pro</th><th scope="col">Clínica</th></tr></thead>'
+            f'      <details class="grupo"{" open" if i == 0 else ""}><summary><span class="gi">{ic(ic_grupo(nome))}</span><span class="gn">{esc(nome)}<small>{len(linhas)} recursos</small></span></summary><div class="tab"><table>'
+            f'<thead><tr><th scope="col">Recurso</th><th scope="col">Essencial</th><th scope="col" class="cpro">Pro</th><th scope="col">Clínica</th></tr></thead>'
             f"<tbody>{corpo}</tbody></table></div></details>")
     compara = "\n".join(grupos)
 
@@ -284,7 +303,7 @@ def gerar_site():
             "ga4": cfg.get("ga4") or "", "pixel": re.sub(r"\D", "", cfg.get("meta_pixel") or "")}
     trocas = {"<!--VALOR-->": valor, "<!--PLANOS-->": planos, "<!--FAQ-->": faq,
               "<!--JSONLD-->": jsonld, "<!--CONTATO-->": "".join(contato), "<!--WHATS-->": whats, "<!--EMPRESA-->": empresa,
-              "<!--VIDEO-->": video, "<!--DEPOIMENTOS-->": depo, "<!--VERIFICA-->": verifica,
+              "<!--VIDEO-->": video, "/*CARREGA_CSS*/": carrega_css(), "<!--CARREGA-->": carrega_html("Abrindo o VetCamp…"), "<!--DEPOIMENTOS-->": depo, "<!--VERIFICA-->": verifica,
               "__CFG__": json.dumps(conf)}
     for k, v in trocas.items():
         if k not in tpl:
@@ -316,7 +335,7 @@ def main() -> None:
         raise SystemExit("Não encontrei o <script> principal em vetcamp.html")
     conteudo = partes[0] + scripts + "<script>" + partes[1]
     conteudo = conteudo.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
-    html = PAGINA.format(conteudo=conteudo)
+    html = PAGINA.format(conteudo=conteudo, carrega_css=carrega_css(), carrega_html=carrega_html("Abrindo o VetCamp…"))
     # bibliotecas servidas pelo próprio site (mesmas versões, sem depender de sites de terceiros)
     for m in SDK:
         if not (SAIDA / "lib" / f"firebase-{m}-compat.js").exists():

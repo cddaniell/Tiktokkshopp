@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-4I+MmZYbxE9Uv0XTLAr7RX9cjQlb1IXuIiaY35q7z8k=' 'sha256-P9BBGDpa5rsX3nDgX7Pzp/0pntsnzdtGW1KGcVrgjs8='; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-9y1bOwHnr6lanwbjbqy8Su+PzMjXkC7J9Zd5yw68qzs=' 'sha256-9CbnCw5yxjzRcKm2r4twjsp9duHYCSWybLRSlLa3n3U='; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VetCamp | Prontuário Veterinário para Equinos</title>
 <meta name="description" content="Prontuário veterinário para equinos e grandes animais: atendimentos, reprodução, vacinas, agenda, documentos em PDF e financeiro no celular, até sem internet. Teste grátis por 14 dias.">
@@ -30,8 +30,28 @@ var ir=false;try{ir=matchMedia('(display-mode: standalone)').matches||navigator.
 try{if(localStorage.getItem('vetcamp-conta')==='1')ir=true;var m=JSON.parse(localStorage.getItem('vetcamp-lembrar')||'null');if(m&&m.email)ir=true}catch(e){}
 q.forEach(function(v,k){if(!/^(utm_.*|gclid|fbclid|site)$/.test(k))ir=true});
 if(l.hash&&!/^#(topo|recursos|demonstracao|como-funciona|beneficios|planos-e-precos|video|depoimentos|sobre|perguntas|contato)?$/.test(l.hash))ir=true;
-if(ir)l.replace('/app'+l.search+l.hash)})();
+if(ir){document.documentElement.className+=' indo';l.replace('/app'+l.search+l.hash)}})();
 </script>
+<style>html.indo{background:#1e1209}html.indo body{visibility:hidden}</style>
+<style>/* tela de carregamento: cavalinho galopando sobre a grama e 4 pontinhos (usada no site, na abertura do app e ao entrar na conta) */
+.vcboot{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#4a2d15,#1e1209);transition:opacity .35s ease}
+.vcboot[hidden]{display:none!important}
+.vcboot.sai{opacity:0;pointer-events:none}
+.vcl{display:grid;justify-items:center;gap:16px;color:#f3e6d2;font:600 15px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.vcl p{margin:0;letter-spacing:.01em}
+.vcl-pista{position:relative;width:200px;height:96px;overflow:hidden;border-radius:16px;background:linear-gradient(180deg,rgba(232,185,127,.14),rgba(232,185,127,0) 70%)}
+.vcl-cav{position:absolute;left:50%;bottom:13px;width:99px;height:66px;margin-left:-50px;background:url(img/cavalo-sprite.webp) 0 0/900% 100% no-repeat;animation:vclGalope .55s steps(9) infinite,vclPasso .275s ease-in-out infinite alternate;z-index:1}
+.vcl-grama{position:absolute;left:0;bottom:0;width:calc(100% + 40px);height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='22'%3E%3Cpath d='M0 22h40v-5H0z' fill='%23577a2e'/%3E%3Cpath d='M3 18l2-9 1 9zM9 18l3-12 1 12zM15 18l1-7 2 7zM21 18l3-10 1 10zM28 18l1-8 2 8zM34 18l2-11 1 11z' fill='%237da343'/%3E%3C/svg%3E") repeat-x 0 100%/40px 22px;animation:vclGrama .32s linear infinite}
+.vcl-pista::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2a1a0c 0,rgba(42,26,12,0) 22%,rgba(42,26,12,0) 78%,#2a1a0c 100%);pointer-events:none;z-index:2}
+.vcl-pts{display:flex;gap:10px}
+.vcl-pts i{width:10px;height:10px;border-radius:50%;background:rgba(243,230,210,.22);animation:vclPonto 1.6s ease-in-out infinite}
+.vcl-pts i:nth-child(2){animation-delay:.4s}.vcl-pts i:nth-child(3){animation-delay:.8s}.vcl-pts i:nth-child(4){animation-delay:1.2s}
+@keyframes vclGalope{from{background-position:0 0}to{background-position:112.5% 0}}
+@keyframes vclPasso{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@keyframes vclGrama{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+@keyframes vclPonto{0%,30%,100%{background:rgba(243,230,210,.22);transform:scale(1);box-shadow:none}12%{background:#f0bf80;transform:scale(1.35);box-shadow:0 0 12px rgba(240,191,128,.8)}}
+@media (prefers-reduced-motion:reduce){.vcl-cav,.vcl-grama{animation:none}.vcl-pts i{animation-duration:3s}}
+</style>
 <link rel="preload" as="image" href="img/telas/inicio.webp" fetchpriority="high">
 <style>
 :root{--marrom:#5b381b;--marrom2:#7a4f2a;--caramelo:#a8692f;--tinta:#2b1d11;--suave:#6c5948;--areia:#efe2cd;--bege:#f6eee3;--off:#fcf9f4;--linha:#e6d8c3;--verde:#4c7350;
@@ -335,23 +355,67 @@ body{background:var(--off)}
 .faq summary{padding:14px 16px;min-height:52px;font-size:.97rem}
 .faq .resp{padding:0 16px 16px;font-size:.95rem}
 @media (max-width:760px){.faq{grid-template-columns:1fr}}
+
+/* ===== versão 3: cabeçalho marrom com cavalinho, planos com brilho ===== */
+.topo{background:linear-gradient(180deg,rgba(98,61,30,.97),rgba(84,51,24,.95));border-bottom:1px solid rgba(232,185,127,.18)}
+.topo.rolou{border-color:rgba(232,185,127,.28);box-shadow:0 8px 24px -12px rgba(0,0,0,.6)}
+.topo .cx{position:relative;gap:10px}
+.menu{margin-left:auto}
+.topo-bts{display:flex;gap:8px;align-items:center;margin-left:8px}
+.topo .bt-p{background:#e8b97f;color:#2b1a0b;box-shadow:0 0 0 1px rgba(255,255,255,.15),0 6px 18px -6px rgba(232,185,127,.7)}
+.topo .bt-p:hover{background:#f3c98f}
+.cav{position:absolute;left:0;top:50%;width:69px;height:46px;margin-top:-24px;pointer-events:none;opacity:0;z-index:3;will-change:transform;background:url(img/cavalo-sprite.webp) 0 0/900% 100% no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.some{transition:opacity .15s linear}
+@media (max-width:860px){.topo-bts{margin-left:auto}.topo-bts .entrar{display:none}.topo .bt{min-height:38px;padding:6px 14px;font-size:.9rem}.abre{margin-left:0}.menu{background:#4f3016}}
+@media (prefers-reduced-motion:reduce){.cav{display:none}}
+/* planos: cartões escuros com brilho, luz que segue o mouse e borda animada no recomendado */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+#planos-e-precos::after{content:"";position:absolute;z-index:-1;left:50%;top:38%;width:min(900px,90vw);height:480px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(232,185,127,.22),rgba(232,185,127,0));filter:blur(20px);pointer-events:none}
+.troca{position:relative}
+.troca button{transition:background .25s,color .25s}
+.troca .eco{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(159,207,159,.2);color:#bfe3b5;font-size:.72rem;font-weight:800;vertical-align:1px}
+.troca button[aria-pressed="true"] .eco{background:rgba(31,18,8,.2);color:#1f1208}
+.planos{perspective:1200px;gap:22px}
+.foto .plano{background:linear-gradient(180deg,rgba(58,36,18,.78),rgba(30,18,8,.86));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(232,185,127,.22);color:#f3e6d2;box-shadow:0 24px 50px -24px rgba(0,0,0,.8);transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s,border-color .45s;will-change:transform}
+.foto .plano::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(340px circle at var(--mx,50%) var(--my,0%),rgba(240,191,128,.22),rgba(240,191,128,0) 60%);opacity:0;transition:opacity .35s;pointer-events:none}
+.foto .plano:hover::before{opacity:1}
+.foto .plano:hover{transform:translateY(-10px);border-color:rgba(240,191,128,.65);box-shadow:0 34px 60px -24px rgba(0,0,0,.85),0 0 0 1px rgba(240,191,128,.35),0 0 46px -8px rgba(240,191,128,.55)}
+.foto .plano.dest{border:2px solid transparent;background:linear-gradient(180deg,#3d2614,#1f1309) padding-box,conic-gradient(from var(--ang),#f0bf80,#fff0d6,#c98b4b,rgba(240,191,128,.12),#f0bf80) border-box;animation:plGira 5s linear infinite,plBrilho 3.2s ease-in-out infinite}
+@keyframes plGira{to{--ang:360deg}}
+@keyframes plBrilho{0%,100%{box-shadow:0 24px 50px -24px rgba(0,0,0,.8),0 0 26px -6px rgba(240,191,128,.35)}50%{box-shadow:0 24px 50px -24px rgba(0,0,0,.8),0 0 60px -4px rgba(240,191,128,.6)}}
+.foto .plano h3{color:#fff;font-size:1.4rem}
+.foto .plano .frase,.foto .plano .preco span,.foto .plano .preco-n,.foto .plano .para{color:#d9c3a3}
+.foto .plano .para{border-top-color:rgba(232,185,127,.22)}
+.foto .plano .para b{color:#f3e6d2}
+.foto .plano .preco b{background:linear-gradient(100deg,#fff 20%,#f3c98f 80%);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:2.5rem}
+.foto .plano li{color:#efe2cf}
+.foto .plano li .ic{color:#f0bf80;filter:drop-shadow(0 0 4px rgba(240,191,128,.5))}
+.foto .fita{background:linear-gradient(90deg,#f0bf80,#ffdcae);color:#2b1a0b;box-shadow:0 0 18px rgba(240,191,128,.6);left:50%;transform:translateX(-50%);white-space:nowrap}
+.foto .plano .bt{position:relative;overflow:hidden}
+.foto .plano .bt-p{background:linear-gradient(90deg,#d99a55,#f0bf80);color:#2b1a0b;box-shadow:0 10px 24px -10px rgba(240,191,128,.8)}
+.foto .plano .bt-s{color:#f3e6d2;border-color:rgba(232,185,127,.45)}.foto .plano .bt-s:hover{background:rgba(232,185,127,.12)}
+.foto .plano .bt::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0));transform:skewX(-20deg);transition:left .7s ease}
+.foto .plano:hover .bt::after{left:130%}
+@media (prefers-reduced-motion:reduce){.foto .plano.dest{animation:none}.foto .plano,.foto .plano .bt::after{transition:none}}
 </style>
 </head>
 <body>
+<div class="vcboot" id="vc-boot" role="status" hidden><div class="vcl"><div class="vcl-pista" aria-hidden="true"><span class="vcl-cav"></span><span class="vcl-grama"></span></div><div class="vcl-pts" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p>Abrindo o VetCamp…</p></div></div>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo" id="topo-barra">
   <div class="cx">
-    <a class="marca" href="#topo" aria-label="VetCamp, início"><img src="icons/icon-192.png" alt="" width="34" height="34">VetCamp</a>
-    <button class="abre" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="cav" aria-hidden="true"></span>
+    <a class="marca" href="#topo" aria-label="VetCamp, início"><img src="icons/icon-192.png" alt="" width="34" height="34"><span class="some">VetCamp</span></a>
     <nav class="menu" id="menu" aria-label="Seções do site">
-      <a href="#recursos">Recursos</a>
-      <a href="#como-funciona">Como funciona</a>
-      <a href="#planos-e-precos" data-ev="planos">Planos</a>
-      <a href="#perguntas">Perguntas</a>
-      <a href="/conhecimento">Conteúdos</a>
+      <a class="some" href="#recursos">Recursos</a>
+      <a class="some" href="#como-funciona">Como funciona</a>
+      <a class="some" href="#planos-e-precos" data-ev="planos">Planos</a>
+      <a class="some" href="#perguntas">Perguntas</a>
+      <a class="some" href="/conhecimento">Conteúdos</a>
       <a class="entrar-m" href="/app?entrar=1">Entrar no app</a>
     </nav>
-    <a class="bt bt-s entrar" href="/app?entrar=1">Entrar</a>
+    <div class="topo-bts"><a class="bt bt-s entrar" href="/app?entrar=1">Entrar</a><a class="bt bt-p criar" href="/app?criar=1" data-ev="cadClique">Criar conta</a></div>
+    <button class="abre" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
 
@@ -457,7 +521,7 @@ body{background:var(--off)}
 <section class="foto f-campo" id="planos-e-precos" aria-labelledby="h-pl">
   <div class="cx">
     <div class="cab centro rv"><span class="selo">Planos</span><h2 id="h-pl">Escolha o plano da sua rotina</h2><p>Todos com animais ilimitados, modo offline e suporte humano. Teste grátis de 14 dias no Essencial e no Pro.</p>
-      <div class="troca" role="group" aria-label="Forma de cobrança"><button type="button" aria-pressed="true" data-ciclo="mensal">Mensal</button><button type="button" aria-pressed="false" data-ciclo="anual">Anual</button></div>
+      <div class="troca" role="group" aria-label="Forma de cobrança"><button type="button" aria-pressed="true" data-ciclo="mensal">Mensal</button><button type="button" aria-pressed="false" data-ciclo="anual">Anual<span class="eco">2 meses grátis</span></button></div>
     </div>
     <div class="planos" id="planos-lista">
       <article class="plano rv" aria-labelledby="pl-essencial"><div><h3 id="pl-essencial">Essencial</h3><p class="frase">Sua rotina organizada, do primeiro atendimento ao retorno.</p></div><div><p class="preco"><b><span class="mensal-so">R$ 59,90</span><span class="anual-so">R$ 599</span></b><span class="mensal-so">/mês</span><span class="anual-so">/ano</span></p><p class="preco-n"><span class="mensal-so">Sem cobrança nos 14 dias de teste</span><span class="anual-so">Equivale a R$ 49,92/mês · economia de R$ 119,80 no ano</span></p></div><ul><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Registre consultas e acompanhe cada evolução clínica com organização.</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Controle reprodução, ultrassom e gestação de cada égua, com previsão de parto.</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Tenha vacinas, retornos e procedimentos sempre sob controle na agenda.</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Trabalhe no campo sem internet: tudo sincroniza quando o sinal volta.</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Emita receitas, atestados e laudos em PDF com sua assinatura.</span></li><li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Cobre, divida entre proprietários e acompanhe o estoque do carro.</span></li></ul><p class="para"><b>Para quem:</b> Veterinário autônomo que quer prontuários em ordem e a rotina num lugar só.</p><a class="bt bt-p" href="/app?criar=1" data-ev="cadClique">Testar grátis por 14 dias</a></article>
@@ -622,6 +686,31 @@ function tema(id){temas.forEach(function(b){b.setAttribute('aria-selected',b.get
 temas.forEach(function(b,i){b.addEventListener('click',function(){tema(b.getAttribute('data-tema'))});
   b.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:-1;if(n<0&&e.key!=='ArrowLeft')return;n=(n+temas.length)%temas.length;temas[n].focus();temas[n].click()})});
 if(temas.length)tema(temas[0].getAttribute('data-tema'));
+
+/* cavalinho na barra: galopa da esquerda até os botões conforme a página rola (e volta ao subir) */
+(function(){var cav=d.querySelector('.topo .cav'),alvo=d.querySelector('.topo-bts'),somes=d.querySelectorAll('.topo .some');if(!cav||!alvo||calmo)return;
+  var x0=null,dir=1,q=0,ate=0,on=false,t=0,f=0;
+  function pos(){q=0;var max=d.documentElement.scrollHeight-innerHeight,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0,w=cav.offsetWidth,
+    fim=Math.max(0,alvo.offsetLeft-w-6),x=fim*p,frente=x+w,b0=cav.parentNode.getBoundingClientRect();
+    if(x0!==null&&Math.abs(x-x0)>.5)dir=x>x0?1:-1;x0=x;cav.style.opacity=p>0.003?1:0;cav.style.transform='translateX('+x+'px) scaleX('+dir+')';
+    somes.forEach(function(el){var r=el.getBoundingClientRect(),l=r.left-b0.left;
+      /* só some o que está na própria barra (no celular o menu aberto fica embaixo dela) */
+      var o=(r.width&&r.top<b0.bottom-4)?1-Math.min(1,Math.max(0,(frente-l)/r.width)):1;el.style.opacity=o;el.style.visibility=o<.02?'hidden':''})}
+  function galope(ts){if(ts-t>=55){t=ts;f=(f+1)%9;cav.style.backgroundPosition=(f*12.5)+'% 0'}if(performance.now()<ate)requestAnimationFrame(galope);else on=false}
+  addEventListener('scroll',function(){if(!q)q=requestAnimationFrame(pos);ate=performance.now()+240;if(!on){on=true;requestAnimationFrame(galope)}},{passive:true});
+  addEventListener('resize',function(){if(!q)q=requestAnimationFrame(pos)});pos()})();
+
+/* planos: luz que segue o mouse e leve inclinação 3D */
+if(!calmo&&fino)d.querySelectorAll('.plano').forEach(function(c){var rf=0;
+  c.addEventListener('pointermove',function(e){if(rf)return;rf=requestAnimationFrame(function(){rf=0;var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%');
+    c.style.transform='translateY(-10px) rotateX('+((.5-y)*6).toFixed(2)+'deg) rotateY('+((x-.5)*8).toFixed(2)+'deg)'})});
+  c.addEventListener('pointerleave',function(){c.style.transform=''})});
+
+/* ao ir para o app: mostra o cavalinho carregando em vez de a página ficar parada */
+var boot=d.getElementById('vc-boot');
+d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="/app"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;if(boot){boot.hidden=false;boot.classList.remove('sai')}});
+addEventListener('pageshow',function(e){if(boot&&e.persisted)boot.hidden=true});
 
 /* entrada suave dos blocos ao rolar */
 var rv=d.querySelectorAll('.rv');
