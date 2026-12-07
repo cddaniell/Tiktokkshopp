@@ -214,7 +214,7 @@ def gerar_site():
     # perguntas: as do app + algumas sobre o uso, conferidas no código do app
     extras = [
         ("Funciona sem internet?", "Sim. Depois do primeiro acesso, dá para abrir o app e registrar atendimentos, doses, cobranças e agenda sem sinal. O que foi feito fica guardado no aparelho e sincroniza sozinho quando a internet volta. O Estagiário IA, a criação de conta e o pagamento precisam de conexão."),
-        ("Para quais espécies o VetCamp serve?", "Foi pensado para equinos, muares e asininos, e também permite cadastrar bovinos, bubalinos, ovinos, caprinos, suínos, cães, gatos e aves."),
+        ("Para quais espécies o VetCamp serve?", "É focado em grandes animais: foi pensado para equinos, muares e asininos e também atende bovinos, bubalinos, ovinos, caprinos e suínos."),
         ("Consigo gerar documentos em PDF?", "Sim. Ficha do animal, carteira de vacinação, receituário, atestados, laudos e orçamentos saem em PDF com seus dados profissionais, prontos para imprimir ou enviar ao proprietário pelo WhatsApp."),
         ("Preciso instalar alguma coisa?", "Não é obrigatório. O VetCamp abre no navegador do celular ou do computador. Se preferir, instale como aplicativo pela opção do navegador (Adicionar à tela inicial) para abrir com um toque, inclusive sem internet."),
         ("Meus dados ficam protegidos?", "Cada conta entra com e-mail e senha ou com o Google, e as regras do servidor só deixam cada pessoa ver os dados da própria conta ou da clínica da qual faz parte. Você pode exportar uma cópia de tudo quando quiser. Veja a Política de privacidade para mais detalhes."),
@@ -236,7 +236,7 @@ def gerar_site():
     grupos_faq = {t[0]: [] for t in TEMAS}
     for q, r in faq_lista:
         grupos_faq[tema_de(q)].append((q, r))
-    abas = "".join(f'<button type="button" role="tab" id="tema-{tid}" data-tema="{tid}" aria-selected="false">{esc(nome)}<span>{len(grupos_faq[tid])}</span></button>'
+    abas = "".join(f'<button type="button" role="tab" id="tema-{tid}" data-tema="{tid}" aria-selected="false">{esc(nome)}</button>'
                    for tid, nome, _ in TEMAS if grupos_faq[tid])
     corpo_faq = ""
     for tid, nome, _ in TEMAS:
