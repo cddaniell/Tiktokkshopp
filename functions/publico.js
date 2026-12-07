@@ -185,7 +185,7 @@ function artigo(base, d, a) {
 function sitemap(base, d) {
   const u = (loc, mod, pri) => `<url><loc>${esc(base + loc)}</loc>${mod ? `<lastmod>${iso(mod).slice(0, 10)}</lastmod>` : ''}<priority>${pri}</priority></url>`;
   const cats = [...new Set(d.artigos.map(a => a.categoria))];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', 0, '1.0')}${u('/conhecimento', d.artigos[0] && d.artigos[0].publicadoEm, '0.9')}${u('/privacidade', 0, '0.3')}${cats.map(c => u('/conhecimento/' + c, 0, '0.7')).join('')}${d.artigos.map(a => u(`/conhecimento/${a.categoria}/${a.slug}`, a.atualizado || a.publicadoEm, '0.8')).join('')}</urlset>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${u('/', 0, '1.0')}${u('/planos', 0, '0.8')}${u('/conhecimento', d.artigos[0] && d.artigos[0].publicadoEm, '0.9')}${u('/privacidade', 0, '0.3')}${cats.map(c => u('/conhecimento/' + c, 0, '0.7')).join('')}${d.artigos.map(a => u(`/conhecimento/${a.categoria}/${a.slug}`, a.atualizado || a.publicadoEm, '0.8')).join('')}</urlset>`;
 }
 
 // link de saída com identificador de campanha (utm) quando o produto tem campanha cadastrada

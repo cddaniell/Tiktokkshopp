@@ -81,6 +81,62 @@ def real(v):
     return s
 
 
+PAGINA_PLANOS = ""
+
+
+def gerar_planos(tpl, compara, pl, curto, ordem):
+    """Página /planos: a comparação completa, fora da página inicial."""
+    estilo = re.search(r"<style>.*?</style>", tpl, re.S).group(0)
+    topo = re.search(r'<header class="topo".*?</header>', tpl, re.S).group(0)
+    topo = topo.replace('href="#topo"', 'href="/"').replace('href="#', 'href="/#')
+    rodape = re.search(r'<footer class="rod".*?</footer>', tpl, re.S).group(0).replace('href="#', 'href="/#')
+    resumo = "".join(f'<a class="pl-res" href="/#planos-e-precos"><b>{esc(curto[i])}</b><span>R$ {real(pl[i]["mensal"])}/mês</span><small>ou R$ {real(pl[i]["anual"])}/ano</small></a>' for i in ordem)
+    js = ("(function(){var d=document;d.documentElement.classList.add('js');var c=false;try{c=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}"
+          "var a=d.querySelector('.abre'),m=d.getElementById('menu');a.addEventListener('click',function(){var o=m.classList.toggle('aberto');a.setAttribute('aria-expanded',o?'true':'false')});"
+          "d.querySelectorAll('.rv').forEach(function(e){e.classList.add('vis')});"
+          "d.getElementById('abre-tudo').addEventListener('click',function(){var t=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',t?'true':'false');this.textContent=t?'Fechar todos':'Abrir todos';d.querySelectorAll('.grupo').forEach(function(g){g.open=t})});"
+          "var y=d.getElementById('ano');if(y)y.textContent=new Date().getFullYear()})();")
+    html = f"""<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+__CSP__
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compare os planos | VetCamp</title>
+<meta name="description" content="Comparação completa dos planos Essencial, Pro e Clínica do VetCamp: prontuário, reprodução, sanidade, agenda, documentos, financeiro, Estagiário IA e equipe.">
+<meta name="theme-color" content="#24170c">
+<link rel="canonical" href="https://vetcamp.com.br/planos">
+<link rel="icon" href="icons/icon-192.png">
+<meta property="og:title" content="Compare os planos | VetCamp">
+<meta property="og:image" content="https://vetcamp.com.br/img/og-vetcamp.jpg">
+{estilo}
+<style>.pl-topo{{padding:clamp(40px,7vw,72px) 0 clamp(36px,6vw,56px)}}.pl-resumo{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}}
+.pl-res{{display:grid;gap:2px;padding:16px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none}}.pl-res span{{font-size:1.3rem;font-weight:800}}.pl-res small{{color:#e6d3b8}}
+.compara{{display:grid;gap:10px;margin:0}}.compara-acoes{{display:flex;justify-content:flex-end;margin-bottom:6px}}
+@media (max-width:620px){{.pl-resumo{{grid-template-columns:1fr;gap:8px}}.pl-res{{grid-template-columns:1fr auto;align-items:baseline;padding:12px 16px}}.pl-res span{{font-size:1.1rem}}.pl-res small{{grid-column:1/-1}}}}</style>
+</head>
+<body>
+{topo}
+<main id="conteudo">
+<section class="foto f-campo pl-topo" aria-labelledby="h-comp"><div class="cx"><div class="cab" style="margin-bottom:0"><span class="selo">Planos</span><h1 id="h-comp" style="font-size:clamp(2rem,1.4rem + 2.6vw,3rem)">Compare os planos em detalhe</h1>
+<p>Todos os recursos de cada plano, por assunto. Toque num assunto para abrir.</p></div><div class="pl-resumo">{resumo}</div></div></section>
+<section class="bege" style="padding-top:40px"><div class="cx"><div class="compara-acoes"><button type="button" class="bt bt-s" id="abre-tudo" aria-pressed="false">Abrir todos</button></div>
+<div class="compara">
+{compara}
+</div>
+<div class="acoes" style="justify-content:center;margin-top:36px"><a class="bt bt-p" href="/app?criar=1" data-ev="cadClique">Testar grátis por 14 dias</a><a class="bt bt-s" href="/#planos-e-precos">Voltar aos planos</a></div>
+</div></section>
+</main>
+{rodape}
+<script>{js}</script>
+</body>
+</html>
+"""
+    blocos = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+    hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in blocos)
+    return html.replace("__CSP__", f'<meta http-equiv="Content-Security-Policy" content="script-src \'self\' {hashes}; object-src \'none\'; base-uri \'self\'">', 1)
+
+
 def gerar_site():
     import json, subprocess
     dados = json.loads(subprocess.run(["node", str(RAIZ / "scripts" / "site_dados.js")], capture_output=True, text=True, check=True).stdout)
@@ -147,7 +203,30 @@ def gerar_site():
     faq_lista = list(dados["faq"])
     pos = next((i for i, f in enumerate(faq_lista) if "celular" in f[0]), len(faq_lista))
     faq_lista[pos + 1:pos + 1] = extras
-    faq = "\n".join(f'      <details><summary>{esc(q)}</summary><div class="resp"><p>{esc(r)}</p></div></details>' for q, r in faq_lista)
+    # perguntas agrupadas por assunto (abas no site; sem JavaScript aparecem todas, com o título do assunto)
+    TEMAS = [("uso", "Uso no dia a dia", r"celular|internet|espécies|PDF|instalar"),
+             ("planos", "Planos", r"diferença|Clínica|mudar de plano"),
+             ("pagamento", "Teste e pagamento", r"14 dias|cancelar|anual|pagamento|atrasar"),
+             ("ia", "Estagiário IA", r"Estagiário|minutos"),
+             ("dados", "Dados e suporte", r"dados|suporte")]
+    def tema_de(q):
+        for tid, _, rx in TEMAS:
+            if re.search(rx, q, re.I):
+                return tid
+        return "dados"
+    grupos_faq = {t[0]: [] for t in TEMAS}
+    for q, r in faq_lista:
+        grupos_faq[tema_de(q)].append((q, r))
+    abas = "".join(f'<button type="button" role="tab" id="tema-{tid}" data-tema="{tid}" aria-selected="false">{esc(nome)}<span>{len(grupos_faq[tid])}</span></button>'
+                   for tid, nome, _ in TEMAS if grupos_faq[tid])
+    corpo_faq = ""
+    for tid, nome, _ in TEMAS:
+        if not grupos_faq[tid]:
+            continue
+        corpo_faq += f"      <h3>{esc(nome)}</h3>\n" + "\n".join(
+            f'      <details data-tema="{tid}"><summary>{esc(q)}</summary><div class="resp"><p>{esc(r)}</p></div></details>' for q, r in grupos_faq[tid]) + "\n"
+    faq = (f'    <div class="temas" role="tablist" aria-label="Assuntos das perguntas">{abas}</div>\n'
+           f'    <div class="faq">\n{corpo_faq}    </div>')
 
     # dados estruturados para o Google: só informações reais (sem notas ou avaliações)
     ofertas = [{"@type": "Offer", "name": curto[i], "price": f'{pl[i]["mensal"]:.2f}', "priceCurrency": "BRL",
@@ -203,7 +282,7 @@ def gerar_site():
     projeto = re.search(r'projectId:\s*"([^"]+)"', (SAIDA / "firebase-config.js").read_text(encoding="utf-8")).group(1)
     conf = {"evento": f"https://southamerica-east1-{projeto}.cloudfunctions.net/vetcampEvento",
             "ga4": cfg.get("ga4") or "", "pixel": re.sub(r"\D", "", cfg.get("meta_pixel") or "")}
-    trocas = {"<!--VALOR-->": valor, "<!--PLANOS-->": planos, "<!--COMPARA-->": compara, "<!--FAQ-->": faq,
+    trocas = {"<!--VALOR-->": valor, "<!--PLANOS-->": planos, "<!--FAQ-->": faq,
               "<!--JSONLD-->": jsonld, "<!--CONTATO-->": "".join(contato), "<!--WHATS-->": whats, "<!--EMPRESA-->": empresa,
               "<!--VIDEO-->": video, "<!--DEPOIMENTOS-->": depo, "<!--VERIFICA-->": verifica,
               "__CFG__": json.dumps(conf)}
@@ -211,6 +290,8 @@ def gerar_site():
         if k not in tpl:
             raise SystemExit(f"Marcador {k} não encontrado em app/src/site/inicio.html")
         tpl = tpl.replace(k, v)
+    global PAGINA_PLANOS
+    PAGINA_PLANOS = gerar_planos(tpl, compara, pl, curto, ordem)
     blocos = re.findall(r"<script>(.*?)</script>", tpl, flags=re.S)
     hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in blocos)
     fora = (" https://www.googletagmanager.com" if conf["ga4"] else "") + (" https://connect.facebook.net" if conf["pixel"] else "")
@@ -252,6 +333,7 @@ def main() -> None:
     (SAIDA / "app.html").write_text(html, encoding="utf-8")
     site = gerar_site()
     (SAIDA / "index.html").write_text(site, encoding="utf-8")
+    (SAIDA / "planos.html").write_text(PAGINA_PLANOS, encoding="utf-8")
 
     versao = hashlib.sha256((html + site).encode()).hexdigest()[:10]
     sw = (RAIZ / "app" / "src" / "sw.js").read_text(encoding="utf-8").replace("__VERSAO__", versao)
