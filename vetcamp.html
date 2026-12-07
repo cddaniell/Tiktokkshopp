@@ -1040,6 +1040,14 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .cst.ok{color:#1f8a4c}.cst.al{color:#b7791f}.cst.er{color:#c0392b}.cst.nt{color:var(--mute,#777)}
 .cacoes{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}.ctab{width:100%;border-collapse:collapse;font-size:14px}.ctab td{padding:8px 4px;border-bottom:1px solid var(--line,#eee)}.ctab td:last-child{text-align:right}
 .plcomp{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0}.plcomp>div{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;text-align:center}.plcomp b{display:block;font-size:16px}
+.mkcats{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin:0 0 6px;scrollbar-width:none}.mkcats button{flex:none;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;border-radius:999px;padding:8px 13px;font:600 13px/1 inherit;cursor:pointer}.mkcats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.mkcard{border:1px solid var(--line,#ddd);border-radius:16px;background:var(--card,#fff);overflow:hidden;display:flex;flex-direction:column}
+.mkcard .mkimg{aspect-ratio:4/3;background:var(--soft,#f3e8da);display:block;width:100%;object-fit:cover}
+.mkcard .mktx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}.mkcard h3{margin:2px 0;font-size:16.5px}.mkcard p{margin:0;font-size:14px;color:var(--mute,#777)}
+.mkrot{align-self:flex-start;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#777);border:1px solid var(--line,#ddd);border-radius:999px;padding:4px 8px}
+.mkcard .btn{margin-top:auto}.mkaviso{font-size:13px;color:var(--mute,#777);margin:12px 0 0}
+.sglista{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}.sgit{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px}.sgit b{display:block}.sgresp{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--soft,#f3e8da);font-size:14px}
 </style>
 
 <header class="top"><div class="topin">
@@ -1513,7 +1521,7 @@ function pode(a){
     orcamentos:p!=='estagiario',prescrever:vet,excluir:vet,clinico:p!=='financeiro',estoque:p!=='financeiro',estoqueCad:vet}[a];
   return !!r;
 }
-const visOk=k=>(PROP()?VIEWS_PROP:VIEWS).some(v=>v[0]===k)&&({caixa:pode('financeiro'),relat:pode('financeiro'),orc:pode('orcamentos'),precos:pode('admin'),estoque:pode('estoque'),atend:pode('clinico')})[k]!==false;
+const visOk=k=>(PROP()?VIEWS_PROP:VIEWS).some(v=>v[0]===k)&&(k!=='mercado'||!!(STANDALONE&&db))&&({caixa:pode('financeiro'),relat:pode('financeiro'),orc:pode('orcamentos'),precos:pode('admin'),estoque:pode('estoque'),atend:pode('clinico')})[k]!==false;
 function pessoaisDe(eu){
   const o={};if(!eu)return o;
   for(const k of chavesPessoais())o[k]=eu[k]||'';
@@ -1703,7 +1711,7 @@ async function pendentesEquipe(){
 }
 
 /* ---------- navegação ---------- */
-const NAV_IC={"pac": "<path d=\"M15 2.5l-1.6 3.1C10.5 6.4 7.4 9 5.4 12.3L4 14.6c-.4 1 .1 2 1.2 2.2l1.4.2c.8.1 1.5-.3 1.9-1l1.1-1.7c.6 1.5.5 3.9-.8 6.7h10.7c.3-5.5-.5-10.5-2.9-14.6L15.8 4z\"/><path d=\"M10.6 9.4h.01\"/><path d=\"M17.7 8.6l1.7-.9M18.8 12.2l1.8-.5\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/>", "intern": "<path d=\"M3 10.5L12 4l9 6.5V21H3z\"/><path d=\"M12 11v6M9 14h6\"/>", "clientes": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14.2c2.8.3 5 2.6 5 5.8\"/>", "g:fin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2\"/>", "caixa": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/>", "orc": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "relat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "precos": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.3\"/>", "g:mais": "<circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/>", "estoque": "<path d=\"M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8\"/>", "ferr": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z\"/>", "conta": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.2 18.4c1.3-2 3.4-3.2 5.8-3.2s4.5 1.2 5.8 3.2\"/>", "g:man": "<path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 8-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z\"/>", "trato": "<path d=\"M5 9h14l-1.5 11h-11z\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/>", "locais": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "tarefas": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M8 12l3 3 5-6\"/>", "gastos": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "faturas": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M12 11v6M10 13c0-.8.9-1.4 2-1.4s2 .5 2 1.2-.9 1-2 1.2-2 .6-2 1.3.9 1.2 2 1.2 2-.5 2-1.3\"/>"};
+const NAV_IC={mercado:'<path d="M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>',"pac": "<path d=\"M15 2.5l-1.6 3.1C10.5 6.4 7.4 9 5.4 12.3L4 14.6c-.4 1 .1 2 1.2 2.2l1.4.2c.8.1 1.5-.3 1.9-1l1.1-1.7c.6 1.5.5 3.9-.8 6.7h10.7c.3-5.5-.5-10.5-2.9-14.6L15.8 4z\"/><path d=\"M10.6 9.4h.01\"/><path d=\"M17.7 8.6l1.7-.9M18.8 12.2l1.8-.5\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/>", "intern": "<path d=\"M3 10.5L12 4l9 6.5V21H3z\"/><path d=\"M12 11v6M9 14h6\"/>", "clientes": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14.2c2.8.3 5 2.6 5 5.8\"/>", "g:fin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2\"/>", "caixa": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/>", "orc": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "relat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "precos": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.3\"/>", "g:mais": "<circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/>", "estoque": "<path d=\"M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8\"/>", "ferr": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z\"/>", "conta": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.2 18.4c1.3-2 3.4-3.2 5.8-3.2s4.5 1.2 5.8 3.2\"/>", "g:man": "<path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 8-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z\"/>", "trato": "<path d=\"M5 9h14l-1.5 11h-11z\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/>", "locais": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "tarefas": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M8 12l3 3 5-6\"/>", "gastos": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "faturas": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M12 11v6M10 13c0-.8.9-1.4 2-1.4s2 .5 2 1.2-.9 1-2 1.2-2 .6-2 1.3.9 1.2 2 1.2 2-.5 2-1.3\"/>"};
 NAV_IC.atend='<path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>';
 const navIc=k=>(k==='pac'||k==='intern')?`<span class="nvi nvm ic-${k}" aria-hidden="true"></span>`:NAV_IC[k]?`<svg class="nvi" viewBox="0 0 24 24" aria-hidden="true">${NAV_IC[k]}</svg>`:'';
 const LATERAL=()=>matchMedia('(min-width:1000px)').matches;
@@ -1711,7 +1719,7 @@ function ajustarTopo(){const t=document.querySelector('.top');if(t){const z=pars
 addEventListener('scroll',()=>{if(LATERAL()&&!ajustarTopo.q)ajustarTopo.q=requestAnimationFrame(()=>{ajustarTopo.q=0;ajustarTopo()})},{passive:true});
 new MutationObserver(()=>{if(LATERAL())ajustarTopo()}).observe(document.body,{childList:true});
 let latAntes=null;addEventListener('resize',()=>{ajustarTopo();const l=LATERAL();if(l!==latAntes){latAntes=l;try{renderNav()}catch(e){}}});
-const VIEWS=[['pac','Pacientes'],['atend','Atendimentos'],['agenda','Agenda'],['intern','Internação'],['clientes','Clientes'],['caixa','Caixa'],['orc','Orçamentos'],['relat','Relatórios'],['precos','Preços'],['estoque','Estoque'],['ferr','Ferramentas'],['conta','Conta']];
+const VIEWS=[['pac','Pacientes'],['atend','Atendimentos'],['agenda','Agenda'],['intern','Internação'],['clientes','Clientes'],['caixa','Caixa'],['orc','Orçamentos'],['relat','Relatórios'],['precos','Preços'],['estoque','Estoque'],['ferr','Ferramentas'],['mercado','Mercado VetCamp'],['conta','Conta']];
 function renderNav(){
   const n={agenda:S.pac.filter(p=>p.status!=='obito').flatMap(pendencias).filter(x=>dias(x.d)<=0&&x.tab!=='fin').length,
     intern:S.pac.filter(p=>p.status==='internado').length,
@@ -1727,8 +1735,8 @@ function renderNav(){
   if(navAberto&&!LATERAL())posicionarMenu();ajustarTopo();
 }
 /* menu agrupado: itens parecidos ficam juntos e abrem ao tocar; o grupo da tela atual mostra onde você está */
-const GRUPOS_VET=[['pac'],['atend'],['agenda'],['intern'],['clientes'],['g:fin','Financeiro',['caixa','orc','relat','precos']],['g:mais','Mais',['estoque','ferr']],['conta']];
-const GRUPOS_PROP=[['pac'],['atend'],['agenda'],['g:man','Manejo',['trato','locais','tarefas','ferr']],['g:fin','Financeiro',['gastos','faturas','relat']],['clientes'],['conta']];
+const GRUPOS_VET=[['pac'],['atend'],['agenda'],['intern'],['clientes'],['g:fin','Financeiro',['caixa','orc','relat','precos']],['g:mais','Mais',['estoque','ferr','mercado']],['conta']];
+const GRUPOS_PROP=[['pac'],['atend'],['agenda'],['g:man','Manejo',['trato','locais','tarefas','ferr','mercado']],['g:fin','Financeiro',['gastos','faturas','relat']],['clientes'],['conta']];
 /* menu lateral: aparece sempre; quem quiser esconde pela setinha e mostra de novo pelos 3 pontinhos */
 try{if(localStorage.getItem('vetcamp-lateral-oculta')==='1')document.documentElement.classList.add('latoff')}catch(e){}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-navrec],#navmostrar');if(!t)return;const off=t.id!=='navmostrar';
@@ -1750,7 +1758,7 @@ function render0(){
   const p=cur();$('view').hidden=!!p;$('ficha').hidden=!p;
   if(p)return renderFicha(p);
   if(S.vis==='pac'&&!LATERAL()&&S.pacModo!=='inicio')return renderCavalos();
-  ({pac:renderLista,atend:renderAtend,agenda:renderAgenda,intern:renderIntern,caixa:renderCaixa,orc:renderOrcamentos,clientes:PROP()?renderPessoas:renderClientes,relat:PROP()?renderRelatProp:renderRelat,precos:renderPrecos,estoque:renderEstoque,ferr:renderFerr,conta:renderConta,trato:renderTrato,gastos:renderGastos,locais:renderLocais,tarefas:renderTarefas,faturas:renderFaturas})[S.vis]();
+  ({pac:renderLista,atend:renderAtend,agenda:renderAgenda,intern:renderIntern,caixa:renderCaixa,orc:renderOrcamentos,clientes:PROP()?renderPessoas:renderClientes,relat:PROP()?renderRelatProp:renderRelat,precos:renderPrecos,estoque:renderEstoque,ferr:renderFerr,conta:renderConta,mercado:renderMercado,trato:renderTrato,gastos:renderGastos,locais:renderLocais,tarefas:renderTarefas,faturas:renderFaturas})[S.vis]();
   if(PROP()&&S.vis==='agenda'){const b=$('view').querySelector('.bar');if(b)b.insertAdjacentHTML('afterend',tarefasHtml()+lembretesHtml())}
   if(PROP()&&S.vis==='relat')$('view').insertAdjacentHTML('beforeend',indicadoresHtml());
   if(PROP()&&S.vis==='relat'&&$('rel_mes'))$('rel_mes').onchange=e=>{S.relMes=e.target.value||hoje().slice(0,7);render()};
@@ -2715,7 +2723,7 @@ function despesasHtml(mes){
 /* Perfil escolhido ao entrar. Os dados do proprietário ficam num espaço separado (data/users/<id>/fazenda). */
 let MODO='vet',perfilSalvo=null,perfilPendente=false,dadosProntos=false;
 const PROP=()=>MODO==='prop';
-const VIEWS_PROP=[['pac','Animais'],['atend','Atendimentos'],['agenda','Lembretes'],['trato','Alimentação'],['locais','Baias e piquetes'],['tarefas','Tarefas do tratador'],['ferr','Ferramentas'],['gastos','Gastos'],['faturas','Faturas'],['clientes','Pessoas'],['relat','Relatórios'],['conta','Conta']];
+const VIEWS_PROP=[['pac','Animais'],['atend','Atendimentos'],['agenda','Lembretes'],['trato','Alimentação'],['locais','Baias e piquetes'],['tarefas','Tarefas do tratador'],['ferr','Ferramentas'],['gastos','Gastos'],['faturas','Faturas'],['clientes','Pessoas'],['relat','Relatórios'],['mercado','Mercado VetCamp'],['conta','Conta']];
 const CAT_PROP=['Feno e capim','Ração e suplementos','Veterinário','Medicamentos e vacinas','Ferrador / casqueamento','Dentista','Exames (AIE, mormo, GTA)','Cama / maravalha','Funcionários / tratadores','Treinador / doma','Transporte','Provas e inscrições','Selaria e equipamentos','Manutenção e estrutura','Energia e água','Pastagem / arrendamento','Impostos e taxas','Outros'];
 const CAT_ALIM=['Feno','Pré-secado / silagem','Capim / pastagem','Ração','Suplemento','Sal mineral','Cama / maravalha'];
 const PAPEIS_CONT=['Veterinário(a)','Ferrador(a)','Dentista equino','Treinador(a)','Tratador(a)','Fornecedor de feno','Fornecedor de ração','Transportador','Outro'];
@@ -4089,6 +4097,7 @@ const PL_PADRAO={essencial:{nome:'VetCamp Essencial',mensal:59.9,anual:599,limAn
 const PLN={com:{cobranca:false,tolerancia:5,gateway:'nenhum'},meu:null,cat:{},lig:false};
 const plR=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function planoVigiar(){if(PLN.lig||!STANDALONE||!db||!meId())return;PLN.lig=true;const uid=meId();
+  db.doc('publico/monetizacao').onSnapshot(s=>{PLN.mon=s.exists?s.data():{}},()=>{});
   db.doc('publico/comercial').onSnapshot(s=>{PLN.com={...PLN.com,...(s.exists?s.data():{})};try{marcaRecursos()}catch(e){}},()=>{});
   db.doc('planos/'+uid).onSnapshot(s=>{const antes=PLN.meu&&PLN.meu.status;PLN.meu=s.exists?s.data():null;try{marcaRecursos()}catch(e){}if(antes==='pendente'&&PLN.meu&&PLN.meu.status==='ativa'){vcE('assinFim');toast('Pagamento confirmado! '+planoNome(PLN.meu.plano)+' ativo.');if($('plpage'))abrirPlano()}},()=>{});
   db.collection('catalogo').get().then(q=>{q.forEach(d=>PLN.cat[d.id]=d.data())}).catch(()=>{})}
@@ -4113,6 +4122,7 @@ const CADEADO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function temRecurso(r){const x=RECURSOS[r];if(!x)return true;
   if(!STANDALONE||PROP()||CLIN)return true; // espaço do proprietário e da clínica: quem decide é o plano da clínica (servidor e regras)
   if(r!=='ia'&&!PLN.com.cobranca)return true;
+  if(r==='ia'){try{const ps=(IA.saldo&&IA.saldo.passeMsgs>0)||(IA.passe&&IA.passe.ate>Date.now()&&IA.passe.msgs>0);if(ps)return true}catch(e){}} // liberado por anúncio (o servidor confere)
   return (NIVEL_PL[planoAtual()]||0)>=(NIVEL_PL[x.min]||0)}
 const recTag=r=>{const x=RECURSOS[r];return x?`<span class="rec-tag" title="Disponível a partir do plano ${esc(planoNome(x.min).replace('VetCamp ',''))}">${x.min==='essencial'?CADEADO:COROA}${esc(planoNome(x.min).replace('VetCamp ',''))}</span>`:''};
 // marca na tela tudo que tem data-rec="<recurso>": continua visível, mais apagado, com coroa ou cadeado e o nome do plano
@@ -4318,6 +4328,63 @@ function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').cla
   w.querySelectorAll('[data-assinar]').forEach(b=>b.onclick=()=>{if(b.classList.contains('carregando'))return;b.classList.add('carregando');b.setAttribute('aria-busy','true');plContratar(b.dataset.assinar)});
   if($('pl_canc'))$('pl_canc').onclick=plCancelar}
 const plEtapas=n=>`<ol class="plsteps">${['Plano','Seus dados','Pagamento'].map((t,i)=>`<li class="${i<n?'ok':i===n?'at':''}"><span>${i<n?'✓':i+1}</span>${t}</li>`).join('')}</ol>`;
+/* ===== Mercado VetCamp: vitrine de produtos e serviços do setor (links comerciais identificados; clique contado no servidor) ===== */
+const MK_CATS=[['medicamentos','Medicamentos veterinários'],['equipamentos','Equipamentos veterinários'],['suplementos','Suplementos para cavalos'],['casqueamento','Materiais de casqueamento'],['manejo','Produtos de manejo'],['campo','Equipamentos de campo'],['cursos','Cursos e especializações'],['servicos','Serviços especializados']];
+const MK={lista:null,em:0,cat:'',carregando:false};
+async function mkCarregar(forcar){if(MK.carregando)return;if(MK.lista&&!forcar&&Date.now()-MK.em<600000)return;MK.carregando=true;
+  try{const q=await db.collection('mercado').where('ativo','==',true).limit(200).get();MK.lista=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(+!!b.destaque)-(+!!a.destaque)||(+a.ordem||999)-(+b.ordem||999)||String(a.nome).localeCompare(String(b.nome)));MK.em=Date.now();MK.erro=false}
+  catch(e){MK.lista=MK.lista||[];MK.erro=true}finally{MK.carregando=false}}
+function renderMercado(){const v=$('view');
+  if(!MK.lista){v.innerHTML='<div class="bar"><h2>Mercado VetCamp</h2></div><p class="meta">Carregando a vitrine…</p>';mkCarregar().then(()=>{if(S.vis==='mercado'&&!S.sel)render()});return}
+  if(Date.now()-MK.em>600000)mkCarregar(true).then(()=>{if(S.vis==='mercado'&&!S.sel)render()});
+  const l=MK.lista.filter(x=>!MK.cat||x.categoria===MK.cat),rot={afiliado:'Link comercial',parceiro:'Parceiro comercial',patrocinado:'Patrocinado'};
+  const imgOk=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u);
+  v.innerHTML=`<div class="bar"><h2>Mercado VetCamp</h2></div><p class="hint" style="margin:0 0 10px">Produtos e serviços para a medicina veterinária equina, de empresas parceiras.</p>
+   <div class="mkcats" role="group" aria-label="Categorias"><button type="button" data-mkcat="" aria-pressed="${!MK.cat}">Todos</button>${MK_CATS.map(([k,t])=>`<button type="button" data-mkcat="${k}" aria-pressed="${MK.cat===k}">${t}</button>`).join('')}</div>
+   ${l.length?`<div class="mkgrid">${l.map(x=>`<article class="mkcard">${imgOk(x.imagem)?`<img class="mkimg" src="${esc(x.imagem)}" alt="${esc(x.nome)}" loading="lazy" decoding="async">`:'<div class="mkimg" aria-hidden="true"></div>'}<div class="mktx"><span class="mkrot">${esc(rot[x.tipo]||'Link comercial')}</span><h3>${esc(x.nome)}</h3>${x.empresa?`<p><b>${esc(x.empresa)}</b> · ${esc((MK_CATS.find(c=>c[0]===x.categoria)||[,''])[1])}</p>`:''}${x.descricao?`<p>${esc(x.descricao)}</p>`:''}${x.comercial?`<p>${esc(x.comercial)}</p>`:''}<a class="btn pri sm" href="/ir/p/${encodeURIComponent(x.id)}" target="_blank" rel="sponsored noopener">Conhecer produto</a></div></article>`).join('')}</div>`
+     :`<div class="box"><p style="margin:0">${MK.erro?'Não foi possível carregar a vitrine agora. Confira a internet e tente de novo.':MK.cat?'Ainda não há produtos nesta categoria.':'A vitrine está sendo montada com empresas parceiras. Volte em breve.'}</p></div>`}
+   <p class="mkaviso">Os links levam para a loja do parceiro. O VetCamp pode receber comissão pelas compras feitas por eles, sem custo extra para você. Seus dados do VetCamp e dos prontuários não são compartilhados com as empresas.</p>
+   <p class="mkaviso">Conteúdo educativo gratuito: <a href="/conhecimento" target="_blank" rel="noopener">Central de Conhecimento VetCamp</a>.</p>`;
+  v.querySelectorAll('[data-mkcat]').forEach(b=>b.onclick=()=>{MK.cat=b.dataset.mkcat;render()})}
+/* ===== Sugestões: "Ajude a melhorar o VetCamp" (cada pessoa vê só as próprias) ===== */
+const SG_CATS=[['funcionalidade','Nova funcionalidade'],['melhoria','Melhorias'],['ia','Inteligência artificial'],['problema','Problemas encontrados'],['experiencia','Experiência de utilização'],['outros','Outros']];
+const SG_ST={nova:'Recebida',analise:'Em análise',aprovada:'Aprovada',implementada:'Implementada',recusada:'Recusada'};
+function sgImagem(f){return new Promise((ok,erro)=>{if(!f)return ok('');if(!/^image\//.test(f.type))return erro(new Error('Envie uma imagem (foto ou print da tela).'));const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let q=.82,u=cv.toDataURL('image/jpeg',q);while(u.length>650000&&q>.4){q-=.12;u=cv.toDataURL('image/jpeg',q)}u.length>650000?erro(new Error('Imagem grande demais.')):ok(u)};im.onerror=()=>erro(new Error('Não deu para ler a imagem.'));im.src=r.result};r.readAsDataURL(f)})}
+async function abrirSugestoes(){if(!STANDALONE||!db||!meId()){toast('Entre na sua conta para enviar sugestões.');return}const uid=meId();
+  $('card').innerHTML='<h2>Ajude a melhorar o VetCamp</h2><p class="meta">Carregando…</p>';$('sheet').classList.add('on');
+  let l=[];try{l=(await db.collection('sugestoes').where('uid','==',uid).limit(50).get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.criado||0)-(a.criado||0))}catch(e){}
+  $('card').innerHTML=`<h2>Ajude a melhorar o VetCamp</h2><p>Sua experiência é importante. Envie sugestões e ajude a construir uma plataforma cada vez melhor para a medicina veterinária equina.</p>
+   <div class="fld"><label for="sg_tit">Título da sugestão</label><input id="sg_tit" maxlength="140" placeholder="Ex.: lembrete de casqueamento por animal"></div>
+   <div class="fld"><label for="sg_cat">Categoria</label><select id="sg_cat">${SG_CATS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>
+   <div class="fld"><label for="sg_txt">Descrição</label><textarea id="sg_txt" rows="4" maxlength="4000" placeholder="Conte o que você precisa e como isso ajudaria no seu dia a dia."></textarea></div>
+   <div class="fld"><label for="sg_img">Anexo (opcional)</label><input id="sg_img" type="file" accept="image/*"></div>
+   <div class="acts" style="justify-content:flex-start"><button type="button" class="btn pri" id="sg_env">Enviar sugestão</button></div>
+   ${l.length?`<h3 style="margin-top:16px">Suas sugestões</h3><div class="sglista">${l.map(x=>`<div class="sgit"><b>${esc(x.titulo)}</b><span class="meta">${esc((SG_CATS.find(c=>c[0]===x.categoria)||[,''])[1])} · ${new Date(x.criado||0).toLocaleDateString('pt-BR')} · <span class="cst ${x.status==='implementada'||x.status==='aprovada'?'ok':x.status==='recusada'?'er':x.status==='analise'?'al':'nt'}"><i></i>${esc(SG_ST[x.status]||'Recebida')}</span></span>${x.resposta?`<div class="sgresp"><b>Resposta da equipe</b>${esc(x.resposta)}</div>`:''}</div>`).join('')}</div>`:''}
+   <div class="acts"><button type="button" class="btn" id="cancel">Fechar</button></div>`;
+  $('cancel').onclick=fechar;
+  $('sg_env').onclick=async()=>{const tit=$('sg_tit').value.trim(),txt=$('sg_txt').value.trim();if(tit.length<3||txt.length<5){toast('Preencha o título e a descrição');return}
+    const b=$('sg_env');b.disabled=true;b.textContent='Enviando…';
+    try{const anexo=await sgImagem($('sg_img').files[0]);const agora=Date.now(),id=uid.slice(0,20)+'-'+agora.toString(36);
+      await db.doc('sugestoes/'+id).set({uid,email:String((AUTH&&AUTH.email&&AUTH.email())||'').slice(0,200),nome:String((me&&me.name)||S.cfg.vet||'').slice(0,120),titulo:tit.slice(0,140),categoria:$('sg_cat').value,descricao:txt.slice(0,4000),...(anexo?{anexo}:{}),status:'nova',criado:agora,atualizado:agora});
+      toast('Obrigado! Sua sugestão foi enviada.');abrirSugestoes()}catch(e){b.disabled=false;b.textContent='Enviar sugestão';toast(e.message&&!e.code?e.message:errMsg(e))}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sugestoes]');if(b){e.preventDefault();abrirSugestoes()}});
+/* ===== passe do Estagiário por anúncio premiado (Grátis e Essencial). Desligado até a conta do Google Ad Manager ser aprovada.
+   A liberação só acontece no servidor, depois do evento de recompensa do Google e com limites por dia; clicar no botão não libera nada. ===== */
+function iaPasseDisponivel(){const c=(PLN.mon&&PLN.mon.passeIA)||{};return !!(STANDALONE&&db&&c.ativo&&c.adUnitPath&&['nenhum','essencial'].includes(planoAtual())&&!CLIN&&!PROP())}
+function gptCarregar(){return new Promise((ok,erro)=>{if(window.googletag&&googletag.apiReady)return ok();window.googletag=window.googletag||{cmd:[]};const sc=document.createElement('script');sc.src='https://securepubads.g.doubleclick.net/tag/js/gpt.js';sc.async=true;sc.crossOrigin='anonymous';sc.onload=()=>ok();sc.onerror=()=>erro(new Error('Não foi possível carregar o anúncio (bloqueador de anúncios ou sem internet).'));document.head.appendChild(sc)})}
+async function iaPasseAssistir(){const b=$('rec_anuncio'),volta=()=>{if(b&&b.isConnected){b.disabled=false;b.textContent='Assistir anúncio'}};if(b){b.disabled=true;b.textContent='Preparando o anúncio…'}
+  let tk;try{tk=await iaChamar({acao:'passe',etapa:'iniciar'})}catch(e){toast(e.message);volta();return}
+  try{await gptCarregar()}catch(e){toast(e.message);volta();return}
+  googletag.cmd.push(()=>{let slot=null,ganhou=false;try{slot=googletag.defineOutOfPageSlot(tk.adUnitPath,googletag.enums.OutOfPageFormat.REWARDED)}catch(e){}
+    if(!slot){toast('Nenhum anúncio disponível agora. Tente mais tarde.');volta();return}
+    slot.addService(googletag.pubads());googletag.pubads().setPrivacySettings({limitedAds:true}); // sem cookies nem personalização: nada dos seus dados vai para o anúncio
+    const pa=googletag.pubads(),fim=()=>{try{googletag.destroySlots([slot])}catch(e){}};
+    pa.addEventListener('rewardedSlotReady',ev=>{if(ev.slot===slot){fechar();ev.makeRewardedVisible()}});
+    pa.addEventListener('slotRenderEnded',ev=>{if(ev.slot===slot&&ev.isEmpty){fim();toast('Nenhum anúncio disponível agora. Tente mais tarde.');volta()}});
+    pa.addEventListener('rewardedSlotGranted',async ev=>{if(ev.slot!==slot||ganhou)return;ganhou=true;
+      try{const r=await iaChamar({acao:'passe',etapa:'concluir',nonce:tk.nonce});toast(`Estagiário liberado: ${r.msgs} mensagens até ${new Date(r.ate).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}.`);IA.passe=r}catch(e){toast(e.message)}});
+    pa.addEventListener('rewardedSlotClosed',ev=>{if(ev.slot!==slot)return;fim();if(ganhou&&IA.passe)abrirIA()});
+    googletag.enableServices();googletag.display(slot)})}
 /* ===== Conta: resumo em cartões (plano, vencimento, pagamento, e-mail) + histórico, segurança e encerramento ===== */
 const IC_C={pl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg>',
   dt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
