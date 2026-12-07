@@ -1,0 +1,13 @@
+{
+  "_leia": "Dados do site institucional (vetcamp.com.br). Campo vazio = item escondido no site. Depois de preencher, rode: python3 scripts/build_app.py",
+  "whatsapp": "",
+  "email": "",
+  "instagram": "",
+  "empresa": "",
+  "cnpj": "",
+  "video_youtube_id": "",
+  "ga4": "",
+  "meta_pixel": "",
+  "search_console": "",
+  "depoimentos": []
+}

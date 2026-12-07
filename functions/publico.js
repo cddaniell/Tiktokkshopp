@@ -111,7 +111,7 @@ ${ld.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/<
 <style>${CSS}</style></head><body>
 <header class="top"><div class="in"><a class="marca" href="/"><img src="/icons/icon-192.png" alt="" width="28" height="28">VetCamp</a><nav><a href="/conhecimento">Central de Conhecimento</a><a href="/#lp-planos">Planos</a><a class="cta" href="/">Conhecer o VetCamp</a></nav></div></header>
 <main class="wrap">${corpo}</main>
-<footer><div class="in"><span>© ${new Date().getFullYear()} VetCamp · Prontuário veterinário para grandes animais, principalmente equinos</span><a href="/conhecimento">Central de Conhecimento</a><a href="/privacidade">Privacidade</a><a href="/">Entrar</a></div></footer>
+<footer><div class="in"><span>© ${new Date().getFullYear()} VetCamp · Prontuário veterinário para grandes animais, principalmente equinos</span><a href="/conhecimento">Central de Conhecimento</a><a href="/privacidade">Privacidade</a><a href="/app?entrar=1">Entrar</a></div></footer>
 ${ads ? `<div class="lgpd" id="lgpd" hidden><b>Cookies e anúncios</b><br>Usamos anúncios do Google para manter a Central gratuita. Com a sua permissão, eles podem usar cookies para personalização. Seus dados do VetCamp nunca são usados para anúncios. <a href="/privacidade">Saiba mais</a><br><button class="ok" data-c="1">Aceitar</button><button data-c="0">Só anúncios não personalizados</button></div>` : ''}
 <script>(function(){var s=document.querySelector('meta[name="vc-art"]');if(s&&navigator.sendBeacon){try{navigator.sendBeacon('/ir/v',new Blob([JSON.stringify({a:s.content})],{type:'application/json'}))}catch(e){}}
 ${ads ? `var K='vetcamp-consent-ads',c=null;try{c=localStorage.getItem(K)}catch(e){}var box=document.getElementById('lgpd');

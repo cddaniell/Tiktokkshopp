@@ -1,7 +1,7 @@
 /* VetCamp · guarda a página para o aplicativo abrir mesmo com sinal fraco.
    Os dados em si ficam no banco do Firebase, que já funciona sem internet. */
 const CACHE = 'samvet-__VERSAO__';
-const BASICO = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png',
+const BASICO = ['./', 'app', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png',
   'lib/firebase-app-compat.js', 'lib/firebase-app-check-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js',
   'lib/firebase-storage-compat.js', 'lib/firebase-messaging-compat.js'];
 // extras para funcionar sem internet: PDF, QR do Pix e a página do link do cliente (se falhar, não impede a instalação)
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
   }
   // página do app: primeiro a rede (para pegar atualizações), mas sem esperar mais de 2 s com sinal fraco
   const rede = fetch(r).then(guardar);
-  const copia = () => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match('index.html') : undefined));
+  const copia = () => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match(u.pathname === '/' ? './' : 'app') : undefined));
   e.respondWith(new Promise(ok => {
     let feito = false;
     const t = setTimeout(() => copia().then(m => { if (m && !feito) { feito = true; ok(m); } }), 2000);
@@ -51,7 +51,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     for (const c of l) { if ('focus' in c) return c.focus(); }
-    return self.clients.openWindow('./');
+    return self.clients.openWindow('./app');
   }));
 });
 /* aviso em segundo plano (Android e computador com o app instalado): usa a agenda que o app deixou guardada */

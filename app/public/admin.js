@@ -64,11 +64,11 @@ if(DEMO){auth.useEmulator('http://'+location.hostname+':9099',{disableWarnings:t
 
 auth.onAuthStateChanged(async u=>{
   U=u;
-  if(!u){fora('<h1>Centro de comando</h1><p>Entre com a sua conta do VetCamp para continuar.</p><div class="btns" style="justify-content:center"><a class="btn pri" href="/">Entrar no VetCamp</a><button class="btn" data-recarregar>Já entrei, atualizar</button></div>');return}
+  if(!u){fora('<h1>Centro de comando</h1><p>Entre com a sua conta do VetCamp para continuar.</p><div class="btns" style="justify-content:center"><a class="btn pri" href="/app">Entrar no VetCamp</a><button class="btn" data-recarregar>Já entrei, atualizar</button></div>');return}
   let d=null;try{const s=await db.doc('admins/'+u.uid).get();d=s.exists?s.data():null}catch(e){}
   if(!d||d.ativo===false){fora(`<h1>Acesso restrito</h1><p>Esta área é só da equipe do VetCamp.</p>
     <p class="meta">Se você é o dono do VetCamp, crie o segredo <b>ADMIN_EMAIL</b> no GitHub e rode a ação <b>Administração do VetCamp</b> (veja o LEIA-ME). Seu código:</p><p><code>${esc(u.uid)}</code></p>
-    <div class="btns" style="justify-content:center"><button class="btn" data-recarregar>Atualizar</button><a class="btn" href="/">Voltar ao app</a></div>`);return}
+    <div class="btns" style="justify-content:center"><button class="btn" data-recarregar>Atualizar</button><a class="btn" href="/app">Voltar ao app</a></div>`);return}
   P={papel:d.papel||'super',nome:d.nome||u.displayName||'',email:u.email||''};
   await carregarBase();montarMoldura();rota();vigiarNotifs();sessao();
 });
@@ -103,7 +103,7 @@ function montarMoldura(){
     `<h4>Sua conta</h4><button data-ir="sair">${icon('menu')}Voltar ao app</button><p class="meta" style="padding:4px 10px">${esc(U.email||'')}<br>${esc(PAPEIS[P.papel])}</p>`;
   $('bnav').innerHTML=BNAV.filter(b=>b[0]!=='financeiro'||pode('fin.ver')).map(([k,t,i])=>`<button data-ir="${k}">${icon(i)}<span>${t}</span></button>`).join('');
   document.body.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(!b)return;const k=b.dataset.ir;
-    if(k==='sair'){location.href='/';return}if(k==='menu'){abrirMenu();return}ir(k)});
+    if(k==='sair'){location.href='/app';return}if(k==='menu'){abrirMenu();return}ir(k)});
   $('b_busca').onclick=()=>{ir('usuarios');setTimeout(()=>{const i=$('u_q');if(i)i.focus()},80)};
   $('b_notif').onclick=()=>ir('notificacoes');
   addEventListener('hashchange',rota);

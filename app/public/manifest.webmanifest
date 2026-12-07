@@ -3,7 +3,7 @@
   "short_name": "VetCamp",
   "description": "Prontuário veterinário para grandes animais, principalmente equinos.",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "./app",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6eee3",
@@ -30,7 +30,7 @@
     {
       "name": "Novo paciente",
       "short_name": "Novo",
-      "url": "./?acao=novo",
+      "url": "./app?acao=novo",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -41,7 +41,7 @@
     {
       "name": "Agenda de hoje",
       "short_name": "Agenda",
-      "url": "./?vis=agenda",
+      "url": "./app?vis=agenda",
       "icons": [
         {
           "src": "icons/icon-192.png",

@@ -388,7 +388,7 @@
     if(innerWidth>=900){const r=c.getBoundingClientRect(),cp=Math.min(1,Math.max(0,-r.top/Math.max(1,r.height-tela.clientHeight)));c.style.setProperty('--cp',cp.toFixed(2))}
     const pal=c.querySelector('.fwrap'),f=c.querySelector('.fone');if(pal&&f){const fs=Math.max(.5,Math.min(1,(pal.clientHeight-30)/528,(pal.clientWidth-24)/268));if(f.dataset.fs!==fs.toFixed(3)){f.dataset.fs=fs.toFixed(3);f.style.setProperty('--fs',fs.toFixed(3))}}}
   tela.addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(b){abrirLogin(b.dataset.lp);return}
-    if(e.target.closest('#a_voltalp'))abrirLp();
+    if(e.target.closest('#a_voltalp')){if(NO_APP){location.href='/?site=1';return}abrirLp()}
     const cic=e.target.closest('[data-lpciclo]');if(cic){const an=cic.dataset.lpciclo==='anual',sec=cic.closest('.lpprecos');sec.classList.toggle('anual',an);
       sec.querySelectorAll('[data-lpciclo]').forEach(b=>b.setAttribute('aria-pressed',b===cic));sec.querySelectorAll('[data-m][data-a]').forEach(el=>{el.textContent=an?el.dataset.a:el.dataset.m})}
     const a=e.target.closest('.lp a[href^="#lp-"]');if(a){e.preventDefault();const t=document.getElementById(a.getAttribute('href').slice(1));if(t)tela.scrollTo({top:t.offsetTop-(a.hasAttribute('data-lptopo')?t.offsetTop:64),behavior:'smooth'})}});
@@ -415,7 +415,9 @@
   addEventListener('resize',()=>{if(!cavQ)cavQ=requestAnimationFrame(cavalinho)});
   // ajusta o celular em cena logo ao abrir e sempre que a apresentação aparece
   setTimeout(cavalinho,60);new MutationObserver(()=>{if(!cavQ)cavQ=requestAnimationFrame(cavalinho)}).observe(tela,{attributes:true,attributeFilter:['class']});
-  const querLp=()=>{const l=lerL();return !(l&&l.email)};
+  // o site de apresentação fica em / e o app em /app: no app, quem não está logado vai direto para entrar ou criar conta
+  const NO_APP=/^\/app(\.html)?\/?$/.test(location.pathname);
+  const querLp=()=>{if(NO_APP)return false;const l=lerL();return !(l&&l.email)};
   try{const sp=tela.querySelector('#lp-planos');if(sp&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&tela.classList.contains('lp-on')){VC.ev('planos');io.disconnect()}},{threshold:.25});io.observe(sp)}}catch(e){}
 
   /* ---------- lembrar a conta neste aparelho ---------- */
@@ -439,6 +441,8 @@
   const L0=lerL(),rapida=!!(L0&&L0.uid&&L0.ultimo&&Date.now()-L0.ultimo<INATIVO&&configurado);
   let redir=false;try{redir=sessionStorage.getItem('vetcamp-redir')==='1';sessionStorage.removeItem('vetcamp-redir')}catch(e){}
   if(rapida)tela.hidden=true;else if(redir)entrando(true);else if(querLp())tela.classList.add('lp-on');
+  // vindo do site: /app?criar=1 abre o cadastro; /app?entrar=1 abre o login
+  let MODO0='entrar';try{const qp=new URLSearchParams(location.search);if(!rapida&&!redir&&(qp.has('criar')||qp.has('entrar'))){tela.classList.remove('lp-on');if(qp.has('criar'))MODO0='criar'}}catch(e){}
 
   /* ---------- Firebase ---------- */
   let auth=null,fs=null,storage=null;
@@ -468,10 +472,10 @@
         const trocou=appIniciado&&usuario&&usuario.uid!==u.uid;
         usuario=u;lembrar(u);entrando(false);
         if(trocou||(appIniciado&&!tela.hidden&&tela.dataset.reabrir==='1')){location.reload();return}
-        tela.hidden=true;if(!window.vcEntrou)window.vcEntrou=Date.now();barraVerificacao();appIniciado=true;resolverPronto(true);VC.logado(true);if(!document.getElementById('plpage'))VC.pag('app');
+        tela.hidden=true;if(!window.vcEntrou)window.vcEntrou=Date.now();barraVerificacao();appIniciado=true;resolverPronto(true);VC.logado(true);try{localStorage.setItem('vetcamp-conta','1')}catch(e){}if(!document.getElementById('plpage'))VC.pag('app');
         try{const cr=Date.parse(u.metadata&&u.metadata.creationTime)||0,k='vetcamp-cadfim-'+u.uid;if(cr&&Date.now()-cr<15*60e3&&!localStorage.getItem(k)){localStorage.setItem(k,'1');VC.ev('cadFim',false)}}catch(e){}}
       else{
-        usuario=null;entrando(false);VC.logado(false);
+        usuario=null;entrando(false);VC.logado(false);try{localStorage.removeItem('vetcamp-conta')}catch(e){}
         if(appIniciado){tela.dataset.reabrir='1';const lv=lerL();if(lv){lv.ultimo=0;gravarL(lv)}}
         mostrarVolta();if(!appIniciado&&querLp()&&tela.dataset.reabrir!=='1')abrirLp();tela.hidden=false;if(!tela.classList.contains('lp-on'))setTimeout(()=>{try{($('a_email').value?$('a_senha'):$('a_email')).focus()}catch(e){}},50)}
     });
@@ -587,7 +591,7 @@
     async reenviar(){try{await usuario.sendEmailVerification();return 'Link de confirmação reenviado para '+usuario.email+'.'}catch(e){return traduz(e)}}};
   function confirm2(){const t=document.getElementById('toast');if(t){t.textContent='Você está sem internet. Conecte antes de sair, para não perder o que ainda não foi enviado.';t.classList.add('on');setTimeout(()=>t.classList.remove('on'),4000)}return false}
 
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setModo('entrar');iniciar()});else{setModo('entrar');iniciar()}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setModo(MODO0);iniciar()});else{setModo(MODO0);iniciar()}
 
   /* Android: guarda o convite de instalação para o botão "Instalar agora" da aba Conta */
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__instalarApp=e});

@@ -7,7 +7,7 @@ O VetCamp roda em dois lugares, com o **mesmo código** (`vetcamp.html`):
 | Dentro do Claude (artifact) | conta Claude | https://claude.ai/artifact/D2CL9WbAYCemogA4goCkSN |
 | Site próprio | e-mail e senha do próprio VetCamp | **https://vetcamp.web.app** (projeto Firebase `vetcamp-1704e`; o endereço antigo vetcamp-1704e.web.app continua funcionando) |
 
-O script `scripts/build_app.py` gera o site (`app/public/index.html`) a partir do `vetcamp.html`.
+O script `scripts/build_app.py` gera o aplicativo (`app/public/app.html`, aberto em `/app`) a partir do `vetcamp.html` e a página institucional (`app/public/index.html`, em `/`) a partir de `app/src/site/inicio.html`. Planos, preços, comparação e perguntas da página vêm do próprio app (`scripts/site_dados.js`). Contato, WhatsApp, vídeo, depoimentos, GA4 e Meta Pixel ficam em `app/src/site/config.json`: campo vazio = item escondido.
 Toda mudança feita no VetCamp vale para os dois.
 
 ## Configurar uma vez (cerca de 20 minutos)

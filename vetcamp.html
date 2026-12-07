@@ -1639,7 +1639,7 @@ async function criarClinica(nome,copiar){if(!exigir('clinica'))return;
     toast('Clínica criada');trocarEspaco({cid,nome});
   }catch(e){toast(errMsg(e));if(b){b.disabled=false;b.textContent='Criar clínica'}}
 }
-function msgConvite(email,papel){return `Olá! Você foi convidado(a) para a equipe ${CLIN.nome} no VetCamp como ${PAPEIS[papel]}.\n1. Abra ${location.origin}\n2. Entre (ou crie a conta) com o e-mail ${email}\n3. Vá em Conta e toque em Aceitar no convite.`}
+function msgConvite(email,papel){return `Olá! Você foi convidado(a) para a equipe ${CLIN.nome} no VetCamp como ${PAPEIS[papel]}.\n1. Abra ${location.origin}/app\n2. Entre (ou crie a conta) com o e-mail ${email}\n3. Vá em Conta e toque em Aceitar no convite.`}
 function equipeHtml(){
   if(!STANDALONE)return `<div class="box"><h3>Equipe e clínica</h3><p class="hint" style="margin:0">Para trabalhar em equipe (administrador, veterinários, assistentes e funcionários do financeiro na mesma clínica, cada um com o próprio login, CRMV e assinatura), use o site <a href="${SITE_OFICIAL}" target="_blank" rel="noopener">${SITE_OFICIAL.replace('https://','')}</a>.</p></div>`;
   if(!db)return '';
@@ -3509,7 +3509,7 @@ function itensDoDia(d){
 async function mostrarNotif(titulo,corpo,tag){
   try{if(!('Notification' in window)||Notification.permission!=='granted')return false;
     const r=navigator.serviceWorker&&await Promise.race([navigator.serviceWorker.ready,new Promise(ok=>setTimeout(()=>ok(null),1500))]);
-    const op={body:corpo,tag,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{url:'/'}};
+    const op={body:corpo,tag,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{url:'/app'}};
     if(r&&r.showNotification){await r.showNotification(titulo,op);return true}new Notification(titulo,op);return true}catch(e){return false}}
 function proximaMotiv(){const l=PROP()?MSG_PROP:MSG_VET,i=LS.get('vetcamp-notif-i',0)%l.length;LS.set('vetcamp-notif-i',i+1);return l[i]}
 async function checarNotif(forcar){
