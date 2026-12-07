@@ -73,6 +73,13 @@ const ia = require('./ia');
 exports.vetcampIA = ia.criarFuncao(functions, admin);
 const assinaturas = require('./assinaturas');
 exports.vetcampAssinatura = assinaturas.criarFuncao(functions, admin);
+// conferência diária das assinaturas (vencidas após a tolerância e cobranças do Asaas cujo aviso se perdeu)
+exports.vetcampConciliar = functions.region('southamerica-east1').runWith({ maxInstances: 1, timeoutSeconds: 300 })
+  .pubsub.schedule('every day 04:17').timeZone('America/Sao_Paulo').onRun(async () => {
+    const chave = process.env.ASAAS_API_KEY || '', url = process.env.ASAAS_URL || 'https://api-sandbox.asaas.com/v3';
+    const r = await assinaturas.conciliar(admin.firestore(), { gateway: chave ? assinaturas.gatewayAsaas(chave, url) : null, processar: pagamentos.processarEvento });
+    console.log('conciliação', JSON.stringify(r));
+  });
 exports._teste = { montarEmail, enviarBoasVindas, primeiroNome };
 // medição de visitas do site (contadores por dia, visitantes agora e erros do app; sem dados pessoais)
 const eventos = require('./eventos');

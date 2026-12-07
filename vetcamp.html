@@ -1026,6 +1026,12 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 @media (prefers-reduced-motion:reduce){.pv [data-pvin],.pv [data-pvin].vis{opacity:1;animation:none}.pvc,.pvbt,.pvtogbg,.pvic svg,.pvvi{transition:none}.pvbt::after{display:none}.pvcg[open] .pvct,.pvfaq[open] p{animation:none}}
 #plpage:has(.pvapp){background:#0e0c0a}#plpage .plcorpo:has(.pvapp){padding:0;max-width:none}
 .lpvit{padding:0!important;margin:0;max-width:none}.lpvit .pv{border-radius:0}
+.rec-bloq{position:relative;opacity:.58;filter:saturate(.6)}.rec-bloq:hover{opacity:.75}
+.rec-tag{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px 1px 5px;border-radius:999px;font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.02em;color:#7a5a00;background:#fff4d1;border:1px solid #e9cf7c;vertical-align:middle;white-space:nowrap;opacity:1}
+.rec-tag svg{width:12px;height:12px;flex:none}.rec-bolha{position:absolute;top:-4px;right:-4px;margin:0;padding:2px;border-radius:50%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rec-tag{color:#f3d27a;background:#3a2f12;border-color:#6b5520}}:root[data-theme="dark"] .rec-tag{color:#f3d27a;background:#3a2f12;border-color:#6b5520}
+.recmod .reccor{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#fff4d1;color:#a07400;margin-bottom:8px}.recmod .reccor svg{width:26px;height:26px}
+.recmod .recalt{margin-top:12px;padding:12px;border:1px dashed var(--line,#ccc);border-radius:12px}
 </style>
 
 <header class="top"><div class="topin">
@@ -1598,7 +1604,7 @@ async function aceitarConvite(cv){
     toast('Bem-vindo(a) à equipe!');trocarEspaco({cid:cv.cid,nome:cv.clinicaNome||'Clínica'})}
   catch(e){toast(e&&PERM.includes(e.code)?'Convite inválido ou já usado. Peça ao dono para convidar de novo.':errMsg(e))}
 }
-async function criarClinica(nome,copiar){
+async function criarClinica(nome,copiar){if(!exigir('clinica'))return;
   if(CLIN){toast('Volte ao espaço pessoal para criar uma clínica.');return}
   const uid=meId(),cid=db.collection('clinicas').doc().id,agora=Date.now();
   const b=$('eqcriar');if(b){b.disabled=true;b.textContent='Criando…'}
@@ -1632,7 +1638,7 @@ function equipeHtml(){
     <div class="fld" id="eq_finw" hidden><label><input type="checkbox" id="eq_fin"> Pode ver caixa e relatórios</label></div>
     <div class="acts"><button class="btn pri" id="eqinvbtn">Convidar</button></div></form><p class="meta" id="eq_papeltxt">${PAPEL_TXT.estagiario}</p><div id="eqpend"></div>`:''}
    ${CLIN&&!dono?`<div class="btns" style="margin-top:10px"><button class="btn sm ghost" data-eqsair>Sair desta clínica</button></div>`:''}
-   ${!CLIN?`<h3 class="sec">Criar uma clínica</h3><form id="eqnova" class="f"><div class="fld"><label for="eq_nome">Nome da clínica</label><input id="eq_nome" maxlength="120" value="${esc(S.cfg.clinica||'')}"></div>
+   ${!CLIN?`<h3 class="sec">Criar uma clínica</h3><form id="eqnova" class="f" data-rec="clinica"><div class="fld"><label for="eq_nome">Nome da clínica</label><input id="eq_nome" maxlength="120" value="${esc(S.cfg.clinica||'')}"></div>
     <div class="fld"><label><input type="checkbox" id="eq_copiar"> Copiar meus pacientes, clientes, estoque, orçamentos e despesas para a clínica (os pessoais continuam guardados aqui)</label></div>
     <div class="acts"><button class="btn pri" id="eqcriar">Criar clínica</button></div></form><p class="meta">Você será o dono e também pode atender como veterinário(a). Depois é só convidar a equipe pelo e-mail.</p>`:''}
    <details style="margin-top:10px"><summary>O que cada papel pode fazer</summary><div class="tw"><table>${Object.keys(PAPEIS).map(k=>`<tr><td><b>${PAPEIS[k]}</b></td><td>${PAPEL_TXT[k]}</td></tr>`).join('')}</table></div></details>
@@ -1728,7 +1734,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&navAberto){const g=navAberto
 addEventListener('resize',()=>{if(navAberto)posicionarMenu()});addEventListener('scroll',()=>{if(navAberto)posicionarMenu()},{passive:true});
 let renderTimer=null;
 function renderLogo(){if(renderTimer)return;renderTimer=setTimeout(()=>{renderTimer=null;render()},60)}
-function render(){try{render0()}finally{try{depoisRender()}catch(e){}}}
+function render(){try{render0()}finally{try{depoisRender()}catch(e){}try{marcaRecursos()}catch(e){}}}
 function render0(){
   if(ATALHO.vis){S.vis=ATALHO.vis;ATALHO.vis=null}
   if(!visOk(S.vis))S.vis='pac';
@@ -2486,7 +2492,7 @@ const carregarScript=src=>new Promise((ok,erro)=>{const arq=src.split('/').pop()
 async function pdfLib(){if(!(window.jspdf&&window.jspdf.jsPDF))await carregarScript(PDF_LIBS[0]);if(!window.jspdf.jsPDF.API.autoTable)await carregarScript(PDF_LIBS[1]);return window.jspdf.jsPDF}
 function logoTingido(cor){try{const el=document.querySelector('.top .logo'),m=(getComputedStyle(el).webkitMaskImage||getComputedStyle(el).maskImage||'').match(/url\("?(data:image\/png;base64,[^")]+)"?\)/);if(!m)return Promise.resolve(null);
   return new Promise(ok=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const cx=cv.getContext('2d');cx.drawImage(im,0,0);cx.globalCompositeOperation='source-in';cx.fillStyle=cor;cx.fillRect(0,0,cv.width,cv.height);ok(cv.toDataURL('image/png'))};im.onerror=()=>ok(null);im.src=m[1]})}catch(e){return Promise.resolve(null)}}
-async function pdfOrc(o){
+async function pdfOrc(o){if(!exigir('financeiro'))return;
   const jsPDF=await pdfLib(),d=new jsPDF({unit:'mm',format:'a4'}),c=S.cfg,t=orcTotais(o),W=210,M=14;
   const lat=x=>String(x??'').replace(/[\u2012-\u2015\u2212]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/\u2026/g,'...').replace(/[^\x00-\xFF]/g,'');
   const t0=d.text.bind(d),s0=d.splitTextToSize.bind(d);d.text=(x,...a)=>t0(Array.isArray(x)?x.map(lat):lat(x),...a);d.splitTextToSize=(x,...a)=>s0(lat(x),...a);
@@ -2574,7 +2580,7 @@ async function assinaturasPdf(P,y,assT,nomeT){
   if(t)col(M,t,nomeT||'Proprietário / responsável');if(v)col(W-M-78,v,[c.vet||'Médico(a)-veterinário(a)',c.crmv?'CRMV '+c.crmv:''].filter(Boolean).join(' · '));
   return ya+10;
 }
-async function pdfTexto(titulo,texto,{assT=null,nomeT='',dir=[]}={}){
+async function pdfTexto(titulo,texto,{assT=null,nomeT='',dir=[]}={}){if(!exigir('pdf'))return;
   const P=await novoPdf(titulo,dir.length?dir:['Emitido em '+br(hoje())]),{d,W,M,COR}=P;let y=P.y;
   let corpo=String(texto).replace(/^[\s\S]*?\n[─-]{8,}\n+/,'');
   {const pl=corpo.split('\n');if(pl[0]&&pl[0].trim().toUpperCase()===titulo.toUpperCase())corpo=pl.slice(1).join('\n').replace(/^\n+/,'')}
@@ -2596,7 +2602,7 @@ async function baixarPdf(nome,gerar){
   try{const d=await gerar();const r=await dl.save({filename:nome.replace(/[\/\\:*?"<>|]/g,'-'),data:d.output('blob')});if(r&&r.status==='saved')toast('PDF salvo');return true}
   catch(e){if(e&&['cancelled','declined'].includes(e.code)){toast('Download cancelado.');return 'cancelado'}toast(e&&/carregar/.test(e.message||'')?'Sem internet para gerar o PDF agora. Tente de novo com conexão.':'Não foi possível gerar o PDF.');return false}
 }
-async function pdfCarteira(p){
+async function pdfCarteira(p){if(!exigir('pdf'))return;
   const P=await novoPdf('Carteira de sanidade',[p.nome,'Emitida em '+br(hoje())]),{d,W,M,COR}=P;let y=P.y;
   d.setFillColor(...COR.TAN);d.roundedRect(M,y,W-2*M,22,2,2,'F');d.setTextColor(...COR.CINZA);d.setFont('helvetica','bold');d.setFontSize(7.5);d.text('ANIMAL',M+4,y+5.5);
   d.setTextColor(...COR.TINTA);d.setFontSize(11);d.text(p.nome,M+4,y+11.5);d.setFont('helvetica','normal');d.setFontSize(8.5);
@@ -3325,7 +3331,7 @@ async function garantirLink(p){const tok=(p.portal&&p.portal.token)||tokenNovo()
   if(!p.portal||p.portal.token!==tok){const q=S.pac.find(x=>x.id===p.id)||p;salvar({...q,portal:{token:tok}})}
   return location.origin+'/portal?t='+tok}
 /* relatório do animal em PDF (mesmo conteúdo do link) */
-async function pdfRelatorio(p){const r=resumoCompart(p),L=[];
+async function pdfRelatorio(p){if(!exigir('pdf'))return;const r=resumoCompart(p),L=[];
   L.push('IDENTIFICAÇÃO',[r.nome,r.especie,r.raca,r.sexo,r.pelagem,r.nasc?'nasc. '+br(r.nasc):''].filter(Boolean).join(' · '));if(r.tutor||r.local)L.push('Proprietário: '+[r.tutor,r.local].filter(Boolean).join(' · '));
   if(r.gest)L.push('','GESTAÇÃO','Parto previsto: '+br(r.gest.parto));
   if((r.carencia||[]).length){L.push('','CARÊNCIA');for(const c of r.carencia)L.push(`${c.m} até ${br(c.ate)}`)}
@@ -3928,7 +3934,7 @@ const iaSalvo=s=>S.pac.some(p=>(p.consultas||[]).some(c=>c.iaSess===s.id));
 const iaBolhaCfg=()=>LS.get(PFX+'ia-bolha',{oculta:false,lado:'d',y:.62});
 function iaBolha(){if(!iaPode())return;let b=$('iabolha');const c=iaBolhaCfg();
   if(c.oculta){if(b)b.remove();return}
-  if(!b){b=document.createElement('button');b.id='iabolha';b.className='iabolha';b.type='button';b.setAttribute('aria-label','Abrir o Estagiário IA');b.title='Estagiário IA (arraste para mudar de lugar)';
+  if(!b){b=document.createElement('button');b.id='iabolha';b.className='iabolha';b.dataset.rec='ia';b.type='button';b.setAttribute('aria-label','Abrir o Estagiário IA');b.title='Estagiário IA (arraste para mudar de lugar)';
     b.innerHTML=IA_ICONE+'<i class="iadot" hidden></i>';
     document.body.appendChild(b);iaArrasto(b)}
   iaPosBolha();b.hidden=!!document.querySelector('#sheet.on')||!!$('iapanel');
@@ -3949,7 +3955,7 @@ function iaArrasto(b){let ini=null,mov=false;const zona=()=>{let z=$('iaxzona');
 new MutationObserver(()=>{const b=$('iabolha');if(b)b.hidden=!!document.querySelector('#sheet.on')||!!$('iapanel')}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 
 /* ---------- painel do chat ---------- */
-function abrirIA(){if(!iaPode())return;let w=$('iapanel');if(!w){w=document.createElement('div');w.id='iapanel';w.className='iap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Estagiário IA');document.body.appendChild(w);w.addEventListener('click',iaClique);w.addEventListener('keydown',e=>{if(e.key==='Escape'){if(IA.perm)iaPermResp(false);else if(IA.rec)iaParar(false);else iaFechar()}})}
+function abrirIA(){if(!iaPode())return;if(!exigir('ia'))return;let w=$('iapanel');if(!w){w=document.createElement('div');w.id='iapanel';w.className='iap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','Estagiário IA');document.body.appendChild(w);w.addEventListener('click',iaClique);w.addEventListener('keydown',e=>{if(e.key==='Escape'){if(IA.perm)iaPermResp(false);else if(IA.rec)iaParar(false);else iaFechar()}})}
   iaBolha();IA.menu=false;iaPinta(true);iaAtualizaSaldo();iaRetomar();setTimeout(()=>{const t=$('ia_txt');if(t&&matchMedia('(min-width:760px)').matches)t.focus()},60)}
 function iaFechar(){if(IA.perm)iaPermResp(false);if(IA.rec)iaParar(false);const w=$('iapanel');if(w)w.remove();iaBolha()}
 function iaDescA(p){return [p.especie,p.raca,p.sexo,p.nasc?idade(p.nasc):'',p.tutor?'prop. '+p.tutor:'',p.prop||''].filter(Boolean).join(' · ')}
@@ -4059,7 +4065,7 @@ function iaClique(e){const b=e.target.closest('button,[data-iaex]');if(!b)return
   else if(a==='edX'){IA.edit=null;iaPinta()}}
 // Conta: atalho para abrir e para mostrar o balão de novo
 function iaConta(){if(!iaPode()||S.vis!=='conta'||S.sel||$('iaconta'))return;const v=$('view');if(!v)return;const d=document.createElement('div');d.id='iaconta';d.className='box';
-  d.innerHTML=`<div class="bar"><h3>Estagiário IA</h3><span class="btns"><button class="btn sm pri" data-iaabrir>Abrir</button>${iaBolhaCfg().oculta?'<button class="btn sm" data-iabolhavolta>Mostrar o balão</button>':''}</span></div><p class="meta" style="margin:0">Seu auxiliar por voz ou texto: organiza a consulta, vacina, retorno, cobrança e lembretes para você conferir, e consulta o histórico.</p>`;v.appendChild(d)}
+  d.innerHTML=`<div class="bar"><h3>Estagiário IA</h3><span class="btns"><button class="btn sm pri" data-iaabrir data-rec="ia">Abrir</button>${iaBolhaCfg().oculta?'<button class="btn sm" data-iabolhavolta>Mostrar o balão</button>':''}</span></div><p class="meta" style="margin:0">Seu auxiliar por voz ou texto: organiza a consulta, vacina, retorno, cobrança e lembretes para você conferir, e consulta o histórico.</p>`;v.appendChild(d)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-iaatalho]');if(!t)return;e.preventDefault();e.stopPropagation();
   const f=$('fab');if(f){f.classList.remove('on');const fb=f.querySelector('[data-fab]');if(fb)fb.setAttribute('aria-expanded','false')}
   if($('sheet').classList.contains('on'))fechar();const c=iaBolhaCfg();if(c.oculta){LS.set(PFX+'ia-bolha',{...c,oculta:false});toast('Balão do Estagiário IA de volta. Arraste até o × para esconder.')}
@@ -4070,23 +4076,56 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 const PL_PADRAO={essencial:{nome:'VetCamp Essencial',mensal:59.9,anual:599,limAnimais:0,vagasVet:1,vagasAux:0,iaMin:0,testeDias:14,recursos:['1 veterinário · animais ilimitados','Prontuário completo, reprodução e controle folicular','Agenda, lembretes e modo offline','Financeiro, estoque e orçamentos']},
   pro:{nome:'VetCamp Pro',mensal:79.9,anual:799,limAnimais:0,vagasVet:1,vagasAux:0,iaMin:250,testeDias:14,recursos:['Tudo do Essencial','Estagiário IA por voz e texto','Relatórios e documentos em PDF','Suporte prioritário']},
   clinica:{nome:'VetCamp Clínica',mensal:299.9,anual:2999,limAnimais:0,vagasVet:5,vagasAux:5,iaMin:300,testeDias:0,precoVetExtra:39.9,precoAuxExtra:9.9,recursos:['Tudo do Pro','5 veterinários + 5 auxiliares','Prontuários e agenda compartilhados','Equipe com papéis e auditoria','Estagiário IA para toda a equipe']},
-  nenhum:{nome:'Sem plano',mensal:0,anual:0,limAnimais:0,recursos:[]}};
+  nenhum:{nome:'Grátis',mensal:0,anual:0,limAnimais:0,recursos:[]}};
 const PLN={com:{cobranca:false,tolerancia:5,gateway:'nenhum'},meu:null,cat:{},lig:false};
 const plR=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function planoVigiar(){if(PLN.lig||!STANDALONE||!db||!meId())return;PLN.lig=true;const uid=meId();
-  db.doc('publico/comercial').onSnapshot(s=>{PLN.com={...PLN.com,...(s.exists?s.data():{})}},()=>{});
-  db.doc('planos/'+uid).onSnapshot(s=>{const antes=PLN.meu&&PLN.meu.status;PLN.meu=s.exists?s.data():null;if(antes==='pendente'&&PLN.meu&&PLN.meu.status==='ativa'){vcE('assinFim');toast('Pagamento confirmado! '+planoNome(PLN.meu.plano)+' ativo.');if($('plpage'))abrirPlano()}},()=>{});
+  db.doc('publico/comercial').onSnapshot(s=>{PLN.com={...PLN.com,...(s.exists?s.data():{})};try{marcaRecursos()}catch(e){}},()=>{});
+  db.doc('planos/'+uid).onSnapshot(s=>{const antes=PLN.meu&&PLN.meu.status;PLN.meu=s.exists?s.data():null;try{marcaRecursos()}catch(e){}if(antes==='pendente'&&PLN.meu&&PLN.meu.status==='ativa'){vcE('assinFim');toast('Pagamento confirmado! '+planoNome(PLN.meu.plano)+' ativo.');if($('plpage'))abrirPlano()}},()=>{});
   db.collection('catalogo').get().then(q=>{q.forEach(d=>PLN.cat[d.id]=d.data())}).catch(()=>{})}
-const planoDe=id=>({...(PL_PADRAO[id]||{}),...(PLN.cat[id]||{})});
+const planoDe=id=>({...(PL_PADRAO[id]||{}),...(PLN.cat[id]||{}),...(id==='nenhum'?{nome:'Grátis'}:{})});
 const planoNome=id=>planoDe(id).nome||id||'—';
 // plano que vale agora (com tolerância de atraso); sem assinatura paga = Gratuito. Dados nunca são bloqueados.
 function planoAtual(){const p=PLN.meu;if(!p)return 'nenhum';const tol=(+PLN.com.tolerancia||5)*864e5,ate=+p.ate||0;
   if(['ativa','cortesia','teste'].includes(p.status)&&(!ate||ate+tol>Date.now()))return p.plano||'pro';
   if(p.status==='cancelada'&&ate>Date.now())return p.plano||'pro';return 'nenhum'}
 const planoSit=()=>{const p=PLN.meu;if(!p)return 'assine para começar · 14 dias grátis no Essencial e no Pro';if(p.status==='teste'&&+p.ate>Date.now())return 'Teste grátis até '+new Date(+p.ate).toLocaleDateString('pt-BR');const ate=+p.ate||0;if(p.status==='ativa'&&ate&&ate<Date.now())return 'Em tolerância (pagamento atrasado)';return ({ativa:'Ativo',pendente:'Aguardando pagamento',cancelada:ate>Date.now()?'Cancelado (vale até '+new Date(ate).toLocaleDateString('pt-BR')+')':'Cancelado',vencida:'Expirado',teste:'Em teste',cortesia:'Cortesia',suspensa:'Suspenso'})[p.status]||p.status};
+/* ===== mapa central de recursos por plano: o ÚNICO lugar do app que diz qual plano libera cada recurso =====
+   O servidor usa a mesma tabela (functions/ia.js SEM_IA e as regras do Firestore para a clínica).
+   Enquanto a cobrança estiver desligada no painel (fase de testes), só a IA segue a regra (porque o servidor já a aplica). */
+const NIVEL_PL={nenhum:0,gratuito:0,essencial:1,pro:2,clinica:3};
+const RECURSOS={
+  ia:{min:'pro',nome:'Estagiário IA',txt:'organiza o atendimento por voz e texto em anamnese, exame, diagnóstico e conduta'},
+  pdf:{min:'pro',nome:'Relatórios e documentos em PDF',txt:'relatório completo do animal, ficha clínica, carteira de vacinação e documentos assinados em PDF'},
+  financeiro:{min:'essencial',nome:'Orçamentos em PDF',txt:'orçamentos com a sua marca prontos para enviar ao proprietário'},
+  clinica:{min:'clinica',nome:'Equipe e clínica',txt:'veterinários, estagiários e financeiro trabalhando juntos, cada um com as permissões que você definir'}};
+const COROA='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.5l4.5 3.5L12 4l4.5 7L21 7.5 19 18H5L3 7.5zm2.2 12.3h13.6v1.7H5.2z"/></svg>';
+const CADEADO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function temRecurso(r){const x=RECURSOS[r];if(!x)return true;
+  if(!STANDALONE||PROP()||CLIN)return true; // espaço do proprietário e da clínica: quem decide é o plano da clínica (servidor e regras)
+  if(r!=='ia'&&!PLN.com.cobranca)return true;
+  return (NIVEL_PL[planoAtual()]||0)>=(NIVEL_PL[x.min]||0)}
+const recTag=r=>{const x=RECURSOS[r];return x?`<span class="rec-tag" title="Disponível a partir do plano ${esc(planoNome(x.min).replace('VetCamp ',''))}">${x.min==='essencial'?CADEADO:COROA}${esc(planoNome(x.min).replace('VetCamp ',''))}</span>`:''};
+// marca na tela tudo que tem data-rec="<recurso>": continua visível, mais apagado, com coroa ou cadeado e o nome do plano
+function marcaRecursos(raiz){(raiz||document).querySelectorAll('[data-rec]').forEach(el=>{const ok=temRecurso(el.dataset.rec);el.classList.toggle('rec-bloq',!ok);
+  let t=el.querySelector(':scope > .rec-tag');if(!ok&&!t){el.insertAdjacentHTML('beforeend',recTag(el.dataset.rec));t=el.querySelector(':scope > .rec-tag');if(el.id==='iabolha'&&t)t.classList.add('rec-bolha')}
+  if(ok&&t)t.remove();if(!ok)el.setAttribute('aria-disabled','true');else el.removeAttribute('aria-disabled')})}
+function modalRecurso(r){const x=RECURSOS[r]||{nome:'Este recurso',min:'pro'},pn=planoNome(x.min).replace('VetCamp ','');
+  const passe=r==='ia'&&typeof iaPasseDisponivel==='function'&&iaPasseDisponivel();
+  $('card').innerHTML=`<div class="recmod"><div class="reccor">${x.min==='essencial'?CADEADO:COROA}</div><h2>${esc(x.nome)}</h2><p class="meta">Disponível a partir do plano ${esc(pn)}</p>
+    <p>Essa funcionalidade está disponível a partir do plano ${esc(pn)}. Faça o upgrade para desbloquear todos os recursos e aproveitar o potencial completo do VetCamp.</p>${x.txt?`<p class="meta">Inclui: ${esc(x.txt)}.</p>`:''}
+    ${passe?`<div class="recalt"><b>Desbloqueie o Estagiário por meio de um anúncio</b><p class="meta" style="margin:4px 0 8px">Assista a um anúncio patrocinado para liberar temporariamente o acesso à inteligência artificial.</p><button type="button" class="btn sm" id="rec_anuncio">Assistir anúncio</button></div>`:''}
+    <div class="acts"><button type="button" class="btn" id="cancel">Agora não</button><button type="button" class="btn pri" id="rec_planos">Conhecer planos</button></div></div>`;
+  $('sheet').classList.add('on');$('cancel').onclick=fechar;$('rec_planos').onclick=()=>{fechar();abrirPlano()};
+  if($('rec_anuncio'))$('rec_anuncio').onclick=()=>iaPasseAssistir();try{vcE('bloqueio_'+r)}catch(e){}}
+// guarda usada no começo de cada função paga: se não tem o plano, mostra o aviso e para
+function exigir(r){if(temRecurso(r))return true;modalRecurso(r);return false}
+// clique em algo bloqueado: intercepta antes de qualquer outra ação
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-rec].rec-bloq');if(!el)return;e.preventDefault();e.stopImmediatePropagation();modalRecurso(el.dataset.rec)},true);
 // limite do Gratuito: só impede NOVOS cadastros (quando a cobrança estiver ligada no painel); clínica usa o plano da clínica
 function limiteAnimais(){if(!STANDALONE||!PLN.com.cobranca||CLIN)return false;const at=planoAtual(),lim=+planoDe(at).limAnimais||0;
   if(at!=='nenhum'&&(!lim||PACS().length<lim))return false;
+  if(at==='nenhum'&&lim>0&&PACS().length<lim)return false; // Grátis com cota definida no painel (catalogo/nenhum.limAnimais); 0 = só os animais já cadastrados
   $('card').innerHTML=at==='nenhum'?`<h2>Assine para cadastrar novos animais</h2><p>Assine o <b>Essencial</b> ou o <b>Pro</b> e use <b>14 dias grátis</b>: a primeira cobrança só acontece depois do teste. Cancele antes e não paga nada.</p><p class="meta">Seus ${PACS().length} animais e todo o histórico continuam disponíveis normalmente.</p><div class="acts"><button type="button" class="btn" id="cancel">Agora não</button><button type="button" class="btn pri" data-planos>Ver planos</button></div>`
     :`<h2>Limite do plano</h2><p>O ${esc(planoNome(at))} permite até ${lim} animais. Seus animais continuam disponíveis normalmente.</p><div class="acts"><button type="button" class="btn" id="cancel">Agora não</button><button type="button" class="btn pri" data-planos>Ver planos</button></div>`;
   $('sheet').classList.add('on');$('cancel').onclick=fechar;return true}

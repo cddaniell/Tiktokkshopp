@@ -37,11 +37,13 @@ async function processarEvento(db, ev, agora = Date.now()) {
     tx.set(pagRef, d, { merge: true });
     if (planoRef && novo === 'pago' && !(antes && antes.status === 'pago')) {
       const pl = plano && plano.exists ? plano.data() : {};
-      const ck = pl.checkout || null, ciclo = ck ? ck.ciclo : pl.ciclo;
+      const ck = pl.checkout || null, ciclo = ck ? ck.ciclo : (pl.proxPlano && pl.proxPlano.ciclo) || pl.ciclo;
       const meses = ciclo === 'anual' ? 12 : 1, base = Math.max(pl.ate || 0, d.pagoEm), fim = new Date(base);
       fim.setMonth(fim.getMonth() + meses);
       tx.set(planoRef, { status: 'ativa', ate: fim.getTime(), atualizado: agora, gateway: 'asaas', gatewayId: String(p.subscription || p.id).slice(0, 80),
-        ...(pl.inicio ? {} : { inicio: d.pagoEm }), ...(ck ? { plano: ck.plano, ciclo: ck.ciclo, valor: ck.ciclo === 'anual' ? Math.round(ck.total / 12 * 100) / 100 : ck.total, forma: ck.forma, checkout: null } : { ...(pl.plano ? {} : { plano: 'pro' }), ...(pl.valor ? {} : { valor: d.valor }) }) }, { merge: true });
+        ...(pl.inicio ? {} : { inicio: d.pagoEm }), ...(ck ? { plano: ck.plano, ciclo: ck.ciclo, valor: ck.ciclo === 'anual' ? Math.round(ck.total / 12 * 100) / 100 : ck.total, forma: ck.forma, checkout: null }
+          : pl.proxPlano && pl.proxPlano.plano ? { plano: pl.proxPlano.plano, ciclo: pl.proxPlano.ciclo || pl.ciclo || 'mensal', valor: +pl.proxPlano.valor || pl.valor || d.valor, proxPlano: null }
+          : { ...(pl.plano ? {} : { plano: 'pro' }), ...(pl.valor ? {} : { valor: d.valor }) }) }, { merge: true });
       tx.set(db.doc('planos/' + uid + '/hist/asaas-' + ev.id), { acao: 'pagamento confirmado', de: pl.status || '', para: 'ativa', valor: d.valor, em: agora, por: 'asaas', porEmail: 'Asaas' });
     }
     return { ok: true, motivo: 'processado', status: novo };
