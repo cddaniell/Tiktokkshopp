@@ -16,7 +16,7 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="VetCamp">
 <meta property="og:title" content="VetCamp | Prontuário Veterinário para Equinos">
-<meta property="og:description" content="O prontuário do seu cavalo no bolso: atendimentos, reprodução, vacinas, agenda e documentos em PDF, até sem internet.">
+<meta property="og:description" content="Seu prontuário sempre à mão, na clínica e no campo: atendimentos, reprodução, vacinas, agenda e documentos em PDF, até sem internet.">
 <meta property="og:url" content="https://vetcamp.com.br/">
 <meta property="og:image" content="https://vetcamp.com.br/img/og-vetcamp.jpg">
 <meta property="og:image:width" content="1200">
@@ -79,15 +79,14 @@ section{padding:clamp(64px,9vw,112px) 0;scroll-margin-top:64px}
 .menu a:hover{color:var(--tinta);background:var(--bege)}
 .topo .bt{min-height:40px;padding:8px 16px;font-size:.95rem}
 .abre{display:none;margin-left:auto;background:none;border:0;width:44px;height:44px;border-radius:10px;color:var(--tinta);cursor:pointer}
-@media (max-width:860px){
+@media (max-width:1120px){
   .abre{display:inline-flex;align-items:center;justify-content:center}
   .menu{position:absolute;left:0;right:0;top:64px;flex-direction:column;gap:0;padding:8px 16px 16px;background:var(--off);border-bottom:1px solid var(--linha);box-shadow:0 16px 24px -16px rgba(60,35,15,.35);display:none}
   .menu.aberto{display:flex}
   .menu a{padding:14px 8px;font-size:1.05rem;border-radius:0;border-bottom:1px solid var(--linha)}
-  .topo .entrar{display:none}
   .menu .entrar-m{display:block;color:var(--marrom)}
 }
-@media (min-width:861px){.menu .entrar-m{display:none}}
+@media (min-width:1121px){.menu .entrar-m{display:none}}
 
 /* abertura */
 .hero{padding:clamp(28px,6vw,72px) 0 clamp(56px,8vw,96px);background:radial-gradient(120% 80% at 85% 10%,#f1e3cc 0,rgba(241,227,204,0) 60%),linear-gradient(180deg,var(--off),var(--bege));overflow:hidden;position:relative}
@@ -296,7 +295,7 @@ body{background:var(--off)}
 .menu a{color:#e6d3b8}.menu a:hover{color:#fff;background:rgba(255,255,255,.08)}
 .abre{color:#fff}
 .topo .bt-s{color:#fff;border-color:rgba(255,255,255,.4)}.topo .bt-s:hover{background:rgba(255,255,255,.1)}
-@media (max-width:860px){.menu{background:#24170c;border-color:#3b2a1b}.menu a{border-color:#3b2a1b}.menu .entrar-m{color:#e8b97f}}
+@media (max-width:1120px){.menu{background:#24170c;border-color:#3b2a1b}.menu a{border-color:#3b2a1b}.menu .entrar-m{color:#e8b97f}}
 /* cartões sobre foto */
 .foto .passos li{background:rgba(251,246,238,.96);border-color:transparent}
 .foto .passos li h3{color:var(--tinta)}
@@ -348,7 +347,9 @@ body{background:var(--off)}
 .topo .bt-p:hover{background:#f3c98f}
 .cav{position:absolute;left:0;top:50%;width:69px;height:46px;margin-top:-24px;pointer-events:none;opacity:0;z-index:3;will-change:transform;background:url(img/cavalo-sprite.webp) 0 0/900% 100% no-repeat;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .some{transition:opacity .15s linear}
-@media (max-width:860px){.topo-bts{margin-left:auto}.topo-bts .entrar{display:none}.topo .bt{min-height:38px;padding:6px 14px;font-size:.9rem}.abre{margin-left:0}.menu{background:#4f3016}}
+@media (max-width:1120px){.topo-bts{margin-left:auto}.abre{margin-left:0}.menu{background:#4f3016}}
+@media (max-width:600px){.topo-bts .entrar{display:none}.topo .bt{min-height:38px;padding:6px 14px;font-size:.9rem}}
+.menu a,.topo .bt{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.cav{display:none}}
 /* planos: cartões escuros com brilho, luz que segue o mouse e borda animada no recomendado */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -406,7 +407,7 @@ body{background:var(--off)}
   <div class="cx">
     <div class="txt">
       <span class="selo">Prontuário veterinário para equinos</span>
-      <h1 id="h-hero">O prontuário do seu cavalo no bolso, <em>mesmo longe do escritório.</em></h1>
+      <h1 id="h-hero">Seu prontuário sempre à mão, <em>na clínica e no campo.</em></h1>
       <p class="sub">Atendimentos, reprodução, vacinas, agenda, documentos e cobranças no celular. Registre na baia ou no pasto, até sem sinal: tudo sincroniza quando a internet volta.</p>
       <div class="acoes">
         <a class="bt bt-p" href="/app?criar=1" data-ev="cadClique">Testar grátis por 14 dias</a>
