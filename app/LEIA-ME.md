@@ -324,6 +324,14 @@ métricas (admin/metricas, com uma série por dia) e cria as notificações da e
 3. GitHub › Secrets: `ASAAS_WEBHOOK_TOKEN` = esse mesmo token. A próxima publicação liga a função.
 4. Nas cobranças do Asaas, preencha "externalReference" com o código da conta do VetCamp (aparece no perfil do usuário).
 
+**Velocidade do painel:** o painel não baixa a base inteira.
+- Os totais (recebido, faturado, a receber, inadimplência, MRR, previsão de 30 dias, despesas) vêm prontos do robô (`admin/metricas`, versão 2, recalculado de hora em hora).
+- Ao vivo, o painel só busca os pagamentos recebidos depois da última atualização do robô.
+- Ao trocar de plano, tudo é gravado numa ida só ao banco (assinatura, histórico, resumo da conta e auditoria), e a tela é atualizada sem baixar a conta de novo.
+- A lista de usuários volta da memória por 2 minutos.
+- Assinaturas e Cobrança mostram 50 por vez. Os dados das contas vêm em lotes de 30 por consulta.
+- Enquanto o robô não gravar a versão 2, o painel calcula tudo no navegador, como antes.
+
 ## Estagiário IA (assistente por voz e texto)
 
 Balão redondo com a prancheta, no canto do app (só no site próprio). Arraste para qualquer lado; solte no "×" para esconder

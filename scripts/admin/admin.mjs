@@ -120,7 +120,9 @@ async function metricas() {
   const ativasL = planos.filter(p => PAGO_ATIVO.includes(sit[p.id]));
   const mrr = ativasL.reduce((t, p) => t + (+p.valor || 0), 0);
   const porPlano = {}; for (const p of ativasL) { const k = p.plano || '?'; porPlano[k] = porPlano[k] || { n: 0, mrr: 0 }; porPlano[k].n++; porPlano[k].mrr += +p.valor || 0; }
-  const atrasados = pags.filter(p => p.status === 'pendente' && p.venc && p.venc < AGORA);
+  // atrasada = venceu antes de hoje (horário de Brasília), como no painel
+  const inicioHoje = Date.parse(dia(AGORA) + 'T00:00:00-03:00');
+  const atrasados = pags.filter(p => p.status === 'pendente' && p.venc && p.venc < inicioHoje);
   const geo = {}; for (const c of contas) if (c.uf) geo[c.uf] = (geo[c.uf] || 0) + 1;
   const mods = {}; for (const c of contas) for (const [k, v] of Object.entries(c.usoMods || {})) if (typeof v === 'number') { mods[k] = mods[k] || { contas: 0, registros: 0 }; if (v > 0) mods[k].contas++; mods[k].registros += v; }
   // uso por plano e contas mais ativas (só totais por módulo; nada de conteúdo clínico)
@@ -138,6 +140,8 @@ async function metricas() {
   const dias = {};
   for (const c of contas) if (cad(c)) somaDia(dias, dia(cad(c)), 'novos');
   for (const p of pags) if (p.status === 'pago' && p.pagoEm) { somaDia(dias, dia(p.pagoEm), 'receita', +p.valor || 0); somaDia(dias, dia(p.pagoEm), 'pagamentos'); }
+  // cobranças por vencimento (faturado e ainda a receber): o painel soma o período sem baixar os pagamentos
+  for (const p of pags) if (p.venc && p.status !== 'cancelado') { somaDia(dias, dia(p.venc), 'emitido', +p.valor || 0); if (p.status === 'pendente') somaDia(dias, dia(p.venc), 'aReceber', +p.valor || 0); }
   for (const p of pags) if (['reembolsado', 'estornado'].includes(p.status) && p.atualizado) somaDia(dias, dia(p.atualizado), 'estornos', +p.valor || 0);
   for (const f of fin) if (f.status === 'pago' && f.data) { const d = String(f.data).slice(0, 10); somaDia(dias, d, f.tipo === 'despesa' ? 'despesas' : 'outrasReceitas', +f.valor || 0); }
   for (const p of planos) {
@@ -165,7 +169,10 @@ async function metricas() {
       pendentes: planos.filter(p => sit[p.id] === 'pendente').length, suspensas: planos.filter(p => sit[p.id] === 'suspensa').length,
       vencem7: planos.filter(p => ['ativa', 'teste'].includes(sit[p.id]) && p.ate && p.ate - AGORA <= 7 * DIA && p.ate >= AGORA).length, porPlano },
     fin: { mrr: Math.round(mrr * 100) / 100, arr: Math.round(mrr * 12 * 100) / 100, ticket: ativasL.length ? Math.round(mrr / ativasL.length * 100) / 100 : 0,
-      inadimplencia: Math.round(inad * 100) / 100, atrasados: atrasados.length, pendentes: pags.filter(p => p.status === 'pendente').length },
+      inadimplencia: Math.round(inad * 100) / 100, atrasados: atrasados.length, pendentes: pags.filter(p => p.status === 'pendente').length,
+      // previsão dos próximos 30 dias: assinaturas ativas que renovam + cobranças pendentes que vencem
+      prev30: Math.round((ativasL.filter(p => p.ate && p.ate <= AGORA + 30 * DIA).reduce((t, p) => t + (+p.valor || 0), 0) + pags.filter(p => p.status === 'pendente' && p.venc && p.venc >= inicioHoje && p.venc <= AGORA + 30 * DIA).reduce((t, p) => t + (+p.valor || 0), 0)) * 100) / 100 },
+    versao: 2,
     suporte: { abertos: chamS.docs.filter(d => ['aberto', 'andamento', 'aguardando'].includes(d.data().status)).length },
     geo, mods, modsPlano, topUso, usoContas: usoTot.length, dias
   };

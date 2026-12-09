@@ -65,25 +65,25 @@ if(DEMO){auth.useEmulator('http://'+location.hostname+':9099',{disableWarnings:t
 auth.onAuthStateChanged(async u=>{
   U=u;
   if(!u){fora('<h1>Centro de comando</h1><p>Entre com a sua conta do VetCamp para continuar.</p><div class="btns" style="justify-content:center"><a class="btn pri" href="/app">Entrar no VetCamp</a><button class="btn" data-recarregar>Já entrei, atualizar</button></div>');return}
-  let d=null;try{const s=await db.doc('admins/'+u.uid).get();d=s.exists?s.data():null}catch(e){}
+  // confere o acesso e já carrega a base ao mesmo tempo (uma espera em vez de duas)
+  const base=carregarBase();let d=null;try{const s=await db.doc('admins/'+u.uid).get();d=s.exists?s.data():null}catch(e){}
   if(!d||d.ativo===false){fora(`<h1>Acesso restrito</h1><p>Esta área é só da equipe do VetCamp.</p>
     <p class="meta">Se você é o dono do VetCamp, crie o segredo <b>ADMIN_EMAIL</b> no GitHub e rode a ação <b>Administração do VetCamp</b> (veja o LEIA-ME). Seu código:</p><p><code>${esc(u.uid)}</code></p>
     <div class="btns" style="justify-content:center"><button class="btn" data-recarregar>Atualizar</button><a class="btn" href="/app">Voltar ao app</a></div>`);return}
   P={papel:d.papel||'super',nome:d.nome||u.displayName||'',email:u.email||''};
-  await carregarBase();montarMoldura();rota();vigiarNotifs();sessao();
+  await base;montarMoldura();rota();vigiarNotifs();sessao();
 });
 function fora(html){['side','bnav','b_busca','b_notif'].forEach(i=>$(i).hidden=true);app.innerHTML=`<div class="centro card">${html}</div>`;app.querySelectorAll('[data-recarregar]').forEach(b=>b.onclick=()=>location.reload())}
 
 async function carregarBase(){
   const doc=async p=>{try{const s=await db.doc(p).get();return s.exists?s.data():null}catch(e){return null}};
-  const [met,cfg,robo]=await Promise.all([doc('admin/metricas'),doc('admin/config'),doc('admin/robo')]);
+  const [met,cfg,robo,cat]=await Promise.all([doc('admin/metricas'),doc('admin/config'),doc('admin/robo'),db.collection('catalogo').get().catch(()=>null)]);
   S.met=met;S.robo=robo;S.cfg={...CFG_PADRAO,...(cfg||{}),notif:{...CFG_PADRAO.notif,...((cfg&&cfg.notif)||{})}};if(!S.cfg.inicio)S.cfg.inicio=isoDia(Date.now()).slice(0,7);
-  try{S.cat=(await db.collection('catalogo').get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordem||0)-(b.ordem||0))}catch(e){S.cat=[]}
+  try{S.cat=cat.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ordem||0)-(b.ordem||0))}catch(e){S.cat=[]}
 }
-async function audit(acao,alvo,alvoEmail,detalhe,antes,depois){
-  try{const d={acao:String(acao).slice(0,80),alvo:String(alvo||''),alvoEmail:String(alvoEmail||'').slice(0,200),detalhe:String(detalhe||'').slice(0,1000),por:U.uid,porEmail:U.email||'',papel:P.papel,em:Date.now()};
-    if(antes!==undefined)d.antes=antes==null?null:JSON.parse(JSON.stringify(antes));if(depois!==undefined)d.depois=depois==null?null:JSON.parse(JSON.stringify(depois));
-    await db.collection('auditoria').add(d)}catch(e){console.warn('auditoria',e)}}
+function auditDoc(acao,alvo,alvoEmail,detalhe,antes,depois){const d={acao:String(acao).slice(0,80),alvo:String(alvo||''),alvoEmail:String(alvoEmail||'').slice(0,200),detalhe:String(detalhe||'').slice(0,1000),por:U.uid,porEmail:U.email||'',papel:P.papel,em:Date.now()};
+    if(antes!==undefined)d.antes=antes==null?null:JSON.parse(JSON.stringify(antes));if(depois!==undefined)d.depois=depois==null?null:JSON.parse(JSON.stringify(depois));return d}
+async function audit(...a){try{await db.collection('auditoria').add(auditDoc(...a))}catch(e){console.warn('auditoria',e)}}
 
 // ---------- navegação ----------
 const MODS=[
@@ -145,7 +145,7 @@ function ligarPeriodo(id,re){const c=$(id);if(!c)return;c.onclick=e=>{const b=e.
 function baldes(a,b){const out=[];if((b-a)/DIA<=62){for(let t=inicioDia(a);t<=b;t+=DIA){const k=isoDia(t);out.push({k,rot:k.slice(8)+'/'+k.slice(5,7),de:k,ate:k})}}
   else{const d=new Date(a);d.setDate(1);while(d.getTime()<=b){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');out.push({k,rot:MESES[d.getMonth()]+'/'+String(d.getFullYear()).slice(2),de:k+'-01',ate:k+'-31'});d.setMonth(d.getMonth()+1)}}return out}
 const noBalde=(bs,iso)=>bs.find(x=>iso>=x.de&&iso<=x.ate);
-function somaDias(campo,a,b){const dias=(S.met&&S.met.dias)||{};let t=0;for(const [k,v] of Object.entries(dias)){const ms=deIso(k);if(ms>=a-12*3600e3&&ms<=b+12*3600e3)t+=+(v[campo]||0)}return t}
+function somaDias(campo,a,b){const dias=(S.met&&S.met.dias)||{},de=isoDia(a),ate=isoDia(b);let t=0;for(const [k,v] of Object.entries(dias))if(k>=de&&k<=ate)t+=+(v[campo]||0);return t}
 function serieDias(bs,campo,modo){const dias=(S.met&&S.met.dias)||{};return bs.map(x=>{const ks=Object.keys(dias).filter(k=>k>=x.de&&k<=x.ate).sort();
   if(modo==='ultimo'){const k=ks[ks.length-1];return k?+(dias[k][campo]||0):null}return ks.reduce((t,k)=>t+(+(dias[k][campo]||0)),0)})}
 
@@ -174,8 +174,10 @@ const tagAssin=st=>{const[t,c]=ST_ASSIN[st]||[st,''];return `<span class="tag ${
 const ST_PAG={pendente:['Pendente','t-al'],pago:['Pago','t-ok'],recusado:['Recusado','t-warn'],reembolsado:['Reembolsado','t-info'],estornado:['Estornado','t-warn'],cancelado:['Cancelado','']};
 const tagPag=(p)=>{let st=p.status;if(st==='pendente'&&p.venc&&p.venc<inicioDia(Date.now()))return `<span class="tag t-warn">Atrasado ${Math.floor((Date.now()-p.venc)/DIA)}d</span>`;const[t,c]=ST_PAG[st]||[st,''];return `<span class="tag ${c}">${esc(t)}</span>`};
 const nomePlano=id=>{const c=S.cat.find(x=>x.id===id);return c?c.nome:({pro:'Pro',clinica:'Clínica',teste:'Teste grátis',cortesia:'Cortesia',cancelado:'Cancelado'}[id]||id||'—')};
-async function contasDe(uids){const falta=[...new Set(uids)].filter(u=>u&&!S.contas.has(u));
-  for(let i=0;i<falta.length;i+=20)await Promise.all(falta.slice(i,i+20).map(async u=>{try{const s=await db.doc('contas/'+u).get();S.contas.set(u,s.exists?{id:u,...s.data()}:{id:u})}catch(e){S.contas.set(u,{id:u})}}));
+// contas em lotes de 30 por consulta (uma ida ao banco a cada 30 contas, em vez de uma por conta)
+async function contasDe(uids){const falta=[...new Set(uids)].filter(u=>u&&!S.contas.has(u)),ID=firebase.firestore.FieldPath.documentId(),lotes=[];
+  for(let i=0;i<falta.length;i+=30)lotes.push(falta.slice(i,i+30));
+  await Promise.all(lotes.map(async l=>{try{const s=await db.collection('contas').where(ID,'in',l).get();for(const d of s.docs)S.contas.set(d.id,{id:d.id,...d.data()})}catch(e){}for(const u of l)if(!S.contas.has(u))S.contas.set(u,{id:u})}));
   return uids.map(u=>S.contas.get(u)||{id:u})}
 const nomeConta=c=>c?(c.nome||c.email||c.id):'—';
 function liConta(c,dir){return `<button class="li" data-conta="${esc(c.id)}"><span class="av">${esc(ini(c.nome||c.email))}</span><span class="tx"><b>${esc(c.nome||'(sem nome)')}</b><span>${esc(c.email||c.id)}${c.tel?' · '+esc(c.tel):''}</span></span><span class="dir">${dir||''}</span></button>`}
@@ -189,32 +191,33 @@ async function finPeriodo(a,b){if(!pode('fin.ver'))return [];return q(db.collect
 // ======================================================================
 async function dashboard(){
   const m=S.met,pr=periodo();
-  app.innerHTML=`<div class="cab"><div><h1>Visão geral</h1><p class="sub">${m?'Base atualizada '+desde(m.atualizado).replace('hoje','hoje')+' às '+new Date(m.atualizado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · valores do período calculados agora':'As métricas de base ainda não foram calculadas pelo robô'}</p></div></div>
+  app.innerHTML=`<div class="cab"><div><h1>Visão geral</h1><p class="sub">${m?'Base atualizada '+desde(m.atualizado).replace('hoje','hoje')+' às '+new Date(m.atualizado).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+(m.versao>=2?' · inclui os pagamentos recebidos depois disso':' · valores do período calculados agora'):'As métricas de base ainda não foram calculadas pelo robô'}</p></div></div>
     ${chipsPeriodo('dp')}<div id="dcorpo"><div class="card"><span class="esq"></span><span class="esq"></span><span class="esq"></span></div></div>`;
   ligarPeriodo('dp',dashboard);
-  const ant={a:pr.a-(pr.b-pr.a)-1,b:pr.a-1};
-  const [P1,P0,F1,ativas,pend]=await Promise.all([pagsPeriodo(pr.a,pr.b),pagsPeriodo(ant.a,ant.b),finPeriodo(pr.a,pr.b),
-    q(db.collection('planos').where('status','==','ativa').limit(3000)).catch(()=>[]),q(db.collection('pagamentos').where('status','==','pendente').limit(3000)).catch(()=>[])]);
-  const rec=P1.pagos.reduce((t,p)=>t+(+p.valor||0),0),rec0=P0.pagos.reduce((t,p)=>t+(+p.valor||0),0);
-  const outras=F1.filter(f=>f.tipo==='receita'&&f.status==='pago').reduce((t,f)=>t+(+f.valor||0),0),desp=F1.filter(f=>f.tipo==='despesa'&&f.status==='pago').reduce((t,f)=>t+(+f.valor||0),0);
-  const emit=P1.emitidos.filter(p=>p.status!=='cancelado').reduce((t,p)=>t+(+p.valor||0),0),hojeI=inicioDia(Date.now());
-  const atras=pend.filter(p=>p.venc&&p.venc<hojeI),inad=atras.reduce((t,p)=>t+(+p.valor||0),0),pendPer=P1.emitidos.filter(p=>p.status==='pendente').reduce((t,p)=>t+(+p.valor||0),0);
-  const ativasOk=ativas.filter(p=>situacao(p)==='ativa'),mrr=ativasOk.reduce((t,p)=>t+(+p.valor||0),0),ticket=ativasOk.length?mrr/ativasOk.length:0;
-  const prev30=ativasOk.filter(p=>p.ate&&p.ate<=Date.now()+30*DIA).reduce((t,p)=>t+(+p.valor||0),0)+pend.filter(p=>p.venc&&p.venc>=hojeI&&p.venc<=Date.now()+30*DIA).reduce((t,p)=>t+(+p.valor||0),0);
-  const [hoje,ano]=await Promise.all([pagsPeriodo(hojeI,Date.now()),pagsPeriodo(new Date(new Date().getFullYear(),0,1).getTime(),Date.now())]);
-  const recHoje=hoje.pagos.reduce((t,p)=>t+(+p.valor||0),0),recAno=ano.pagos.reduce((t,p)=>t+(+p.valor||0),0);
+  const ant={a:pr.a-(pr.b-pr.a)-1,b:pr.a-1},hojeI=inicioDia(Date.now()),anoI=new Date(new Date().getFullYear(),0,1).getTime(),bs=baldes(pr.a,pr.b),fv=pode('fin.ver');
+  let K;
+  if(m&&m.versao>=2&&m.dias){
+    // rápido: os totais por dia já vêm prontos do robô (admin/metricas); ao vivo só os pagamentos recebidos depois da última atualização
+    const novos=(await q(db.collection('pagamentos').where('pagoEm','>',m.atualizado).limit(500)).catch(()=>[])).filter(p=>p.status==='pago');
+    const vivo=(a,b)=>novos.filter(p=>p.pagoEm>=a&&p.pagoEm<=b).reduce((t,p)=>t+(+p.valor||0),0);
+    const f=m.fin||{},recB=serieDias(bs,'receita').map((v,i)=>(v||0)+(fv?(serieDias(bs,'outrasReceitas')[i]||0):0));
+    for(const p of novos){const x=noBalde(bs,isoDia(p.pagoEm));if(x)recB[bs.indexOf(x)]+=+p.valor||0}
+    K={rec:somaDias('receita',pr.a,pr.b)+vivo(pr.a,pr.b),rec0:somaDias('receita',ant.a,ant.b)+vivo(ant.a,ant.b),emit:somaDias('emitido',pr.a,pr.b),
+      pendPer:Math.max(0,somaDias('aReceber',pr.a,pr.b)-novos.filter(p=>p.venc>=pr.a&&p.venc<=pr.b).reduce((t,p)=>t+(+p.valor||0),0)),
+      inad:+f.inadimplencia||0,atrasN:+f.atrasados||0,mrr:+f.mrr||0,ticket:+f.ticket||0,prev30:+f.prev30||0,ativasN:(m.assin||{}).ativas||0,
+      recHoje:somaDias('receita',hojeI,Date.now())+vivo(hojeI,Date.now()),recAno:somaDias('receita',anoI,Date.now())+vivo(anoI,Date.now()),
+      outras:fv?somaDias('outrasReceitas',pr.a,pr.b):0,desp:fv?somaDias('despesas',pr.a,pr.b):0,recB,despB:serieDias(bs,'despesas').map(v=>v||0)};
+  }else K=await dashAoVivo(pr,ant,hojeI,anoI,bs,fv);
+  const {rec,rec0,emit,pendPer,inad,mrr,ticket,prev30,recHoje,recAno,outras,desp,recB,despB}=K;
   const us=m&&m.usuarios||{},as=m&&m.assin||{};
   const novos=somaDias('novos',pr.a,pr.b),novos0=somaDias('novos',ant.a,ant.b),testes=somaDias('testes',pr.a,pr.b),conv=somaDias('conversoes',pr.a,pr.b),canc=somaDias('cancel',pr.a,pr.b),novasA=somaDias('novasAssin',pr.a,pr.b);
   const vari=(a,b)=>b?((a-b)/b*100):null;
   const alertas=[];
   if(!m)alertas.push(['info','Para ver usuários, assinaturas e gráficos de crescimento, rode a ação "Administração do VetCamp" no GitHub (ela roda sozinha de hora em hora).']);
   else if(Date.now()-m.atualizado>3*3600e3)alertas.push(['','O robô não atualiza as métricas há '+desde(m.atualizado)+'. Confira a ação "Administração do VetCamp" no GitHub.']);
-  if(inad>0)alertas.push(['ruim',`${atras.length} pagamento(s) atrasado(s), somando ${R$(inad)}.`]);
+  if(inad>0)alertas.push(['ruim',`${K.atrasN} pagamento(s) atrasado(s), somando ${R$(inad)}.`]);
   if(as.vencem7)alertas.push(['info',`${as.vencem7} assinatura(s) ou teste(s) vencem nos próximos 7 dias.`]);
   if(S.robo&&S.robo.ok===false)alertas.push(['ruim','Última execução do robô com problema: '+(S.robo.erro||'')]);
-  const bs=baldes(pr.a,pr.b);
-  const recB=bs.map(()=>0),despB=bs.map(()=>0);for(const p of P1.pagos){const x=noBalde(bs,isoDia(p.pagoEm));if(x)recB[bs.indexOf(x)]+=+p.valor||0}
-  for(const f of F1){if(f.status!=='pago')continue;const x=noBalde(bs,f.data);if(!x)continue;if(f.tipo==='despesa')despB[bs.indexOf(x)]+=+f.valor||0;else recB[bs.indexOf(x)]+=+f.valor||0}
   const pp=Object.entries(as.porPlano||{}).map(([k,v])=>[nomePlano(k),v.n]).sort((a,b)=>b[1]-a[1]);
   $('dcorpo').innerHTML=`${alertas.map(([c,t])=>`<div class="aviso ${c}">${esc(t)}</div>`).join('')}
    <div class="sec-t">Financeiro · ${esc(pr.rot)}</div>
@@ -228,13 +231,28 @@ async function dashboard(){
     ${kpi(us.ativos7??'—','Ativos (7 dias)')}${kpi(as.teste??'—','Em teste grátis',{ir:'testes'})}${kpi((us.bloqueados||0)+(us.desativados||0),'Bloqueados ou desativados',{cls:us.bloqueados?'ruim':''})}${kpi((us.autonomos??'—')+' · '+(us.clinicas??'—'),'Veterinários autônomos · clínicas')}</div>
    <div class="card"><h2>Crescimento de usuários</h2>${m?grafico(bs,[{nome:'Novos cadastros',v:serieDias(bs,'novos')},{nome:'Ativos em 7 dias',v:serieDias(bs,'ativos7','ultimo'),tipo:'linha'}],{titulo:'Crescimento'}):semDados('Aguardando o robô calcular as métricas.')}</div>
    <div class="sec-t">Assinaturas</div>
-   <div class="kpis">${kpi(as.ativas??ativasOk.length,'Ativas',{ir:'assinaturas'})}${kpi(as.vencidas??'—','Vencidas',{cls:as.vencidas?'ruim':''})}${kpi(as.canceladas??'—','Canceladas')}${kpi(novasA,'Novas no período')}
-    ${kpi(testes?Math.min(100,Math.round(conv/testes*100))+'%':'—','Conversão de testes ('+conv+'/'+testes+')')}${kpi(ativasOk.length+canc?((canc/(ativasOk.length+canc))*100).toFixed(1)+'%':'0%','Cancelamento no período ('+canc+')',{cls:canc&&canc/(ativasOk.length+canc)>.05?'ruim':''})}${kpi(as.pendentes??'—','Com pagamento pendente')}${kpi(as.vencem7??'—','Vencem em 7 dias')}</div>
+   <div class="kpis">${kpi(as.ativas??K.ativasN,'Ativas',{ir:'assinaturas'})}${kpi(as.vencidas??'—','Vencidas',{cls:as.vencidas?'ruim':''})}${kpi(as.canceladas??'—','Canceladas')}${kpi(novasA,'Novas no período')}
+    ${kpi(testes?Math.min(100,Math.round(conv/testes*100))+'%':'—','Conversão de testes ('+conv+'/'+testes+')')}${kpi(K.ativasN+canc?((canc/(K.ativasN+canc))*100).toFixed(1)+'%':'0%','Cancelamento no período ('+canc+')',{cls:canc&&canc/(K.ativasN+canc)>.05?'ruim':''})}${kpi(as.pendentes??'—','Com pagamento pendente')}${kpi(as.vencem7??'—','Vencem em 7 dias')}</div>
    <div class="grid g2"><div class="card"><h2>Novas assinaturas × cancelamentos</h2>${m?grafico(bs,[{nome:'Novas',v:serieDias(bs,'novasAssin')},{nome:'Cancelamentos',v:serieDias(bs,'cancel'),cls:'bar2'}],{titulo:'Assinaturas',meio:true}):semDados()}</div>
     <div class="card"><h2>Distribuição por plano</h2>${barrasH(pp)}</div></div>
    <div class="card"><h2>Inadimplência ao longo do tempo</h2>${m?grafico(bs,[{nome:'Valor vencido',v:serieDias(bs,'inadimplencia','ultimo'),tipo:'linha'}],{fmt:R$,curto:curtoR,titulo:'Inadimplência'}):semDados()}<p class="meta">Guardado uma vez por dia pelo robô a partir de hoje.</p></div>`;
   if(pode('relatorios'))dashSite(pr,ant).catch(()=>{});
 }
+
+// cálculo completo no navegador (só enquanto o robô ainda não gravou as métricas novas)
+async function dashAoVivo(pr,ant,hojeI,anoI,bs,fv){
+  const [P1,P0,F1,ativas,pend]=await Promise.all([pagsPeriodo(pr.a,pr.b),pagsPeriodo(ant.a,ant.b),finPeriodo(pr.a,pr.b),
+    q(db.collection('planos').where('status','==','ativa').limit(3000)).catch(()=>[]),q(db.collection('pagamentos').where('status','==','pendente').limit(3000)).catch(()=>[])]);
+  const rec=P1.pagos.reduce((t,p)=>t+(+p.valor||0),0),rec0=P0.pagos.reduce((t,p)=>t+(+p.valor||0),0);
+  const outras=F1.filter(f=>f.tipo==='receita'&&f.status==='pago').reduce((t,f)=>t+(+f.valor||0),0),desp=F1.filter(f=>f.tipo==='despesa'&&f.status==='pago').reduce((t,f)=>t+(+f.valor||0),0);
+  const emit=P1.emitidos.filter(p=>p.status!=='cancelado').reduce((t,p)=>t+(+p.valor||0),0);
+  const atras=pend.filter(p=>p.venc&&p.venc<hojeI),inad=atras.reduce((t,p)=>t+(+p.valor||0),0),pendPer=P1.emitidos.filter(p=>p.status==='pendente').reduce((t,p)=>t+(+p.valor||0),0);
+  const ativasOk=ativas.filter(p=>situacao(p)==='ativa'),mrr=ativasOk.reduce((t,p)=>t+(+p.valor||0),0),ticket=ativasOk.length?mrr/ativasOk.length:0;
+  const prev30=ativasOk.filter(p=>p.ate&&p.ate<=Date.now()+30*DIA).reduce((t,p)=>t+(+p.valor||0),0)+pend.filter(p=>p.venc&&p.venc>=hojeI&&p.venc<=Date.now()+30*DIA).reduce((t,p)=>t+(+p.valor||0),0);
+  const [hoje,ano]=await Promise.all([pagsPeriodo(hojeI,Date.now()),pagsPeriodo(anoI,Date.now())]);
+  const recB=bs.map(()=>0),despB=bs.map(()=>0);for(const p of P1.pagos){const x=noBalde(bs,isoDia(p.pagoEm));if(x)recB[bs.indexOf(x)]+=+p.valor||0}
+  for(const f of F1){if(f.status!=='pago')continue;const x=noBalde(bs,f.data);if(!x)continue;if(f.tipo==='despesa')despB[bs.indexOf(x)]+=+f.valor||0;else recB[bs.indexOf(x)]+=+f.valor||0}
+  return{rec,rec0,emit,pendPer,inad,atrasN:atras.length,mrr,ticket,prev30,ativasN:ativasOk.length,recHoje:hoje.pagos.reduce((t,p)=>t+(+p.valor||0),0),recAno:ano.pagos.reduce((t,p)=>t+(+p.valor||0),0),outras,desp,recB,despB}}
 
 // site no Dashboard: só números reais da medição própria (Visitas e funil)
 async function dashSite(pr,ant){const el=$('d_site');if(!el)return;
@@ -263,7 +281,7 @@ async function usuarios(){
   $('u_st').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;UF.st=b.dataset.st;$('u_st').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));re()};
   ['u_pl','u_ord','u_de','u_ate'].forEach(i=>$(i).onchange=()=>{UF.pl=$('u_pl').value;UF.ord=$('u_ord').value;UF.de=$('u_de').value;UF.ate=$('u_ate').value;re()});
   if($('u_csv'))$('u_csv').onclick=e=>uma(e.target,exportarUsuarios);
-  re();
+  if(UF.lista.length&&Date.now()-(UF.em||0)<120e3)pintarUsuarios();else re();
 }
 async function buscarUsuarios(limpar){
   const L=$('u_lista');if(!L)return;if(limpar)L.innerHTML='<div class="vazio">Carregando…</div>';
@@ -280,12 +298,14 @@ async function buscarUsuarios(limpar){
       if(UF.ord==='cadastro'){if(UF.de)x=x.where('cadastro','>=',deIso(UF.de)-12*3600e3);if(UF.ate)x=x.where('cadastro','<=',deIso(UF.ate)+12*3600e3)}
       if(UF.cursor)x=x.startAfter(UF.cursor);const s=await x.limit(40).get();res=s.docs.map(d=>({id:d.id,...d.data()}));UF.cursor=s.docs[s.docs.length-1]||UF.cursor;UF.fim=s.docs.length<40;
       // contas criadas há pouco ainda não têm a data de cadastro do servidor (o robô completa em até 1 hora): entram no topo
-      if(limpar&&UF.ord==='cadastro'&&!UF.de&&!UF.ate){const novas=(await q(col.orderBy('criado','desc').limit(40)).catch(()=>[])).filter(c=>!c.cadastro);res=[...novas,...res.filter(c=>!novas.some(n=>n.id===c.id))]}
+      if(limpar&&UF.ord==='cadastro'&&!UF.de&&!UF.ate){const novas=(await q(col.orderBy('criado','desc').limit(15)).catch(()=>[])).filter(c=>!c.cadastro);res=[...novas,...res.filter(c=>!novas.some(n=>n.id===c.id))]}
       if(limpar&&!res.length&&!UF.de&&!UF.ate){res=await q(col.limit(40));UF.fim=true}}
   }catch(e){L.innerHTML='<div class="vazio">Não foi possível carregar: '+esc(e.message)+'</div>';return}
   if((UF.de||UF.ate)&&(UF.q||UF.st||UF.pl))res=res.filter(c=>(!UF.de||(c.cadastro||0)>=deIso(UF.de)-12*3600e3)&&(!UF.ate||(c.cadastro||0)<=deIso(UF.ate)+12*3600e3));
   for(const c of res)S.contas.set(c.id,c);
-  UF.lista=limpar?res:[...UF.lista,...res];
+  UF.lista=limpar?res:[...UF.lista,...res];UF.em=Date.now();pintarUsuarios();
+}
+function pintarUsuarios(){const L=$('u_lista');if(!L)return;
   L.innerHTML=UF.lista.length?UF.lista.map(c=>liConta(c,`${tagAssin(c.st||'sem')}<span class="meta" style="display:block">${c.pl?esc(nomePlano(c.pl)):''}</span><span class="meta" style="display:block">${esc(desde(Math.max(c.ultimo||0,c.authUltimo||0)))}</span>`)).join(''):'<div class="vazio">Nenhuma conta encontrada.</div>';
   ligarContas(L);
   $('u_mais').innerHTML=UF.fim?`<p class="meta">${UF.lista.length} conta(s)</p>`:`<button class="btn" id="u_carr" style="width:100%">Carregar mais</button>`;
@@ -304,9 +324,11 @@ async function perfil(uid){
   if(!uid){ir('usuarios');return}
   app.innerHTML='<div class="card"><span class="esq"></span><span class="esq"></span><span class="esq"></span></div>';
   const doc=async p=>{try{const s=await db.doc(p).get();return s.exists?s.data():null}catch(e){return null}};
-  const [c,pl,bl,hist,pags,cham,aud]=await Promise.all([doc('contas/'+uid),doc('planos/'+uid),doc('bloqueios/'+uid),
+  let dados;if(S.perfLocal&&S.perfLocal.uid===uid&&Date.now()-S.perfLocal.em<15e3){dados=S.perfLocal.dados;S.perfLocal=null}
+  else dados=await Promise.all([doc('contas/'+uid),doc('planos/'+uid),doc('bloqueios/'+uid),
     q(db.collection('planos/'+uid+'/hist').orderBy('em','desc').limit(50)).catch(()=>[]),q(db.collection('pagamentos').where('uid','==',uid).limit(200)).catch(()=>[]),
     q(db.collection('chamados').where('uid','==',uid).limit(50)).catch(()=>[]),pode('auditoria')?q(db.collection('auditoria').where('alvo','==',uid).limit(50)).catch(()=>[]):Promise.resolve(null)]);
+  S.perfUlt={uid,dados};const [c,pl,bl,hist,pags,cham,aud]=dados;
   const C={id:uid,...(c||{})};S.contas.set(uid,C);const st=situacao(pl);pags.sort((a,b)=>(b.venc||b.criado||0)-(a.venc||a.criado||0));
   const pago=pags.filter(p=>p.status==='pago').reduce((t,p)=>t+(+p.valor||0),0),hojeI=inicioDia(Date.now()),atr=pags.filter(p=>p.status==='pendente'&&p.venc&&p.venc<hojeI),aberto=pags.filter(p=>p.status==='pendente').reduce((t,p)=>t+(+p.valor||0),0);
   const ult=Math.max(C.ultimo||0,C.authUltimo||0),mods=Object.entries(C.usoMods||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
@@ -351,13 +373,17 @@ async function perfil(uid){
 async function salvarAssin(uid,C,antes,novo,acao,obs){
   const d={...(antes||{}),...novo,atualizado:Date.now(),por:U.uid};for(const k of Object.keys(d))if(d[k]===undefined||d[k]===null)delete d[k];
   if(!d.plano)d.plano='pro';if(d.valor==null)d.valor=0;
-  const stA=situacao(antes),stN=situacao(d);
-  const b=db.batch();b.set(db.doc('planos/'+uid),d);
-  b.set(db.collection('planos/'+uid+'/hist').doc(),{acao,de:antes?(antes.status||antes.plano||''):'',para:d.status||'',valor:+d.valor||0,em:Date.now(),por:U.uid,porEmail:U.email||'',obs:String(obs||'').slice(0,300)});
-  b.update(db.doc('contas/'+uid),{pl:d.plano,st:stN});
-  await b.commit().catch(async e=>{if(String(e.code).includes('not-found')){const b2=db.batch();b2.set(db.doc('planos/'+uid),d);b2.set(db.collection('planos/'+uid+'/hist').doc(),{acao,de:'',para:d.status||'',valor:+d.valor||0,em:Date.now(),por:U.uid,porEmail:U.email||'',obs:String(obs||'').slice(0,300)});await b2.commit()}else throw e});
-  if(stA==='teste'&&stN==='ativa')await db.collection('planos/'+uid+'/hist').add({acao:'converteu (teste → assinatura)',de:'teste',para:'ativa',valor:+d.valor||0,em:Date.now(),por:U.uid,porEmail:U.email||''}).catch(()=>{});
-  await audit('assinatura: '+acao,uid,C&&C.email,(obs||'')+' ['+stA+' → '+stN+']',antes||null,d);
+  const stA=situacao(antes),stN=situacao(d),em=Date.now();
+  // tudo numa ida só ao banco: assinatura, histórico, resumo da conta e auditoria
+  const h={acao,de:antes?(antes.status||antes.plano||''):'',para:d.status||'',valor:+d.valor||0,em,por:U.uid,porEmail:U.email||'',obs:String(obs||'').slice(0,300)};
+  const hs=[h];if(stA==='teste'&&stN==='ativa')hs.push({acao:'converteu (teste → assinatura)',de:'teste',para:'ativa',valor:+d.valor||0,em:em+1,por:U.uid,porEmail:U.email||''});
+  const ad=auditDoc('assinatura: '+acao,uid,C&&C.email,(obs||'')+' ['+stA+' → '+stN+']',antes||null,d);
+  const lote=comConta=>{const b=db.batch();b.set(db.doc('planos/'+uid),d);for(const x of hs)b.set(db.collection('planos/'+uid+'/hist').doc(),x);if(comConta)b.update(db.doc('contas/'+uid),{pl:d.plano,st:stN});b.set(db.collection('auditoria').doc(),ad);return b.commit()};
+  await lote(true).catch(e=>{if(String(e.code).includes('not-found'))return lote(false);throw e});
+  // atualiza o que já está na tela e na lista de usuários
+  const cc=S.contas.get(uid);if(cc){cc.pl=d.plano;cc.st=stN}const li=UF.lista.find(x=>x.id===uid);if(li){li.pl=d.plano;li.st=stN}
+  if(S.perfUlt&&S.perfUlt.uid===uid){const [c,,bl,hist,pags,cham,aud]=S.perfUlt.dados;S.perfLocal={uid,em:Date.now(),dados:[c?{...c,pl:d.plano,st:stN}:c,d,bl,[...hs.slice().reverse(),...hist],pags,cham,aud?[ad,...aud]:aud]}}
+  return d;
 }
 function opcoesPlanos(sel){const l=S.cat.filter(c=>c.ativo!==false);const base=l.length?l:[{id:'pro',nome:'Pro',mensal:129,anual:1290},{id:'clinica',nome:'Clínica',mensal:399,anual:3990}];
   return base.map(c=>`<option value="${esc(c.id)}" data-m="${+c.mensal||0}" data-a="${+c.anual||0}" data-t="${+c.testeDias||S.cfg.testeDias}"${sel===c.id?' selected':''}>${esc(c.nome)} · ${R0(c.mensal)}/mês</option>`).join('')}
@@ -444,11 +470,17 @@ async function assinaturas(){
   try{if(ASF==='vencem')l=(await q(db.collection('planos').where('ate','>=',agora).where('ate','<=',agora+7*DIA).limit(500))).filter(p=>['ativa','teste'].includes(situacao(p)));
     else if(ASF==='vencida'){l=(await Promise.all([q(db.collection('planos').where('status','==','vencida').limit(500)),q(db.collection('planos').where('ate','<',agora).limit(500))])).flat();const v=new Set();l=l.filter(p=>!v.has(p.id)&&v.add(p.id)&&situacao(p)==='vencida')}
     else l=(await q(db.collection('planos').where('status','==',ASF).limit(500))).filter(p=>situacao(p)===ASF||ASF==='cancelada');
-    if(ASF==='ativa'){const v1=await q(db.collection('planos').where('plano','in',['pro','clinica']).limit(500)).catch(()=>[]);for(const p of v1)if(!p.status&&situacao(p)==='ativa'&&!l.some(x=>x.id===p.id))l.push(p)}
+    // assinaturas antigas sem situação gravada: o robô corrige de hora em hora; só procura se ele estiver parado
+    if(ASF==='ativa'&&!(S.met&&Date.now()-S.met.atualizado<3*3600e3)){const v1=await q(db.collection('planos').where('plano','in',['pro','clinica']).limit(500)).catch(()=>[]);for(const p of v1)if(!p.status&&situacao(p)==='ativa'&&!l.some(x=>x.id===p.id))l.push(p)}
   }catch(e){$('as_l').innerHTML='<div class="vazio">Erro: '+esc(e.message)+'</div>';return}
-  l.sort((a,b)=>(a.ate||9e15)-(b.ate||9e15));const cs=await contasDe(l.map(p=>p.id));
-  $('as_l').innerHTML=l.length?l.map((p,i)=>liConta(cs[i],`<b>${R$(p.valor)}</b>${esc(nomePlano(p.plano))}<span class="meta" style="display:block">${situacao(p)==='teste'?'teste até':'até'} ${dt(p.ate)}</span>`)).join(''):'<div class="vazio">Nenhuma assinatura nesta situação.</div>';
-  ligarContas($('as_l'));
+  l.sort((a,b)=>(a.ate||9e15)-(b.ate||9e15));
+  // mostra 50 por vez: os dados da conta (nome, e-mail) só são buscados para o que aparece na tela
+  let n=0;const mais=async()=>{const fat=l.slice(n,n+50);const cs=await contasDe(fat.map(p=>p.id));const el=$('as_l');if(!el)return;if(!n)el.innerHTML='';
+    el.insertAdjacentHTML('beforeend',fat.map((p,i)=>liConta(cs[i],`<b>${R$(p.valor)}</b>${esc(nomePlano(p.plano))}<span class="meta" style="display:block">${situacao(p)==='teste'?'teste até':'até'} ${dt(p.ate)}</span>`)).join(''));n+=fat.length;
+    const b=$('as_mais');if(b)b.remove();if(n<l.length)el.insertAdjacentHTML('afterend',`<button class="btn" id="as_mais" style="width:100%;margin-top:8px">Mostrar mais (${l.length-n})</button>`);
+    if($('as_mais'))$('as_mais').onclick=e=>uma(e.target,mais);ligarContas(el)};
+  if(!l.length){$('as_l').innerHTML='<div class="vazio">Nenhuma assinatura nesta situação.</div>';return}
+  await mais();
 }
 
 // ======================================================================
@@ -633,9 +665,14 @@ async function cobranca(){
     else l=await q(db.collection('pagamentos').where('status','==',CBF).limit(300));
     if(!['atrasados','pendente'].includes(CBF))l.sort((a,b)=>(b.pagoEm||b.atualizado||0)-(a.pagoEm||a.atualizado||0));
   }catch(e){$('cb_l').innerHTML='<div class="vazio">Erro: '+esc(e.message)+'</div>';return}
-  const cs=await contasDe(l.map(p=>p.uid));
-  $('cb_l').innerHTML=l.length?l.map((p,i)=>`<button class="li" data-pg="${esc(p.id)}"><span class="av">${esc(ini(cs[i].nome||cs[i].email||p.email))}</span><span class="tx"><b>${esc(nomeConta(cs[i])||p.email)}</b><span>${esc(nomePlano(p.plano))} · venc. ${dt(p.venc)}${p.pagoEm?' · pago '+dt(p.pagoEm):''} · ${p.origem==='gateway'?'Asaas':'manual'}</span></span><span class="dir"><b>${R$(p.valor)}</b>${tagPag(p)}</span></button>`).join(''):'<div class="vazio">Nada aqui.</div>';
-  $('cb_l').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>verPagamento(l.find(p=>p.id===b.dataset.pg),cobranca));
+  if(!l.length){$('cb_l').innerHTML='<div class="vazio">Nada aqui.</div>';return}
+  // 50 por vez: os dados da conta só são buscados para o que aparece na tela
+  let n=0;const mais=async()=>{const fat=l.slice(n,n+50);const cs=await contasDe(fat.map(p=>p.uid));const el=$('cb_l');if(!el)return;if(!n)el.innerHTML='';
+    el.insertAdjacentHTML('beforeend',fat.map((p,i)=>`<button class="li" data-pg="${esc(p.id)}"><span class="av">${esc(ini(cs[i].nome||cs[i].email||p.email))}</span><span class="tx"><b>${esc(nomeConta(cs[i])||p.email)}</b><span>${esc(nomePlano(p.plano))} · venc. ${dt(p.venc)}${p.pagoEm?' · pago '+dt(p.pagoEm):''} · ${p.origem==='gateway'?'Asaas':'manual'}</span></span><span class="dir"><b>${R$(p.valor)}</b>${tagPag(p)}</span></button>`).join(''));n+=fat.length;
+    const bt=$('cb_mais');if(bt)bt.remove();if(n<l.length)el.insertAdjacentHTML('afterend',`<button class="btn" id="cb_mais" style="width:100%;margin-top:8px">Mostrar mais (${l.length-n})</button>`);
+    if($('cb_mais'))$('cb_mais').onclick=e=>uma(e.target,mais);
+    el.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>verPagamento(l.find(p=>p.id===b.dataset.pg),cobranca))};
+  await mais();
 }
 
 // ======================================================================
