@@ -733,6 +733,11 @@ body.semrede .wrap{padding-bottom:200px}
 .oline{margin-bottom:6px}.oline input{min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:100%}.oline input[type=number]{text-align:right}
 .otot{text-align:right;font-weight:700;font-size:14px}
 @media(max-width:600px){.ohead{display:none}.oline{grid-template-columns:1fr 1fr 32px;padding:8px;border:1px solid var(--line);border-radius:10px}.oline [data-f=desc]{grid-column:1/-1}.oline .otot{grid-column:1/3;text-align:left}}
+.cidsug{position:absolute;left:0;right:0;top:100%;z-index:30;margin:4px 0 0;padding:4px;list-style:none;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.16);max-height:min(300px,46vh);overflow:auto}
+.cidsug li{padding:11px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:44px;box-sizing:border-box}
+.cidsug li[data-v]:hover,.cidsug li[aria-selected=true]{background:var(--panel)}
+.cidsug li small{color:var(--mute,#888);font-size:.78em}
+.cidsug .cidtit{min-height:0;padding:6px 12px 2px;font-size:.78em;color:var(--mute,#888);cursor:default}
 #dfpasso>.dfres,#dfpasso>.hint,#dfpasso>.box,#dfpasso>.ckl,#dfpasso>p{grid-column:1/-1}
 .dfetapas{list-style:none;display:flex;gap:6px;margin:0 0 6px;padding:0;overflow-x:auto}.dfetapas li{flex:1;min-width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:11px;text-align:center}
 .dfetapas li span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:700;font-size:12px;background:var(--panel)}
@@ -2107,7 +2112,7 @@ function renderConta(){
    <form id="proff"><div class="f">${[['vet','Seu nome profissional'],['crmv','Seu CRMV (nº e UF)'],['cpfvet','Seu CPF']].map(([k,l])=>`<div class="fld h"><label for="pr_${k}">${l}</label><input id="pr_${k}" value="${esc(c[k]||'')}"></div>`).join('')}</div><div class="acts"><button class="btn pri">Salvar meus dados</button></div></form></div>`:''}
   <div class="box"><div class="bar"><h3>${PROP()?'Dados do haras / fazenda':'Dados da clínica'}</h3></div><p class="hint" style="margin:0 0 10px">Aparecem no cabeçalho de receitas, atestados, termos e nas mensagens de WhatsApp.${CLIN&&!pode('admin')?' <b>Só o dono da clínica altera.</b>':''}</p>
    <form id="cfgf"><fieldset style="border:0;padding:0;margin:0"${CLIN&&!pode('admin')?' disabled':''}><div class="f">
-   ${[['clinica',PROP()?'Nome do haras / fazenda':'Nome da clínica / serviço'],...(CLIN||PROP()?[]:[['vet','Médico(a)-veterinário(a) responsável'],['crmv','CRMV (nº e UF)'],['cpfvet','CPF / CNPJ']]),['telc','Telefone'],['emailc','E-mail'],['endc','Endereço'],['cidade','Cidade / UF'],['pix','Chave Pix'],['pixNome','Nome do recebedor do Pix (como no banco)'],['pixCidade','Cidade do recebedor do Pix'],['kmval','Valor do km rodado (R$)']].map(([k,l])=>`<div class="fld h"><label for="cf_${k}">${l}</label><input id="cf_${k}" value="${esc(c[k]||'')}"></div>`).join('')}
+   ${[['clinica',PROP()?'Nome do haras / fazenda':'Nome da clínica / serviço'],...(CLIN||PROP()?[]:[['vet','Médico(a)-veterinário(a) responsável'],['crmv','CRMV (nº e UF)'],['cpfvet','CPF / CNPJ']]),['telc','Telefone'],['emailc','E-mail'],['endc','Endereço'],['cidade','Cidade / UF'],['pix','Chave Pix'],['pixNome','Nome do recebedor do Pix (como no banco)'],['pixCidade','Cidade do recebedor do Pix'],['kmval','Valor do km rodado (R$)']].map(([k,l])=>`<div class="fld h"><label for="cf_${k}">${l}</label><input id="cf_${k}" value="${esc(c[k]||'')}"${k==='cidade'||k==='pixCidade'?' data-cidade autocomplete="off"':''}></div>`).join('')}
    <div class="fld h"><label for="cf_pixTipo">Tipo da chave Pix</label><select id="cf_pixTipo">${['','CPF / CNPJ','Celular','E-mail','Aleatória'].map(x=>`<option${(c.pixTipo||'')===x?' selected':''}>${x}</option>`).join('')}</select></div>
    </div>${CLIN&&!pode('admin')?'':'<div class="acts"><button class="btn pri">Salvar dados da clínica</button></div>'}</fieldset></form></div>
   <div class="box soadmin"><div class="bar"><h3>Tabela de preços</h3><button class="btn pri sm" data-vis="precos">Abrir tabela de preços</button></div><p class="hint" style="margin:0">Os valores que você cobra normalmente ficam na aba Preços.</p></div>
@@ -2129,12 +2134,12 @@ function renderConta(){
 
 /* ---------- clientes ---------- */
 const F_CLI=[{k:'nome',l:'Nome / razão social',req:1},{k:'tipo',l:'Tipo',t:'select',o:c=>c&&c.tipo&&!['Pessoa física','Pessoa jurídica'].includes(c.tipo)?['Pessoa física','Pessoa jurídica',c.tipo]:['Pessoa física','Pessoa jurídica'],h:1},{k:'doc',l:'CPF / CNPJ',h:1},
- {k:'tel',l:'Telefone / WhatsApp',t:'tel',h:1},{k:'email',l:'E-mail',t:'email',h:1},{k:'end',l:'Endereço'},{k:'cidade',l:'Cidade / UF',h:1},{k:'km',l:'Distância da base (km)',t:'number',h:1},
+ {k:'tel',l:'Telefone / WhatsApp',t:'tel',h:1},{k:'email',l:'E-mail',t:'email',h:1},{k:'end',l:'Endereço'},{k:'cidade',l:'Cidade / UF',h:1,cidade:1},{k:'km',l:'Distância da base (km)',t:'number',h:1},
  {k:'fech',l:'Cobrança',t:'select',o:['Por atendimento','Fechamento mensal'],h:1},{k:'diaVenc',l:'Dia de vencimento',t:'number',h:1}];
 const abasCli=()=>`<div class="agmodos" role="group" aria-label="Ver"><button data-cliaba="cli" aria-pressed="${S.cliAba!=='props'}">Clientes</button><button data-cliaba="props" aria-pressed="${S.cliAba==='props'}">Propriedades</button></div>`;
 /* propriedades (haras, fazendas, hípicas): ficha própria com responsável, endereço, mapa e financeiro */
 const F_PROP=[{k:'nome',l:'Nome da propriedade',req:1},{k:'tipoP',l:'Tipo',t:'select',o:['Haras','Fazenda','Hípica / centro equestre','Jockey / centro de treinamento','Sítio / chácara','Outro'],h:1},
- {k:'resp',l:'Responsável / gerente',h:1},{k:'tel',l:'Telefone / WhatsApp',t:'tel',h:1},{k:'end',l:'Endereço / como chegar',h:1},{k:'cidade',l:'Cidade / UF',h:1},
+ {k:'resp',l:'Responsável / gerente',h:1},{k:'tel',l:'Telefone / WhatsApp',t:'tel',h:1},{k:'end',l:'Endereço / como chegar',h:1},{k:'cidade',l:'Cidade / UF',h:1,cidade:1},
  {k:'contatos',l:'Outros responsáveis e contatos (um por linha)',t:'ta'},{k:'baias',l:'Número de baias / piquetes',t:'number',h:1},{k:'geo',l:'Localização (link do Maps ou "lat, long")',h:1},{k:'km',l:'Distância da base (km)',t:'number',h:1},{k:'ie',l:'Inscrição estadual / produtor rural',h:1},{k:'obs',l:'Observações (portaria, horários, cuidados)',t:'ta'}];
 const nomesProp=()=>[...new Set([...S.pac.filter(p=>p.status!=='obito').map(p=>(p.prop||'').trim()),...PROPS().map(c=>c.nome)].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 const fichaProp=n=>PROPS().find(c=>c.nome===n);
@@ -3268,6 +3273,42 @@ function desfazivel(msg,restaurar){
 }
 /* busca em tudo */
 const semAcento=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+/* ---------- cidade com sugestões: as já usadas primeiro e a lista oficial do IBGE (baixada uma vez e guardada no aparelho) ---------- */
+const CID={lista:null,busca:null};
+function cidadesUsadas(){const l=[...S.cli.map(c=>c.cidade),S.cfg.cidade,S.cfg.pixCidade].map(x=>String(x||'').trim()).filter(Boolean),n={};for(const x of l)n[x]=(n[x]||0)+1;return Object.keys(n).sort((a,b)=>n[b]-n[a])}
+function cidadesIbge(){if(CID.lista)return Promise.resolve(CID.lista);
+  try{const g=localStorage.getItem('vetcamp-municipios');if(g&&g.length>20000){CID.lista=g.split('|');return Promise.resolve(CID.lista)}}catch(e){}
+  if(CID.busca)return CID.busca;
+  CID.busca=fetch('https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{
+    const l=j.map(m=>m['municipio-nome']+'/'+m['UF-sigla']).filter(x=>!/undefined/.test(x));if(l.length<5000)throw new Error('lista incompleta');
+    CID.lista=l;try{localStorage.setItem('vetcamp-municipios',l.join('|'))}catch(e){}return l}).catch(()=>{CID.busca=null;return []});
+  return CID.busca}
+function cidadeSugestoes(q){const usadas=cidadesUsadas(),qn=semAcento(q).replace(/[\/,\-]+/g,' ').replace(/\s+/g,' ').trim();
+  const todas=[...new Set([...usadas,...(CID.lista||[])])];if(!qn)return usadas.slice(0,6);
+  const nota=x=>{const t=semAcento(x).replace(/[\/,\-]+/g,' ').replace(/\s+/g,' ');return t.startsWith(qn)?0:(' '+t).includes(' '+qn)?1:t.includes(qn)?2:-1};
+  const r=[];for(const x of todas){const n=nota(x);if(n>=0)r.push([n,usadas.includes(x)?0:1,x.length,x])}
+  return r.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]).slice(0,8).map(x=>x[3])}
+function cidadeLista(inp){let ul=inp.parentNode.querySelector('.cidsug');
+  if(!ul){ul=document.createElement('ul');ul.className='cidsug';ul.id=inp.id+'_sug';ul.setAttribute('role','listbox');ul.hidden=true;inp.after(ul);if(getComputedStyle(inp.parentNode).position==='static')inp.parentNode.style.position='relative';
+    inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-controls',ul.id);inp.setAttribute('aria-expanded','false');
+    ul.addEventListener('pointerdown',e=>e.preventDefault()); // não tira o foco do campo ao tocar
+    ul.addEventListener('click',e=>{const li=e.target.closest('li[data-v]');if(li)cidadeEscolher(inp,li.dataset.v)})}
+  return ul}
+function cidadeMostrar(inp){const ul=cidadeLista(inp),l=cidadeSugestoes(inp.value);
+  if(!l.length||(l.length===1&&l[0]===inp.value.trim())){ul.hidden=true;inp.setAttribute('aria-expanded','false');return}
+  const usadas=cidadesUsadas(),qv=inp.value.trim();
+  ul.innerHTML=(!qv?'<li class="cidtit" aria-hidden="true">Usadas recentemente</li>':'')+l.map((x,i)=>`<li role="option" id="${inp.id}_o${i}" data-v="${esc(x)}" aria-selected="false">${esc(x)}${qv&&usadas.includes(x)?'<small>já usada</small>':''}</li>`).join('');
+  ul.hidden=false;inp.setAttribute('aria-expanded','true');inp.removeAttribute('aria-activedescendant')}
+function cidadeEscolher(inp,v){inp.value=v;inp.dispatchEvent(new Event('change',{bubbles:true}));const ul=cidadeLista(inp);ul.hidden=true;inp.setAttribute('aria-expanded','false');formSujo=true}
+document.addEventListener('focusin',e=>{const t=e.target;if(!(t&&t.matches&&t.matches('input[data-cidade]')))return;cidadeMostrar(t);if(!CID.lista)cidadesIbge().then(()=>{if(document.activeElement===t)cidadeMostrar(t)})});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-cidade]'))cidadeMostrar(t)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-cidade]')){const ul=t.parentNode.querySelector('.cidsug');if(ul){ul.hidden=true;t.setAttribute('aria-expanded','false')}}});
+document.addEventListener('keydown',e=>{const t=e.target;if(!(t&&t.matches&&t.matches('input[data-cidade]')))return;const ul=t.parentNode.querySelector('.cidsug');if(!ul||ul.hidden)return;
+  const ops=[...ul.querySelectorAll('li[data-v]')];let i=ops.findIndex(o=>o.getAttribute('aria-selected')==='true');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=e.key==='ArrowDown'?Math.min(ops.length-1,i+1):Math.max(0,i-1);ops.forEach((o,j)=>o.setAttribute('aria-selected',j===i?'true':'false'));if(ops[i]){t.setAttribute('aria-activedescendant',ops[i].id);ops[i].scrollIntoView({block:'nearest'})}}
+  else if(e.key==='Enter'&&i>=0){e.preventDefault();cidadeEscolher(t,ops[i].dataset.v)}
+  else if(e.key==='Escape'){ul.hidden=true;t.setAttribute('aria-expanded','false')}});
+
 function buscarTudo(q){
   const t=semAcento(q).trim();if(t.length<2)return[];
   const r=[],tem=(...v)=>semAcento(v.join(' ')).includes(t);
@@ -4973,7 +5014,7 @@ function abrirForm(titulo,todos,val,p,onSave,onDel){
       inp=`<select id="${id}" data-combo><option value="">— escolher —</option>${l.map(o=>`<option${o===sv?' selected':''}>${esc(o)}</option>`).join('')}<option value="__outra"${fora?' selected':''}>Outra (digitar)</option></select><input id="${id}_outra" class="combotx" placeholder="Digite ${esc(f.l.toLowerCase())}" value="${fora?esc(sv):''}" maxlength="80"${fora?'':' hidden'} aria-label="${esc(f.l)} (digitar)">`}
     else if(f.t==='checks')inp=`<div class="ck" id="${id}">${(typeof f.o==='function'?f.o(p):f.o).map(o=>`<label><input type="checkbox" value="${esc(o)}"${(Array.isArray(v)?v:[]).includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</div>`;
     else{const lst=f.listEst?S.est.map(x=>x.nome):typeof f.list==='function'?f.list(p):f.list;
-      inp=`<input id="${id}" type="${f.t||'text'}" ${f.t==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(v)}"${lst&&lst.length?` list="dl_${f.k}"`:''}>${lst&&lst.length?`<datalist id="dl_${f.k}">${lst.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`}
+      inp=`<input id="${id}" type="${f.t||'text'}" ${f.t==='number'?'step="any" min="0" inputmode="decimal"':''}${f.cidade?' data-cidade autocomplete="off"':''} value="${esc(v)}"${lst&&lst.length?` list="dl_${f.k}"`:''}>${lst&&lst.length?`<datalist id="dl_${f.k}">${lst.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`}
     const hint=f.hint2||(f.hint?(f.hint.eq&&spOk('eq',p)?f.hint.eq:f.hint.rum&&spOk('rum',p)?f.hint.rum:''):'');
     return `<div class="fld${f.h?' h':''}"><label for="${id}">${f.l}${f.req?' *':''}${hint?` <span class="meta">${hint}</span>`:''}${f.t==='ta'?`<span class="lbtns">${dict?`<button type="button" class="mic" data-mic="${id}">Ditar</button>`:''}</span>`:''}</label>${inp}</div>`};
   $('card').innerHTML=`<h2>${esc(titulo)}</h2><form id="frm" novalidate><div class="f">${fs.map(fld).join('')}</div><div class="acts">${onDel?'<button type="button" class="btn ghost del" id="del">Excluir</button>':''}<button type="button" class="btn" id="cancel">Cancelar</button><button class="btn pri">Salvar</button></div></form>`;
