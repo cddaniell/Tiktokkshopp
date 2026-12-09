@@ -372,3 +372,37 @@ Sem internet, o leitor do próprio app organiza o básico da fala (sinais vitais
 
 ## GTA (Guia de Trânsito Animal)
 A GTA é emitida só no sistema oficial do estado. No VetCamp (ficha de grandes animais): botão "Preparar GTA" confere identificação, proprietário com CPF/CNPJ, propriedade de origem, AIE, mormo e influenza (equinos) ou brucelose/tuberculose (ruminantes) na data da viagem, copia os dados e abre o sistema do estado (links oficiais conferidos: ES, PR, MT; nos outros, busca pelo órgão; o veterinário pode salvar o endereço que usa). Aba "GTA" guarda número, validade, origem, destino e finalidade, com aviso antes de vencer. Prazos de exames variam por estado (60 dias é o comum; alguns aceitam 90/180 e alguns dispensam mormo): ajuste a validade no exame.
+
+## Documentos e fiscal (recibos e NFS-e)
+Fica em **Financeiro › Documentos e fiscal** (só para quem vê o financeiro). Tem indicadores do mês, histórico com filtros (notas, recibos, pendentes, autorizados, cancelados), busca e período.
+
+**Recibos** (já funcionam, sem configurar nada): gerados em 5 passos (atendimento, cliente, serviço, valores, conferir), a partir dos lançamentos do Caixa ou avulsos.
+- Recibo integral ou parcial, com saldo restante.
+- PDF A4 em dois modelos (clássico e simples). Dá para baixar, ver, imprimir, mandar por WhatsApp ou por e-mail.
+- Numeração própria: R-AAAA-0001.
+- O recibo não cria receita nova. A opção "dar baixa no Caixa" só atualiza o valor pago dos lançamentos escolhidos.
+- O app avisa se o lançamento já tem recibo.
+- Recibo nunca é apagado: pode ser cancelado com motivo e continua no histórico. As regras do banco impedem apagar, mudar o número ou reativar um recibo cancelado.
+
+**Meus dados fiscais:** dados do emissor, pessoa física ou jurídica, com orientação para cada caso.
+- Ficam em `config/fiscal` no espaço do usuário ou da clínica; na clínica, só o dono altera.
+- O CEP preenche o endereço (ViaCEP).
+- O VetCamp não calcula alíquota nem ISS.
+
+**Nota fiscal (NFS-e, padrão nacional):** sai só pela função `vetcampFiscal` (servidor), que conversa com o provedor (Focus NFe). O app nunca vê token nem certificado.
+- O prestador vem sempre do perfil salvo no banco.
+- Cada nota tem um id fixo, e a referência no provedor é derivada dele. Repetir o pedido ou clicar duas vezes não emite duas notas.
+- Situações: aguardando, processando, autorizada, rejeitada (com o motivo do emissor), erro de comunicação (pode tentar de novo), em cancelamento, cancelada.
+- O cancelamento exige justificativa de 15 caracteres ou mais. A nota cancelada fica no histórico, com os eventos.
+- O app não grava notas: só o servidor grava, depois da resposta do emissor.
+- Enquanto não estiver configurado, o app mostra "Emissão fiscal ainda não configurada" e nunca simula uma nota autorizada.
+
+**Ligar a emissão (homologação primeiro):**
+1. Contrate a Focus NFe (ou outro provedor com API da NFS-e Nacional).
+2. Cadastre a empresa ou o profissional e o certificado A1 no painel do provedor.
+3. No GitHub, em **Settings › Secrets and variables › Actions**, crie `FISCAL_PROVEDOR` = `focus`, `FOCUS_NFE_TOKEN` (o token de **homologação**) e `FISCAL_AMBIENTE` = `homologacao`.
+4. Rode **Actions › Publicar VetCamp**.
+5. Emita notas de teste e confira no painel do provedor: campos, código de tributação nacional (`ctn`), código IBGE e as exigências do seu município. Os nomes dos campos foram conferidos só em parte, pela documentação pública. **Valide tudo em homologação.**
+6. Só depois troque para o token de produção e `FISCAL_AMBIENTE` = `producao`.
+
+**Testes:** `functions/testes/fiscal-servidor.js` (função com emissor simulado) e `functions/testes/fiscal-teste.js` (40 verificações), com os emuladores do Firebase.

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-VtZbpnzcGaDEsaEoq2FcSI3vnHeGpZ1rZcGjBxpJFE8=' 'sha256-3iEqf9VmRs2x/upmTLDXr/SfMProxh98ITxMLF31iz0=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-VtZbpnzcGaDEsaEoq2FcSI3vnHeGpZ1rZcGjBxpJFE8=' 'sha256-WW/+f0bi2ZKIGIjZ190S/X1+HxUW9hQWB2wXBgtxEPE=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
@@ -774,6 +774,21 @@ body.semrede .wrap{padding-bottom:200px}
 .oline{margin-bottom:6px}.oline input{min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:100%}.oline input[type=number]{text-align:right}
 .otot{text-align:right;font-weight:700;font-size:14px}
 @media(max-width:600px){.ohead{display:none}.oline{grid-template-columns:1fr 1fr 32px;padding:8px;border:1px solid var(--line);border-radius:10px}.oline [data-f=desc]{grid-column:1/-1}.oline .otot{grid-column:1/3;text-align:left}}
+#dfpasso>.dfres,#dfpasso>.hint,#dfpasso>.box,#dfpasso>.ckl,#dfpasso>p{grid-column:1/-1}
+.dfetapas{list-style:none;display:flex;gap:6px;margin:0 0 6px;padding:0;overflow-x:auto}.dfetapas li{flex:1;min-width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font-size:11px;text-align:center}
+.dfetapas li span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-weight:700;font-size:12px;background:var(--panel)}
+.dfetapas li.atual{color:var(--ink)}.dfetapas li.atual span{border-color:var(--brand);background:var(--brand);color:#fff}.dfetapas li.feita span{border-color:var(--brand);color:var(--brand)}
+.dferro{min-height:1em;margin:6px 0 0;font-weight:600}.dfaviso{border-left:4px solid var(--warn);background:color-mix(in srgb,var(--warn) 8%,var(--panel))}
+.dffin{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:6px;cursor:pointer}.dffin input{margin-top:3px;flex:none}.dffin span{display:flex;flex-direction:column;min-width:0}.dffin b{overflow-wrap:anywhere}
+.ckl{display:flex;gap:10px;align-items:flex-start;margin:10px 0;line-height:1.4}.ckl input{margin-top:3px;flex:none}
+.dfres{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:6px 0 12px}.dfres dt{color:var(--mute);font-size:13px}.dfres dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:560px){.dfres{grid-template-columns:1fr}.dfres dd{margin-bottom:6px}}
+.dfbusca{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.dfbusca .search{flex:1 1 220px;margin:0}.dfbusca label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.dflista{display:grid;gap:8px}.dfit{border:1px solid var(--line);border-radius:12px;background:var(--panel)}.dfcab{all:unset;box-sizing:border-box;width:100%;display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}.dfcab:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:12px}
+.dftipo{flex:none;font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;background:var(--line);color:var(--ink)}.dftipo.nota{background:var(--brand);color:#fff}
+.dfinfo{flex:1;min-width:0;display:flex;flex-direction:column}.dfinfo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dfval{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.dfacoes{flex-wrap:wrap;margin:8px 0}.dfhist{margin:10px 0}.dfhist ul{margin:6px 0;padding-left:18px;font-size:13px;color:var(--mute)}.dfcx{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.lnk{all:unset;color:var(--brand);text-decoration:underline;cursor:pointer}
 .ototais{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel);display:grid;gap:4px;max-width:420px;margin-left:auto}.ototais div{display:flex;justify-content:space-between;gap:12px}.ototais .otg{border-top:2px solid var(--line);padding-top:6px;font-size:18px}.ototais .otg b{color:var(--brand)}
 .btn.ok{color:var(--okc)}
 .ocard{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;overflow:hidden}
@@ -1788,7 +1803,7 @@ const VAC_EQ=['Influenza equina','Encefalomielite (leste/oeste)','Tétano','Raiv
 const VAC_BOV=['Brucelose (B19 / RB51)','Raiva','Clostridioses','Leptospirose','IBR / BVD','Botulismo'];
 const FORMAS=['','Pix','Dinheiro','Cartão de débito','Cartão de crédito','Boleto','Transferência'];
 
-const S={pac:[],est:[],cli:[],orc:[],desp:[],cliSel:null,cfg:{},sel:null,tab:'resumo',filtro:'grandes',q:'',vis:'pac',finF:'pend'};
+const S={pac:[],est:[],cli:[],orc:[],desp:[],rec:[],nfs:[],fiscal:{},cliSel:null,cfg:{},sel:null,tab:'resumo',filtro:'grandes',q:'',vis:'pac',finF:'pend'};
 /* atalhos do ícone do app (segurar o ícone no celular): ?vis=agenda e ?acao=novo */
 const ATALHO=(()=>{try{const q=new URLSearchParams(location.search),a={vis:q.get('vis'),acao:q.get('acao')};if(a.vis||a.acao)history.replaceState(null,'',location.pathname+location.hash);return a}catch(e){return {}}})();
 if(ATALHO.acao==='novo')setTimeout(()=>{const b=$('novo');if(b&&!document.body.classList.contains('sem-clin'))b.click()},2200);
@@ -2084,7 +2099,7 @@ const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}
 // toda vez que o site abre, as seções de abrir e fechar começam minimizadas (a pessoa abre o que quiser)
 try{['vetcamp-secoes','vetcamp-secgrp','vetcamp-conta-abertas'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 const errMsg=e=>e&&['invalid_argument','permission-denied','invalid-argument'].includes(e.code)?'Seu acesso não permite salvar. Peça ao dono do VetCamp para te convidar com acesso de uso.':e&&e.code==='quota_exceeded'?'Limite de armazenamento atingido.':'Não salvou. Tente de novo.';
-const COLS={pacientes:'pac',estoque:'est',clientes:'cli',orcamentos:'orc',despesas:'desp'};
+const COLS={pacientes:'pac',estoque:'est',clientes:'cli',orcamentos:'orc',despesas:'desp',recibos:'rec'};
 const colRef=c=>db.collection(BASE+'/'+c);
 const cfgRef=()=>db.doc(BASE+'/config/clinica');
 const lsKey=col=>PROP()?'vetcamp-fz-'+col:col==='pacientes'?'prontuario-vet':'samvet-'+col;
@@ -2176,7 +2191,7 @@ function pode(a){
     orcamentos:p!=='estagiario',prescrever:vet,excluir:vet,clinico:p!=='financeiro',estoque:p!=='financeiro',estoqueCad:vet}[a];
   return !!r;
 }
-const visOk=k=>(PROP()?VIEWS_PROP:VIEWS).some(v=>v[0]===k)&&(k!=='mercado'||!!(STANDALONE&&db))&&({caixa:pode('financeiro'),relat:pode('financeiro'),orc:pode('orcamentos'),precos:pode('admin'),estoque:pode('estoque'),atend:pode('clinico')})[k]!==false;
+const visOk=k=>(PROP()?VIEWS_PROP:VIEWS).some(v=>v[0]===k)&&(k!=='mercado'||!!(STANDALONE&&db))&&({caixa:pode('financeiro'),docs:pode('financeiro'),relat:pode('financeiro'),orc:pode('orcamentos'),precos:pode('admin'),estoque:pode('estoque'),atend:pode('clinico')})[k]!==false;
 function pessoaisDe(eu){
   const o={};if(!eu)return o;
   for(const k of chavesPessoais())o[k]=eu[k]||'';
@@ -2366,7 +2381,7 @@ async function pendentesEquipe(){
 }
 
 /* ---------- navegação ---------- */
-const NAV_IC={mercado:'<path d="M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>',"pac": "<path d=\"M15 2.5l-1.6 3.1C10.5 6.4 7.4 9 5.4 12.3L4 14.6c-.4 1 .1 2 1.2 2.2l1.4.2c.8.1 1.5-.3 1.9-1l1.1-1.7c.6 1.5.5 3.9-.8 6.7h10.7c.3-5.5-.5-10.5-2.9-14.6L15.8 4z\"/><path d=\"M10.6 9.4h.01\"/><path d=\"M17.7 8.6l1.7-.9M18.8 12.2l1.8-.5\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/>", "intern": "<path d=\"M3 10.5L12 4l9 6.5V21H3z\"/><path d=\"M12 11v6M9 14h6\"/>", "clientes": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14.2c2.8.3 5 2.6 5 5.8\"/>", "g:fin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2\"/>", "caixa": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/>", "orc": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "relat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "precos": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.3\"/>", "g:mais": "<circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/>", "estoque": "<path d=\"M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8\"/>", "ferr": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z\"/>", "conta": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.2 18.4c1.3-2 3.4-3.2 5.8-3.2s4.5 1.2 5.8 3.2\"/>", "g:man": "<path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 8-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z\"/>", "trato": "<path d=\"M5 9h14l-1.5 11h-11z\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/>", "locais": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "tarefas": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M8 12l3 3 5-6\"/>", "gastos": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "faturas": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M12 11v6M10 13c0-.8.9-1.4 2-1.4s2 .5 2 1.2-.9 1-2 1.2-2 .6-2 1.3.9 1.2 2 1.2 2-.5 2-1.3\"/>"};
+const NAV_IC={docs:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',mercado:'<path d="M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>',"pac": "<path d=\"M15 2.5l-1.6 3.1C10.5 6.4 7.4 9 5.4 12.3L4 14.6c-.4 1 .1 2 1.2 2.2l1.4.2c.8.1 1.5-.3 1.9-1l1.1-1.7c.6 1.5.5 3.9-.8 6.7h10.7c.3-5.5-.5-10.5-2.9-14.6L15.8 4z\"/><path d=\"M10.6 9.4h.01\"/><path d=\"M17.7 8.6l1.7-.9M18.8 12.2l1.8-.5\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/>", "intern": "<path d=\"M3 10.5L12 4l9 6.5V21H3z\"/><path d=\"M12 11v6M9 14h6\"/>", "clientes": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14.2c2.8.3 5 2.6 5 5.8\"/>", "g:fin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2\"/>", "caixa": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/>", "orc": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "relat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "precos": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.3\"/>", "g:mais": "<circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/>", "estoque": "<path d=\"M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8\"/>", "ferr": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z\"/>", "conta": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.2 18.4c1.3-2 3.4-3.2 5.8-3.2s4.5 1.2 5.8 3.2\"/>", "g:man": "<path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 8-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z\"/>", "trato": "<path d=\"M5 9h14l-1.5 11h-11z\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/>", "locais": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "tarefas": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M8 12l3 3 5-6\"/>", "gastos": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "faturas": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M12 11v6M10 13c0-.8.9-1.4 2-1.4s2 .5 2 1.2-.9 1-2 1.2-2 .6-2 1.3.9 1.2 2 1.2 2-.5 2-1.3\"/>"};
 NAV_IC.atend='<path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>';
 const navIc=k=>(k==='pac'||k==='intern')?`<span class="nvi nvm ic-${k}" aria-hidden="true"></span>`:NAV_IC[k]?`<svg class="nvi" viewBox="0 0 24 24" aria-hidden="true">${NAV_IC[k]}</svg>`:'';
 const LATERAL=()=>matchMedia('(min-width:1000px)').matches;
@@ -2374,7 +2389,7 @@ function ajustarTopo(){const t=document.querySelector('.top');if(t){const z=pars
 addEventListener('scroll',()=>{if(LATERAL()&&!ajustarTopo.q)ajustarTopo.q=requestAnimationFrame(()=>{ajustarTopo.q=0;ajustarTopo()})},{passive:true});
 new MutationObserver(()=>{if(LATERAL())ajustarTopo()}).observe(document.body,{childList:true});
 let latAntes=null;addEventListener('resize',()=>{ajustarTopo();const l=LATERAL();if(l!==latAntes){latAntes=l;try{renderNav()}catch(e){}}});
-const VIEWS=[['pac','Pacientes'],['atend','Atendimentos'],['agenda','Agenda'],['intern','Internação'],['clientes','Clientes'],['caixa','Caixa'],['orc','Orçamentos'],['relat','Relatórios'],['precos','Preços'],['estoque','Estoque'],['ferr','Ferramentas'],['mercado','Mercado VetCamp'],['conta','Conta']];
+const VIEWS=[['pac','Pacientes'],['atend','Atendimentos'],['agenda','Agenda'],['intern','Internação'],['clientes','Clientes'],['caixa','Caixa'],['orc','Orçamentos'],['docs','Documentos e fiscal'],['relat','Relatórios'],['precos','Preços'],['estoque','Estoque'],['ferr','Ferramentas'],['mercado','Mercado VetCamp'],['conta','Conta']];
 function renderNav(){
   const n={agenda:S.pac.filter(p=>p.status!=='obito').flatMap(pendencias).filter(x=>dias(x.d)<=0&&x.tab!=='fin').length,
     intern:S.pac.filter(p=>p.status==='internado').length,
@@ -2390,7 +2405,7 @@ function renderNav(){
   if(navAberto&&!LATERAL())posicionarMenu();ajustarTopo();
 }
 /* menu agrupado: itens parecidos ficam juntos e abrem ao tocar; o grupo da tela atual mostra onde você está */
-const GRUPOS_VET=[['pac'],['atend'],['agenda'],['intern'],['clientes'],['g:fin','Financeiro',['caixa','orc','relat','precos']],['g:mais','Mais',['estoque','ferr','mercado']],['conta']];
+const GRUPOS_VET=[['pac'],['atend'],['agenda'],['intern'],['clientes'],['g:fin','Financeiro',['caixa','orc','docs','relat','precos']],['g:mais','Mais',['estoque','ferr','mercado']],['conta']];
 const GRUPOS_PROP=[['pac'],['atend'],['agenda'],['g:man','Manejo',['trato','locais','tarefas','ferr','mercado']],['g:fin','Financeiro',['gastos','faturas','relat']],['clientes'],['conta']];
 /* menu lateral: aparece sempre; quem quiser esconde pela setinha e mostra de novo pelos 3 pontinhos */
 try{if(localStorage.getItem('vetcamp-lateral-oculta')==='1')document.documentElement.classList.add('latoff')}catch(e){}
@@ -2413,7 +2428,7 @@ function render0(){
   const p=cur();$('view').hidden=!!p;$('ficha').hidden=!p;
   if(p)return renderFicha(p);
   if(S.vis==='pac'&&!LATERAL()&&S.pacModo!=='inicio')return renderCavalos();
-  ({pac:renderLista,atend:renderAtend,agenda:renderAgenda,intern:renderIntern,caixa:renderCaixa,orc:renderOrcamentos,clientes:PROP()?renderPessoas:renderClientes,relat:PROP()?renderRelatProp:renderRelat,precos:renderPrecos,estoque:renderEstoque,ferr:renderFerr,conta:renderConta,mercado:renderMercado,trato:renderTrato,gastos:renderGastos,locais:renderLocais,tarefas:renderTarefas,faturas:renderFaturas})[S.vis]();
+  ({pac:renderLista,atend:renderAtend,agenda:renderAgenda,intern:renderIntern,caixa:renderCaixa,orc:renderOrcamentos,docs:renderDocs,clientes:PROP()?renderPessoas:renderClientes,relat:PROP()?renderRelatProp:renderRelat,precos:renderPrecos,estoque:renderEstoque,ferr:renderFerr,conta:renderConta,mercado:renderMercado,trato:renderTrato,gastos:renderGastos,locais:renderLocais,tarefas:renderTarefas,faturas:renderFaturas})[S.vis]();
   if(PROP()&&S.vis==='agenda'){const b=$('view').querySelector('.bar');if(b)b.insertAdjacentHTML('afterend',tarefasHtml()+lembretesHtml())}
   if(PROP()&&S.vis==='relat')$('view').insertAdjacentHTML('beforeend',indicadoresHtml());
   if(PROP()&&S.vis==='relat'&&$('rel_mes'))$('rel_mes').onchange=e=>{S.relMes=e.target.value||hoje().slice(0,7);render()};
@@ -2541,7 +2556,7 @@ function renderCaixa(){
   ${despesasHtml(mes)}
   <div class="box"><h3>Resultado do mês</h3><p style="margin:0">Recebido ${R$(rec)} − despesas pagas ${R$(despMes(mes).filter(x=>x.sit!=='A pagar').reduce((s,x)=>s+num(x.valor),0))} = <b class="${rec-despMes(mes).filter(x=>x.sit!=='A pagar').reduce((s,x)=>s+num(x.valor),0)>=0?'ok':'late'}">${R$(rec-despMes(mes).filter(x=>x.sit!=='A pagar').reduce((s,x)=>s+num(x.valor),0))}</b></p></div>
   <div class="bar"><h3>Lançamentos</h3><div class="chips" style="margin:0">${[['pend','Em aberto'],['mes','Este mês'],['todos','Todos']].map(([k,l])=>`<button class="btn sm${S.finF===k?' pri':''}" data-finf="${k}">${l}</button>`).join('')}</div></div>
-  ${ordL.length?`<div class="tw"><table><tr><th>Data</th><th>Paciente</th><th>Descrição</th><th class="n">Total</th><th class="n">Saldo</th><th></th></tr>${ordL.slice(0,S.limCx||100).map(({f,p})=>`<tr><td>${br(f.data)}</td><td>${esc(p.nome)}<br><span class="meta">${esc(p.tutor||'')}</span></td><td>${esc(f.desc)}<br><span class="meta">${esc(saldo(f)?(f.enviado?'Cobrança enviada '+br(f.enviado)+' · aguardando pagamento':f.sit==='Parcial'?'Pago em parte':'Cobrança criada · não enviada'):f.sit==='Orçamento'?'Orçamento':'Pagamento confirmado')}${f.forma?' · '+esc(f.forma):''}</span></td><td class="n">${R$(f.total)}</td><td class="n ${saldo(f)?'late':'ok'}">${R$(saldo(f))}</td><td>${saldo(f)?`<button class="btn sm" data-quitar="${esc(f.id)}" data-pid="${esc(p.id)}">Receber</button>`:''}</td></tr>`).join('')}</table></div>${ordL.length>(S.limCx||100)?`<button class="btn" data-limcx style="width:100%;margin-top:8px">Mostrar mais (${ordL.length-(S.limCx||100)} restantes)</button>`:''}`:'<div class="empty"><p>Nenhum lançamento aqui. Lance pela aba Financeiro da ficha do paciente ou informe o valor ao salvar uma consulta.</p></div>'}`;
+  ${ordL.length?`<div class="tw"><table><tr><th>Data</th><th>Paciente</th><th>Descrição</th><th class="n">Total</th><th class="n">Saldo</th><th></th></tr>${ordL.slice(0,S.limCx||100).map(({f,p})=>`<tr><td>${br(f.data)}</td><td>${esc(p.nome)}<br><span class="meta">${esc(p.tutor||'')}</span></td><td>${esc(f.desc)}<br><span class="meta">${esc(saldo(f)?(f.enviado?'Cobrança enviada '+br(f.enviado)+' · aguardando pagamento':f.sit==='Parcial'?'Pago em parte':'Cobrança criada · não enviada'):f.sit==='Orçamento'?'Orçamento':'Pagamento confirmado')}${f.forma?' · '+esc(f.forma):''}</span></td><td class="n">${R$(f.total)}</td><td class="n ${saldo(f)?'late':'ok'}">${R$(saldo(f))}</td><td><div class="dfcx">${saldo(f)?`<button class="btn sm" data-quitar="${esc(f.id)}" data-pid="${esc(p.id)}">Receber</button>`:''}${f.sit!=='Orçamento'&&pode('financeiro')?`${num(f.pago)>0?`<button class="btn sm" data-dfrec="${esc(f.id)}" data-pid="${esc(p.id)}">Recibo</button>`:''}<button class="btn sm" data-dfnota="${esc(f.id)}" data-pid="${esc(p.id)}">Nota</button>${docsDoFin(f.id).length?`<button class="btn sm ghost" data-dfdoc="${esc(f.id)}">${docsDoFin(f.id).length} doc.</button>`:''}`:''}</div></td></tr>`).join('')}</table></div>${ordL.length>(S.limCx||100)?`<button class="btn" data-limcx style="width:100%;margin-top:8px">Mostrar mais (${ordL.length-(S.limCx||100)} restantes)</button>`:''}`:'<div class="empty"><p>Nenhum lançamento aqui. Lance pela aba Financeiro da ficha do paciente ou informe o valor ao salvar uma consulta.</p></div>'}`;
 }
 const estAlerta=it=>(it.min!==undefined&&it.min!==''&&num(it.qtd)<=num(it.min))||(it.val&&dias(it.val)<=60)||(PROP()&&ehAlim(it)&&diasRestam(it)!=null&&diasRestam(it)<7);
 const F_EST=[{k:'nome',l:'Produto',req:1},{k:'controlado',l:'Controlado (MAPA)',t:'select',o:['Não','Sim'],h:1,hint2:'entra no livro de controlados'},{k:'cat',l:'Categoria',t:'select',o:['Medicamento','Vacina','Vermífugo','Material','Ferradura / casco','Outro'],h:1},{k:'un',l:'Unidade',h:1,list:['frasco','ampola','mL','comprimido','dose','caixa','unidade','kg','bisnaga']},
@@ -3224,6 +3239,301 @@ async function exportarPdfOrc(o){
     if(o.status==='Rascunho'){const x={...o,status:'Enviado',enviadoEm:hoje()};salvarOrc(x)}}
   catch(e){toast(e&&/carregar/.test(e.message||'')?'Sem internet para gerar o PDF agora. Tente de novo com conexão.':(e&&e.code&&e.code!=='cancelled'&&e.code!=='declined'?'Não foi possível baixar o PDF.':'Download cancelado.'))}
 }
+
+/* ---------- Documentos e fiscal: recibos em PDF (no app) e NFS-e (só pelo servidor) ----------
+   Recibos: coleção 'recibos' do espaço (pessoal ou clínica). Nunca são apagados: cancelar mantém o registro e o histórico.
+   Notas fiscais: coleção 'notas', escrita só pelo servidor (função vetcampFiscal) depois da resposta do emissor; o app só lê.
+   Nenhum documento cria receita: recibo e nota apontam para os lançamentos do Caixa (vinc.finIds). Dar baixa é opcional e atualiza o lançamento existente. */
+const DF_FORMAS=['PIX','Dinheiro','Cartão de crédito','Cartão de débito','Transferência bancária','Outro'];
+const DF_ST={emitido:['Emitido','okc'],cancelado:['Cancelado','mute'],rascunho:['Rascunho','mute'],aguardando:['Aguardando envio','warn'],processando:['Em processamento','warn'],autorizada:['Autorizada','okc'],rejeitada:['Rejeitada','warn'],cancelamento:['Cancelamento solicitado','warn'],cancelada:['Cancelada','mute'],erro:['Erro de comunicação','warn']};
+const DF_SERV=['Consulta veterinária','Atendimento clínico em fazenda','Atendimento veterinário em haras','Exame clínico','Procedimento veterinário','Acompanhamento veterinário','Visita técnica'];
+const fiscalRef=()=>db.doc(BASE+'/config/fiscal');
+const dfFiscal=()=>S.fiscal||{};
+const dfSo=s=>String(s||'').replace(/\D/g,'');
+function dfCpfOk(c){c=dfSo(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;const dv=n=>{let t=0;for(let i=0;i<n;i++)t+=+c[i]*(n+1-i);const r=(t*10)%11;return r===10?0:r};return dv(9)===+c[9]&&dv(10)===+c[10]}
+function dfCnpjOk(c){c=dfSo(c);if(c.length!==14||/^(\d)\1+$/.test(c))return false;const dv=n=>{const p=n===12?[5,4,3,2,9,8,7,6,5,4,3,2]:[6,5,4,3,2,9,8,7,6,5,4,3,2];let t=0;for(let i=0;i<n;i++)t+=+c[i]*p[i];const r=t%11;return r<2?0:11-r};return dv(12)===+c[12]&&dv(13)===+c[13]}
+const dfDocOk=d=>{const s=dfSo(d);return s.length===11?dfCpfOk(s):s.length===14?dfCnpjOk(s):false};
+const dfFmtDoc=d=>{const s=dfSo(d);return s.length===11?s.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):s.length===14?s.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):String(d||'')};
+const dfDinheiro=v=>Math.round(num(v)*100)/100;
+/* dados do profissional usados no recibo: perfil fiscal primeiro, depois os dados da Conta */
+function dfProf(){const f=dfFiscal(),c=S.cfg;return{nome:f.nome||c.vet||c.clinica||'',fantasia:f.fantasia||c.clinica||'',doc:f.doc||c.cpfvet||'',crmv:c.crmv||'',tel:f.tel||c.telc||'',email:f.email||c.emailc||'',end:[f.end?[f.end,f.num,f.bairro].filter(Boolean).join(', '):c.endc,f.cidade?f.cidade+(f.uf?'/'+f.uf:''):c.cidade,f.cep?'CEP '+f.cep:''].filter(Boolean).join(' · ')}}
+function dfFiscalFalta(f=dfFiscal()){const fl=[];if(!f.tipo)fl.push('tipo de atuação');if(!f.nome)fl.push('nome ou razão social');if(!dfDocOk(f.doc))fl.push(f.tipo==='pj'?'CNPJ válido':'CPF válido');if(!f.im)fl.push('inscrição municipal');if(!f.end||!f.cidade||!f.uf||dfSo(f.cep).length!==8)fl.push('endereço completo com CEP');if(!/^\d{7}$/.test(dfSo(f.ibge)))fl.push('código IBGE do município');if(!f.regime)fl.push('regime tributário');if(!f.ctn)fl.push('código de tributação do serviço');if(!f.email)fl.push('e-mail');return fl}
+function proxNumRec(){const a=hoje().slice(0,4);const n=Math.max(0,...(S.rec||[]).map(r=>String(r.numero||'')).filter(x=>x.startsWith('R-'+a+'-')).map(x=>+x.split('-')[2]||0));return 'R-'+a+'-'+String(n+1).padStart(4,'0')}
+const salvarRec=r=>gravar('recibos',r,S.rec);
+const dfEvento=(ev,obs)=>({t:new Date().toISOString(),ev,por:meId()||'',...(obs?{obs:String(obs).slice(0,300)}:{})});
+const docsDoFin=fid=>[...(S.rec||[]).filter(r=>(r.vinc&&r.vinc.finIds||[]).includes(fid)).map(r=>({...r,tipo:'recibo'})),...(S.nfs||[]).filter(n=>(n.vinc&&n.vinc.finIds||[]).includes(fid)).map(n=>({...n,tipo:'nota'}))];
+function dfTodos(){return[...(S.rec||[]).map(r=>({tipo:'recibo',id:r.id,numero:r.numero,cli:(r.cli||{}).nome||'',animal:(r.animal||{}).nome||'',data:r.data,valor:num((r.valores||{}).recebido),st:r.status||'emitido',x:r})),
+  ...(S.nfs||[]).map(n=>({tipo:'nota',id:n.id,numero:n.numero||n.rps||'—',cli:(n.tomador||{}).nome||'',animal:(n.animal||{}).nome||'',data:n.dataEmissao||n.criado&&String(n.criado).slice(0,10)||'',valor:num((n.valores||{}).liquido||(n.valores||{}).servico),st:n.status||'aguardando',x:n}))]}
+/* valor do mês sem contar duas vezes: só recibo emitido e nota autorizada; nota de lançamento que já tem recibo não soma de novo */
+function dfValorMes(docs){const rv=docs.filter(d=>d.tipo==='recibo'&&d.st==='emitido'),fr=new Set(rv.flatMap(d=>(d.x.vinc||{}).finIds||[]));
+  const nv=docs.filter(d=>d.tipo==='nota'&&d.st==='autorizada'&&!((d.x.vinc||{}).finIds||[]).some(id=>fr.has(id)));return rv.concat(nv).reduce((s,d)=>s+d.valor,0)}
+/* ---------- tela ---------- */
+function renderDocs(){
+  const mes=hoje().slice(0,7),T=dfTodos(),noMes=T.filter(d=>String(d.data).startsWith(mes)&&d.st!=='cancelado'&&d.st!=='cancelada');
+  const f=S.dfF||'todos',q=(S.dfQ||'').toLowerCase().trim(),de=S.dfDe||'',ate=S.dfAte||'';
+  const l=T.filter(d=>(f==='todos'||(f==='nota'&&d.tipo==='nota')||(f==='recibo'&&d.tipo==='recibo')||(f==='pend'&&['aguardando','processando','cancelamento','erro'].includes(d.st))||(f==='aut'&&(d.st==='autorizada'||d.st==='emitido'))||(f==='canc'&&(d.st==='cancelado'||d.st==='cancelada')))
+    &&(!q||[d.numero,d.cli,d.animal].join(' ').toLowerCase().includes(q))&&(!de||String(d.data)>=de)&&(!ate||String(d.data)<=ate)).sort((a,b)=>String(b.data).localeCompare(String(a.data))||String(b.numero).localeCompare(String(a.numero)));
+  const falta=dfFiscalFalta(),cfgS=S.dfSrv;
+  const st=d=>{const s=DF_ST[d.st]||[d.st,'mute'];return `<span class="pill" style="--c:var(--${s[1]==='mute'?'mute':s[1]})">${esc(s[0])}</span>`};
+  $('view').innerHTML=`<div class="bar"><h2>Documentos e fiscal</h2><div class="btns"><button class="btn sm" data-dffiscal>Meus dados fiscais</button><button class="btn sm" data-dfnota>Emitir nota fiscal</button><button class="btn pri" data-dfrec>Gerar recibo</button></div></div>
+  <div class="counts"><div class="count"><b>${noMes.length}</b><span>Documentos no mês</span></div><div class="count"><b>${noMes.filter(d=>d.tipo==='nota').length}</b><span>Notas fiscais no mês</span></div><div class="count"><b>${noMes.filter(d=>d.tipo==='recibo').length}</b><span>Recibos no mês</span></div><div class="count" style="color:var(--warn)"><b>${T.filter(d=>d.tipo==='nota'&&['aguardando','processando','cancelamento','erro'].includes(d.st)).length}</b><span>Notas pendentes</span></div><div class="count"><b>${T.filter(d=>d.st==='cancelado'||d.st==='cancelada').length}</b><span>Cancelados</span></div><div class="count" style="color:var(--okc)" title="Recibos emitidos e notas autorizadas no mês. Recibo e nota do mesmo lançamento contam uma vez só."><b>${R$(dfValorMes(noMes))}</b><span>Valor documentado no mês</span></div></div>
+  ${cfgS&&!cfgS.configurado?`<div class="box dfaviso"><b>Emissão fiscal ainda não configurada.</b> Configure sua integração para começar a emitir notas. Enquanto isso, os recibos funcionam normalmente.</div>`:''}
+  ${falta.length?`<p class="hint">Para emitir nota fiscal, complete em <button class="lnk" data-dffiscal>Meus dados fiscais</button>: ${esc(falta.join(', '))}.</p>`:''}
+  ${T.length?`<div class="chips" role="group" aria-label="Filtrar documentos">${[['todos','Todos'],['nota','Notas fiscais'],['recibo','Recibos'],['pend','Pendentes'],['aut','Autorizados'],['canc','Cancelados']].map(([k,t])=>`<button class="btn sm${f===k?' pri':''}" data-dff="${k}" aria-pressed="${f===k}">${t}</button>`).join('')}</div>
+  <div class="dfbusca"><input class="search" id="dfq" type="search" placeholder="Buscar cliente, animal ou número" aria-label="Buscar documento" value="${esc(S.dfQ||'')}"><label>De <input type="date" id="dfde" value="${esc(de)}"></label><label>Até <input type="date" id="dfate" value="${esc(ate)}"></label></div>
+  ${l.length?`<div class="dflista">${l.slice(0,S.dfLim||60).map(d=>`<article class="dfit"><button class="dfcab" data-dfver="${esc(d.tipo+':'+d.id)}"><span class="dftipo ${d.tipo}">${d.tipo==='nota'?'NFS-e':'Recibo'}</span><span class="dfinfo"><b>${esc(d.numero)} · ${esc(d.cli||'Sem cliente')}</b><span class="meta">${br(d.data)}${d.animal?' · '+esc(d.animal):''}</span></span><span class="dfval"><b class="tnum">${R$(d.valor)}</b>${st(d)}</span></button></article>`).join('')}</div>${l.length>(S.dfLim||60)?`<button class="btn" data-dfmais style="width:100%;margin-top:8px">Mostrar mais</button>`:''}`:'<div class="empty"><p>Nenhum documento com esses filtros.</p></div>'}`
+  :`<div class="empty"><p><b>Ainda não existem documentos emitidos.</b></p><p>Comece gerando seu primeiro recibo ou configure seus dados fiscais para emitir notas fiscais.</p><div class="btns" style="justify-content:center"><button class="btn pri" data-dfrec>Gerar recibo</button><button class="btn" data-dffiscal>Meus dados fiscais</button></div></div>`}`;
+  const re=()=>{const el=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.selectionStart;renderDocs();if(el&&$(el)){$(el).focus();try{$(el).setSelectionRange(pos,pos)}catch(_){}}};
+  if($('dfq'))$('dfq').oninput=e=>{S.dfQ=e.target.value;re()};
+  if($('dfde'))$('dfde').onchange=e=>{S.dfDe=e.target.value;re()};
+  if($('dfate'))$('dfate').onchange=e=>{S.dfAte=e.target.value;re()};
+  if(!S.dfSrv&&db&&!S.dfSrvBusca){S.dfSrvBusca=1;dfServidor({acao:'status'}).then(r=>{S.dfSrv=r;if(S.vis==='docs'&&!S.sel&&!$('sheet').classList.contains('on'))renderDocs()}).catch(()=>{S.dfSrvBusca=0})}
+}
+/* ---------- assistente em etapas (celular: uma etapa por vez) ---------- */
+function dfPassos(titulo,passos,e,concluir,{rotuloFim='Concluir'}={}){
+  let i=0;
+  const pinta=()=>{const p=passos[i];
+    $('card').innerHTML=`<h2>${esc(titulo)}</h2><ol class="dfetapas" aria-label="Etapas">${passos.map((x,j)=>`<li class="${j<i?'feita':j===i?'atual':''}"${j===i?' aria-current="step"':''}><span>${j+1}</span><small>${esc(x.t)}</small></li>`).join('')}</ol>
+    <h3 class="sec">${esc(p.t)}</h3><div class="f" id="dfpasso">${p.html(e)}</div><p class="dferro late" id="dferro" role="alert"></p>
+    <div class="acts">${i?'<button type="button" class="btn" id="dfvolta">Voltar</button>':'<button type="button" class="btn" id="cancel">Cancelar</button>'}<button type="button" class="btn pri" id="dfsegue">${i===passos.length-1?esc(rotuloFim):'Continuar'}</button></div>`;
+    $('sheet').classList.add('on');$('card').scrollTop=0;formSujo=true;
+    if(p.liga)p.liga(e);
+    if($('cancel'))$('cancel').onclick=fechar;if($('dfvolta'))$('dfvolta').onclick=()=>{if(p.ler)p.ler(e,true);i--;pinta()};
+    $('dfsegue').onclick=async()=>{const erro=p.ler?p.ler(e):null;if(erro){$('dferro').textContent=erro;return}
+      if(i<passos.length-1){i++;pinta()}else{const b=$('dfsegue');b.disabled=true;try{await concluir(e)}finally{if($('dfsegue'))$('dfsegue').disabled=false}}};
+  };pinta();
+}
+const dfCampo=(id,rot,val,extra='')=>`<div class="fld h"><label for="${id}">${rot}</label><input id="${id}" value="${esc(val||'')}" ${extra}></div>`;
+const dfV=id=>($(id)&&$(id).value||'').trim();
+/* lançamentos de um animal que podem entrar no documento */
+function dfFinsDe(p){return(p&&p.fin||[]).filter(f=>f.sit!=='Orçamento'&&num(f.total)>0).sort((a,b)=>String(b.data).localeCompare(String(a.data)))}
+function dfCliDoPac(p){const c=cliDe(p)||(p&&S.cli.find(x=>x.nome&&x.nome===p.tutor));return c?{id:c.id,nome:c.nome||'',doc:c.doc||'',tel:c.tel||'',email:c.email||'',end:c.end||'',cidade:c.cidade||''}:{id:'',nome:p&&p.tutor||'',doc:p&&p.cpf||'',tel:p&&p.tel||'',email:p&&p.email||'',end:'',cidade:''}}
+const dfAnimal=p=>p?{id:p.id,nome:p.nome||'',especie:p.especie||'',raca:p.raca||'',ident:[p.registro?'Registro '+p.registro:'',p.chip?'Microchip '+p.chip:''].filter(Boolean).join(' · ')}:{id:'',nome:'',especie:'',raca:'',ident:''};
+function dfPreencherDoFin(e){const p=S.pac.find(x=>x.id===e.pacId);const fs=dfFinsDe(p).filter(f=>e.finIds.includes(f.id));
+  if(!fs.length)return;e.total=String(dfDinheiro(fs.reduce((s,f)=>s+num(f.total),0)));e.recebido=String(dfDinheiro(fs.reduce((s,f)=>s+num(f.pago),0)));
+  e.dataAt=fs.map(f=>f.data).sort()[0]||hoje();e.tipoServ=fs.length===1?(fs[0].tipo||'Serviço veterinário'):'Serviços veterinários';e.desc=fs.map(f=>f.desc).join('; ');
+  const fm=fs.map(f=>f.forma).find(Boolean);if(fm)e.forma=fm==='Pix'?'PIX':fm==='Transferência'?'Transferência bancária':DF_FORMAS.includes(fm)?fm:'Outro';
+  const dp=fs.map(f=>f.dataPag).filter(Boolean).sort().pop();if(dp)e.dataPag=dp}
+function dfPassoAtend(e,{nota}={}){return{t:'Atendimento',html:()=>{const pacs=[...PACS()].sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));const p=S.pac.find(x=>x.id===e.pacId);
+  return `<p class="hint">Escolha o animal e os lançamentos do Caixa. Os dados do cliente, do serviço e dos valores entram sozinhos${nota?'':' e o recibo não cria receita nova'}.</p>
+  <div class="fld"><label for="df_pac">Animal</label><select id="df_pac"><option value="">— sem atendimento cadastrado (avulso) —</option>${pacs.map(x=>`<option value="${esc(x.id)}"${x.id===e.pacId?' selected':''}>${esc(x.nome)}${x.tutor?' · '+esc(x.tutor):''}</option>`).join('')}</select></div>
+  <div class="fld" id="df_fins">${p?(dfFinsDe(p).length?`<span class="meta">Lançamentos de ${esc(p.nome)}</span>`+dfFinsDe(p).slice(0,40).map(f=>{const ja=docsDoFin(f.id).filter(d=>(nota?d.tipo==='nota':d.tipo==='recibo')&&!['cancelado','cancelada','rejeitada','erro'].includes(d.status));return `<label class="dffin"><input type="checkbox" value="${esc(f.id)}"${e.finIds.includes(f.id)?' checked':''}><span><b>${br(f.data)} · ${esc(f.desc)}</b><span class="meta">${R$(f.total)} · ${saldo(f)?'saldo '+R$(saldo(f)):'pago'}${ja.length?' · já tem '+esc(ja.map(d=>d.numero||'documento').join(', ')):''}</span></span></label>`}).join(''):'<p class="meta">Este animal não tem lançamentos com valor. Siga como avulso ou lance o valor na ficha.</p>'):''}</div>`},
+  liga:()=>{$('df_pac').onchange=()=>{e.pacId=$('df_pac').value;e.finIds=[];const p=S.pac.find(x=>x.id===e.pacId);if(p){e.cli=dfCliDoPac(p);e.animal=dfAnimal(p)}else{e.animal=dfAnimal(null)}$('dfpasso').innerHTML=dfPassoAtend(e,{nota}).html(e);dfPassoAtend(e,{nota}).liga(e)}},
+  ler:()=>{e.finIds=[...document.querySelectorAll('#df_fins input:checked')].map(x=>x.value);if(e.pacId&&e.finIds.length)dfPreencherDoFin(e);return null}}}
+function dfPassoCliente(e,{nota}={}){return{t:'Cliente',html:()=>`<div class="fld h"><label for="df_cliid">Cliente cadastrado</label><select id="df_cliid"><option value="">— digitar abaixo —</option>${[...CLIS()].sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).map(c=>`<option value="${esc(c.id)}"${e.cli.id===c.id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></div>
+  ${dfCampo('df_cnome','Nome completo ou razão social *',e.cli.nome)}${dfCampo('df_cdoc','CPF ou CNPJ'+(nota?' *':''),e.cli.doc,'inputmode="numeric"')}${dfCampo('df_ctel','Telefone',e.cli.tel,'type="tel"')}${dfCampo('df_cmail','E-mail',e.cli.email,'type="email"')}
+  ${nota?`${dfCampo('df_cend','Endereço (rua, número, bairro)',e.cli.end)}${dfCampo('df_ccep','CEP',e.cli.cep,'inputmode="numeric"')}${dfCampo('df_cibge','Código IBGE do município do cliente',e.cli.ibge,'inputmode="numeric" placeholder="7 dígitos"')}<p class="hint">Alguns municípios exigem o endereço do tomador. Se a prefeitura recusar, a mensagem dela aparece no histórico da nota.</p>`:''}
+  ${!e.cli.id?'<label class="ckl"><input type="checkbox" id="df_csalva"> Salvar como cliente novo</label>':''}`,
+  liga:()=>{$('df_cliid').onchange=()=>{const c=S.cli.find(x=>x.id===$('df_cliid').value);if(!c)return;$('df_cnome').value=c.nome||'';$('df_cdoc').value=c.doc||'';$('df_ctel').value=c.tel||'';$('df_cmail').value=c.email||'';if($('df_cend'))$('df_cend').value=c.end||''}},
+  ler:(_,volta)=>{e.cli={...e.cli,id:dfV('df_cliid'),nome:dfV('df_cnome'),doc:dfV('df_cdoc'),tel:dfV('df_ctel'),email:dfV('df_cmail'),...(nota?{end:dfV('df_cend'),cep:dfSo(dfV('df_ccep')),ibge:dfSo(dfV('df_cibge'))}:{})};e.salvarCli=!!($('df_csalva')&&$('df_csalva').checked);if(volta)return null;
+    if(!e.cli.nome)return 'Informe o nome do cliente.';if(e.cli.doc&&!dfDocOk(e.cli.doc))return 'CPF ou CNPJ do cliente inválido. Confira os números.';if(nota&&!e.cli.doc)return 'Para a nota fiscal, informe o CPF ou CNPJ do cliente.';
+    if(e.cli.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.cli.email))return 'E-mail do cliente inválido.';if(nota&&e.cli.cep&&e.cli.cep.length!==8)return 'CEP deve ter 8 números.';if(nota&&e.cli.ibge&&e.cli.ibge.length!==7)return 'Código IBGE deve ter 7 números.';return null}}}
+function dfPassoServico(e,{nota}={}){return{t:'Serviço',html:()=>`${dfCampo('df_anim','Animal',e.animal.nome,'placeholder="Opcional"')}${dfCampo('df_esp','Espécie',e.animal.especie)}${dfCampo('df_raca','Raça',e.animal.raca)}${dfCampo('df_ident','Identificação do animal',e.animal.ident,'placeholder="Registro, microchip…"')}
+  <div class="fld h"><label for="df_dat">Data do atendimento</label><input id="df_dat" type="date" value="${esc(e.dataAt||hoje())}"></div>
+  <div class="fld h"><label for="df_tipo">Tipo de serviço</label><input id="df_tipo" list="dl_dfserv" value="${esc(e.tipoServ||'')}"><datalist id="dl_dfserv">${DF_SERV.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+  <div class="fld"><label for="df_desc">Descrição ${nota?'fiscal do serviço *':'do serviço *'}</label><textarea id="df_desc" maxlength="${nota?2000:1200}">${esc(e.desc||'')}</textarea></div>
+  ${nota?'<p class="hint">A descrição vai na nota como está. Use termos do serviço prestado; evite abreviações e dados clínicos sensíveis.</p>':''}`,
+  ler:(_,volta)=>{e.animal={...e.animal,nome:dfV('df_anim'),especie:dfV('df_esp'),raca:dfV('df_raca'),ident:dfV('df_ident')};e.dataAt=dfV('df_dat')||hoje();e.tipoServ=dfV('df_tipo');e.desc=dfV('df_desc');if(volta)return null;
+    if(!e.desc)return 'Descreva o serviço prestado.';if(e.dataAt>hoje())return 'A data do atendimento não pode ser futura.';return null}}}
+/* ---------- recibo ---------- */
+function novoRecibo(pre={}){if(!exigir('financeiro'))return;
+  const e={pacId:'',finIds:[],cli:{id:'',nome:'',doc:'',tel:'',email:''},animal:dfAnimal(null),dataAt:hoje(),tipoServ:'',desc:'',total:'',desconto:'',recebido:'',forma:'PIX',dataPag:hoje(),modelo:S.cfg.recModelo||'classico',baixar:false,...pre};
+  if(e.pacId){const p=S.pac.find(x=>x.id===e.pacId);if(p){e.cli=dfCliDoPac(p);e.animal=dfAnimal(p)}if(e.finIds.length)dfPreencherDoFin(e)}
+  const valores={t:'Valores',html:()=>{const p=S.pac.find(x=>x.id===e.pacId),fs=dfFinsDe(p).filter(f=>e.finIds.includes(f.id)),aberto=fs.reduce((s,f)=>s+saldo(f),0);
+    return `<div class="fld h"><label for="df_tot">Valor total do serviço (R$) *</label><input id="df_tot" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(e.total)}"></div>
+    <div class="fld h"><label for="df_dsc">Desconto (R$)</label><input id="df_dsc" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(e.desconto)}"></div>
+    <div class="fld h"><label for="df_rec">Valor efetivamente recebido (R$) *</label><input id="df_rec" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(e.recebido)}"></div>
+    <div class="fld h"><label for="df_fpg">Forma de pagamento</label><select id="df_fpg">${DF_FORMAS.map(x=>`<option${e.forma===x?' selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="fld h"><label for="df_dpg">Data do pagamento</label><input id="df_dpg" type="date" value="${esc(e.dataPag||hoje())}"></div>
+    <div class="fld h"><label for="df_mod">Modelo do recibo</label><select id="df_mod"><option value="classico"${e.modelo==='classico'?' selected':''}>Clássico (faixa marrom)</option><option value="simples"${e.modelo==='simples'?' selected':''}>Simples (econômico para imprimir)</option></select></div>
+    <div class="fld"><div class="ototais" id="df_res"></div></div>
+    ${aberto>0?`<label class="ckl"><input type="checkbox" id="df_baixa"${e.baixar?' checked':''}> Também dar baixa deste recebimento no Caixa (atualiza os lançamentos escolhidos, sem criar receita nova). Em aberto: ${R$(aberto)}.</label>`:''}`},
+    liga:()=>{const calc=()=>{const t=dfDinheiro($('df_tot').value),d=dfDinheiro($('df_dsc').value),r=dfDinheiro($('df_rec').value),liq=Math.max(0,t-d),sd=Math.max(0,liq-r);
+      $('df_res').innerHTML=`<div><span>Valor do serviço</span><b class="tnum">${R$(t)}</b></div>${d?`<div><span>Desconto</span><b class="tnum">− ${R$(d)}</b></div>`:''}<div><span>Recebido</span><b class="tnum">${R$(r)}</b></div>${sd>0?`<div class="late"><span>Saldo restante (pagamento parcial)</span><b class="tnum">${R$(sd)}</b></div>`:''}<div class="otg"><span>${sd>0?'Recibo parcial':'Quitado'}</span><b class="tnum">${R$(r)}</b></div>`};
+      ['df_tot','df_dsc','df_rec'].forEach(k=>$(k).oninput=calc);calc()},
+    ler:(_,volta)=>{e.total=dfV('df_tot');e.desconto=dfV('df_dsc');e.recebido=dfV('df_rec');e.forma=$('df_fpg').value;e.dataPag=dfV('df_dpg')||hoje();e.modelo=$('df_mod').value;e.baixar=!!($('df_baixa')&&$('df_baixa').checked);if(volta)return null;
+      const t=dfDinheiro(e.total),d=dfDinheiro(e.desconto),r=dfDinheiro(e.recebido);if(!(t>0))return 'Informe o valor total do serviço.';if(d<0||d>t)return 'O desconto precisa ficar entre zero e o valor total.';if(!(r>0))return 'Informe o valor recebido. Recibo só vale para dinheiro que entrou.';if(r>t-d+0.001)return 'O valor recebido passou do total com desconto.';if(e.dataPag>hoje())return 'A data do pagamento não pode ser futura.';return null}};
+  const conf={t:'Conferir',html:()=>{const t=dfDinheiro(e.total),d=dfDinheiro(e.desconto),r=dfDinheiro(e.recebido),sd=Math.max(0,t-d-r),pr=dfProf();
+    const dup=e.finIds.length?(S.rec||[]).filter(x=>x.status!=='cancelado'&&(x.vinc&&x.vinc.finIds||[]).some(id=>e.finIds.includes(id))):[];
+    return `${dup.length?`<div class="box dfaviso"><b>Atenção:</b> ${esc(dup.map(x=>x.numero).join(', '))} já cobre um destes lançamentos. Gere outro só se for um pagamento diferente (ex.: segunda parcela).</div>`:''}
+    <dl class="dfres"><dt>Profissional</dt><dd>${esc(pr.nome||'(preencha em Conta ou Meus dados fiscais)')}${pr.crmv?' · CRMV '+esc(pr.crmv):''}</dd><dt>Cliente</dt><dd>${esc(e.cli.nome)}${e.cli.doc?' · '+esc(dfFmtDoc(e.cli.doc)):''}</dd>
+    ${e.animal.nome?`<dt>Animal</dt><dd>${esc([e.animal.nome,e.animal.especie,e.animal.raca].filter(Boolean).join(' · '))}</dd>`:''}<dt>Serviço</dt><dd>${esc(e.tipoServ?e.tipoServ+': ':'')}${esc(e.desc)} (${br(e.dataAt)})</dd>
+    <dt>Valores</dt><dd>${R$(t)}${d?' − desconto '+R$(d):''} · recebido <b>${R$(r)}</b> em ${esc(e.forma)}, ${br(e.dataPag)}${sd>0?` · <span class="late">saldo restante ${R$(sd)}</span>`:''}</dd></dl>
+    <p class="hint">O recibo não substitui a nota fiscal (NFS-e) quando ela for exigida.</p>`}};
+  dfPassos('Gerar recibo',[dfPassoAtend(e),dfPassoCliente(e),dfPassoServico(e),valores,conf],e,async e=>{
+    const t=dfDinheiro(e.total),d=dfDinheiro(e.desconto),r=dfDinheiro(e.recebido),sd=dfDinheiro(Math.max(0,t-d-r));
+    if(e.salvarCli&&!e.cli.id){const c={id:uid(),nome:e.cli.nome,tipo:dfSo(e.cli.doc).length===14?'Pessoa jurídica':'Pessoa física',doc:e.cli.doc,tel:e.cli.tel,email:e.cli.email};gravar('clientes',c,S.cli);e.cli.id=c.id}
+    const rec={id:uid(),numero:proxNumRec(),status:'emitido',data:hoje(),modelo:e.modelo,prof:dfProf(),cli:{id:e.cli.id||'',nome:e.cli.nome,doc:e.cli.doc,tel:e.cli.tel,email:e.cli.email},animal:e.animal,
+      atend:{data:e.dataAt,tipo:e.tipoServ,desc:e.desc},valores:{total:t,desconto:d,recebido:r,saldo:sd,parcial:sd>0,forma:e.forma,dataPag:e.dataPag},vinc:{pacId:e.pacId||'',finIds:e.finIds},por:meId()||'',criado:new Date().toISOString(),hist:[dfEvento('emitido')]};
+    if(e.baixar&&e.pacId){const p=S.pac.find(x=>x.id===e.pacId);if(p){let resta=r;const fin=(p.fin||[]).map(f=>{if(!e.finIds.includes(f.id)||resta<=0||saldo(f)<=0)return f;const v=Math.min(resta,saldo(f));resta=dfDinheiro(resta-v);const pago=dfDinheiro(num(f.pago)+v);return{...f,pago:String(pago),sit:pago>=num(f.total)?'Pago':'Parcial',forma:e.forma==='PIX'?'Pix':e.forma==='Transferência bancária'?'Transferência':e.forma,dataPag:e.dataPag,recibo:rec.numero}});salvar({...p,fin});rec.hist.push(dfEvento('baixa no caixa',R$(r-resta)))}}
+    salvarRec(rec);if(e.modelo!==S.cfg.recModelo&&!CLIN)S.cfg.recModelo=e.modelo;
+    fechar();S.vis='docs';render();toast('Recibo '+rec.numero+' gerado');setTimeout(()=>dfVer('recibo',rec.id),80);
+  },{rotuloFim:'Gerar recibo'});
+}
+/* PDF do recibo: A4, sóbrio, com a identidade do VetCamp; refeito sempre a partir do registro salvo (mesmo resultado em qualquer aparelho) */
+async function pdfRecibo(r){
+  const jsPDF=await pdfLib(),d=new jsPDF({unit:'mm',format:'a4'}),W=210,M=16,pr=r.prof||{},v=r.valores||{},cl=r.cli||{},an=r.animal||{},at=r.atend||{},classico=r.modelo!=='simples';
+  const lat=x=>String(x??'').replace(/[‒-―−]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[^\x00-\xFF]/g,'');
+  const t0=d.text.bind(d),s0=d.splitTextToSize.bind(d);d.text=(x,...a)=>t0(Array.isArray(x)?x.map(lat):lat(x),...a);d.splitTextToSize=(x,...a)=>s0(lat(x),...a);
+  const MARROM=[91,56,27],CREME=[246,232,212],TAN=[243,230,211],TINTA=[40,26,12],CINZA=[110,84,60];
+  const brl=x=>'R$ '+num(x).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  let y;
+  if(classico){d.setFillColor(...MARROM);d.rect(0,0,W,34,'F');const lg=await logoTingido('#f6e8d4');let x0=M;if(lg){d.addImage(lg,'PNG',M,6,22,22);x0=M+27}
+    d.setTextColor(...CREME);d.setFont('helvetica','bold');d.setFontSize(15);d.text(d.splitTextToSize(pr.fantasia||pr.nome||'VetCamp',110)[0],x0,14);
+    d.setFont('helvetica','normal');d.setFontSize(8.5);[[pr.nome!==pr.fantasia?pr.nome:'',pr.crmv?'CRMV '+pr.crmv:'',pr.doc?(dfSo(pr.doc).length===14?'CNPJ ':'CPF ')+dfFmtDoc(pr.doc):''].filter(Boolean).join(' · '),pr.end,[pr.tel,pr.email].filter(Boolean).join(' · ')].filter(Boolean).forEach((l,i)=>d.text(d.splitTextToSize(l,115)[0],x0,19.5+i*4.2));y=44}
+  else{d.setTextColor(...TINTA);d.setFont('helvetica','bold');d.setFontSize(14);d.text(d.splitTextToSize(pr.fantasia||pr.nome||'',120)[0],M,18);d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(...CINZA);
+    [[pr.nome!==pr.fantasia?pr.nome:'',pr.crmv?'CRMV '+pr.crmv:'',pr.doc?(dfSo(pr.doc).length===14?'CNPJ ':'CPF ')+dfFmtDoc(pr.doc):''].filter(Boolean).join(' · '),pr.end,[pr.tel,pr.email].filter(Boolean).join(' · ')].filter(Boolean).forEach((l,i)=>d.text(d.splitTextToSize(l,120)[0],M,23.5+i*4.2));d.setDrawColor(...CINZA);d.setLineWidth(.4);d.line(M,38,W-M,38);y=46}
+  d.setTextColor(...TINTA);d.setFont('helvetica','bold');d.setFontSize(13.5);d.text('RECIBO DE PRESTAÇÃO DE SERVIÇOS VETERINÁRIOS',W/2,y,{align:'center'});
+  d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(...CINZA);d.text(`Nº ${r.numero} · emitido em ${br(r.data)}`,W/2,y+5.5,{align:'center'});
+  if(r.status==='cancelado'){d.setTextColor(180,40,30);d.setFont('helvetica','bold');d.setFontSize(11);d.text('DOCUMENTO CANCELADO'+(r.cancEm?' EM '+br(r.cancEm.slice(0,10)):''),W/2,y+11.5,{align:'center'})}
+  y+=17;
+  const bloco=(tit,linhas)=>{const ls=linhas.filter(Boolean).flatMap(l=>d.splitTextToSize(l,W-2*M-8));const h=8+ls.length*4.8;if(y+h>262){d.addPage();y=20}
+    if(classico){d.setFillColor(...TAN);d.roundedRect(M,y,W-2*M,h,2,2,'F')}else{d.setDrawColor(200,185,165);d.setLineWidth(.25);d.roundedRect(M,y,W-2*M,h,1.5,1.5,'S')}
+    d.setTextColor(...CINZA);d.setFont('helvetica','bold');d.setFontSize(7.5);d.text(tit.toUpperCase(),M+4,y+5);d.setTextColor(...TINTA);d.setFont('helvetica','normal');d.setFontSize(10);d.text(ls,M+4,y+10);y+=h+4};
+  bloco('Cliente',[cl.nome,[cl.doc?(dfSo(cl.doc).length===14?'CNPJ ':'CPF ')+dfFmtDoc(cl.doc):'',cl.tel,cl.email].filter(Boolean).join(' · ')]);
+  bloco('Atendimento',[an.nome?'Animal: '+[an.nome,an.especie,an.raca].filter(Boolean).join(' · ')+(an.ident?' ('+an.ident+')':''):'',`Data do atendimento: ${br(at.data)}`+(at.tipo?' · '+at.tipo:''),'Serviço: '+(at.desc||'')]);
+  // valores
+  const linhas=[['Valor do serviço',brl(v.total)]];if(num(v.desconto))linhas.push(['Desconto','- '+brl(v.desconto)]);linhas.push(['Forma de pagamento',v.forma||'-'],['Data do pagamento',br(v.dataPag)]);if(num(v.saldo)>0)linhas.push(['Saldo restante (a pagar)',brl(v.saldo)]);
+  if(y+linhas.length*6+22>262){d.addPage();y=20}
+  d.setFontSize(10);linhas.forEach(([a,b],i)=>{d.setTextColor(...CINZA);d.setFont('helvetica','normal');d.text(a,M+4,y+i*6);d.setTextColor(...TINTA);d.setFont('helvetica',a.startsWith('Saldo')?'bold':'normal');d.text(b,W-M-4,y+i*6,{align:'right'})});
+  y+=linhas.length*6;
+  if(classico){d.setFillColor(...MARROM);d.roundedRect(M,y-2,W-2*M,11,2,2,'F');d.setTextColor(...CREME)}else{d.setDrawColor(...TINTA);d.setLineWidth(.5);d.line(M,y-2,W-M,y-2);d.setTextColor(...TINTA)}
+  d.setFont('helvetica','bold');d.setFontSize(12);d.text(num(v.saldo)>0?'VALOR RECEBIDO (PAGAMENTO PARCIAL)':'VALOR RECEBIDO',M+4,y+5.4);d.text(brl(v.recebido),W-M-4,y+5.4,{align:'right'});y+=18;
+  const decl=num(v.saldo)>0?`Declaro, para os devidos fins, que recebi do cliente acima identificado o valor de ${brl(v.recebido)}, como pagamento parcial referente aos serviços veterinários informados, restando o saldo de ${brl(v.saldo)} a pagar.`
+    :`Declaro, para os devidos fins, que recebi do cliente acima identificado o valor descrito neste documento, referente aos serviços veterinários informados.`;
+  const ld=d.splitTextToSize(decl,W-2*M);if(y+ld.length*5+40>270){d.addPage();y=24}d.setTextColor(...TINTA);d.setFont('helvetica','normal');d.setFontSize(10.5);d.text(ld,M,y);y+=ld.length*5+6;
+  d.setFontSize(10);d.text(`${(pr.end||'').split(' · ').find(s=>/\/[A-Z]{2}$/.test(s))||''}${(pr.end||'').split(' · ').find(s=>/\/[A-Z]{2}$/.test(s))?', ':''}${new Date((r.data||hoje())+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}.`,M,y);y+=24;
+  const av=S.cfg.assinVet&&!CLIN?await dataUrlDe(srcAssin(S.cfg.assinVet)).catch(()=>''):'';if(av){try{d.addImage(av,'PNG',W/2-27,y-18,54,16)}catch(e){}}
+  d.setDrawColor(...CINZA);d.setLineWidth(.3);d.line(W/2-45,y,W/2+45,y);d.setFontSize(9.5);d.setTextColor(...TINTA);d.text(d.splitTextToSize(pr.nome||'Médico(a)-veterinário(a)',90)[0],W/2,y+5,{align:'center'});
+  d.setTextColor(...CINZA);d.setFontSize(8.5);if(pr.crmv)d.text('CRMV '+pr.crmv,W/2,y+9.5,{align:'center'});
+  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setDrawColor(216,193,162);d.setLineWidth(.2);d.line(M,280,W-M,280);d.setFontSize(7.5);d.setTextColor(...CINZA);d.setFont('helvetica','normal');
+    d.text('Este documento é um recibo de pagamento e não substitui a nota fiscal de serviços eletrônica (NFS-e), quando exigida.',M,284);d.text(`Identificador: ${r.id} · ${r.numero}`,M,288.5);d.text(`Página ${i} de ${n}`,W-M,288.5,{align:'right'})}
+  d.setProperties({title:'Recibo '+r.numero,subject:'Recibo de prestação de serviços veterinários',creator:'VetCamp'});
+  return d;
+}
+const nomeArqRec=r=>`Recibo ${r.numero} - ${(r.cli||{}).nome||''}.pdf`.replace(/[\/\\:*?"<>|]/g,'-');
+async function dfAcaoRecibo(r,acao){
+  try{
+    if(acao==='baixar'){await baixarPdf(nomeArqRec(r),()=>pdfRecibo(r));return}
+    toast('Gerando PDF…');const doc=await pdfRecibo(r),blob=doc.output('blob');
+    if(acao==='imprimir'||acao==='ver'){if(acao==='imprimir')doc.autoPrint();const u=URL.createObjectURL(doc.output('blob'));const w=open(u,'_blank');if(!w)toast('Libere as janelas pop-up para '+(acao==='imprimir'?'imprimir':'ver o PDF')+'.');setTimeout(()=>URL.revokeObjectURL(u),60000);return}
+    if(acao==='compartilhar'){const f=new File([blob],nomeArqRec(r),{type:'application/pdf'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Recibo '+r.numero,text:`Recibo ${r.numero} · ${R$((r.valores||{}).recebido)}`});return}
+      const tel=telWa((r.cli||{}).tel);open(`https://wa.me/${tel||''}?text=${encodeURIComponent(`Olá! Segue o recibo ${r.numero} no valor de ${R$((r.valores||{}).recebido)}, referente a ${(r.atend||{}).desc||'serviços veterinários'}. O PDF foi baixado no meu aparelho e vou anexar aqui.`)}`,'_blank','noopener');await baixarPdf(nomeArqRec(r),async()=>doc);return}
+    if(acao==='email'){await baixarPdf(nomeArqRec(r),async()=>doc);location.href=`mailto:${encodeURIComponent((r.cli||{}).email||'')}?subject=${encodeURIComponent('Recibo '+r.numero)}&body=${encodeURIComponent(`Olá, ${(r.cli||{}).nome||''}!\n\nSegue em anexo o recibo ${r.numero}, no valor de ${R$((r.valores||{}).recebido)}.\n\n${(r.prof||{}).nome||''}`)}`;toast('PDF baixado. Anexe-o no e-mail que abriu.')}
+  }catch(e){if(e&&e.name==='AbortError')return;toast(e&&/carregar/.test(e.message||'')?'Sem internet para gerar o PDF agora. Tente de novo com conexão.':'Não foi possível gerar o PDF.')}
+}
+function dfVer(tipo,id){
+  if(tipo==='recibo'){const r=(S.rec||[]).find(x=>x.id===id);if(!r)return;const v=r.valores||{},can=r.status==='cancelado';
+    $('card').innerHTML=`<h2>Recibo ${esc(r.numero)}</h2><p><span class="pill" style="--c:var(--${can?'mute':'okc'})">${can?'Cancelado':'Emitido'}</span>${v.parcial?' <span class="pill" style="--c:var(--warn)">Pagamento parcial</span>':''}</p>
+    <dl class="dfres"><dt>Cliente</dt><dd>${esc((r.cli||{}).nome||'')}${(r.cli||{}).doc?' · '+esc(dfFmtDoc(r.cli.doc)):''}</dd>${(r.animal||{}).nome?`<dt>Animal</dt><dd>${esc(r.animal.nome)}</dd>`:''}<dt>Serviço</dt><dd>${esc((r.atend||{}).desc||'')} (${br((r.atend||{}).data)})</dd>
+    <dt>Recebido</dt><dd><b>${R$(v.recebido)}</b> de ${R$(num(v.total)-num(v.desconto))} · ${esc(v.forma||'')} · ${br(v.dataPag)}${num(v.saldo)>0?` · <span class="late">saldo ${R$(v.saldo)}</span>`:''}</dd>
+    ${(r.vinc||{}).pacId&&S.pac.some(p=>p.id===r.vinc.pacId)?`<dt>Vínculo</dt><dd><button class="lnk" data-id="${esc(r.vinc.pacId)}" data-gotab="fin">Ver lançamentos na ficha</button></dd>`:''}
+    ${can?`<dt>Cancelamento</dt><dd>${esc(r.motivoCanc||'')} · ${br(String(r.cancEm||'').slice(0,10))}</dd>`:''}</dl>
+    <div class="btns dfacoes"><button class="btn pri" data-dfr="baixar">Baixar PDF</button><button class="btn" data-dfr="ver">Visualizar</button><button class="btn" data-dfr="imprimir">Imprimir</button><button class="btn" data-dfr="compartilhar">WhatsApp / compartilhar</button><button class="btn" data-dfr="email">E-mail</button></div>
+    <details class="dfhist"><summary>Histórico do documento</summary><ul>${(r.hist||[]).map(h=>`<li>${new Date(h.t).toLocaleString('pt-BR')} · ${esc(h.ev)}${h.obs?' · '+esc(h.obs):''}</li>`).join('')}</ul></details>
+    <div class="acts">${can?'':'<button type="button" class="btn ghost del" id="dfcanc">Cancelar recibo</button>'}<button type="button" class="btn" id="cancel">Fechar</button></div>`;
+    $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
+    $('card').querySelectorAll('[data-dfr]').forEach(b=>b.onclick=()=>{const a=b.dataset.dfr;r.hist=[...(r.hist||[]),dfEvento(a==='baixar'?'PDF baixado':a==='imprimir'?'impresso':a==='compartilhar'?'compartilhado':a==='email'?'enviado por e-mail':'visualizado')].slice(-60);if(a!=='ver')salvarRec({...r});dfAcaoRecibo(r,a)});
+    if($('dfcanc'))$('dfcanc').onclick=()=>{const m=prompt('Motivo do cancelamento (fica registrado no histórico):','');if(m===null)return;if(m.trim().length<4){toast('Escreva o motivo do cancelamento.');return}
+      salvarRec({...r,status:'cancelado',motivoCanc:m.trim().slice(0,300),cancEm:new Date().toISOString(),hist:[...(r.hist||[]),dfEvento('cancelado',m.trim())]});toast('Recibo cancelado. Ele continua no histórico.');dfVer('recibo',r.id)};
+    return}
+  const n=(S.nfs||[]).find(x=>x.id===id);if(!n)return;const s=DF_ST[n.status]||[n.status,'mute'],v=n.valores||{};
+  $('card').innerHTML=`<h2>Nota fiscal ${esc(n.numero||'(sem número ainda)')}</h2><p><span class="pill" style="--c:var(--${s[1]==='mute'?'mute':s[1]})">${esc(s[0])}</span> <span class="meta">${n.ambiente==='producao'?'Produção':'Homologação (teste, sem valor fiscal)'}</span></p>
+  ${n.status==='rejeitada'||n.status==='erro'?`<div class="box dfaviso"><b>${n.status==='rejeitada'?'A prefeitura ou o emissor recusou a nota.':'Não foi possível falar com o emissor.'}</b><br>${esc(n.mensagem||'Sem detalhes.')}</div>`:''}
+  <dl class="dfres"><dt>Tomador</dt><dd>${esc((n.tomador||{}).nome||'')} · ${esc(dfFmtDoc((n.tomador||{}).doc))}</dd><dt>Serviço</dt><dd>${esc((n.servico||{}).desc||'')}</dd><dt>Valor</dt><dd><b>${R$(v.servico)}</b>${num(v.desconto)?' · desconto '+R$(v.desconto):''}</dd>
+  ${n.codVerif?`<dt>Código de verificação</dt><dd>${esc(n.codVerif)}</dd>`:''}${n.protocolo?`<dt>Protocolo</dt><dd>${esc(n.protocolo)}</dd>`:''}${n.dataEmissao?`<dt>Emissão</dt><dd>${br(n.dataEmissao)}</dd>`:''}</dl>
+  <div class="btns dfacoes">${n.urlPdf?`<a class="btn pri" href="${esc(n.urlPdf)}" target="_blank" rel="noopener">PDF oficial (DANFSe)</a>`:''}${n.urlXml?`<a class="btn" href="${esc(n.urlXml)}" target="_blank" rel="noopener">XML</a>`:''}${n.numero?`<button class="btn" data-dfcopia="${esc(n.numero)}">Copiar número</button>`:''}${n.urlPdf?waLink((n.tomador||{}).tel,`Olá! Segue a nota fiscal ${n.numero} de ${R$(v.servico)}: ${n.urlPdf}`)+`<a class="btn" href="mailto:${esc((n.tomador||{}).email||'')}?subject=${encodeURIComponent('Nota fiscal '+n.numero)}&body=${encodeURIComponent('Segue a nota fiscal '+n.numero+': '+n.urlPdf)}">E-mail</a>`:''}<button class="btn" id="dfcons">Consultar situação</button></div>
+  <details class="dfhist"><summary>Eventos (emissor fiscal)</summary><ul>${(n.eventos||[]).map(h=>`<li>${new Date(h.t).toLocaleString('pt-BR')} · ${esc(h.ev)}${h.obs?' · '+esc(h.obs):''}</li>`).join('')||'<li>Sem eventos.</li>'}</ul></details>
+  <div class="acts">${n.status==='autorizada'?'<button type="button" class="btn ghost del" id="dfncanc">Solicitar cancelamento</button>':''}${['rejeitada','erro'].includes(n.status)?'<button type="button" class="btn" id="dfnrep">Corrigir e emitir de novo</button>':''}<button type="button" class="btn" id="cancel">Fechar</button></div>`;
+  $('sheet').classList.add('on');$('card').scrollTop=0;$('cancel').onclick=fechar;
+  const cp=$('card').querySelector('[data-dfcopia]');if(cp)cp.onclick=()=>{try{navigator.clipboard.writeText(cp.dataset.dfcopia);toast('Número copiado')}catch(e){}};
+  $('dfcons').onclick=async()=>{toast('Consultando o emissor…');try{const r=await dfServidor({acao:'consultar',id:n.id});toast('Situação: '+((DF_ST[r.status]||[r.status])[0]))}catch(e){toast(e.message)}};
+  if($('dfncanc'))$('dfncanc').onclick=async()=>{const j=prompt('Justificativa do cancelamento (mínimo 15 caracteres). A prefeitura pode recusar conforme o prazo e as regras do município:','');if(j===null)return;if(j.trim().length<15){toast('A justificativa precisa de pelo menos 15 caracteres.');return}
+    toast('Pedindo o cancelamento…');try{const r=await dfServidor({acao:'cancelar',id:n.id,justificativa:j.trim()});toast(r.status==='cancelada'?'Nota cancelada.':'Cancelamento solicitado. Acompanhe a situação.')}catch(e){toast(e.message)}};
+  if($('dfnrep'))$('dfnrep').onclick=()=>{fechar();novaNota({pacId:(n.vinc||{}).pacId||'',finIds:(n.vinc||{}).finIds||[],cli:{...(n.tomador||{})},animal:n.animal||dfAnimal(null),desc:(n.servico||{}).desc||'',dataAt:(n.servico||{}).data||hoje(),servico:String(num(v.servico)),desconto:String(num(v.desconto)||''),substitui:n.id})};
+}
+/* ---------- dados fiscais ---------- */
+function editarFiscal(){if(!exigir('financeiro'))return;if(CLIN&&!pode('admin')){toast('Só o dono da clínica altera os dados fiscais.');return}
+  const f={tipo:'',regime:'',...dfFiscal()};
+  const sel=(id,rot,ops,v)=>`<div class="fld h"><label for="${id}">${rot}</label><select id="${id}"><option value="">—</option>${ops.map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${esc(l)}</option>`).join('')}</select></div>`;
+  $('card').innerHTML=`<h2>Meus dados fiscais</h2>
+  <p class="hint">Usados no recibo e, quando a integração estiver ativa, na emissão da NFS-e. Os dados ficam no seu espaço, protegidos pelas regras do banco; senhas, certificado digital e tokens <b>nunca</b> ficam no app.</p>
+  <div class="f">
+   ${sel('fx_tipo','Como você atua *',[['pf','Pessoa física / autônomo'],['pj','Pessoa jurídica']],f.tipo)}
+   <div class="fld" id="fx_orienta"></div>
+   ${dfCampo('fx_nome','Nome completo ou razão social *',f.nome)}${dfCampo('fx_fant','Nome fantasia',f.fantasia)}${dfCampo('fx_doc','CPF ou CNPJ *',f.doc,'inputmode="numeric"')}
+   ${dfCampo('fx_im','Inscrição municipal *',f.im)}${dfCampo('fx_ie','Inscrição estadual (se houver)',f.ie)}
+   <h3 class="sec">Endereço</h3>${dfCampo('fx_cep','CEP *',f.cep,'inputmode="numeric"')}${dfCampo('fx_end','Rua / estrada *',f.end)}${dfCampo('fx_num','Número',f.num)}${dfCampo('fx_bairro','Bairro',f.bairro)}${dfCampo('fx_cid','Cidade *',f.cidade)}${dfCampo('fx_uf','UF *',f.uf,'maxlength="2"')}
+   ${dfCampo('fx_ibge','Código IBGE do município *',f.ibge,'inputmode="numeric" placeholder="7 dígitos (ex.: 1721000)"')}
+   <h3 class="sec">Contato</h3>${dfCampo('fx_tel','Telefone',f.tel,'type="tel"')}${dfCampo('fx_email','E-mail *',f.email,'type="email"')}
+   <h3 class="sec">Tributação</h3>
+   ${sel('fx_reg','Regime tributário *',[['simples','Simples Nacional'],['presumido','Lucro presumido'],['real','Lucro real'],['autonomo','Autônomo (ISS fixo / sem regime de empresa)']],f.regime)}
+   ${dfCampo('fx_cnae','CNAE',f.cnae,'placeholder="ex.: 7500-1/00 (atividades veterinárias)"')}
+   ${dfCampo('fx_ctn','Código de tributação nacional do serviço *',f.ctn,'placeholder="confirme com seu contador"')}
+   ${dfCampo('fx_cmun','Código de serviço municipal (se o município exigir)',f.cmun)}
+   <div class="fld"><label for="fx_obs">Outras exigências do município ou do provedor</label><textarea id="fx_obs" maxlength="600">${esc(f.obs||'')}</textarea></div>
+  </div>
+  <p class="hint">Alíquota de ISS, retenções e regras do seu município não são calculadas pelo VetCamp: quem define é a prefeitura e o emissor. Confirme os códigos com seu contador antes da primeira nota.</p>
+  <p class="dferro late" id="dferro" role="alert"></p>
+  <div class="acts"><button type="button" class="btn" id="cancel">Cancelar</button><button type="button" class="btn pri" id="fx_ok">Salvar</button></div>`;
+  $('sheet').classList.add('on');$('card').scrollTop=0;formSujo=true;$('cancel').onclick=fechar;
+  const ori=()=>{const t=$('fx_tipo').value;$('fx_orienta').innerHTML=t==='pf'?`<div class="box dfaviso"><b>Pessoa física (autônomo):</b> você precisa de inscrição municipal como autônomo na prefeitura e de acesso ao emissor da NFS-e (gov.br ou provedor). Nem todo município permite emissão por pessoa física pelo padrão nacional: confirme na prefeitura.</div>`
+    :t==='pj'?`<div class="box dfaviso"><b>Pessoa jurídica:</b> CNPJ com atividade veterinária no contrato social, inscrição municipal ativa e certificado digital (A1) cadastrado no provedor fiscal. Ter CNPJ não habilita sozinho a emissão: o município e o enquadramento precisam permitir. Atividade veterinária é regulamentada e não pode ser exercida como MEI.</div>`:''};
+  $('fx_tipo').onchange=ori;ori();
+  $('fx_cep').onchange=async()=>{const c=dfSo($('fx_cep').value);if(c.length!==8)return;try{const r=await fetch('https://viacep.com.br/ws/'+c+'/json/');const j=await r.json();if(j.erro)return;if(!dfV('fx_end'))$('fx_end').value=j.logradouro||'';if(!dfV('fx_bairro'))$('fx_bairro').value=j.bairro||'';$('fx_cid').value=j.localidade||'';$('fx_uf').value=j.uf||'';if(j.ibge)$('fx_ibge').value=j.ibge}catch(e){}};
+  $('fx_ok').onclick=()=>{const n={tipo:$('fx_tipo').value,nome:dfV('fx_nome'),fantasia:dfV('fx_fant'),doc:dfSo(dfV('fx_doc')),im:dfV('fx_im'),ie:dfV('fx_ie'),cep:dfSo(dfV('fx_cep')),end:dfV('fx_end'),num:dfV('fx_num'),bairro:dfV('fx_bairro'),cidade:dfV('fx_cid'),uf:dfV('fx_uf').toUpperCase(),ibge:dfSo(dfV('fx_ibge')),tel:dfV('fx_tel'),email:dfV('fx_email'),regime:$('fx_reg').value,cnae:dfV('fx_cnae'),ctn:dfV('fx_ctn'),cmun:dfV('fx_cmun'),obs:dfV('fx_obs'),atualizado:Date.now()};
+    const er=!n.tipo?'Escolha como você atua.':!n.nome?'Informe o nome ou a razão social.':n.doc&&!dfDocOk(n.doc)?'CPF ou CNPJ inválido.':n.tipo==='pj'&&n.doc&&n.doc.length!==14?'Pessoa jurídica usa CNPJ (14 números).':n.tipo==='pf'&&n.doc&&n.doc.length!==11?'Pessoa física usa CPF (11 números).':n.cep&&n.cep.length!==8?'CEP deve ter 8 números.':n.ibge&&n.ibge.length!==7?'Código IBGE deve ter 7 números.':n.uf&&!/^[A-Z]{2}$/.test(n.uf)?'UF com 2 letras.':n.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(n.email)?'E-mail inválido.':null;
+    if(er){$('dferro').textContent=er;return}
+    S.fiscal=n;if(!db)LS.set(PROP()?'vetcamp-fz-fiscal':'samvet-fiscal',n);else{LS.set(PFX+'cache-fiscal',n);fiscalRef().set(n).catch(e=>toast(errMsg(e)))}
+    formSujo=false;fechar();const fl=dfFiscalFalta(n);toast(fl.length?'Dados salvos. Para emitir nota ainda falta: '+fl.join(', '):'Dados fiscais salvos')};
+}
+/* ---------- nota fiscal (NFS-e) ---------- */
+async function dfServidor(corpo){const tok=await AUTH.token();if(!tok)throw new Error('Entre na sua conta para usar a emissão fiscal.');
+  const u=window.SAMVET_FISCAL_URL||('https://southamerica-east1-'+((AUTH.projeto&&AUTH.projeto())||'')+'.cloudfunctions.net/vetcampFiscal');
+  let r;try{r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({...corpo,espaco:CLIN?{cid:CLIN.cid}:{}})})}catch(e){throw new Error('Sem conexão com o servidor. Tente de novo com internet.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.mensagem||'Não foi possível concluir agora.');return j}
+async function novaNota(pre={}){if(!exigir('financeiro'))return;
+  if(!db||!STANDALONE){toast('A emissão de nota fiscal funciona no site próprio do VetCamp, com sua conta.');return}
+  const falta=dfFiscalFalta();if(falta.length){toast('Complete seus dados fiscais: '+falta.join(', '));editarFiscal();return}
+  let srv=S.dfSrv;try{srv=S.dfSrv=await dfServidor({acao:'status'})}catch(e){}
+  if(!srv||!srv.configurado){$('card').innerHTML=`<h2>Emitir nota fiscal</h2><div class="box dfaviso"><b>Emissão fiscal ainda não configurada.</b> Configure sua integração para começar a emitir notas.</div><p class="hint">A nota só é emitida de verdade por um emissor fiscal autorizado (padrão nacional da NFS-e), com seu certificado digital cadastrado nele. O VetCamp nunca mostra uma nota simulada como autorizada. Enquanto isso, gere recibos normalmente.</p><div class="acts"><button class="btn" id="cancel">Fechar</button><button class="btn pri" id="dfirrec">Gerar recibo</button></div>`;$('sheet').classList.add('on');$('cancel').onclick=fechar;$('dfirrec').onclick=()=>{fechar();novoRecibo({pacId:pre.pacId||'',finIds:pre.finIds||[]})};return}
+  const e={pacId:'',finIds:[],cli:{id:'',nome:'',doc:'',tel:'',email:'',end:'',cep:'',ibge:''},animal:dfAnimal(null),dataAt:hoje(),tipoServ:'',desc:'',servico:'',desconto:'',deducoes:'',infoTrib:'',ok:false,...pre};
+  if(e.pacId&&!pre.cli){const p=S.pac.find(x=>x.id===e.pacId);if(p){e.cli={...dfCliDoPac(p),cep:'',ibge:''};e.animal=dfAnimal(p)}if(e.finIds.length){dfPreencherDoFin(e);e.servico=e.total}}
+  const atend=dfPassoAtend(e,{nota:1}),lerA=atend.ler;atend.ler=x=>{lerA(x);if(e.total)e.servico=e.total;return null};
+  const valores={t:'Valores',html:()=>`<div class="fld h"><label for="nf_val">Valor do serviço (R$) *</label><input id="nf_val" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(e.servico)}"></div>
+    <div class="fld h"><label for="nf_dsc">Desconto incondicionado (R$)</label><input id="nf_dsc" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(e.desconto)}"></div>
+    <div class="fld h"><label for="nf_ded">Deduções permitidas pelo município (R$)</label><input id="nf_ded" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(e.deducoes)}"></div>
+    <div class="fld"><label for="nf_inf">Informações tributárias ou complementares exigidas</label><textarea id="nf_inf" maxlength="1000">${esc(e.infoTrib)}</textarea></div>
+    <div class="fld"><div class="ototais" id="nf_res"></div></div><p class="hint">O VetCamp não calcula ISS nem retenções: o emissor aplica as regras do seu município e do seu regime (${esc(({simples:'Simples Nacional',presumido:'Lucro presumido',real:'Lucro real',autonomo:'Autônomo'})[dfFiscal().regime]||'—')}).</p>`,
+    liga:()=>{const c=()=>{const v=dfDinheiro($('nf_val').value),d=dfDinheiro($('nf_dsc').value);$('nf_res').innerHTML=`<div class="otg"><span>Valor final do serviço</span><b class="tnum">${R$(Math.max(0,v-d))}</b></div>`};['nf_val','nf_dsc'].forEach(k=>$(k).oninput=c);c()},
+    ler:(_,volta)=>{e.servico=dfV('nf_val');e.desconto=dfV('nf_dsc');e.deducoes=dfV('nf_ded');e.infoTrib=dfV('nf_inf');if(volta)return null;const v=dfDinheiro(e.servico),d=dfDinheiro(e.desconto),dd=dfDinheiro(e.deducoes);
+      if(!(v>0))return 'Informe o valor do serviço.';if(d<0||d>=v)return 'Desconto deve ser menor que o valor do serviço.';if(dd<0||dd>v-d)return 'Deduções não podem passar do valor do serviço.';return null}};
+  const conf={t:'Conferência',html:()=>{const f=dfFiscal(),v=dfDinheiro(e.servico),d=dfDinheiro(e.desconto);const dup=e.finIds.length?(S.nfs||[]).filter(n=>!['cancelada','rejeitada','erro'].includes(n.status)&&n.id!==e.substitui&&(n.vinc&&n.vinc.finIds||[]).some(id=>e.finIds.includes(id))):[];
+    return `${dup.length?`<div class="box dfaviso"><b>Já existe nota para este lançamento:</b> ${esc(dup.map(n=>n.numero||'em processamento').join(', '))}. Emitir outra pode gerar nota em duplicidade.</div>`:''}
+    <dl class="dfres"><dt>Prestador</dt><dd>${esc(f.nome)} · ${esc(dfFmtDoc(f.doc))} · IM ${esc(f.im)}</dd><dt>Cliente (tomador)</dt><dd>${esc(e.cli.nome)} · ${esc(dfFmtDoc(e.cli.doc))}${e.cli.email?' · '+esc(e.cli.email):''}</dd>
+    <dt>Serviço</dt><dd>${esc(e.desc)}</dd><dt>Data</dt><dd>${br(e.dataAt)} (competência)</dd><dt>Valor</dt><dd><b>${R$(Math.max(0,v-d))}</b>${d?' (serviço '+R$(v)+' − desconto '+R$(d)+')':''}</dd>
+    <dt>Informações fiscais</dt><dd>Código de tributação ${esc(f.ctn)}${f.cmun?' · serviço municipal '+esc(f.cmun):''} · município IBGE ${esc(f.ibge)} · ${S.dfSrv&&S.dfSrv.ambiente==='producao'?'<b>produção</b>':'homologação (teste)'}</dd></dl>
+    <label class="ckl"><input type="checkbox" id="nf_ok"${e.ok?' checked':''}> Confirmo que os dados informados estão corretos e desejo solicitar a emissão desta nota fiscal.</label>`},
+    ler:(_,volta)=>{e.ok=!!$('nf_ok').checked;if(volta)return null;return e.ok?null:'Marque a confirmação para solicitar a emissão.'}};
+  dfPassos('Emitir nota fiscal',[atend,dfPassoCliente(e,{nota:1}),dfPassoServico(e,{nota:1}),valores,conf],e,async e=>{
+    const id=e.idNota||(e.idNota=uid());// mesmo id em toda tentativa: o servidor não emite duas vezes
+    $('dferro').textContent='';$('dfsegue').textContent='Enviando ao emissor…';
+    try{const r=await dfServidor({acao:'emitir',id,nota:{tomador:e.cli,animal:e.animal,servico:{data:e.dataAt,tipo:e.tipoServ,desc:e.desc},valores:{servico:dfDinheiro(e.servico),desconto:dfDinheiro(e.desconto),deducoes:dfDinheiro(e.deducoes)},infoTrib:e.infoTrib,vinc:{pacId:e.pacId||'',finIds:e.finIds},substitui:e.substitui||''}});
+      formSujo=false;fechar();S.vis='docs';render();toast(r.status==='autorizada'?'Nota fiscal autorizada':r.status==='rejeitada'?'Nota recusada: veja o motivo':'Nota enviada. Situação: '+((DF_ST[r.status]||[r.status])[0]));setTimeout(()=>dfVer('nota',id),300)}
+    catch(er){$('dferro').textContent=er.message+' Você pode tentar de novo: a mesma nota não é emitida duas vezes.';$('dfsegue').textContent='Tentar de novo'}
+  },{rotuloFim:'Emitir nota fiscal'});
+}
+/* cliques do módulo */
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-dfrec],[data-dfnota],[data-dffiscal],[data-dff],[data-dfver],[data-dfmais],[data-dfdoc]');if(!t)return;const d=t.dataset;
+  if('dfrec' in d){e.stopPropagation();novoRecibo(d.dfrec?{pacId:d.pid||'',finIds:[d.dfrec]}:{})}
+  else if('dfnota' in d){e.stopPropagation();novaNota(d.dfnota?{pacId:d.pid||'',finIds:[d.dfnota]}:{})}
+  else if('dffiscal' in d){e.stopPropagation();editarFiscal()}
+  else if(d.dff){S.dfF=d.dff;renderDocs()}
+  else if('dfmais' in d){S.dfLim=(S.dfLim||60)+120;renderDocs()}
+  else if(d.dfver){const[tp,id]=d.dfver.split(':');dfVer(tp,id)}
+  else if(d.dfdoc){e.stopPropagation();const ds=docsDoFin(d.dfdoc);if(ds.length===1)dfVer(ds[0].tipo,ds[0].id);else{S.vis='docs';S.sel=null;S.dfQ='';S.dfF='todos';render();toast(ds.length+' documentos vinculados a este lançamento')}}
+},true);
 
 /* ---------- melhorias: PDF de documentos, Pix, carteira, rateio, alertas, modelos, despesas, rota, controlados ---------- */
 const alertasDe=p=>[...(Array.isArray(p.alertas)?p.alertas:[]),...(p.alertaObs?[p.alertaObs]:[])];
@@ -6243,10 +6553,10 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
     dict.onFinal(({text})=>{if(micTa&&text)micTa.value=(micTa.value?micTa.value.replace(/\s*$/,' '):'')+text});
   }
   if(!db){
-    S.pac=ARR(LS.get(lsKey('pacientes'),[])).map(normPac);S.est=ARR(LS.get(lsKey('estoque'),[])).map(normEst);S.cli=LS.get(lsKey('clientes'),[]);S.orc=ARR(LS.get(lsKey('orcamentos'),[])).map(normOrc);S.desp=LS.get(lsKey('despesas'),[]);S.cfg=LS.get(cfgLsKey(),{});
+    S.pac=ARR(LS.get(lsKey('pacientes'),[])).map(normPac);S.est=ARR(LS.get(lsKey('estoque'),[])).map(normEst);S.cli=LS.get(lsKey('clientes'),[]);S.orc=ARR(LS.get(lsKey('orcamentos'),[])).map(normOrc);S.desp=LS.get(lsKey('despesas'),[]);S.rec=LS.get(lsKey('recibos'),[]);S.fiscal=LS.get(PROP()?'vetcamp-fz-fiscal':'samvet-fiscal',{});S.cfg=LS.get(cfgLsKey(),{});
     aplicarModo();
     note(window.__semId?'Não foi possível identificar sua conta neste link, então os dados ficam só neste aparelho. Peça a quem compartilhou para te convidar com acesso de edição.':'Modo local: os dados ficam só neste navegador. Entre na sua conta Claude para acessar de qualquer aparelho.','<button class="btn sm" data-vis="conta">Como entrar</button>');render();return}
-  S.pac=ARR(LS.get(PFX+'cache-pacientes',[])).map(normPac);S.est=ARR(LS.get(PFX+'cache-estoque',[])).map(normEst);S.cli=LS.get(PFX+'cache-clientes',[]);S.orc=ARR(LS.get(PFX+'cache-orcamentos',[])).map(normOrc);S.desp=LS.get(PFX+'cache-despesas',[]);S.cfg=LS.get(PFX+'cache-config',{});if(CLIN)S.cfg={...S.cfg,...pessoaisDe(CLIN.eu)};render();
+  S.pac=ARR(LS.get(PFX+'cache-pacientes',[])).map(normPac);S.est=ARR(LS.get(PFX+'cache-estoque',[])).map(normEst);S.cli=LS.get(PFX+'cache-clientes',[]);S.orc=ARR(LS.get(PFX+'cache-orcamentos',[])).map(normOrc);S.desp=LS.get(PFX+'cache-despesas',[]);S.rec=LS.get(PFX+'cache-recibos',[]);S.nfs=LS.get(PFX+'cache-notas',[]);S.fiscal=LS.get(PFX+'cache-fiscal',{});S.cfg=LS.get(PFX+'cache-config',{});if(CLIN)S.cfg={...S.cfg,...pessoaisDe(CLIN.eu)};render();
   note(S.pac.length?'Mostrando os dados salvos neste aparelho enquanto conecta…':'Carregando pacientes…');
   timer=setTimeout(()=>note('Não foi possível carregar os dados ainda. Verifique a conexão.'),10000);
   const idle=()=>!$('sheet').classList.contains('on');
@@ -6258,6 +6568,9 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
     if(idle()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#view .calc,#view #cfgf,#view .box input')))renderLogo();
   },e=>{clearTimeout(timer);note('Erro ao carregar os dados ('+e.code+').')});
   colRef('despesas').onSnapshot(snap=>{S.desp=mesclarSnap('despesas',snap.docs.map(d=>({...d.data(),id:d.id})),S.desp);cacheLater(PFX+'cache-despesas',S.desp);if(idle()&&['caixa','relat'].includes(S.vis)&&!S.sel)renderLogo()},()=>{});
+  if(!PROP()){colRef('recibos').onSnapshot(snap=>{S.rec=mesclarSnap('recibos',snap.docs.map(d=>({...d.data(),id:d.id})),S.rec);cacheLater(PFX+'cache-recibos',S.rec);if(idle()&&['docs','caixa'].includes(S.vis)&&!S.sel)renderLogo()},()=>{});
+    colRef('notas').onSnapshot(snap=>{S.nfs=snap.docs.map(d=>({...d.data(),id:d.id}));cacheLater(PFX+'cache-notas',S.nfs);if(idle()&&['docs','caixa'].includes(S.vis)&&!S.sel)renderLogo()},()=>{});
+    fiscalRef().onSnapshot(s=>{S.fiscal=s.exists?(s.data()||{}):{};LS.set(PFX+'cache-fiscal',S.fiscal)},()=>{})}
   colRef('orcamentos').onSnapshot(snap=>{S.orc=mesclarSnap('orcamentos',snap.docs.map(d=>normOrc({...d.data(),id:d.id})),S.orc);cacheLater(PFX+'cache-orcamentos',S.orc);if(idle()&&S.vis==='orc'&&!S.sel&&!(document.activeElement&&document.activeElement.id==='qo'))renderLogo()},()=>{});
   try{ouvirCompart()}catch(e){}
   colRef('clientes').onSnapshot(snap=>{S.cli=mesclarSnap('clientes',snap.docs.map(d=>({...d.data(),id:d.id})),S.cli);cacheLater(PFX+'cache-clientes',S.cli);if(idle()&&S.vis==='clientes'&&!S.sel&&!(document.activeElement&&document.activeElement.id==='qc'))renderLogo()},()=>{});

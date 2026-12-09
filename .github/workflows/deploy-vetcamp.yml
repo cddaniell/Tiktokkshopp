@@ -69,7 +69,7 @@ jobs:
               print("::error::A chave é de outro projeto. Gere a chave em Configurações do projeto › Contas de serviço DENTRO do projeto " + " ".join(alvo) + ".")
               sys.exit(1)
           PY
-      - name: Publicar as funções públicas (Central de Conhecimento e medição)
+      - name: Publicar as funções públicas (Central de Conhecimento, medição e documentos fiscais)
         # não usam chave nenhuma; sobem ANTES do site porque o site encaminha /conhecimento, /sitemap.xml e /ir para elas
         if: env.PULAR != '1'
         env:
@@ -79,7 +79,7 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           printf 'SITE_URL=%s\n' "${SITEURL:-https://vetcamp.com.br}" > functions/.env
           (cd functions && npm install --no-audit --no-fund)
-          if ! npx --yes firebase-tools@13.29.1 deploy --project "$PROJ" --only functions:vetcampEvento,functions:vetcampPublico --non-interactive --force; then
+          if ! npx --yes firebase-tools@13.29.1 deploy --project "$PROJ" --only functions:vetcampEvento,functions:vetcampPublico,functions:vetcampFiscal --non-interactive --force; then
             echo "::error::Não foi possível publicar as funções públicas. Confira se o projeto está no plano Blaze e se a chave tem o papel Administrador do Cloud Functions."
             rm -f functions/.env; exit 1
           fi
@@ -132,14 +132,17 @@ jobs:
           SITEURL: ${{ secrets.SITE_URL }}
           ASAASKEY: ${{ secrets.ASAAS_API_KEY }}
           ASAASURL: ${{ secrets.ASAAS_URL }}
+          FISCALPROV: ${{ secrets.FISCAL_PROVEDOR }}
+          FOCUSTOKEN: ${{ secrets.FOCUS_NFE_TOKEN }}
+          FISCALAMB: ${{ secrets.FISCAL_AMBIENTE }}
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           # a medição de visitas (vetcampEvento) não usa chave nenhuma: sobe sempre; as outras funções só com os segredos
-          if { [ -z "$BREVO" ] || [ -z "$REMET" ]; } && [ -z "$ASAAS" ] && [ -z "$OPENAI" ] && [ -z "$ANTHROPIC" ]; then
+          if { [ -z "$BREVO" ] || [ -z "$REMET" ]; } && [ -z "$ASAAS" ] && [ -z "$OPENAI" ] && [ -z "$ANTHROPIC" ] && [ -z "$FOCUSTOKEN" ]; then
             echo "Sem BREVO_API_KEY/EMAIL_REMETENTE, ASAAS_WEBHOOK_TOKEN, OPENAI_API_KEY ou ANTHROPIC_API_KEY nos segredos: só as funções públicas (já publicadas acima)."
             exit 0
           fi
-          printf 'BREVO_API_KEY=%s\nEMAIL_REMETENTE=%s\nSITE_URL=%s\nASAAS_WEBHOOK_TOKEN=%s\nOPENAI_API_KEY=%s\nASAAS_API_KEY=%s\nASAAS_URL=%s\nANTHROPIC_API_KEY=%s\n' "$BREVO" "$REMET" "${SITEURL:-https://vetcamp.com.br}" "$ASAAS" "$OPENAI" "$ASAASKEY" "${ASAASURL:-https://api-sandbox.asaas.com/v3}" "$ANTHROPIC" > functions/.env
+          printf 'BREVO_API_KEY=%s\nEMAIL_REMETENTE=%s\nSITE_URL=%s\nASAAS_WEBHOOK_TOKEN=%s\nOPENAI_API_KEY=%s\nASAAS_API_KEY=%s\nASAAS_URL=%s\nANTHROPIC_API_KEY=%s\nFISCAL_PROVEDOR=%s\nFOCUS_NFE_TOKEN=%s\nFISCAL_AMBIENTE=%s\n' "$BREVO" "$REMET" "${SITEURL:-https://vetcamp.com.br}" "$ASAAS" "$OPENAI" "$ASAASKEY" "${ASAASURL:-https://api-sandbox.asaas.com/v3}" "$ANTHROPIC" "$FISCALPROV" "$FOCUSTOKEN" "${FISCALAMB:-homologacao}" > functions/.env
           (cd functions && npm install --no-audit --no-fund)
           if ! npx --yes firebase-tools@13.29.1 deploy --project "$PROJ" --only functions --non-interactive --force; then
             echo "::warning::Não foi possível publicar as funções do servidor (boas-vindas, pagamentos, VetCamp IA). Confira se o projeto está no plano Blaze e se a chave tem o papel Administrador do Cloud Functions."

@@ -28,6 +28,19 @@ service cloud.firestore {
     match /data/users/{uid}/samvet/{col}/{doc} {
       allow read, delete: if dono(uid) && colecaoValida(col);
       allow create, update: if dono(uid) && colecaoValida(col) && tamanhoOk(doc);
+      // recibos: criados e atualizados pelo dono, nunca apagados; recibo cancelado não volta a valer
+      allow read: if dono(uid) && col in ['recibos', 'notas'];
+      allow create: if dono(uid) && col == 'recibos' && tamanhoOk(doc) && reciboValido();
+      allow update: if dono(uid) && col == 'recibos' && tamanhoOk(doc) && reciboValido()
+        && resource.data.get('status', '') != 'cancelado'
+        && request.resource.data.numero == resource.data.numero;
+      // notas fiscais (NFS-e): só o servidor grava, depois da resposta do emissor fiscal
+    }
+    function reciboValido() {
+      let d = request.resource.data;
+      return d.status in ['emitido', 'cancelado'] && texto(d.numero, 20)
+        && d.valores is map && d.valores.recebido is number && d.valores.recebido > 0
+        && (!('hist' in d) || (d.hist is list && d.hist.size() <= 60));
     }
     // fotos e vídeos do atendimento (miniatura e alta resolução; o vídeo fica no Storage e aqui só o endereço em 'vid')
     function fotoValida() {
@@ -123,6 +136,12 @@ service cloud.firestore {
       }
       match /app/samvet/{col}/{doc} {
         allow read: if membro(cid) && colecaoValida(col);
+        // documentos fiscais: só quem vê o financeiro; recibo nunca é apagado; nota fiscal só o servidor grava
+        allow read: if veFin(cid) && col in ['recibos', 'notas'];
+        allow create: if col == 'recibos' && veFin(cid) && tamanhoOk(doc) && reciboValido();
+        allow update: if col == 'recibos' && veFin(cid) && tamanhoOk(doc) && reciboValido()
+          && resource.data.get('status', '') != 'cancelado'
+          && request.resource.data.numero == resource.data.numero;
 
         allow write: if col == 'config' && ehDono(cid) && (request.resource == null || tamanhoOk(doc));
 

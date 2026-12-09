@@ -85,5 +85,8 @@ exports._teste = { montarEmail, enviarBoasVindas, primeiroNome };
 // área pública: Central de Conhecimento (SEO), sitemap e saídas comerciais com contagem de cliques
 const publico = require('./publico');
 exports.vetcampPublico = publico.criarFuncao(functions, admin);
+// documentos fiscais: emissão, consulta e cancelamento de NFS-e pelo provedor configurado (nunca pelo app)
+const fiscal = require('./fiscal');
+exports.vetcampFiscal = fiscal.criarFuncao(functions, admin);
 const eventos = require('./eventos');
 exports.vetcampEvento = eventos.criarFuncao(functions, admin);
