@@ -3518,8 +3518,8 @@ async function checarNotif(forcar){
   const st=LS.get('vetcamp-notif-st',{});if(!forcar&&st.dia===d)return;
   const its=c.dia?itensDoDia(d):[];let ok=false;
   const srv=pushAtivo()&&!forcar;
-  if(its.length){ok=srv?true:await mostrarNotif(`VetCamp · ${its.length} para hoje`,its.slice(0,4).join('\n')+(its.length>4?`\n+ ${its.length-4}`:''),'vetcamp-dia');if(!forcar)toast(`Hoje: ${its.length} lembrete(s). Veja a ${PROP()?'Lembretes':'Agenda'}.`)}
-  else if(c.motiv||forcar){const ontem=addD(d,-1);if(forcar||(st.motiv!==ontem&&st.motiv!==d)){ok=srv?true:await mostrarNotif('VetCamp',proximaMotiv(),'vetcamp-motiv');st.motiv=d}}
+  if(its.length){ok=srv?true:await mostrarNotif(`Hoje: ${its.length} ${its.length>1?'lembretes':'lembrete'}`,its.slice(0,4).join('\n')+(its.length>4?`\n+ ${its.length-4}`:''),'vetcamp-dia');if(!forcar)toast(`Hoje: ${its.length} lembrete(s). Veja a ${PROP()?'Lembretes':'Agenda'}.`)}
+  else if(c.motiv||forcar){const ontem=addD(d,-1);if(forcar||(st.motiv!==ontem&&st.motiv!==d)){ok=srv?true:await mostrarNotif('Dica do dia',proximaMotiv(),'vetcamp-motiv');st.motiv=d}}
   st.dia=d;LS.set('vetcamp-notif-st',st);salvarAgendaNotif();return ok;
 }
 /* deixa a agenda dos próximos dias guardada para o aviso em segundo plano (celular Android e computador com o app instalado) */

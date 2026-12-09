@@ -66,10 +66,10 @@ self.addEventListener('periodicsync', e => {
     const st = j.st || {}; if (st.dia === d) return;
     const its = (c.dia && j.porDia && j.porDia[d]) || [];
     const opt = { icon: 'icons/icon-192.png', badge: 'icons/icon-192.png' };
-    if (its.length) await self.registration.showNotification('VetCamp · ' + its.length + ' para hoje', { ...opt, body: its.slice(0, 4).join('\n'), tag: 'vetcamp-dia' });
+    if (its.length) await self.registration.showNotification('Hoje: ' + its.length + (its.length > 1 ? ' lembretes' : ' lembrete'), { ...opt, body: its.slice(0, 4).join('\n'), tag: 'vetcamp-dia' });
     else if (c.motiv) {
       const ontem = new Date(Date.parse(d + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-      if (st.motiv !== ontem && st.motiv !== d) { const m = j.msgs || []; if (m.length) await self.registration.showNotification('VetCamp', { ...opt, body: m[Math.floor(Math.random() * m.length)], tag: 'vetcamp-motiv' }); st.motiv = d; }
+      if (st.motiv !== ontem && st.motiv !== d) { const m = j.msgs || []; if (m.length) await self.registration.showNotification('Dica do dia', { ...opt, body: m[Math.floor(Math.random() * m.length)], tag: 'vetcamp-motiv' }); st.motiv = d; }
     }
     st.dia = d; j.st = st;
     await cache.put('/__notif.json', new Response(JSON.stringify(j), { headers: { 'content-type': 'application/json' } }));

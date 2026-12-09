@@ -26,10 +26,10 @@ export function decidir(n) {
   const { dia, hora } = local(tz), env = n.enviado || {};
   if (hora < (+n.hora || 7) || env.dia === dia) return null;
   const its = (n.dia !== false && n.porDia && Array.isArray(n.porDia[dia])) ? n.porDia[dia].filter(x => typeof x === 'string').slice(0, 6) : [];
-  if (its.length) return { dia, enviado: { ...env, dia }, title: `VetCamp · ${its.length} para hoje`, body: its.slice(0, 4).join('\n') + (its.length > 4 ? `\n+ ${its.length - 4}` : ''), tag: 'vetcamp-dia' };
+  if (its.length) return { dia, enviado: { ...env, dia }, title: `Hoje: ${its.length} ${its.length > 1 ? 'lembretes' : 'lembrete'}`, body: its.slice(0, 4).join('\n') + (its.length > 4 ? `\n+ ${its.length - 4}` : ''), tag: 'vetcamp-dia' };
   if (n.motiv !== false && env.motiv !== ontemDe(dia) && env.motiv !== dia) {
     const l = MSG[n.perfil === 'prop' ? 'prop' : 'vet'], i = (+env.i || 0) % l.length;
-    return { dia, enviado: { ...env, dia, motiv: dia, i: i + 1 }, title: 'VetCamp', body: l[i], tag: 'vetcamp-motiv' };
+    return { dia, enviado: { ...env, dia, motiv: dia, i: i + 1 }, title: 'Dica do dia', body: l[i], tag: 'vetcamp-motiv' };
   }
   return { dia, enviado: { ...env, dia }, nada: true };
 }
