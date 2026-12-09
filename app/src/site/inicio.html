@@ -130,7 +130,7 @@ section{padding:clamp(64px,9vw,112px) 0;scroll-margin-top:64px}
 
 /* faixa de fatos */
 .faixa{background:var(--marrom);color:#f3e6d2;padding:22px 0}
-.faixa ul{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;margin:0;padding:0;list-style:none;font-weight:600;font-size:.95rem}
+.faixa ul{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;margin:0 auto;padding:0;list-style:none;font-weight:600;font-size:.95rem}
 .faixa li{display:flex;align-items:center;gap:9px}
 .faixa .ic{color:#e0b884}
 
@@ -158,6 +158,7 @@ section{padding:clamp(64px,9vw,112px) 0;scroll-margin-top:64px}
 
 /* benefícios */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+#beneficios .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr))}
 .card{padding:24px;border-radius:var(--r);background:#fff;border:1px solid var(--linha);display:grid;gap:10px;align-content:start;transition:transform .25s,box-shadow .25s}
 .card:hover{transform:translateY(-3px);box-shadow:var(--sombra2)}
 .card .ic{width:44px;height:44px;padding:10px;border-radius:12px;background:var(--bege);color:var(--marrom)}
@@ -272,6 +273,14 @@ td small{font-size:.82rem;color:var(--tinta);font-weight:600}
 :root{--off:#e2d1b6;--bege:#e2d2b8;--areia:#d9c6a6;--linha:#d6c3a5;--suave:#5e4b3a}
 body{background:var(--off)}
 .bege{background:linear-gradient(180deg,#e4d4ba,#d8c4a3)}
+.fd{position:relative;isolation:isolate}
+.fd::before{content:"";position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;opacity:.34;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.fd::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(228,212,186,.55),rgba(228,212,186,0) 75%)}
+.fd-baias::before{background-image:url(img/fd-baias.webp)}
+.fd-placa::before{background-image:url(img/fd-placa.webp);background-position:40% 50%}
+.fd-bolsa::before{background-image:url(img/fd-bolsa.webp);background-position:30% 50%}
+.fd-baias2::before{background-image:url(img/fd-baias.webp);background-position:50% 70%}
+.lead-sobre{font-weight:600;color:var(--tinta)!important;font-size:1.08rem}
 .foto{position:relative;isolation:isolate;color:#f3e6d2;background-color:#24170c;background-size:cover;background-position:center}
 .foto::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(30,18,8,.88),rgba(36,22,10,.80) 50%,rgba(30,18,8,.90))}
 .f-haras{background-image:url(img/lp-haras.webp)}
@@ -415,7 +424,7 @@ body{background:var(--off)}
       </div>
       <p class="nota">Teste grátis no Essencial e no Pro. Cancele quando quiser, pelo próprio app.</p>
       <ul class="fatos">
-        <li><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Android, iPhone e computador</li>
+        <li><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Android, iOS e computador</li>
         <li><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Animais ilimitados</li>
         <li><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Funciona sem internet</li>
       </ul>
@@ -432,7 +441,7 @@ body{background:var(--off)}
         </div></div>
       </div>
       <div class="chip c1" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 8.6A5 5 0 0 0 7 18h10c.5 0 1-.1 1.4-.2M20.5 15.5A4 4 0 0 0 17 10h-.3A6 6 0 0 0 11 6"/></svg><span>Sem sinal no haras?<small>Registre e tudo sincroniza sozinho depois</small></span></div>
-      <div class="chip c2" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>Lembrete de vacina<small>Retornos e reforços na agenda</small></span></div>
+      <div class="chip c2" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>Lembretes na agenda<small>Retornos, reforços e visitas</small></span></div>
       <div class="chip c3" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Receitas e laudos em PDF<small>Com seu CRMV e assinatura</small></span></div>
       <div class="pontos" role="group" aria-label="Escolher tela">
         <button type="button" aria-current="true" aria-label="Tela inicial"></button><button type="button" aria-label="Indicadores"></button><button type="button" aria-label="Animais"></button><button type="button" aria-label="Ficha"></button><button type="button" aria-label="Agenda"></button><button type="button" aria-label="Histórico"></button>
@@ -450,25 +459,25 @@ body{background:var(--off)}
   </ul>
 </div>
 
-<section class="bege" id="recursos" aria-labelledby="h-rec">
+<section class="bege fd fd-baias" id="recursos" aria-labelledby="h-rec">
   <div class="cx">
-    <div class="cab rv"><span class="selo">Telas reais do app</span><h2 id="h-rec">Tudo o que você precisa no atendimento, num lugar só</h2><p>Sem planilha, caderno ou foto perdida no WhatsApp. Veja como o VetCamp aparece no celular.</p></div>
+    <div class="cab rv"><span class="selo">Telas reais do app</span><h2 id="h-rec">Tudo o que você precisa no atendimento em um só lugar</h2><p>Sem planilha, caderno ou foto perdida no WhatsApp. Veja como o VetCamp aparece no celular.</p></div>
     <div class="demos" id="demonstracao">
       <article class="demo rv">
         <div class="demo-img"><div class="tel tel-anim"><div class="tel-c"><div class="tela"><img class="on" src="img/telas/pacientes.webp" width="540" height="1169" alt="Tela Meus animais, com busca, favoritos, internados e alerta de vacina vencida" loading="lazy" decoding="async"><img src="img/telas/pacientes_int.webp" width="540" height="1169" alt="" loading="lazy" decoding="async"></div></div></div><div class="chip cd" aria-hidden="true"><span>Internados em destaque<small>Filtre com um toque</small></span></div></div>
-        <div class="demo-txt"><h3>Seus animais e clientes organizados</h3><p>Cada animal com raça, sexo, idade, proprietário e haras. Busque por nome, proprietário, haras ou raça e filtre favoritos e internados.</p><p class="ganho"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Vacina vencida aparece em destaque na lista, antes de virar problema.</p></div>
+        <div class="demo-txt"><h3>Seus animais e clientes organizados</h3><p>Cada animal com raça, sexo, idade, proprietário e haras. Busque por nome, proprietário ou haras e filtre favoritos e internados.</p><p class="ganho"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Encontre qualquer animal em segundos, mesmo com centenas cadastrados.</p></div>
       </article>
       <article class="demo rv">
         <div class="demo-img"><div class="tel tel-anim"><div class="tel-c"><div class="tela"><img class="on" src="img/telas/ficha.webp" width="540" height="1169" alt="Ficha completa de um animal" loading="lazy" decoding="async"><img src="img/telas/ficha_dados.webp" width="540" height="1169" alt="" loading="lazy" decoding="async"></div></div></div><div class="chip cd" aria-hidden="true"><span>Ficha completa<small>Dados, histórico e valores</small></span></div></div>
-        <div class="demo-txt"><h3>Ficha completa de cada animal</h3><p>Foto, pelagem, registro, microchip, genealogia, vários proprietários e todo o prontuário clínico: consultas em SOAP, sinais vitais, sanidade e reprodução.</p><p class="ganho"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Chegou ao haras? Abra a ficha e veja tudo antes de examinar.</p></div>
+        <div class="demo-txt"><h3>Ficha completa de cada animal</h3><p>Foto, pelagem, registro, microchip, genealogia, proprietários e todo o prontuário clínico: consultas, sinais vitais, sanidade e reprodução.</p><p class="ganho"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Chegou ao haras? Abra a ficha e veja tudo antes de examinar.</p></div>
       </article>
       <article class="demo rv">
         <div class="demo-img"><div class="tel tel-anim"><div class="tel-c"><div class="tela"><img class="on" src="img/telas/historico.webp" width="540" height="1169" alt="Histórico do animal em linha do tempo, com consultas, vacinas, reprodução e financeiro" loading="lazy" decoding="async"><img src="img/telas/historico2.webp" width="540" height="1169" alt="" loading="lazy" decoding="async"></div></div></div><div class="chip cd" aria-hidden="true"><span>Enviar ao proprietário<small>Ficha em PDF ou resumo</small></span></div></div>
-        <div class="demo-txt"><h3>Histórico em linha do tempo</h3><p>Consultas, vacinas, coberturas, retornos e cobranças em ordem, com data. O resumo do histórico pode ser enviado ao proprietário.</p><p class="ganho"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Responda "quando foi a última vacina?" em segundos.</p></div>
+        <div class="demo-txt"><h3>Histórico em linha do tempo</h3><p>Consultas, exames, coberturas, retornos e cobranças em ordem, com data. O resumo do histórico pode ser enviado ao proprietário.</p><p class="ganho"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Responda "quando foi o último atendimento?" em segundos.</p></div>
       </article>
       <article class="demo rv">
         <div class="demo-img"><div class="tel tel-anim"><div class="tel-c"><div class="tela"><img class="on" src="img/telas/agenda.webp" width="540" height="1169" alt="Agenda com atendimentos, vacinas e retornos" loading="lazy" decoding="async"><img src="img/telas/agenda_semana.webp" width="540" height="1169" alt="" loading="lazy" decoding="async"><img src="img/telas/agenda_mes.webp" width="540" height="1169" alt="" loading="lazy" decoding="async"></div></div></div><div class="chip cd" aria-hidden="true"><span>Dia, semana ou mês<small>Roteiro com Maps e Waze</small></span></div></div>
-        <div class="demo-txt"><h3>Agenda com lembretes</h3><p>Atendimentos, vacinas e retornos em dia, semana ou mês, com lembretes no celular e no computador.</p><p class="ganho"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Vacinas, vermífugos e retornos vencendo aparecem nos lembretes, com mensagem pronta para o proprietário no WhatsApp.</p></div>
+        <div class="demo-txt"><h3>Agenda com lembretes</h3><p>Atendimentos, visitas e retornos em dia, semana ou mês, com lembretes no celular e no computador.</p><p class="ganho"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Retornos, reforços e visitas próximas aparecem nos lembretes, com mensagem pronta para o proprietário no WhatsApp.</p></div>
       </article>
     </div>
   </div>
@@ -485,7 +494,7 @@ body{background:var(--off)}
   </div>
 </section>
 
-<section class="bege" id="beneficios" aria-labelledby="h-ben">
+<section class="bege fd fd-placa" id="beneficios" aria-labelledby="h-ben">
   <div class="cx">
     <div class="cab rv"><span class="selo">Benefícios</span><h2 id="h-ben">Menos papel, mais tempo com o animal</h2></div>
     <div class="cards">
@@ -509,12 +518,13 @@ body{background:var(--off)}
 <!--VIDEO-->
 <!--DEPOIMENTOS-->
 
-<section class="bege" id="sobre" aria-labelledby="h-sobre">
+<section class="bege fd fd-bolsa" id="sobre" aria-labelledby="h-sobre">
   <div class="cx sobre">
     <div class="sobre-img rv"><img src="img/lp-haras.webp" width="1440" height="631" alt="Cavalos em um haras" loading="lazy" decoding="async"></div>
     <div class="txt rv">
       <span class="selo">Sobre o VetCamp</span>
-      <h2 id="h-sobre">Feito para quem atende longe do consultório</h2>
+      <h2 id="h-sobre">O parceiro que faltava na sua rotina a campo</h2>
+      <p class="lead-sobre">Feito para ajudar quem faz atendimento a campo: tudo do animal, do proprietário e do financeiro no bolso, do primeiro chamado ao recibo.</p>
       <p>O VetCamp é um prontuário veterinário focado em grandes animais, principalmente equinos, muares e asininos. Também atende bovinos, bubalinos, ovinos, caprinos e suínos.</p>
       <p>A ideia é simples: o veterinário que passa o dia entre haras, fazendas e estradas de terra precisa de um sistema que funcione no celular, mesmo sem sinal, e que não deixe nada se perder.</p>
       <p>O VetCamp está em fase beta e melhora a cada semana com as sugestões de quem usa. Dá para sugerir melhorias pelo próprio app.</p>
@@ -529,7 +539,7 @@ body{background:var(--off)}
   </div>
 </section>
 
-<section class="bege" aria-labelledby="h-final">
+<section class="bege fd fd-baias2" aria-labelledby="h-final">
   <div class="cx">
     <div class="final rv">
       <h2 id="h-final">Leve o prontuário para o campo</h2>
@@ -544,7 +554,7 @@ body{background:var(--off)}
   <div class="cx">
     <div>
       <a class="marca" href="#topo"><img src="icons/icon-192.png" alt="" width="34" height="34" loading="lazy">VetCamp</a>
-      <p class="desc">Prontuário veterinário para equinos e grandes animais, no celular e no computador.</p>
+      <p class="desc">Prontuário veterinário para grandes animais, no celular e no computador.</p>
     </div>
     <div>
       <h3>Navegação</h3>

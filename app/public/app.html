@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-VtZbpnzcGaDEsaEoq2FcSI3vnHeGpZ1rZcGjBxpJFE8=' 'sha256-ffjXPizNF01T0NwNqL6GN4e6UVD6X3l/ZHJBgovQvrc=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-VtZbpnzcGaDEsaEoq2FcSI3vnHeGpZ1rZcGjBxpJFE8=' 'sha256-yjSbkQQesLtx2fdaC2LJpQN28f43VPxGC5qXivu2yww=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b381b">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
@@ -4902,10 +4902,8 @@ function pvRecursos(){const e=planoDe('essencial'),p=planoDe('pro'),c=planoDe('c
 const PV_VALOR=[['centro','Mais organização na rotina','Atendimentos, agenda e cobranças no mesmo lugar, no celular e no computador.'],
   ['painel','Informações centralizadas','Animais, proprietários, propriedades e documentos ligados entre si, sem planilhas soltas.'],
   ['hist','Histórico sempre à mão','Cada consulta, vacina e exame fica na linha do tempo do animal, pronto para o próximo atendimento.'],
-  ['agenda','Compromissos sob controle','Retornos, vacinas e reforços entram na agenda com lembrete no celular.'],
   ['fin','Financeiro estruturado','Caixa, despesas, cobrança por Pix e saldo por proprietário, com o resultado do mês.'],
   ['ok','Acompanhamento do dia','Painel inicial com pendências, gestantes, internados e estoque baixo.'],
-  ['ferr','Ferramentas veterinárias','Calculadora de doses e fluidoterapia, documentos em PDF com CRMV e visualizador DICOM.'],
   ['equipe','Pronto para equipes','No Clínica, a equipe compartilha o mesmo sistema, com papéis e auditoria.']];
 function pvComp(){const cel=v=>v===1?'<span class="pvsim" aria-label="Incluído">✓</span>':v===0?'<span class="pvnao" aria-label="Não incluído">—</span>':`<span class="pvtx">${esc(v)}</span>`;
   return plComp().map(([nome,linhas],i)=>{const dif=linhas.filter(l=>!(l[1]===l[2]&&l[2]===l[3])).length;

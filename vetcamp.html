@@ -4247,10 +4247,8 @@ function pvRecursos(){const e=planoDe('essencial'),p=planoDe('pro'),c=planoDe('c
 const PV_VALOR=[['centro','Mais organização na rotina','Atendimentos, agenda e cobranças no mesmo lugar, no celular e no computador.'],
   ['painel','Informações centralizadas','Animais, proprietários, propriedades e documentos ligados entre si, sem planilhas soltas.'],
   ['hist','Histórico sempre à mão','Cada consulta, vacina e exame fica na linha do tempo do animal, pronto para o próximo atendimento.'],
-  ['agenda','Compromissos sob controle','Retornos, vacinas e reforços entram na agenda com lembrete no celular.'],
   ['fin','Financeiro estruturado','Caixa, despesas, cobrança por Pix e saldo por proprietário, com o resultado do mês.'],
   ['ok','Acompanhamento do dia','Painel inicial com pendências, gestantes, internados e estoque baixo.'],
-  ['ferr','Ferramentas veterinárias','Calculadora de doses e fluidoterapia, documentos em PDF com CRMV e visualizador DICOM.'],
   ['equipe','Pronto para equipes','No Clínica, a equipe compartilha o mesmo sistema, com papéis e auditoria.']];
 function pvComp(){const cel=v=>v===1?'<span class="pvsim" aria-label="Incluído">✓</span>':v===0?'<span class="pvnao" aria-label="Não incluído">—</span>':`<span class="pvtx">${esc(v)}</span>`;
   return plComp().map(([nome,linhas],i)=>{const dif=linhas.filter(l=>!(l[1]===l[2]&&l[2]===l[3])).length;
