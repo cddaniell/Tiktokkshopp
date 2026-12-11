@@ -414,3 +414,13 @@ Fica em **Financeiro › Documentos e fiscal** (só para quem vê o financeiro).
 6. Só depois troque para o token de produção e `FISCAL_AMBIENTE` = `producao`.
 
 **Testes:** `functions/testes/fiscal-servidor.js` (função com emissor simulado) e `functions/testes/fiscal-teste.js` (40 verificações), com os emuladores do Firebase.
+
+## Melhorias de dezembro de 2026 (pedido completo em `docs/prompt-melhorias-dez-2026.md`)
+
+- **Sem status:** nova opção no status do animal (`status: 'sem'`). Com ela, nenhum selo de status aparece em listas, cartões, contadores do painel nem planilhas; o seletor da ficha continua para mudar depois.
+- **Castrado:** o campo do cadastro se chama só "Castrado" (valores gravados continuam "Sim"/"Não").
+- **Exclusão rápida com Desfazer:** um toque exclui e o item some na hora; aparece um aviso pequeno com "Desfazer" e uma linha que diminui por 7 segundos. A exclusão vai primeiro para a fila guardada no aparelho (`pendentes`), então recarregar ou fechar a página logo depois não traz o item de volta. Gravações a caminho também vão para a fila se a página fechar (`pagehide`). `comDesfazer(msg, ação)` guarda como estava (configuração, ficha aberta e itens apagados) e oferece Desfazer para qualquer exclusão.
+- **Laudos com modelo pronto:** botão "+ Criar laudo agora" em Documentos e em Anexos. Setores: Clínica, Laboratório (hemograma, bioquímico, urinálise, OPG, citologia, resultado externo), Imagem, Reprodução, Cirurgia e anestesia, Locomotor, Odontologia, Oftalmologia, Necropsia e os documentos já existentes. O texto vem com os dados do animal e da clínica; resultados e **valores de referência ficam em branco** (cada laboratório tem os seus). "Salvar como meu modelo" guarda o texto em `config.laudosMeus` (até 30), com `{animal}` e `{tutor}` trocados automaticamente.
+- **Fotos por envio:** cada envio ganha um código (`envio`, liberado nas regras do banco) e vira um grupo próprio com nome, data, "+ Fotos" (adiciona no mesmo grupo) e "Renomear". Fotos antigas são agrupadas por nome + data. As fotos tiradas dentro de um registro também pedem o nome. Excluir foto/vídeo tem Desfazer (o vídeo só sai do armazenamento depois que o aviso some).
+- **Exportação:** PDF dos documentos e laudos com quadro de identificação, seções com faixa, resultados em tabela com linhas alternadas e campo de referência; página HTML de reserva com cabeçalho da clínica; planilhas CSV com acentos e datas dd/mm/aaaa no Excel.
+- **Correção:** o rascunho do formulário não fica mais guardado depois de salvar (antes podia aparecer "Continuar rascunho" à toa no próximo cadastro).

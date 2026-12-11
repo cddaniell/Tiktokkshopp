@@ -1,6 +1,6 @@
 /* VetCamp · guarda a página para o aplicativo abrir mesmo com sinal fraco.
    Os dados em si ficam no banco do Firebase, que já funciona sem internet. */
-const CACHE = 'samvet-8a7c479e60';
+const CACHE = 'samvet-eb94df77cd';
 const BASICO = ['./', 'app', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png',
   'lib/firebase-app-compat.js', 'lib/firebase-app-check-compat.js', 'lib/firebase-auth-compat.js', 'lib/firebase-firestore-compat.js',
   'lib/firebase-storage-compat.js', 'lib/firebase-messaging-compat.js'];
