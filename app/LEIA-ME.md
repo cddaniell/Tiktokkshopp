@@ -376,6 +376,7 @@ Com "Cobrança de planos ligada", quem está sem plano continua vendo tudo, mas 
 1. Crie uma chave em https://platform.claude.com (Settings › API keys) e coloque crédito em Billing.
 2. No GitHub: **Settings › Secrets and variables › Actions › New repository secret** → nome `ANTHROPIC_API_KEY`, valor = a chave.
 3. Rode **Actions › Publicar VetCamp › Run workflow**. A interpretação passa a usar o Claude Haiku 5.5; a `OPENAI_API_KEY` continua servindo para transcrever áudio (quando o celular não transcreve) e de reserva se o Claude falhar.
+**Com Google Gemini** (`GEMINI_API_KEY`): crie a chave no Google AI Studio (ou no Vertex AI, modo expresso) e cadastre como segredo `GEMINI_API_KEY` no GitHub; publique. O Gemini interpreta o texto e, se não houver `OPENAI_API_KEY`, também transcreve o áudio. A chave vai só no cabeçalho, no servidor. Ordem automática do texto: Claude › Gemini › OpenAI (o que tiver chave; se um falhar, passa para o próximo). No painel (Centro de comando › Inteligência artificial) dá para pôr o Gemini primeiro, trocar o modelo (padrão `gemini-flash-latest`, reserva `gemini-2.5-flash`) e ajustar os preços. Teste sem internet: `node functions/testes/ia-gemini-teste.js`.
 Sem internet, o leitor do próprio app organiza o básico da fala (sinais vitais, dor, motilidade, fezes, refluxo, medicamentos com dose e via, retorno e valor) e a IA confere quando a conexão volta.
 
 ## GTA (Guia de Trânsito Animal)

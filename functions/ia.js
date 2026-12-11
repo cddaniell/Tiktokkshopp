@@ -1,7 +1,7 @@
 // Estagiário IA (VetCamp): transcreve o áudio do atendimento, interpreta e devolve os campos da consulta já organizados.
 // Fluxo: áudio -> transcrição -> interpretação (JSON estrito) -> validação aqui no servidor -> prévia no app -> o veterinário confere e salva.
 // Segurança:
-//  - as chaves dos provedores ficam só no servidor (ANTHROPIC_API_KEY para o Claude, OPENAI_API_KEY para áudio e reserva; segredo do GitHub que vira functions/.env na publicação);
+//  - as chaves dos provedores ficam só no servidor (ANTHROPIC_API_KEY para o Claude, GEMINI_API_KEY para o Gemini, OPENAI_API_KEY para áudio e reserva; segredo do GitHub que vira functions/.env na publicação);
 //  - só contas logadas e com e-mail confirmado; conta suspensa não usa;
 //  - o modelo não acessa o banco: recebe só o que o veterinário falou ou digitou e devolve um JSON que é validado campo a campo;
 //  - cada pedido tem um código único (reqId): reenviar nunca cobra duas vezes; falha antes de processar não cobra;
@@ -15,6 +15,14 @@ const CONFIG_PADRAO = {
   // interpretação do texto: 'auto' usa o Claude (Anthropic) quando existe ANTHROPIC_API_KEY e a OpenAI de reserva
   provedorTexto: 'auto',
   modeloClaude: 'claude-haiku-5-5',
+  // Google Gemini (GEMINI_API_KEY): interpreta o texto e, sem a OpenAI, também transcreve o áudio.
+  // 'gemini-flash-latest' acompanha o Flash mais novo; se for recusado, usa o modeloGeminiReserva.
+  modeloGemini: 'gemini-flash-latest',
+  modeloGeminiReserva: 'gemini-2.5-flash',
+  // preços em dólar por milhão de tokens (confira em ai.google.dev/pricing e ajuste no painel)
+  precoGeminiEntradaM: 0.30,
+  precoGeminiSaidaM: 2.50,
+  precoGeminiAudioM: 1.00,
   precoClaudeEntradaM: 0.10,
   precoClaudeSaidaM: 0.50,
   // transcrição (só quando o celular não transcreve): gpt-transcribe substitui o gpt-4o-mini-transcribe (desligado em 26/02/2027)
@@ -305,19 +313,78 @@ function provedorAnthropic(chave, base = 'https://api.anthropic.com/v1', fetchFn
     }
   };
 }
-// junta os provedores: texto no Claude (OpenAI de reserva se o Claude falhar), áudio na OpenAI
-function provedorCombinado(claude, openai) {
-  if (!claude && !openai) return null;
+// ---------------- provedor Google Gemini: interpreta o texto e transcreve o áudio ----------------
+// A chave vai no cabeçalho (nunca na resposta). Tenta a API do Gemini (generativelanguage) e, se a chave for do
+// Vertex AI (modo expresso), a mesma chamada no aiplatform. Resposta em JSON, conferida em validarExtracao.
+function provedorGemini(chave, fetchFn = fetch) {
+  const BASES = [
+    m => ({ url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, headers: { 'x-goog-api-key': chave } }),
+    m => ({ url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(m)}:generateContent`, headers: { 'x-goog-api-key': chave } })
+  ];
+  let baseOk = null;
+  const chamar = async (corpo, cfg, ms) => {
+    const modelos = [cfg.modeloGemini || CONFIG_PADRAO.modeloGemini, cfg.modeloGeminiReserva || CONFIG_PADRAO.modeloGeminiReserva].filter((m, i, a) => m && a.indexOf(m) === i);
+    const bases = baseOk != null ? [baseOk, ...BASES.keys()].filter((b, i, a) => a.indexOf(b) === i) : [...BASES.keys()];
+    let ultimo;
+    for (const b of bases) for (const m of modelos) {
+      const { url, headers } = BASES[b](m);
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+      let r, txt;
+      try { r = await fetchFn(url, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(corpo) }); txt = await r.text(); }
+      finally { clearTimeout(t); }
+      if (r.ok) { baseOk = b; return JSON.parse(txt); }
+      ultimo = new Error('gemini ' + r.status + ': ' + String(txt).slice(0, 200)); ultimo.status = r.status;
+      // modelo inexistente (404) ou chave de outro serviço (400/401/403): tenta o próximo modelo / endereço; limite ou erro do Google: para
+      if (![400, 401, 403, 404].includes(r.status)) throw ultimo;
+    }
+    throw ultimo;
+  };
+  const texto = d => ((((d.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+  const uso = d => d.usageMetadata || {};
+  const bloqueado = d => !!((d.promptFeedback && d.promptFeedback.blockReason) || (((d.candidates || [])[0] || {}).finishReason === 'SAFETY'));
   return {
+    nome: 'gemini',
     async transcrever(buf, mime, cfg) {
-      if (!openai) { const e = new Error('transcrição no servidor precisa da OPENAI_API_KEY'); e.status = 503; throw e; }
-      return openai.transcrever(buf, mime, cfg);
+      const d = await chamar({
+        contents: [{ role: 'user', parts: [
+          { text: 'Transcreva em português do Brasil, palavra por palavra, este áudio de um atendimento veterinário de equinos e grandes animais (termos como claudicação, membro anterior direito, TPC, mucosas normocoradas, motilidade, bpm, mpm, fenilbutazona, flunixin meglumina). Responda somente com o texto falado, sem comentários.' },
+          { inline_data: { mime_type: String(mime || 'audio/webm').split(';')[0], data: Buffer.from(buf).toString('base64') } }] }],
+        generationConfig: { temperature: 0 }
+      }, cfg, 90000);
+      return { texto: texto(d).trim(), segundos: 0 };
     },
     async interpretar(fala, ctx, cfg) {
-      const usarClaude = claude && cfg.provedorTexto !== 'openai';
-      if (!usarClaude) return openai.interpretar(fala, ctx, cfg);
-      try { return await claude.interpretar(fala, ctx, cfg); }
-      catch (e) { if (!openai) throw e; console.warn('Claude falhou, usando a OpenAI:', String(e && e.message || e).slice(0, 200)); return openai.interpretar(fala, ctx, cfg); }
+      const d = await chamar({
+        systemInstruction: { parts: [{ text: INSTRUCOES + '\n\nFORMATO DA RESPOSTA: responda SOMENTE com um objeto JSON válido. Use exatamente as chaves e tipos deste esquema JSON (use null quando não houver valor):\n' + JSON.stringify(ESQUEMA) }] },
+        contents: [{ role: 'user', parts: [{ text: msgUsuario(fala, ctx) }] }],
+        generationConfig: { temperature: 0, maxOutputTokens: 4000, responseMimeType: 'application/json' }
+      }, cfg, 60000);
+      const u = uso(d), tokIn = +u.promptTokenCount || 0, tokOut = (+u.candidatesTokenCount || 0) + (+u.thoughtsTokenCount || 0);
+      const pr = { precoIn: cfg.precoGeminiEntradaM, precoOut: cfg.precoGeminiSaidaM };
+      if (bloqueado(d)) return { json: { intencao: 'conversa', resposta: 'Não consegui processar esse pedido.' }, tokIn, tokOut, ...pr };
+      return { json: jsonDoTexto(texto(d)), tokIn, tokOut, ...pr };
+    }
+  };
+}
+// junta os provedores. Texto: Claude, depois Gemini, depois OpenAI (cada um é reserva do anterior; cfg.provedorTexto escolhe o primeiro).
+// Áudio no servidor: OpenAI; sem ela, Gemini.
+function provedorCombinado(claude, openai, gemini) {
+  if (!claude && !openai && !gemini) return null;
+  return {
+    async transcrever(buf, mime, cfg) {
+      if (openai) { try { return await openai.transcrever(buf, mime, cfg) } catch (e) { if (!gemini) throw e; console.warn('OpenAI falhou no áudio, usando o Gemini:', String(e && e.message || e).slice(0, 200)) } }
+      if (gemini) return gemini.transcrever(buf, mime, cfg);
+      const e = new Error('transcrição no servidor precisa da OPENAI_API_KEY ou da GEMINI_API_KEY'); e.status = 503; throw e;
+    },
+    async interpretar(fala, ctx, cfg) {
+      const todos = { claude, gemini, openai };
+      const ordem = [cfg.provedorTexto, 'claude', 'gemini', 'openai'].filter((k, i, a) => todos[k] && a.indexOf(k) === i);
+      let erro;
+      for (const k of ordem) {
+        try { return await todos[k].interpretar(fala, ctx, cfg); }
+        catch (e) { erro = e; console.warn(k + ' falhou na interpretação:', String(e && e.message || e).slice(0, 200)); }
+      }
+      throw erro;
     }
   };
 }
@@ -572,8 +639,8 @@ function criarFuncao(functions, admin) {
       const corpo = typeof req.body === 'object' && req.body ? req.body : {};
       if (corpo.acao === 'saldo') { res.json(await saldo(db, u.uid, Date.now(), corpo.org)); return; }
       if (corpo.acao === 'passe') { res.json(await passe(db, u.uid, corpo)); return; }
-      const chave = process.env.OPENAI_API_KEY || '', chaveClaude = process.env.ANTHROPIC_API_KEY || '';
-      const provedor = provedorCombinado(chaveClaude ? provedorAnthropic(chaveClaude) : null, chave ? provedorOpenAI(chave, process.env.OPENAI_BASE_URL || undefined) : null);
+      const chave = process.env.OPENAI_API_KEY || '', chaveClaude = process.env.ANTHROPIC_API_KEY || '', chaveGemini = process.env.GEMINI_API_KEY || '';
+      const provedor = provedorCombinado(chaveClaude ? provedorAnthropic(chaveClaude) : null, chave ? provedorOpenAI(chave, process.env.OPENAI_BASE_URL || undefined) : null, chaveGemini ? provedorGemini(chaveGemini) : null);
       const r = await processar(db, u.uid, corpo, { provedor, inc: n => admin.firestore.FieldValue.increment(n) });
       res.json(r);
     } catch (e) {
@@ -584,4 +651,4 @@ function criarFuncao(functions, admin) {
   });
 }
 
-module.exports = { processar, saldo, passe, PASSE_PADRAO, validarExtracao, provedorOpenAI, provedorAnthropic, provedorCombinado, jsonDoTexto, criarFuncao, CONFIG_PADRAO, ESQUEMA, INSTRUCOES, CAMPOS, SEL, saldoDe, chavePlano };
+module.exports = { processar, saldo, passe, PASSE_PADRAO, validarExtracao, provedorOpenAI, provedorAnthropic, provedorGemini, provedorCombinado, jsonDoTexto, criarFuncao, CONFIG_PADRAO, ESQUEMA, INSTRUCOES, CAMPOS, SEL, saldoDe, chavePlano };

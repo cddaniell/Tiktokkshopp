@@ -129,6 +129,7 @@ jobs:
           ASAAS: ${{ secrets.ASAAS_WEBHOOK_TOKEN }}
           OPENAI: ${{ secrets.OPENAI_API_KEY }}
           ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI: ${{ secrets.GEMINI_API_KEY }}
           SITEURL: ${{ secrets.SITE_URL }}
           ASAASKEY: ${{ secrets.ASAAS_API_KEY }}
           ASAASURL: ${{ secrets.ASAAS_URL }}
@@ -138,11 +139,11 @@ jobs:
         run: |
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           # a medição de visitas (vetcampEvento) não usa chave nenhuma: sobe sempre; as outras funções só com os segredos
-          if { [ -z "$BREVO" ] || [ -z "$REMET" ]; } && [ -z "$ASAAS" ] && [ -z "$OPENAI" ] && [ -z "$ANTHROPIC" ] && [ -z "$FOCUSTOKEN" ]; then
-            echo "Sem BREVO_API_KEY/EMAIL_REMETENTE, ASAAS_WEBHOOK_TOKEN, OPENAI_API_KEY ou ANTHROPIC_API_KEY nos segredos: só as funções públicas (já publicadas acima)."
+          if { [ -z "$BREVO" ] || [ -z "$REMET" ]; } && [ -z "$ASAAS" ] && [ -z "$OPENAI" ] && [ -z "$ANTHROPIC" ] && [ -z "$GEMINI" ] && [ -z "$FOCUSTOKEN" ]; then
+            echo "Sem BREVO_API_KEY/EMAIL_REMETENTE, ASAAS_WEBHOOK_TOKEN, OPENAI_API_KEY, ANTHROPIC_API_KEY ou GEMINI_API_KEY nos segredos: só as funções públicas (já publicadas acima)."
             exit 0
           fi
-          printf 'BREVO_API_KEY=%s\nEMAIL_REMETENTE=%s\nSITE_URL=%s\nASAAS_WEBHOOK_TOKEN=%s\nOPENAI_API_KEY=%s\nASAAS_API_KEY=%s\nASAAS_URL=%s\nANTHROPIC_API_KEY=%s\nFISCAL_PROVEDOR=%s\nFOCUS_NFE_TOKEN=%s\nFISCAL_AMBIENTE=%s\n' "$BREVO" "$REMET" "${SITEURL:-https://vetcamp.com.br}" "$ASAAS" "$OPENAI" "$ASAASKEY" "${ASAASURL:-https://api-sandbox.asaas.com/v3}" "$ANTHROPIC" "$FISCALPROV" "$FOCUSTOKEN" "${FISCALAMB:-homologacao}" > functions/.env
+          printf 'BREVO_API_KEY=%s\nEMAIL_REMETENTE=%s\nSITE_URL=%s\nASAAS_WEBHOOK_TOKEN=%s\nOPENAI_API_KEY=%s\nASAAS_API_KEY=%s\nASAAS_URL=%s\nANTHROPIC_API_KEY=%s\nFISCAL_PROVEDOR=%s\nFOCUS_NFE_TOKEN=%s\nFISCAL_AMBIENTE=%s\nGEMINI_API_KEY=%s\n' "$BREVO" "$REMET" "${SITEURL:-https://vetcamp.com.br}" "$ASAAS" "$OPENAI" "$ASAASKEY" "${ASAASURL:-https://api-sandbox.asaas.com/v3}" "$ANTHROPIC" "$FISCALPROV" "$FOCUSTOKEN" "${FISCALAMB:-homologacao}" "$GEMINI" > functions/.env
           (cd functions && npm install --no-audit --no-fund)
           if ! npx --yes firebase-tools@13.29.1 deploy --project "$PROJ" --only functions --non-interactive --force; then
             echo "::warning::Não foi possível publicar as funções do servidor (boas-vindas, pagamentos, VetCamp IA). Confira se o projeto está no plano Blaze e se a chave tem o papel Administrador do Cloud Functions."
