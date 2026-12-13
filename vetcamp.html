@@ -614,6 +614,9 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label,summary
 /* celular: Salvar grande e sempre perto do polegar */
 @media (max-width:699px){#card form>.acts:last-of-type,#card>.acts:last-child{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom,0px));z-index:3;margin-bottom:calc(-24px - env(safe-area-inset-bottom,0px));padding:16px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 22%);flex-wrap:nowrap}
 #card form>.acts:last-of-type .btn.pri,#card>.acts:last-child .btn.pri{flex:1;min-height:52px;font-size:17px;justify-content:center}}
+.volta-seta{position:fixed;left:0;z-index:120;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;pointer-events:none;background:linear-gradient(180deg,#f2d7a4,#d1a450);box-shadow:0 4px 14px rgb(46 26 5/.35);border:1px solid #a66b2e}
+.volta-seta svg{width:22px;height:22px;fill:none;stroke:#2e1a05;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.volta-seta.pronta{background:linear-gradient(180deg,#e3be72,#a66b2e)}
 /* fotos aparecem como cortina abrindo */
 .hfmini img,.gfoto img,#fv_img{animation:cortina .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cortina{from{clip-path:inset(0 100% 0 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
@@ -1837,7 +1840,43 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&navAberto){const g=navAberto
 addEventListener('resize',()=>{if(navAberto)posicionarMenu()});addEventListener('scroll',()=>{if(navAberto)posicionarMenu()},{passive:true});
 let renderTimer=null;
 function renderLogo(){if(renderTimer)return;renderTimer=setTimeout(()=>{renderTimer=null;render()},60)}
-function render(){try{render0()}finally{try{depoisRender()}catch(e){}try{marcaRecursos()}catch(e){}}}
+function render(){try{render0()}finally{try{depoisRender()}catch(e){}try{marcaRecursos()}catch(e){}try{marcaPilha()}catch(e){}}}
+/* ---------- voltar: deslizar da borda esquerda para a direita (ou o "voltar" do celular) ----------
+   1º fecha o que estiver aberto (formulário, janela, assistente, menu); depois volta para a tela anterior. */
+const PILHA=[];let pilhaUlt=null,voltando=false,ultVolta=0;
+function marcaPilha(){const k={vis:S.vis,sel:S.sel||null,cli:S.cliSel||null},sk=JSON.stringify(k);
+  if(pilhaUlt&&pilhaUlt.s!==sk&&!voltando){PILHA.push(pilhaUlt.k);if(PILHA.length>40)PILHA.shift()}
+  pilhaUlt={k,s:sk};voltando=false;guardaVolta()}
+function camadaAberta(){const f=$('fab');return $('sheet').classList.contains('on')||!!$('iapanel')||!!$('plpage')||!!(f&&f.classList.contains('on'))||!!navAberto}
+function podeVoltar(){return camadaAberta()||PILHA.length>0||!!S.sel}
+function voltarApp(){
+  if($('sheet').classList.contains('on')){if(formSujo){toast('Há alterações não salvas: toque em Salvar ou em Cancelar.');return true}fechar();return true}
+  if($('iapanel')){iaFechar();return true}
+  if($('plpage')){plFechar();return true}
+  const f=$('fab');if(f&&f.classList.contains('on')){f.classList.remove('on');const b=f.querySelector('[data-fab]');if(b)b.setAttribute('aria-expanded','false');return true}
+  if(navAberto){fecharMenu();return true}
+  const ant=PILHA.pop();if(ant){voltando=true;navAberto='';S.vis=ant.vis;S.sel=ant.sel;S.cliSel=ant.cli;render();scrollTo(0,0);return true}
+  if(S.sel){S.sel=null;render();return true}
+  return false}
+function voltarUmaVez(){const t=Date.now();if(t-ultVolta<650)return true;ultVolta=t;return voltarApp()}
+/* no site próprio, o voltar do celular e do navegador também passa por aqui (uma entrada "guarda" no histórico) */
+const GUARDA=STANDALONE&&!!(window.history&&history.pushState);let guardaOn=false;
+function guardaVolta(){if(!GUARDA||guardaOn||!podeVoltar())return;try{history.pushState({vcg:1},'');guardaOn=true}catch(e){}}
+if(GUARDA){addEventListener('popstate',e=>{if(e.state&&e.state.vcg)return;guardaOn=false;voltarUmaVez();setTimeout(guardaVolta,0)});
+  document.addEventListener('click',()=>setTimeout(guardaVolta,0),true);
+  document.addEventListener('DOMContentLoaded',()=>{const sh=$('sheet');if(sh)new MutationObserver(guardaVolta).observe(sh,{attributes:true,attributeFilter:['class']})})}
+/* gesto: começa colado na borda esquerda e arrasta para a direita */
+(()=>{let x0=0,y0=0,on=false,seta=null,dx=0;
+  const lim=()=>Math.min(110,innerWidth*.28);
+  addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const t=e.touches[0];if(t.clientX>22||!podeVoltar()){on=false;return}on=true;x0=t.clientX;y0=t.clientY;dx=0},{passive:true});
+  addEventListener('touchmove',e=>{if(!on)return;const t=e.touches[0];dx=t.clientX-x0;const dy=Math.abs(t.clientY-y0);
+    if(dy>40&&dy>dx){on=false;if(seta)seta.remove(),seta=null;return}
+    if(dx<8)return;if(!seta){seta=document.createElement('div');seta.className='volta-seta';seta.setAttribute('aria-hidden','true');seta.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';document.body.appendChild(seta)}
+    const p=Math.min(1,dx/lim());seta.style.top=(t.clientY-22)+'px';seta.style.transform=`translateX(${Math.min(dx,lim())*.55-44}px) scale(${.7+p*.3})`;seta.style.opacity=.35+p*.65;seta.classList.toggle('pronta',p>=1)},{passive:true});
+  const fim=()=>{if(!on)return;on=false;const ok=dx>=lim();if(seta){const s=seta;seta=null;s.style.transition='transform .18s,opacity .18s';s.style.opacity=0;s.style.transform+=' translateX(-30px)';setTimeout(()=>s.remove(),200)}
+    if(ok){if(navigator.vibrate)navigator.vibrate(8);voltarUmaVez()}};
+  addEventListener('touchend',fim,{passive:true});addEventListener('touchcancel',()=>{dx=0;fim()},{passive:true});
+})();
 function render0(){
   if(ATALHO.vis){S.vis=ATALHO.vis;ATALHO.vis=null}
   if(!visOk(S.vis))S.vis='pac';

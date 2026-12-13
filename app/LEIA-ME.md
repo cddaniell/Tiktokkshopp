@@ -432,3 +432,4 @@ Fica em **Financeiro › Documentos e fiscal** (só para quem vê o financeiro).
 - Computador: menu lateral em trilho de ícones que abre ao passar o mouse; botão "Fixar menu aberto" (guardado em `vetcamp-lateral-fixa`).
 - Tema "Café e ouro" em Aparência (fundo café com brilho dourado e granulado, títulos em itálico com serifa).
 - Detalhes: cartão do animal cresce até virar a ficha; Salvar sem sair da tela pulsa com ✓ no próprio botão; fotos aparecem em cortina; no celular o Salvar dos formulários fica grande e preso embaixo.
+- Voltar por gesto: deslizar da borda esquerda para a direita fecha o que estiver aberto (formulário, assistente, planos, menu) ou volta à tela anterior; no site próprio o "voltar" do celular/navegador faz o mesmo (entrada-guarda no histórico). Formulário com texto não fecha sozinho.
