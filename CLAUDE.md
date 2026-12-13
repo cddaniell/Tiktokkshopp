@@ -8,3 +8,4 @@
 - Não renomear identificadores internos com "samvet" (chaves do localStorage, caminho `data/users/<id>/samvet/...` no banco, `window.SAMVET_*`): mudar isso faz os usuários perderem acesso aos dados já salvos.
 - Responder sempre em português do Brasil.
 - **Publicar só com autorização:** antes de qualquer `git push` (que publica o site pelo GitHub Actions) ou de publicar o artifact, mostrar o que mudou e pedir autorização ao usuário. Nunca publicar sem um "pode publicar".
+- **Paleta oficial (Champagne Gold):** #2E1A05 · #5C3311 · #A66B2E · #D1A450 · #F2D7A4 · #FFF5E1. Toda cor nova (app, site, admin, PDF) deve sair dessa paleta ou de tons entre elas; vermelho/verde/azul só para estados (internado, alta, erro).
