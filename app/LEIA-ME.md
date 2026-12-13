@@ -425,3 +425,10 @@ Fica em **Financeiro › Documentos e fiscal** (só para quem vê o financeiro).
 - **Fotos por envio:** cada envio ganha um código (`envio`, liberado nas regras do banco) e vira um grupo próprio com nome, data, "+ Fotos" (adiciona no mesmo grupo) e "Renomear". Fotos antigas são agrupadas por nome + data. As fotos tiradas dentro de um registro também pedem o nome. Excluir foto/vídeo tem Desfazer (o vídeo só sai do armazenamento depois que o aviso some).
 - **Exportação:** PDF dos documentos e laudos com quadro de identificação, seções com faixa, resultados em tabela com linhas alternadas e campo de referência; página HTML de reserva com cabeçalho da clínica; planilhas CSV com acentos e datas dd/mm/aaaa no Excel.
 - **Correção:** o rascunho do formulário não fica mais guardado depois de salvar (antes podia aparecer "Continuar rascunho" à toa no próximo cadastro).
+
+### Paleta Champagne Gold e ideias dos reels (dez/2026)
+- Paleta oficial em todo o site: #2E1A05 · #5C3311 · #A66B2E · #D1A450 · #F2D7A4 · #FFF5E1 (botões principais dourados).
+- Tela de entrada: Google primeiro, "Continuar com e-mail" em um botão, etiqueta "Último usado", troca entrar/criar por link.
+- Computador: menu lateral em trilho de ícones que abre ao passar o mouse; botão "Fixar menu aberto" (guardado em `vetcamp-lateral-fixa`).
+- Tema "Café e ouro" em Aparência (fundo café com brilho dourado e granulado, títulos em itálico com serifa).
+- Detalhes: cartão do animal cresce até virar a ficha; Salvar sem sair da tela pulsa com ✓ no próprio botão; fotos aparecem em cortina; no celular o Salvar dos formulários fica grande e preso embaixo.

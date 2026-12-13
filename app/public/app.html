@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-v+FCv0FMhu0C0kwCh3WbPsUAlKoHW4LpopXNbxEF5pk=' 'sha256-5jmy7QHpqM8tQngWDfJc4z9z0z4mCLBVYjBGrFg/ESE=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-vA704JpNAVhOxw4G9fYbiqmao2u85WGkbmQDKdYsI7o=' 'sha256-Lw2oOIGql9Pj+k0XBLMwCIHV49SNxBF3X+XuAGY5qYU=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2e1a05">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
@@ -315,6 +315,15 @@ textarea.doc{width:100%;min-height:340px;font:15px/1.5 var(--body);padding:12px;
   .nav .navrec{opacity:.7;font-size:13px;min-height:36px;margin-bottom:6px}
   #navmostrar{display:none}
   html.latoff .nav{display:none}
+  html.trilho{--lat:72px}
+  html.trilho .nav{width:72px;padding-inline:10px;transition:width .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s;z-index:6;scrollbar-width:none}
+  html.trilho .nav:hover,html.trilho .nav:focus-within{width:252px;box-shadow:10px 0 30px var(--shadow)}
+  html.trilho .nav button{position:relative;white-space:nowrap;overflow:hidden;padding-left:14px}
+  html.trilho .nav:not(:hover):not(:focus-within) .navmenu,html.trilho .nav:not(:hover):not(:focus-within) .navsub{display:none}
+  html.trilho .nav:not(:hover):not(:focus-within) .badge{position:absolute;left:30px;top:4px;margin:0;min-width:17px;height:17px;font-size:10.5px;line-height:17px;padding:0 4px}
+  html.trilho .nav .nvt,html.trilho .nav .seta{transition:opacity .15s}
+  html.trilho .nav:not(:hover):not(:focus-within) .nvt,html.trilho .nav:not(:hover):not(:focus-within) .seta{opacity:0}
+  .nav .navfix{margin-top:auto;margin-bottom:0}
   html.latoff .wrap{margin-left:0}
   html.latoff .top #navmostrar{display:grid}
 }
@@ -643,6 +652,23 @@ html,body{touch-action:manipulation}button,a,input,select,textarea,label,summary
 .sheet.on .card{animation:sobe .22s ease-out;transition:transform .18s}
 .sheet.on .card::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:var(--line);margin:-8px auto 10px}
 @media(min-width:721px){.sheet.on .card::before{display:none}}
+/* celular: Salvar grande e sempre perto do polegar */
+@media (max-width:699px){#card form>.acts:last-of-type,#card>.acts:last-child{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom,0px));z-index:3;margin-bottom:calc(-24px - env(safe-area-inset-bottom,0px));padding:16px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 22%);flex-wrap:nowrap}
+#card form>.acts:last-of-type .btn.pri,#card>.acts:last-child .btn.pri{flex:1;min-height:52px;font-size:17px;justify-content:center}}
+/* fotos aparecem como cortina abrindo */
+.hfmini img,.gfoto img,#fv_img{animation:cortina .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cortina{from{clip-path:inset(0 100% 0 0);opacity:.4}to{clip-path:inset(0 0 0 0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.hfmini img,.gfoto img,#fv_img{animation:none}}
+/* tema Café e ouro: fundo café com brilho dourado, granulado fino, cartões com borda de vidro e títulos em itálico com serifa */
+html.tx-ouro body{background:radial-gradient(70% 45% at 10% -5%,rgb(209 164 80/.18),transparent 70%),radial-gradient(55% 40% at 105% 35%,rgb(166 107 46/.16),transparent 70%),radial-gradient(60% 40% at 40% 110%,rgb(209 164 80/.10),transparent 70%),#1a0f03;background-attachment:fixed}
+html.tx-ouro body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:95;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E")}
+html.tx-ouro .box,html.tx-ouro .fgrupo,html.tx-ouro .note{background:linear-gradient(180deg,rgb(255 245 225/.06),rgb(255 245 225/.02));border-color:rgb(209 164 80/.3);box-shadow:inset 0 1px 0 rgb(242 215 164/.1)}
+html.tx-ouro .wrap h2{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;color:#f2d7a4;letter-spacing:.005em}
+html.tx-ouro .sheet .card{border:1px solid rgb(209 164 80/.35)}
+.btn.okp{animation:okp .9s ease;background:var(--okc)!important;color:#fff!important;border-color:transparent!important;text-shadow:none}
+.btn.okp::after{content:"✓";font-weight:800;margin-left:4px}
+@keyframes okp{0%{transform:scale(1)}25%{transform:scale(1.07)}55%{transform:scale(.98)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.btn.okp{animation:none}}
 .salvo{position:fixed;left:50%;top:42%;z-index:90;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:var(--card);box-shadow:0 12px 36px rgb(0 0 0/.25);display:grid;place-items:center;animation:salvo 1.1s ease forwards;pointer-events:none}
 .salvo svg{width:62px;height:62px;fill:none;stroke:var(--okc,#2e7d32);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .salvo circle{stroke-dasharray:151;stroke-dashoffset:151;animation:traco .45s ease forwards;opacity:.35}.salvo path{stroke-dasharray:40;stroke-dashoffset:40;animation:traco .3s .3s ease forwards}
@@ -1264,6 +1290,11 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   #auth .msg.on{display:block}#auth .msg.err{background:color-mix(in srgb,var(--warn,#b3242c) 12%,transparent);color:var(--warn,#b3242c)}#auth .msg.inf{background:var(--note,#f6e1b7)}
   #auth .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid var(--line,#e3c07e);border-radius:10px;background:#fff;color:#1f1f1f;font-weight:700;font-size:16px}
   #auth .gbtn[disabled]{opacity:.6}
+#auth .gbtn{position:relative}
+#auth .ebtn{background:var(--card,#fffbf2);color:var(--ink,#2e1a05)}
+#auth .ultimo{position:absolute;top:-9px;right:10px;font:700 11px/1 system-ui,sans-serif;font-style:normal;letter-spacing:.02em;padding:4px 8px;border-radius:999px;background:linear-gradient(180deg,#f2d7a4,#d1a450);color:#2e1a05;border:1px solid #a66b2e;box-shadow:0 2px 6px rgb(46 26 5/.18)}
+#auth .troca{margin:2px 0 0;text-align:center;font-size:15px;color:var(--mute,#7a4a1c)}
+#auth .troca .lnk{font-weight:700;color:var(--ink,#2e1a05);text-decoration:underline;text-underline-offset:3px}
   #auth .ou{display:flex;align-items:center;gap:10px;color:var(--mute,#855221);font-size:13px}#auth .ou::before,#auth .ou::after{content:"";flex:1;height:1px;background:var(--line,#e3c07e)}
   #auth .volta{display:grid;gap:10px;background:var(--card,#fff6e3);border:1px solid var(--line,#e3c07e);border-radius:16px;padding:16px;text-align:center}
   #auth .volta img{width:56px;height:56px;border-radius:50%;object-fit:cover;margin:0 auto}
@@ -1494,11 +1525,12 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   const tela=document.createElement('div');tela.id='auth';tela.setAttribute('role','dialog');tela.setAttribute('aria-label','Entrar no VetCamp');
   tela.innerHTML=`<div class="lp" id="lp"><header class="lpbar"><span class="lpcav" aria-hidden="true"></span><a class="lpmarca" href="#lp-topo" data-lptopo><i class="lpsome" aria-hidden="true"></i><span class="lpsome">VetCamp</span></a><nav class="lplinks" aria-label="Seções"><a class="lpsome" href="#lp-recursos">Recursos</a><a class="lpsome" href="#lp-publico">Para quem</a><a class="lpsome" href="#lp-como">Como funciona</a><a class="lpsome" href="#lp-planos">Planos</a></nav><a class="lpplan lpsome" href="#lp-planos">Planos</a><button type="button" class="bt vazio" data-lp="entrar">Entrar</button><button type="button" class="bt cheio" data-lp="criar">Cadastre-se</button></header><div class="hero" id="lp-topo"><div><span class="selo">Prontuário veterinário de campo</span><h2>O cuidado com seus animais, organizado do pasto ao prontuário.</h2><p>O VetCamp reúne atendimentos, vacinas, reprodução, fotos e financeiro de grandes animais, principalmente equinos, em um só lugar, no celular e no computador.</p><div class="ctas"><button type="button" class="bt cheio gr" data-lp="criar">Criar minha conta</button><button type="button" class="bt vazio gr" data-lp="entrar">Já tenho conta</button></div></div></div><section class="lpcine" id="lp-acao" aria-label="O VetCamp em ação"><div class="cin"><div class="cab"><span class="selo">O VetCamp em ação</span><h3>Um dia de trabalho, do pasto ao prontuário</h3><p>Role a página e acompanhe.</p></div><div class="palco"><div class="fwrap" aria-hidden="true"><div class="fone"><div class="ecra"><div class="vtl on" data-t="0"><div class="ah"><b>Estrela</b><span>Égua · Mangalarga Marchador · 6 anos</span></div><div class="chips an" style="--d:80"><i>Atendimentos</i><i>Vacinas</i><i>Reprodução</i><i>Fotos</i></div><div class="it an" style="--d:200"><b>Atendimento</b><span>Claudicação no anterior direito · conduta e retorno</span></div><div class="it an" style="--d:340"><b>Vacina · Influenza</b><span>Reforço já agendado</span><em>em 30 dias</em></div><div class="it an" style="--d:480"><b>Fotos da lesão</b><span>Primeira e última foto lado a lado</span></div><div class="it ok an" style="--d:620"><b>Salvo no aparelho</b><span>Sem internet? Sincroniza quando voltar</span></div></div><div class="vtl" data-t="1"><div class="tit an">Hoje</div><div class="hora an" style="--d:120"><b>07:30</b><div class="it"><b>Haras Boa Vista</b><span>Vacinação do lote · 12 animais</span></div></div><div class="hora an" style="--d:260"><b>10:00</b><div class="it"><b>Fazenda Santa Rita</b><span>Controle folicular · 3 éguas</span></div></div><div class="hora an" style="--d:400"><b>14:30</b><div class="it"><b>Retorno · Estrela</b><span>Reavaliar claudicação</span></div></div><div class="it ok an" style="--d:540"><b>Orçamento enviado</b><span>Pronto para o cliente aprovar</span></div></div><div class="vtl ia" data-t="2"><div class="tit an">Estagiário IA</div><div class="mic an" style="--d:80"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="onda"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="fala"><span class="w2" style="--d:300">Égua</span> <span class="w2" style="--d:370">Estrela,</span> <span class="w2" style="--d:440">claudicação</span> <span class="w2" style="--d:510">grau</span> <span class="w2" style="--d:580">dois</span> <span class="w2" style="--d:650">no</span> <span class="w2" style="--d:720">anterior</span> <span class="w2" style="--d:790">direito,</span> <span class="w2" style="--d:860">anti-inflamatório</span> <span class="w2" style="--d:930">por</span> <span class="w2" style="--d:1000">cinco</span> <span class="w2" style="--d:1070">dias</span> <span class="w2" style="--d:1140">e</span> <span class="w2" style="--d:1210">retorno</span> <span class="w2" style="--d:1280">em</span> <span class="w2" style="--d:1350">uma</span> <span class="w2" style="--d:1420">semana.</span></div><div class="prev an" style="--d:1500"><b>Prévia do atendimento</b><span>Anamnese e exame</span><span>Conduta e prescrição</span><span>Retorno em 7 dias</span><u>Conferir e salvar</u></div></div><div class="vtl blq" data-t="3"><div class="rel">07:00</div><div class="dia">segunda-feira</div><div class="nt" style="--d:150"><i></i><b>VetCamp<small>agora</small></b><span>Reforço da vacina de Estrela amanhã.</span></div><div class="nt" style="--d:450"><i></i><b>VetCamp<small>agora</small></b><span>3 visitas na agenda de hoje.</span></div></div></div></div></div><div class="pts" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><em>telas ilustrativas</em></div><div class="leg" aria-hidden="true"></div></div><div class="passos2"><div class="pc on"><div><small>01</small><h4>Cada animal com a história completa</h4><p>Atendimentos, vacinas, reprodução e fotos numa ficha só, no celular. Funciona até sem internet.</p></div></div><div class="pc"><div><small>02</small><h4>O seu dia organizado</h4><p>Agenda por propriedade, com o que fazer em cada visita, e orçamento pronto para enviar ao cliente.</p></div></div><div class="pc"><div><small>03</small><h4>Você fala, o Estagiário IA organiza</h4><p>Dite o atendimento e ele monta a prévia com anamnese, conduta e retorno. Nada é salvo sem você conferir.</p><span class="tag">Pro e Clínica</span></div></div><div class="pc"><div><small>04</small><h4>Nenhuma data passa em branco</h4><p>Lembretes de vacina, retorno e agenda no celular, até com o aplicativo fechado.</p></div></div></div></div></section><section class="bl" id="lp-recursos"><h3>Tudo o que o atendimento a campo precisa</h3><p class="lead">Ferramentas pensadas para a rotina de quem trabalha com grandes animais, principalmente equinos.</p><div class="grade tres"><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M9 11h6M9 15h4"/></svg></span><h4>Prontuário completo</h4><p>Histórico de cada animal com anamnese, exame clínico, evolução, prescrições e documentos em PDF.</p></div><div class="card"><span class="ic"><i class="icm im-seringa lpvac" aria-hidden="true"></i></span><h4>Vacinas e vermifugação</h4><p>Calendário sanitário com avisos de reforço e controle de carência de medicamentos.</p></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><h4>Reprodução</h4><p>Controle de ciclos, coberturas, diagnóstico de gestação, previsão de parto e exame andrológico.</p></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><h4>Fotos do atendimento</h4><p>Registre a evolução de feridas e lesões e compare a primeira com a última foto.</p></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 6h18v12H3z"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg></span><h4>Financeiro e orçamentos</h4><p>Orçamentos, faturas, despesas e o custo de cada animal, prontos para enviar ao cliente.</p></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.8 0 5 2.2 5 5"/></svg></span><h4>Equipe e clínica</h4><p>Trabalhe em conjunto com veterinários, estagiários e equipe financeira. Você define as permissões de cada integrante, e cada um acessa e altera somente o que for autorizado.</p></div></div></section><div class="faixa f1"><section class="bl publico" id="lp-publico"><h3>Feito para quem vive o campo</h3><p class="lead">Um prontuário pensado 100% para o veterinário de grandes animais, principalmente equinos.</p><div class="grade"><div class="card"><span class="ic"><i class="lpcab" aria-hidden="true"></i></span><h4>Veterinários de grandes animais</h4><p>Para atendimentos em haras, fazendas e propriedades.</p><ul><li>Fichas clínicas e receituário</li><li>Agenda e lembretes do dia</li><li>Orçamentos e cobrança por cliente</li></ul></div></div></section></div><section class="bl" id="lp-como"><h3>Como funciona</h3><p class="lead">Comece em poucos minutos.</p><div class="grade tres passos"><div class="card"><h4>Crie sua conta</h4><p>Com e-mail e senha ou com a sua conta Google.</p></div><div class="card"><h4>Configure a sua clínica</h4><p>Seus dados, preços e a sua equipe, se tiver.</p></div><div class="card"><h4>Cadastre os animais</h4><p>E acompanhe tudo no celular, até com o aplicativo fechado recebendo alertas.</p></div></div></section><div class="faixa f2"><section class="bl"><div class="grade tres"><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h4>Dados protegidos</h4><p>Cada conta acessa somente os próprios dados, guardados na nuvem com acesso protegido.</p></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><h4>No celular e no computador</h4><p>Instale na tela de início do celular e use também no computador, com tudo sincronizado.</p></div><div class="card"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></span><h4>Alertas no horário certo</h4><p>Lembretes de atendimentos, vacinas e tarefas do dia direto no seu celular.</p></div></div></section></div><section class="bl lpprecos" id="lp-planos"><h3>Planos</h3><p class="lpsub">Essencial e Pro com <b>14 dias grátis</b>. Carregando os planos…</p></section><div class="final"><h3>Pronto para organizar o seu plantel?</h3><p>Crie sua conta e comece a registrar seus atendimentos hoje mesmo.</p><div class="ctas" style="justify-content:center"><button type="button" class="bt cheio gr" data-lp="criar">Cadastre-se</button><button type="button" class="bt vazio gr" data-lp="entrar">Entrar</button></div></div><footer><span>© VetCamp · Prontuário veterinário</span><a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a></footer></div><div class="acena" aria-hidden="true">
 <div class="frase"><b>Menos caderno, mais controle no campo.</b><span>Pare de perder informação em anotações soltas, planilhas e mensagens. Com o VetCamp, cada animal tem a história completa na palma da mão.</span><ul><li><strong>Veterinário:</strong> chegue na propriedade sabendo todo o histórico, prescreva e já envie o orçamento.</li><li><strong>Haras e fazenda:</strong> vacinas, reprodução e o custo de cada animal sem depender de planilha.</li><li><strong>Para os dois:</strong> lembretes no celular para nenhuma data passar em branco.</li></ul></div></div><div class="ab"><button type="button" class="voltalp" id="a_voltalp">← Conhecer o VetCamp</button><div class="alogo" aria-hidden="true"></div><h1>VetCamp</h1><p class="sub">Prontuário veterinário · grandes animais, principalmente equinos</p><div id="a_carr" role="status"><div class="vcl"><div class="vcl-pista" aria-hidden="true"><span class="vcl-cav"></span><span class="vcl-grama"></span></div><div class="vcl-pts" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p>Entrando na sua conta…</p></div></div>
-   <div class="tabs2" role="group" aria-label="Entrar ou criar conta"><button type="button" data-m="entrar" aria-pressed="true">Entrar</button><button type="button" data-m="criar" aria-pressed="false">Criar conta</button></div>
    <div class="msg" id="a_msg" role="status"></div>
-   
-   
-   <form id="a_form" novalidate>
+   <div class="volta" id="a_volta" hidden><img id="a_vfoto" alt=""><b id="a_vnome"></b><span id="a_vmail"></span><button type="button" class="ok2" id="a_vbtn">Continuar</button><button type="button" class="lnk" id="a_outra">Usar outra conta</button></div>
+   <button type="button" class="gbtn" id="a_google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="a_gtxt">Entrar com Google</span><i class="ultimo" data-ult="google" hidden>Último usado</i></button>
+   <div class="ou"><span>ou</span></div>
+   <button type="button" class="gbtn ebtn" id="a_ebtn"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Continuar com e-mail</span><i class="ultimo" data-ult="senha" hidden>Último usado</i></button>
+   <form id="a_form" novalidate hidden>
     <label id="l_nome" hidden>Seu nome<input id="a_nome" autocomplete="name" placeholder="Como quer ser chamado(a)"></label>
     <label>E-mail<input id="a_email" type="email" autocomplete="email" inputmode="email" required></label>
     <label id="l_senha">Senha<input id="a_senha" type="password" autocomplete="current-password" required minlength="6" maxlength="128"></label>
@@ -1506,9 +1538,8 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
     <button class="ok2" id="a_ok">Entrar</button>
     <button type="button" class="lnk" id="a_esq">Esqueci minha senha</button>
    </form>
-   <div class="ou"><span>ou</span></div>
-   <button type="button" class="gbtn" id="a_google"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span id="a_gtxt">Entrar com Google</span></button>
-   <div class="volta" id="a_volta" hidden><img id="a_vfoto" alt=""><b id="a_vnome"></b><span id="a_vmail"></span><button type="button" class="ok2" id="a_vbtn">Continuar</button><button type="button" class="lnk" id="a_outra">Usar outra conta</button></div><p class="rod">Ao criar conta você concorda com a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</p></div>`;
+   <p class="troca" id="a_troca"><span id="a_trtx">Ainda não tem conta?</span> <button type="button" class="lnk" data-m="criar" id="a_trbt">Criar conta</button></p>
+   <p class="rod">Ao criar conta você concorda com a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</p></div>`;
   const montar=()=>{document.body.appendChild(tela);
     // usa a mesma logo da barra do app
     const lg=document.querySelector('.top .logo');if(lg){const m=getComputedStyle(lg).webkitMaskImage||getComputedStyle(lg).maskImage;if(m&&m!=='none')tela.style.setProperty('--logo',m)}};
@@ -1525,7 +1556,12 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   function setModo(m){modo=m;recuperar=false;if(m==='criar')VC.ev('cadClique');setTimeout(vcTela,0);
     tela.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
     $('l_nome').hidden=$('l_senha2').hidden=m!=='criar';$('l_senha').hidden=false;$('a_esq').hidden=m!=='entrar';
-    $('a_senha').autocomplete=m==='criar'?'new-password':'current-password';$('a_ok').textContent=m==='criar'?'Criar conta':'Entrar';$('a_gtxt').textContent=m==='criar'?'Criar conta com Google':'Entrar com Google';msg('')}
+    $('a_senha').autocomplete=m==='criar'?'new-password':'current-password';$('a_ok').textContent=m==='criar'?'Criar conta':'Entrar';$('a_gtxt').textContent=m==='criar'?'Criar conta com Google':'Entrar com Google';msg('');
+    const l=lerL();abrirEmail(m==='criar'||emailAberto||!!(l&&l.prov==='senha'));
+    $('a_trtx').textContent=m==='criar'?'Já tem conta?':'Ainda não tem conta?';$('a_trbt').textContent=m==='criar'?'Entrar':'Criar conta';$('a_trbt').dataset.m=m==='criar'?'entrar':'criar'}
+  // e-mail e senha ficam guardados atrás de um botão: o caminho principal é o Google
+  let emailAberto=false;
+  function abrirEmail(on){emailAberto=!!on;$('a_form').hidden=!on;$('a_ebtn').hidden=!!on}
   tela.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setModo(b.dataset.m)});
   // apresentação: aparece para quem ainda não tem conta lembrada neste aparelho
   const abrirLogin=m=>{tela.classList.remove('lp-on');setModo(m);tela.scrollTop=0;setTimeout(()=>{try{(m==='criar'?$('a_nome'):($('a_email').value?$('a_senha'):$('a_email'))).focus()}catch(e){}},50)};
@@ -1590,6 +1626,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   const tocarUso=()=>{const l=lerL();if(l&&usuario&&l.uid===usuario.uid&&l.ultimo){l.ultimo=Date.now();gravarL(l)}};
   function mostrarVolta(){
     const l=lerL(),v=$('a_volta');if(!v)return;
+    tela.querySelectorAll('[data-ult]').forEach(t=>t.hidden=!(l&&l.email&&l.prov===t.dataset.ult));
     if(!l||!l.email){v.hidden=true;return}
     v.hidden=false;$('a_vnome').textContent='Olá de novo'+(l.nome?', '+l.nome.split(' ')[0]:'')+'!';$('a_vmail').textContent=l.email;
     const f=$('a_vfoto');if(l.foto&&/^https:/.test(l.foto)){f.src=l.foto;f.hidden=false}else f.hidden=true;
@@ -1667,8 +1704,9 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
   document.addEventListener('click',e=>{
     if(!e.target.closest)return;
     if(e.target.closest('#a_google'))entrarGoogle();
-    else if(e.target.closest('#a_vbtn')){const l=lerL();if(l&&l.prov==='google')entrarGoogle(l.email);else{$('a_email').value=(l&&l.email)||'';$('a_senha').focus()}}
-    else if(e.target.closest('#a_outra')){gravarL(null);$('a_volta').hidden=true;$('a_email').value='';$('a_senha').value='';$('a_email').focus()}
+    else if(e.target.closest('#a_ebtn')){abrirEmail(true);try{($('a_email').value?$('a_senha'):$('a_email')).focus()}catch(_){}}
+    else if(e.target.closest('#a_vbtn')){const l=lerL();if(l&&l.prov==='google')entrarGoogle(l.email);else{abrirEmail(true);$('a_email').value=(l&&l.email)||'';$('a_senha').focus()}}
+    else if(e.target.closest('#a_outra')){gravarL(null);$('a_volta').hidden=true;abrirEmail(true);tela.querySelectorAll('[data-ult]').forEach(t=>t.hidden=true);$('a_email').value='';$('a_senha').value='';$('a_email').focus()}
   });
   let falhas=0,bloqueioAte=0;
   document.addEventListener('submit',async e=>{
@@ -2033,7 +2071,7 @@ const campos=(fs,p)=>fs.filter(f=>spOk(f.sp,p)&&(!f.modo||f.modo===MODO)&&(!f.sh
 const saldo=x=>x.sit==='Orçamento'?0:Math.max(0,num(x.total)-num(x.pago));
 
 const note=(t,btn)=>{$('note').innerHTML=t?`<span>${esc(t)}</span>${btn||''}`:'';$('note').classList.toggle('on',!!t)};
-let tt,lastToast=0;const toast=t=>{lastToast=Date.now();$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2400)};
+let tt,lastToast=0;const toast=t=>{lastToast=Date.now();if(/^(Salvo|Salva|Salvos|Salvas)\b/.test(t))pulsarBotao();$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2400)};
 const cur=()=>S.pac.find(p=>p.id===S.sel);
 const idade=n=>{if(!n)return'';const a=new Date(n),h=new Date();let m=(h.getFullYear()-a.getFullYear())*12+h.getMonth()-a.getMonth();if(h.getDate()<a.getDate())m--;if(m<0)return'';return m<12?m+(m===1?' mês':' meses'):Math.floor(m/12)+(m<24?' ano':' anos')+(m%12?' e '+m%12+' m':'')};
 const ord=(l,k='data')=>[...(l||[])].sort((a,b)=>((b[k]||'')+(b.hora||'')).localeCompare((a[k]||'')+(a.hora||'')));
@@ -2440,8 +2478,9 @@ function renderNav(){
     if(!g[0].startsWith('g:'))return visOk(g[0])?btn(g[0]):'';
     const filhos=g[2].filter(visOk);if(!filhos.length)return '';if(filhos.length===1)return btn(filhos[0]);
     const ativo=!S.sel&&filhos.includes(S.vis),aberto=navAberto===g[0],bd=filhos.reduce((t,k)=>t+(n[k]||0),0);
-    const lado=LATERAL()&&(aberto||ativo);return `<div class="navg${aberto&&!LATERAL()?' aberto':''}${lado?' lado':''}"><button class="navgb" data-navgrupo="${g[0]}" aria-haspopup="true" aria-expanded="${LATERAL()?lado:aberto}" aria-pressed="${ativo}">${navIc(g[0])}${g[1]}${ativo?`<span class="navsub"> · ${nome(S.vis)}</span>`:''}${bd?`<span class="badge">${bd}</span>`:''}<span class="seta" aria-hidden="true"></span></button><div class="navmenu" role="group" aria-label="${g[1]}">${filhos.map(k=>btn(k,'navit')).join('')}</div></div>`}).join('');
+    const lado=LATERAL()&&(aberto||ativo);return `<div class="navg${aberto&&!LATERAL()?' aberto':''}${lado?' lado':''}"><button class="navgb" data-navgrupo="${g[0]}" aria-haspopup="true" aria-expanded="${LATERAL()?lado:aberto}" aria-pressed="${ativo}">${navIc(g[0])}<span class="nvt">${g[1]}</span>${ativo?`<span class="navsub"> · ${nome(S.vis)}</span>`:''}${bd?`<span class="badge">${bd}</span>`:''}<span class="seta" aria-hidden="true"></span></button><div class="navmenu" role="group" aria-label="${g[1]}">${filhos.map(k=>btn(k,'navit')).join('')}</div></div>`}).join('');
   if(LATERAL())$('nav').insertAdjacentHTML('afterbegin','<button class="navrec" data-navrec aria-label="Esconder o menu lateral"><svg class="nvi" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="nvt">Esconder menu</span></button>');
+  if(LATERAL()&&TRILHO_OK()){const fixo=!document.documentElement.classList.contains('trilho');$('nav').insertAdjacentHTML('beforeend',`<button class="navrec navfix" data-navfix aria-pressed="${fixo}" title="${fixo?'Recolher o menu para só os ícones':'Deixar o menu sempre aberto'}"><svg class="nvi" viewBox="0 0 24 24" aria-hidden="true">${fixo?'<path d="M14 7l-5 5 5 5M20 4v16"/>':'<path d="M10 7l5 5-5 5M4 4v16"/>'}</svg><span class="nvt">${fixo?'Recolher para ícones':'Fixar menu aberto'}</span></button>`)}
   if(navAberto&&!LATERAL())posicionarMenu();ajustarTopo();
 }
 /* menu agrupado: itens parecidos ficam juntos e abrem ao tocar; o grupo da tela atual mostra onde você está */
@@ -2449,6 +2488,11 @@ const GRUPOS_VET=[['pac'],['atend'],['agenda'],['intern'],['clientes'],['g:fin',
 const GRUPOS_PROP=[['pac'],['atend'],['agenda'],['g:man','Manejo',['trato','locais','tarefas','ferr','mercado']],['g:fin','Financeiro',['gastos','faturas','relat']],['clientes'],['conta']];
 /* menu lateral: aparece sempre; quem quiser esconde pela setinha e mostra de novo pelos 3 pontinhos */
 try{if(localStorage.getItem('vetcamp-lateral-oculta')==='1')document.documentElement.classList.add('latoff')}catch(e){}
+/* menu do computador em trilho de ícones: abre com os nomes ao passar o mouse; quem preferir fixa aberto */
+const TRILHO_OK=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+try{if(TRILHO_OK()&&localStorage.getItem('vetcamp-lateral-fixa')!=='1')document.documentElement.classList.add('trilho')}catch(e){}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-navfix]');if(!t)return;const tr=!document.documentElement.classList.toggle('trilho');
+  try{localStorage.setItem('vetcamp-lateral-fixa',tr?'1':'0')}catch(x){}renderNav();const b=document.querySelector('[data-navfix]');if(b)b.focus();toast(tr?'Menu fixado aberto.':'Menu recolhido: passe o mouse para ver os nomes.')});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-navrec],#navmostrar');if(!t)return;const off=t.id!=='navmostrar';
   document.documentElement.classList.toggle('latoff',off);try{localStorage.setItem('vetcamp-lateral-oculta',off?'1':'0')}catch(x){}
   if(!off){const b=document.querySelector('[data-navrec]');if(b)b.focus()}else{const m=$('navmostrar');if(m)m.focus()}});
@@ -4081,10 +4125,10 @@ function icsAgenda(){
 }
 /* aparência: tema e tamanho da letra (preferência deste aparelho) */
 setInterval(()=>{try{if(LS.get('vetcamp-aparencia',{}).tema==='noite')aplicarAparencia()}catch(e){}},600000);
-function aplicarAparencia(){const a=LS.get('vetcamp-aparencia',{});const r=document.documentElement;const hr=new Date().getHours();if(a.tema==='noite')r.setAttribute('data-theme',hr>=19||hr<6?'dark':'light');else if(a.tema==='claro'||a.tema==='escuro')r.setAttribute('data-theme',a.tema==='claro'?'light':'dark');else r.removeAttribute('data-theme');r.classList.toggle('letra-maior',!!a.maior)}
+function aplicarAparencia(){const a=LS.get('vetcamp-aparencia',{});const r=document.documentElement;const hr=new Date().getHours();if(a.tema==='noite')r.setAttribute('data-theme',hr>=19||hr<6?'dark':'light');else if(a.tema==='claro'||a.tema==='escuro')r.setAttribute('data-theme',a.tema==='claro'?'light':'dark');else if(a.tema==='ouro')r.setAttribute('data-theme','dark');else r.removeAttribute('data-theme');r.classList.toggle('tx-ouro',a.tema==='ouro');r.classList.toggle('letra-maior',!!a.maior)}
 function aparenciaHtml(){const a=LS.get('vetcamp-aparencia',{});const t=a.tema||'sistema';
   return `<div class="box"><h3>Aparência</h3><p class="hint" style="margin:0 0 10px">Vale só para este aparelho.</p>
-   <div class="seg2" role="group" aria-label="Tema">${[['sistema','Automático'],['noite','Escuro à noite'],['claro','Claro'],['escuro','Escuro']].map(([k,l])=>`<button data-tema="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
+   <div class="seg2" role="group" aria-label="Tema">${[['sistema','Automático'],['noite','Escuro à noite'],['claro','Claro'],['escuro','Escuro'],['ouro','Café e ouro']].map(([k,l])=>`<button data-tema="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>
    <label class="ck" style="margin-top:10px"><label><input type="checkbox" id="ap_maior"${a.maior?' checked':''}> Letra maior</label></label></div>`}
 /* cobranças esquecidas */
 function semCobranca(dd=60){
@@ -6014,7 +6058,15 @@ function comemorar(key){
   const marcos=[10,50,100,250,500,1000,2000,5000];
   if(marcos.includes(tot)&&LS.get('vetcamp-marco',0)<tot){LS.set('vetcamp-marco',tot);setTimeout(()=>{toast(`${tot} registros no VetCamp! Seu trabalho está todo organizado.`);festa()},900)}}
 /* ---------- aconchego: ✓ animado, transições, arrastar para fechar, comemoração, resumo da semana, dicas ---------- */
-function salvoAnim(){if(navigator.vibrate)navigator.vibrate(15);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const el=document.createElement('div');el.className='salvo';el.setAttribute('aria-hidden','true');
+/* o cartão tocado cresce até virar a ficha, para o olho não perder o animal de vista */
+function crescerFicha(r){const f=$('ficha');if(!f||f.hidden||!f.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const b=f.getBoundingClientRect(),vh=innerHeight,top=Math.max(0,r.top-b.top),left=Math.max(0,r.left-b.left),right=Math.max(0,b.right-r.right),bot=Math.max(0,Math.min(b.height,vh-b.top)-(r.bottom-b.top));
+  try{f.animate([{clipPath:`inset(${top}px ${right}px ${Math.max(0,b.height-(r.bottom-b.top))}px ${left}px round 16px)`,opacity:.6},{clipPath:`inset(0px 0px 0px 0px round 0px)`,opacity:1}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})}catch(e){}}
+/* salvar sem sair da tela: o próprio botão pulsa e mostra o ✓ */
+let ultBtn=null,ultBtnT=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.btn');if(b){ultBtn=b;ultBtnT=Date.now()}},true);
+function pulsarBotao(){const b=ultBtn;if(!b||!b.isConnected||Date.now()-ultBtnT>2500||!b.offsetParent||b.classList.contains('okp'))return false;
+  b.classList.add('okp');setTimeout(()=>b.classList.remove('okp'),900);return true}
+function salvoAnim(){if(pulsarBotao())return;if(navigator.vibrate)navigator.vibrate(15);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const el=document.createElement('div');el.className='salvo';el.setAttribute('aria-hidden','true');
   el.innerHTML='<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>';document.body.appendChild(el);setTimeout(()=>el.remove(),1100)}
 function festa(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const w=document.createElement('div');w.className='festa';w.setAttribute('aria-hidden','true');
   const cores=['#925c26','#d2a653','#603612','#b27b38','#e6c586','#6b8e4e'];
@@ -6626,7 +6678,7 @@ document.addEventListener('click',e=>{
   else if(d.protedit)editarProtocolo(d.protedit);
   else if('assinvet' in d){if(!window._padV||window._padV.vazio()){toast('Assine no quadro primeiro');return}guardarAssin(window._padV).then(a=>salvarCfg({...S.cfg,assinVet:a},'Assinatura salva'))}
   else if('assinvetrm' in d){const c={...S.cfg};delete c.assinVet;salvarCfg(c,'Assinatura apagada')}
-  else if(d.id){S.sel=d.id;S.tab=d.gotab||'resumo';render();scrollTo(0,0)}
+  else if(d.id){const r0=t.closest('#view')?t.getBoundingClientRect():null;S.sel=d.id;S.tab=d.gotab||'resumo';render();scrollTo(0,0);if(r0)crescerFicha(r0)}
   else if('novo' in d)novoPaciente();
   else if(d.dose){const x=DOSES_BASE[+d.dose];$('c_dose').value=x[4];$('c_conc').value=x[5];$('c_dose').dispatchEvent(new Event('input',{bubbles:true}));$('c_dose').closest('.box').scrollIntoView({behavior:'smooth',block:'center'});toast(x[0]+': confira a concentração do seu frasco')}
   else if('agendar' in d)escolherPaciente('Agendar para qual paciente?',q=>editarItem(q,'agend',null));
