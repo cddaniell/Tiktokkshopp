@@ -1114,6 +1114,61 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .mkrot{align-self:flex-start;font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#777);border:1px solid var(--line,#ddd);border-radius:999px;padding:4px 8px}
 .mkcard .btn{margin-top:auto}.mkaviso{font-size:13px;color:var(--mute,#777);margin:12px 0 0}
 .sglista{display:flex;flex-direction:column;gap:8px;margin:6px 0 14px}.sgit{border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px}.sgit b{display:block}.sgresp{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--soft,#f9e8c6);font-size:14px}
+/* ---------- Atlas 3D ---------- */
+.atlas3d .atl-bar{flex-wrap:wrap;gap:8px}.atl-esp select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;padding:0 10px}
+.atl-acoes{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.atl-corpo{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.atl-corpo{grid-template-columns:minmax(0,1fr) 360px}.atl-lado{max-height:calc(100vh - 215px);overflow:auto}}
+.atl-palco{position:relative;height:min(62vh,560px);min-height:320px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 35%,#5c3311 0%,#2e1a05 70%);touch-action:none}
+@media(min-width:900px){.atl-palco{height:calc(100vh - 215px);max-height:none}}
+.atl-palco canvas{display:block;outline:none}
+.atl-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:20px;text-align:center;color:#f2d7a4;font-weight:700;z-index:3}
+.atl-msg[hidden]{display:none}
+.atl-vistas{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;flex-wrap:wrap;z-index:4;max-width:calc(100% - 16px)}
+.atl-vistas button{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid rgb(209 164 80/.55);background:rgb(46 26 5/.72);color:#f2d7a4;font-weight:700;font-size:13px}
+.atl-vistas button:hover,.atl-vistas button:focus-visible{background:#5c3311}
+.atl-selo{position:absolute;top:8px;left:8px;z-index:4;font-size:12px;font-weight:700;color:#2e1a05;background:#f2d7a4;border-radius:999px;padding:4px 10px;max-width:calc(100% - 16px)}
+.atl-selo[hidden],.atl-sair[hidden],.atl-marcando[hidden]{display:none}
+.atl-marcando{position:absolute;top:8px;right:8px;left:8px;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#d1a450;color:#2e1a05;font-weight:700;border-radius:12px;padding:8px 12px}
+.atl-sair{position:absolute;top:8px;right:8px;z-index:6;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:#d1a450;color:#2e1a05;font-weight:800}
+.atl-rotulos{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.atl-rot{position:absolute;left:0;top:0;white-space:nowrap;font:600 12px/1.2 var(--body);color:#f2d7a4;background:rgb(46 26 5/.84);border:1px solid rgb(209 164 80/.5);border-radius:7px;padding:3px 7px;margin:-11px 0 0 9px}
+.atl-rot::before{content:"";position:absolute;left:-12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#f2d7a4}
+.atl-rot.sel{background:#d1a450;color:#2e1a05;border-color:#f2d7a4}
+.atl-lado{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:10px}
+.atl-abas{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px;scrollbar-width:none}
+.atl-abas button{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:9px;border:1px solid transparent;background:none;color:var(--mute);font-weight:700}
+.atl-abas button[aria-selected=true]{background:var(--brand);color:var(--brandink)}
+.atl-cont h4{margin:12px 0 6px;font-size:14px;font-family:var(--display);letter-spacing:.02em}
+.atl-range{width:100%;accent-color:#a66b2e}.atl-cort input[type=range]{flex:1;accent-color:#a66b2e;min-width:0}
+.atl-cks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.atl-ck{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;font-weight:600}.atl-ck input{width:18px;height:18px;accent-color:#a66b2e}.atl-ck.dis{opacity:.5}
+.atl-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.atl-cort{display:flex;align-items:center;gap:8px;margin:4px 0}.atl-cort label{display:flex;align-items:center;gap:6px;width:118px;font-weight:600}
+.atl-q,.atl-lbl select,.atl-lbl textarea,.atl-iaf textarea,.atl-minha textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px;font:inherit}
+.atl-q{min-height:44px}
+.atl-lbl,.atl-minha{display:block;font-weight:700;font-size:14px;margin:8px 0}.atl-lbl select{min-height:44px;margin-top:4px}.atl-lbl textarea,.atl-minha textarea{margin-top:4px;resize:vertical}
+.atl-lista{display:flex;flex-direction:column;gap:2px;margin:6px 0}
+.atl-it{display:flex;align-items:center;gap:10px;text-align:left;min-height:42px;padding:6px 10px;border-radius:10px;border:1px solid transparent;background:none;color:var(--ink);font-weight:600;width:100%}
+.atl-it small{display:block;font-weight:400;font-style:italic;color:var(--mute);font-size:12px}
+.atl-it:hover{background:var(--panel)}.atl-it.on{background:var(--panel);border-color:var(--gold)}
+.atl-dot{flex:0 0 auto;width:11px;height:11px;border-radius:50%;background:#a66b2e;display:inline-block}
+.atl-dot.t-arteria{background:#c0392b}.atl-dot.t-veia{background:#2a5ea8}.atl-dot.t-nervo{background:#d1a450}.atl-dot.t-orgao{background:#a66b2e}.atl-dot.t-pac{background:#b3242c}
+.atl-dot.t-bloqueio{background:#d1a450}.atl-dot.t-infiltracao{background:#f2d7a4;border:1px solid #a66b2e}.atl-dot.t-auscultacao{background:#5c3311}.atl-dot.t-percussao{background:#7a4a1c}.atl-dot.t-venopuncao{background:#2a5ea8}.atl-dot.t-aplicacao{background:#a66b2e}.atl-dot.t-palpacao{background:#e6c587;border:1px solid #a66b2e}.atl-dot.t-colheita{background:#925c26}.atl-dot.t-cirurgia{background:#2e1a05;border:1px solid #d1a450}
+.atl-filtro .btn{gap:6px}
+.atl-ficha{border:1px solid var(--gold);border-radius:14px;padding:12px;margin:8px 0;background:var(--bg)}
+.atl-ficha p{margin:4px 0 8px;line-height:1.5}.atl-ficha h4{margin:10px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--golddk)}
+.atl-fh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.atl-fh b{font-size:17px;display:block}.atl-fh i{display:block;color:var(--mute);font-size:13px}
+.atl-tag{display:inline-block;margin:6px 6px 0 0;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--panel);color:var(--ink)}.atl-tag.aprox{background:#f2d7a4;color:#5c3311}
+.atl-ref{font-size:12px;color:var(--mute)}.atl-nota-esp,.atl-aviso{background:var(--note);border-left:4px solid var(--gold);border-radius:8px;padding:8px 10px;font-size:14px;color:var(--ink)}
+.atl-pm{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;border:1px solid var(--line)}.atl-pm>div:nth-child(2){flex:1;min-width:0}.atl-pm small{display:block;color:var(--mute)}
+.atl-iaf{display:flex;flex-direction:column;gap:8px}
+.atl-cred{font-size:12px;margin-top:10px}
+.atl-pecas{display:grid;gap:8px;margin:10px 0}.atl-peca{text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px;color:var(--ink)}.atl-peca b{display:block}.atl-peca span{font-size:13px;color:var(--mute)}
+.atl-fichalink{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px}.atl-fichalink .nvi{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.atlas3d.apres{position:fixed;inset:0;z-index:200;background:#2e1a05;padding:0;margin:0}
+.atlas3d.apres .atl-bar,.atlas3d.apres .atl-lado,.atlas3d.apres .atl-cred{display:none}.atlas3d.apres .atl-corpo{display:block;height:100%}.atlas3d.apres .atl-palco{height:100vh;max-height:none;border-radius:0;border:0}
+html.atl-apres{overflow:hidden}
 </style>
 
 <header class="top"><div class="topin">
@@ -1795,7 +1850,7 @@ async function pendentesEquipe(){
 }
 
 /* ---------- navegação ---------- */
-const NAV_IC={docs:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',mercado:'<path d="M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>',"pac": "<path d=\"M15 2.5l-1.6 3.1C10.5 6.4 7.4 9 5.4 12.3L4 14.6c-.4 1 .1 2 1.2 2.2l1.4.2c.8.1 1.5-.3 1.9-1l1.1-1.7c.6 1.5.5 3.9-.8 6.7h10.7c.3-5.5-.5-10.5-2.9-14.6L15.8 4z\"/><path d=\"M10.6 9.4h.01\"/><path d=\"M17.7 8.6l1.7-.9M18.8 12.2l1.8-.5\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/>", "intern": "<path d=\"M3 10.5L12 4l9 6.5V21H3z\"/><path d=\"M12 11v6M9 14h6\"/>", "clientes": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14.2c2.8.3 5 2.6 5 5.8\"/>", "g:fin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2\"/>", "caixa": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/>", "orc": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "relat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "precos": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.3\"/>", "g:mais": "<circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/>", "estoque": "<path d=\"M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8\"/>", "ferr": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z\"/>", "conta": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.2 18.4c1.3-2 3.4-3.2 5.8-3.2s4.5 1.2 5.8 3.2\"/>", "g:man": "<path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 8-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z\"/>", "trato": "<path d=\"M5 9h14l-1.5 11h-11z\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/>", "locais": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "tarefas": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M8 12l3 3 5-6\"/>", "gastos": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "faturas": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M12 11v6M10 13c0-.8.9-1.4 2-1.4s2 .5 2 1.2-.9 1-2 1.2-2 .6-2 1.3.9 1.2 2 1.2 2-.5 2-1.3\"/>"};
+const NAV_IC={atlas:'<path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7 12 11.5 20.5 7M12 11.5v10"/>',docs:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',mercado:'<path d="M4 8h16l-1.2 11.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/>',"pac": "<path d=\"M15 2.5l-1.6 3.1C10.5 6.4 7.4 9 5.4 12.3L4 14.6c-.4 1 .1 2 1.2 2.2l1.4.2c.8.1 1.5-.3 1.9-1l1.1-1.7c.6 1.5.5 3.9-.8 6.7h10.7c.3-5.5-.5-10.5-2.9-14.6L15.8 4z\"/><path d=\"M10.6 9.4h.01\"/><path d=\"M17.7 8.6l1.7-.9M18.8 12.2l1.8-.5\"/>", "agenda": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M16 3v4M8 3v4M3 10h18\"/>", "intern": "<path d=\"M3 10.5L12 4l9 6.5V21H3z\"/><path d=\"M12 11v6M9 14h6\"/>", "clientes": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 14.2c2.8.3 5 2.6 5 5.8\"/>", "g:fin": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.4 0-2.6-.6-3-1.6M12 6v2M12 16v2\"/>", "caixa": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M3 10h18M7 15h3\"/>", "orc": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "relat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "precos": "<path d=\"M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.3\"/>", "g:mais": "<circle cx=\"5\" cy=\"12\" r=\"1.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/><circle cx=\"19\" cy=\"12\" r=\"1.6\"/>", "estoque": "<path d=\"M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8\"/>", "ferr": "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.5-.6-.6-2.5z\"/>", "conta": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/><path d=\"M6.2 18.4c1.3-2 3.4-3.2 5.8-3.2s4.5 1.2 5.8 3.2\"/>", "g:man": "<path d=\"M12 21V11M12 11c0-4 3-7 8-7 0 5-3 8-8 7zM12 14c0-3-2.5-5.5-7-5.5 0 4 2.5 6.5 7 5.5z\"/>", "trato": "<path d=\"M5 9h14l-1.5 11h-11z\"/><path d=\"M8 9c0-3 1.8-5 4-5s4 2 4 5\"/>", "locais": "<path d=\"M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>", "tarefas": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M8 12l3 3 5-6\"/>", "gastos": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "faturas": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M12 11v6M10 13c0-.8.9-1.4 2-1.4s2 .5 2 1.2-.9 1-2 1.2-2 .6-2 1.3.9 1.2 2 1.2 2-.5 2-1.3\"/>"};
 NAV_IC.atend='<path d="M6 3v5a4 4 0 0 0 8 0V3"/><path d="M10 12v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="11" r="2"/>';
 const navIc=k=>(k==='pac'||k==='intern')?`<span class="nvi nvm ic-${k}" aria-hidden="true"></span>`:NAV_IC[k]?`<svg class="nvi" viewBox="0 0 24 24" aria-hidden="true">${NAV_IC[k]}</svg>`:'';
 const LATERAL=()=>matchMedia('(min-width:1000px)').matches;
@@ -1803,7 +1858,7 @@ function ajustarTopo(){const t=document.querySelector('.top');if(t){const z=pars
 addEventListener('scroll',()=>{if(LATERAL()&&!ajustarTopo.q)ajustarTopo.q=requestAnimationFrame(()=>{ajustarTopo.q=0;ajustarTopo()})},{passive:true});
 new MutationObserver(()=>{if(LATERAL())ajustarTopo()}).observe(document.body,{childList:true});
 let latAntes=null;addEventListener('resize',()=>{ajustarTopo();const l=LATERAL();if(l!==latAntes){latAntes=l;try{renderNav()}catch(e){}}});
-const VIEWS=[['pac','Pacientes'],['atend','Atendimentos'],['agenda','Agenda'],['intern','Internação'],['clientes','Clientes'],['caixa','Caixa'],['orc','Orçamentos'],['docs','Documentos e fiscal'],['relat','Relatórios'],['precos','Preços'],['estoque','Estoque'],['ferr','Ferramentas'],['mercado','Mercado VetCamp'],['conta','Conta']];
+const VIEWS=[['pac','Pacientes'],['atend','Atendimentos'],['agenda','Agenda'],['intern','Internação'],['clientes','Clientes'],['caixa','Caixa'],['orc','Orçamentos'],['docs','Documentos e fiscal'],['relat','Relatórios'],['precos','Preços'],['estoque','Estoque'],['ferr','Ferramentas'],['atlas','Atlas 3D'],['mercado','Mercado VetCamp'],['conta','Conta']];
 function renderNav(){
   const n={agenda:S.pac.filter(p=>p.status!=='obito').flatMap(pendencias).filter(x=>dias(x.d)<=0&&x.tab!=='fin').length,
     intern:S.pac.filter(p=>p.status==='internado').length,
@@ -1820,8 +1875,8 @@ function renderNav(){
   if(navAberto&&!LATERAL())posicionarMenu();ajustarTopo();
 }
 /* menu agrupado: itens parecidos ficam juntos e abrem ao tocar; o grupo da tela atual mostra onde você está */
-const GRUPOS_VET=[['pac'],['atend'],['agenda'],['intern'],['clientes'],['g:fin','Financeiro',['caixa','orc','docs','relat','precos']],['g:mais','Mais',['estoque','ferr','mercado']],['conta']];
-const GRUPOS_PROP=[['pac'],['atend'],['agenda'],['g:man','Manejo',['trato','locais','tarefas','ferr','mercado']],['g:fin','Financeiro',['gastos','faturas','relat']],['clientes'],['conta']];
+const GRUPOS_VET=[['pac'],['atend'],['agenda'],['intern'],['clientes'],['g:fin','Financeiro',['caixa','orc','docs','relat','precos']],['g:mais','Mais',['atlas','estoque','ferr','mercado']],['conta']];
+const GRUPOS_PROP=[['pac'],['atend'],['agenda'],['g:man','Manejo',['trato','locais','tarefas','atlas','ferr','mercado']],['g:fin','Financeiro',['gastos','faturas','relat']],['clientes'],['conta']];
 /* menu lateral: aparece sempre; quem quiser esconde pela setinha e mostra de novo pelos 3 pontinhos */
 try{if(localStorage.getItem('vetcamp-lateral-oculta')==='1')document.documentElement.classList.add('latoff')}catch(e){}
 /* menu do computador em trilho de ícones: abre com os nomes ao passar o mouse; quem preferir fixa aberto */
@@ -1884,7 +1939,7 @@ function render0(){
   const p=cur();$('view').hidden=!!p;$('ficha').hidden=!p;
   if(p)return renderFicha(p);
   if(S.vis==='pac'&&!LATERAL()&&S.pacModo!=='inicio')return renderCavalos();
-  ({pac:renderLista,atend:renderAtend,agenda:renderAgenda,intern:renderIntern,caixa:renderCaixa,orc:renderOrcamentos,docs:renderDocs,clientes:PROP()?renderPessoas:renderClientes,relat:PROP()?renderRelatProp:renderRelat,precos:renderPrecos,estoque:renderEstoque,ferr:renderFerr,conta:renderConta,mercado:renderMercado,trato:renderTrato,gastos:renderGastos,locais:renderLocais,tarefas:renderTarefas,faturas:renderFaturas})[S.vis]();
+  ({pac:renderLista,atend:renderAtend,agenda:renderAgenda,intern:renderIntern,caixa:renderCaixa,orc:renderOrcamentos,docs:renderDocs,clientes:PROP()?renderPessoas:renderClientes,relat:PROP()?renderRelatProp:renderRelat,precos:renderPrecos,estoque:renderEstoque,ferr:renderFerr,atlas:renderAtlas,conta:renderConta,mercado:renderMercado,trato:renderTrato,gastos:renderGastos,locais:renderLocais,tarefas:renderTarefas,faturas:renderFaturas})[S.vis]();
   if(PROP()&&S.vis==='agenda'){const b=$('view').querySelector('.bar');if(b)b.insertAdjacentHTML('afterend',tarefasHtml()+lembretesHtml())}
   if(PROP()&&S.vis==='relat')$('view').insertAdjacentHTML('beforeend',indicadoresHtml());
   if(PROP()&&S.vis==='relat'&&$('rel_mes'))$('rel_mes').onchange=e=>{S.relMes=e.target.value||hoje().slice(0,7);render()};
@@ -2030,6 +2085,7 @@ function renderFerr(){
   const pp=PACS().filter(ativo);
   $('view').innerHTML=`<div class="bar"><h2>Ferramentas</h2></div>
   <div class="cols">
+   <div class="box"><h3>Atlas 3D de anatomia</h3><p class="hint">Equino, muar, asinino, bovino, bubalino, ovino, caprino e suíno em camadas: pele, esqueleto, órgãos, vasos, nervos e pontos de bloqueio, punção e auscultação, com ficha e referência. Marque achados no animal.</p><button class="btn sm pri" data-atlabrir="">Abrir o Atlas 3D</button></div>
    <div class="box"><h3>Raio-X e ultrassom (DICOM)</h3><p class="hint">Abra o arquivo .dcm do aparelho (pen drive, e-mail, WhatsApp) direto no celular ou no computador: brilho, contraste, zoom e os dados do exame.</p><button class="btn sm pri" data-dicom>Abrir arquivo DICOM</button></div>
    <div class="box calc"><h3>Calculadora de dose</h3><div class="f">
     <div class="fld h"><label for="c_peso">Peso (kg)</label><input id="c_peso" type="number" step="any" min="0" inputmode="decimal" placeholder="ex.: 450"></div>
@@ -3169,7 +3225,7 @@ function despesasHtml(mes){
 /* Perfil escolhido ao entrar. Os dados do proprietário ficam num espaço separado (data/users/<id>/fazenda). */
 let MODO='vet',perfilSalvo=null,perfilPendente=false,dadosProntos=false;
 const PROP=()=>MODO==='prop';
-const VIEWS_PROP=[['pac','Animais'],['atend','Atendimentos'],['agenda','Lembretes'],['trato','Alimentação'],['locais','Baias e piquetes'],['tarefas','Tarefas do tratador'],['ferr','Ferramentas'],['gastos','Gastos'],['faturas','Faturas'],['clientes','Pessoas'],['relat','Relatórios'],['mercado','Mercado VetCamp'],['conta','Conta']];
+const VIEWS_PROP=[['pac','Animais'],['atend','Atendimentos'],['agenda','Lembretes'],['trato','Alimentação'],['locais','Baias e piquetes'],['tarefas','Tarefas do tratador'],['ferr','Ferramentas'],['atlas','Atlas 3D'],['gastos','Gastos'],['faturas','Faturas'],['clientes','Pessoas'],['relat','Relatórios'],['mercado','Mercado VetCamp'],['conta','Conta']];
 const CAT_PROP=['Feno e capim','Ração e suplementos','Veterinário','Medicamentos e vacinas','Ferrador / casqueamento','Dentista','Exames (AIE, mormo, GTA)','Cama / maravalha','Funcionários / tratadores','Treinador / doma','Transporte','Provas e inscrições','Selaria e equipamentos','Manutenção e estrutura','Energia e água','Pastagem / arrendamento','Impostos e taxas','Outros'];
 const CAT_ALIM=['Feno','Pré-secado / silagem','Capim / pastagem','Ração','Suplemento','Sal mineral','Cama / maravalha'];
 const PAPEIS_CONT=['Veterinário(a)','Ferrador(a)','Dentista equino','Treinador(a)','Tratador(a)','Fornecedor de feno','Fornecedor de ração','Transportador','Outro'];
@@ -3519,6 +3575,7 @@ function renderFicha(p){
   <div class="head"><button class="fotobtn" data-fotopac aria-label="${p.foto?'Trocar':'Adicionar'} foto de ${esc(p.nome)}">${avatar(p)}<span class="cam">${p.foto?'Trocar':'+ Foto'}</span></button><div class="grow"><h2>${esc(p.nome)}</h2><div class="meta">${esc([p.especie,p.raca,p.sexo,p.categoria,p.castrado==='Sim'?'castrado(a)':'',idade(p.nasc),p.modalidade].filter(Boolean).join(' · '))}<br>${esc(p.tutor||'—')}${p.tel?' · '+esc(p.tel):''}${p.prop?' · '+esc(p.prop):''}${p.lote?' · '+esc(p.lote):''}</div>${fichaDados(p)}</div>
   <select class="stsel" id="st" aria-label="Status" style="--c:var(--s-${esc(p.status||'tratamento')})">${STATUS.map(([k,l])=>`<option value="${k}"${p.status===k?' selected':''}>${l}</option>`).join('')}</select></div>
   ${chipsAlerta(p)}
+  ${atlasFichaHtml(p)}
   ${tabsHtml(tabs)}
   <div id="tabc">${S.tab==='resumo'?resumo(p):S.tab==='linha'?linhaTempo(p):S.tab==='dados'?dados(p):S.tab==='anexos'?anexos(p):S.tab==='docs'?docsTab(p):S.tab==='gastos'?gastosAnimal(p):S.tab==='fotos'?fotosTab(p):modulo(MODS.find(m=>m.key===S.tab),p)}</div>${pode('financeiro')&&!PROP()?rodapeFin(p):''}`;
   try{$('ficha').insertAdjacentHTML('beforeend',fabHtml(p))}catch(e){}
@@ -5846,6 +5903,175 @@ function lerDicom(buf){
   return{T,ts,rows:num_('00280010'),cols:num_('00280011'),bits:num_('00280100')||8,signed:num_('00280103')===1,spp:num_('00280002')||1,photo:String(T['00280004']||'MONOCHROME2'),
     wc:num_('00281050'),ww:num_('00281051'),slope:num_('00281053')||1,inter:num_('00281052')||0,
     info:{Paciente:T['00100010'],Data:T['00080020'],Modalidade:T['00080060'],Região:T['00180015'],Descrição:T['00081030'],Local:T['00080080']}}}
+/* ---------- Atlas 3D: anatomia em camadas por espécie (motor em atlas/atlas3d.js, conteúdo em atlas/dados.js) ---------- */
+const ATL={v:null,raiz:null,esp:'equino',peca:null,sel:null,aba:'camadas',busca:'',filtro:'',pac:'',carregando:false,erro:'',notas:null,marcando:false,pend:null,ia:null,iaRes:null,info:null,corte:{sag:null,tra:null,dor:null},inv:{sag:false,tra:false,dor:false},apres:false,dest:[]};
+const ATL_ESP={Equino:'equino',Muar:'muar',Asinino:'asinino',Bovino:'bovino',Bubalino:'bubalino',Ovino:'ovino',Caprino:'caprino','Suíno':'suino'};
+const atlD=()=>window.VCATLAS_DADOS;
+const atlNome=e=>{const x=atlD()&&atlD().ESPECIES.find(s=>s.id===e);return x?x.nome:e};
+function atlScript(src){return new Promise((ok,erro)=>{if(document.querySelector('script[data-atl="'+src+'"]'))return ok();const s=document.createElement('script');s.src='atlas/'+src;s.dataset.atl=src;s.onload=ok;s.onerror=()=>erro(new Error('Não deu para carregar o atlas ('+src+'). Confira a internet.'));document.head.appendChild(s)})}
+async function atlCarregarLibs(){await atlScript('dados.js');await atlScript('atlas3d.js')}
+function atlNotas(){if(ATL.notas)return ATL.notas;ATL.notas=LS.get('vetcamp-atlas-notas',{})||{};
+  if(STANDALONE&&db&&typeof db.doc==='function'&&meId())db.doc('data/users/'+meId()+'/samvet/config/atlas').get().then(s=>{if(s.exists){ATL.notas={...ATL.notas,...((s.data()||{}).notas||{})};LS.set('vetcamp-atlas-notas',ATL.notas);if(S.vis==='atlas'&&ATL.sel)atlPintaLado()}}).catch(()=>{});
+  return ATL.notas}
+function atlSalvarNota(id,txt){const n=atlNotas();txt=String(txt||'').slice(0,2000).trim();if(txt)n[id]=txt;else delete n[id];LS.set('vetcamp-atlas-notas',n);
+  if(STANDALONE&&db&&typeof db.doc==='function'&&meId())db.doc('data/users/'+meId()+'/samvet/config/atlas').set({notas:n,atualizado:Date.now()}).then(()=>toast('Nota salva na sua conta')).catch(e=>toast(errMsg(e)));else toast('Nota salva neste aparelho')}
+const atlEsp=()=>atlD()?atlD().montar(ATL.esp):null;
+function atlItem(id){const e=atlEsp();if(!e)return null;return e.estruturas.find(x=>x.id===id)||e.pontos.find(x=>x.id===id)||null}
+const atlSemAc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function atlBuscar(q){const e=atlEsp();if(!e)return [];const t=atlSemAc(q).trim();const todos=[...e.estruturas,...e.pontos];if(!t)return todos;
+  const ps=t.split(/\s+/).filter(Boolean);
+  return todos.map(x=>{const alvo=atlSemAc([x.nome,x.lat,x.desc,x.acesso,x.clinica,x.tecnica,x.dessens,x.nota].join(' '));const nome=atlSemAc(x.nome+' '+(x.lat||''));let pts=0;for(const p of ps){if(nome.includes(p))pts+=3;else if(alvo.includes(p))pts+=1;else if(p.length>4&&nome.includes(p.slice(0,-1)))pts+=2;else return null}return {x,pts}}).filter(Boolean).sort((a,b)=>b.pts-a.pts).map(o=>o.x)}
+const ATL_GRUPOS=[['orgao','Órgãos'],['arteria','Artérias'],['veia','Veias'],['nervo','Nervos']];
+const atlCamadaDe=x=>x.tipo==='nervo'?'nervos':['arteria','veia','linfo'].includes(x.tipo)?'vasos':x.forma?'orgaos':'pontos';
+const atlTipoNome=x=>x.forma?({orgao:'Órgão',arteria:'Artéria',veia:'Veia',nervo:'Nervo',linfo:'Linfático'})[x.tipo]||'Estrutura':(atlD().TIPOS_PONTO[x.tipo]||'Ponto clínico');
+
+function renderAtlas(){const v=$('view');
+  if(!ATL.raiz){ATL.raiz=document.createElement('div');ATL.raiz.className='atlas3d';ATL.raiz.innerHTML=atlEsqueleto();ATL.raiz.addEventListener('click',atlClique);ATL.raiz.addEventListener('input',atlInput);ATL.raiz.addEventListener('change',atlInput);ATL.raiz.addEventListener('keydown',e=>{if(e.key==='Escape'&&ATL.apres)atlApresentar(false)})}
+  if(v.firstChild!==ATL.raiz||v.childNodes.length!==1){v.innerHTML='';v.appendChild(ATL.raiz)}
+  if(ATL.v){ATL.v.redesenhar();atlPintaLado();return}
+  if(ATL.carregando)return;
+  if(!ATL.erro)atlIniciar()}
+function atlEsqueleto(){return `<div class="bar atl-bar"><h2>Atlas 3D</h2><div class="atl-esp" role="group" aria-label="Espécie"><select id="atl_esp" aria-label="Espécie"></select></div>
+  <div class="btns atl-acoes"><button class="btn sm" data-atlpecas>Peças</button><button class="btn sm" data-atlfoto title="Salvar uma imagem desta vista">Foto</button><button class="btn sm pri" data-atlapres>Apresentar</button></div></div>
+  <div class="atl-corpo"><div class="atl-palco" id="atl_palco"><div class="atl-msg" id="atl_msg">Carregando o atlas…</div>
+    <div class="atl-vistas" role="group" aria-label="Vistas"><button data-atlvista="esquerda" title="Lateral esquerda">Esq.</button><button data-atlvista="direita" title="Lateral direita">Dir.</button><button data-atlvista="cranial">Cranial</button><button data-atlvista="caudal">Caudal</button><button data-atlvista="dorsal">Dorsal</button><button data-atlvista="tresq" title="Três quartos">3/4</button></div>
+    <span class="atl-selo" id="atl_selo" hidden>Órgãos, vasos e nervos: esquema topográfico, posição aproximada</span>
+    <button class="atl-sair" data-atlapres="0" hidden>Sair da apresentação</button>
+    <div class="atl-marcando" id="atl_marcando" hidden>Toque no modelo onde quer marcar · <button class="btn sm" data-atlmarcar="0">Cancelar</button></div></div>
+  <aside class="atl-lado"><div class="atl-abas" role="tablist">${[['camadas','Camadas'],['busca','Estruturas'],['pontos','Pontos clínicos'],['paciente','Paciente'],['ia','IA']].map(([k,l])=>`<button role="tab" data-atlaba="${k}">${l}</button>`).join('')}</div><div id="atl_lado" class="atl-cont"></div></aside></div>
+  <p class="meta atl-cred" id="atl_cred"></p>`}
+async function atlIniciar(){ATL.carregando=true;const msg=$('atl_msg');
+  try{await atlCarregarLibs()}catch(e){ATL.carregando=false;ATL.erro=e.message;if(msg)msg.innerHTML=esc(e.message)+' <button class="btn sm" data-atltenta>Tentar de novo</button>';return}
+  if(!window.VCAtlas.temWebGL()){ATL.carregando=false;ATL.erro='sem_webgl';if(msg)msg.innerHTML='Este aparelho ou navegador não mostra 3D (WebGL desligado). As fichas continuam disponíveis ao lado.';atlPintaEsp();atlPintaLado();return}
+  try{ATL.v=VCAtlas.criar($('atl_palco'),{base:'atlas/',onToque:atlToque})}catch(e){ATL.carregando=false;ATL.erro='sem_webgl';if(msg)msg.textContent='Não deu para iniciar o 3D neste aparelho. As fichas continuam disponíveis ao lado.';atlPintaEsp();atlPintaLado();return}
+  ATL.carregando=false;atlPintaEsp();await atlCarregarEsp(ATL.esp)}
+function atlPintaEsp(){const s=$('atl_esp');if(!s||!atlD())return;s.innerHTML=atlD().ESPECIES.map(e=>`<option value="${e.id}"${e.id===ATL.esp&&!ATL.peca?' selected':''}>${esc(e.nome)}</option>`).join('')+(ATL.peca?`<option value="" selected>Peça: ${esc((atlD().PECAS.find(p=>p.id===ATL.peca)||{}).nome||'')}</option>`:'')}
+async function atlCarregarEsp(id){ATL.esp=id;ATL.peca=null;ATL.sel=null;ATL.dest=[];const msg=$('atl_msg');if(msg){msg.hidden=false;msg.textContent='Carregando '+atlNome(id)+'…'}atlPintaEsp();atlPintaLado();
+  if(!ATL.v)return;
+  try{ATL.info=await ATL.v.carregarEspecie(atlEsp());if(msg)msg.hidden=true}catch(e){if(msg){msg.hidden=false;msg.innerHTML='Não deu para abrir o modelo. <button class="btn sm" data-atltenta>Tentar de novo</button>'}return}
+  for(const k of ['sag','tra','dor'])ATL.v.corte(k,ATL.corte[k],ATL.inv[k]);
+  atlPinosPac();atlCred();atlSelo();atlPintaLado()}
+async function atlAbrirPeca(id){const p=atlD().PECAS.find(x=>x.id===id);if(!p||!ATL.v)return;ATL.peca=id;ATL.sel=null;const msg=$('atl_msg');if(msg){msg.hidden=false;msg.textContent='Carregando '+p.nome+'…'}atlPintaEsp();
+  try{await ATL.v.carregarPeca(p);if(msg)msg.hidden=true}catch(e){if(msg)msg.textContent='Não deu para abrir a peça.'}fechar();atlCred();atlSelo();atlPintaLado()}
+function atlSelo(){const s=$('atl_selo');if(!s||!ATL.v)return;const st=ATL.v.estado();s.hidden=!!ATL.peca||!(st.orgaos||st.vasos||st.nervos)}
+function atlCred(){const c=$('atl_cred');if(!c)return;let l;
+  if(ATL.peca){const p=atlD().PECAS.find(x=>x.id===ATL.peca);l=p?[p.credito]:[]}else{const e=atlEsp();l=e?e.creditos:[]}
+  c.innerHTML='Modelos 3D: '+l.map(x=>`“${esc(x.titulo)}” de ${esc(x.autor)} (<a href="${esc(x.url)}" target="_blank" rel="noopener">Sketchfab</a>, ${esc(x.licenca)}${x.extra?'; '+esc(x.extra):''})`).join(' · ')+'; simplificados e comprimidos para o VetCamp. Fichas: VetCamp, com base nas referências citadas.'}
+function atlPinosPac(){if(!ATL.v||ATL.peca)return;const p=ATL.pac&&S.pac.find(x=>x.id===ATL.pac);ATL.v.pinosPaciente(p?(p.atlas||[]).filter(m=>m.esp===ATL.esp).map(m=>({id:'pm_'+m.id,pos:m.pos,nota:m.nota})):[])}
+function atlToque(id){if(ATL.marcando)return;if(!id){if(ATL.sel){ATL.sel=null;ATL.v.selecionar(null);atlPintaLado()}return}
+  if(id.startsWith('pm_')){ATL.aba='paciente';ATL.sel=null;ATL.v.selecionar(id);atlPintaLado();const el=ATL.raiz.querySelector('[data-pm="'+id.slice(3)+'"]');if(el)el.scrollIntoView({block:'nearest'});return}
+  atlSelecionar(id,false)}
+function atlSelecionar(id,voar=true){ATL.sel=id;if(ATL.v){ATL.v.selecionar(id);if(voar)ATL.v.focar(id)}if(!['busca','pontos'].includes(ATL.aba))ATL.aba=atlItem(id)&&!atlItem(id).forma?'pontos':'busca';atlPintaLado();
+  if(voar&&matchMedia('(max-width:899px)').matches){const pc=$('atl_palco');if(pc&&pc.getBoundingClientRect().top<0)pc.scrollIntoView({behavior:'smooth',block:'start'})}}
+function atlFicha(x){if(!x)return '';const R=atlD().REFS,n=atlNotas()[x.id]||'';
+  const sec=(t,v)=>v&&v!=='-'?`<h4>${t}</h4><p>${esc(v)}</p>`:'';
+  return `<div class="atl-ficha" aria-live="polite"><div class="atl-fh"><div><b>${esc(x.nome)}</b>${x.lat?`<i>${esc(x.lat)}</i>`:''}<span class="atl-tag t-${esc(x.tipo)}">${esc(atlTipoNome(x))}</span>${x.forma?'<span class="atl-tag aprox">esquema · posição aproximada</span>':''}</div><button class="btn sm ghost" data-atlsel="" aria-label="Fechar ficha">✕</button></div>
+   ${x.nota?`<p class="atl-nota-esp">${esc(x.nota)}</p>`:''}${sec('Descrição',x.desc)}${sec('Como palpar ou acessar',x.acesso)}${sec('Técnica',x.tecnica)}${sec('Área dessensibilizada',x.dessens)}${sec('Relevância clínica',x.clinica)}${sec('Cuidados',x.cuidados)}
+   ${x.tipo==='bloqueio'||x.tipo==='infiltracao'?'<p class="hint">Fármaco, volume e dose: conforme a referência e o protocolo da sua equipe. O VetCamp não indica doses.</p>':''}
+   ${(x.ref||[]).length?`<p class="atl-ref">Referências: ${x.ref.map(r=>esc(R[r]||r)).join(' · ')}</p>`:''}
+   <label class="atl-minha">Minhas notas<textarea id="atl_nota" rows="2" maxlength="2000" placeholder="Sua técnica, materiais, observações…">${esc(n)}</textarea></label>
+   <div class="btns"><button class="btn sm" data-atlnota="${esc(x.id)}">Salvar nota</button><button class="btn sm" data-atlfocar="${esc(x.id)}">Centralizar</button>${ATL.pac?`<button class="btn sm pri" data-atlmarcar="1" data-atlest="${esc(x.id)}">Marcar no paciente</button>`:''}</div></div>`}
+function atlLinha(x){return `<button class="atl-it${ATL.sel===x.id?' on':''}" data-atlsel="${esc(x.id)}"><span class="atl-dot t-${esc(x.tipo)}"></span><span>${esc(x.nome)}${x.lat?`<small>${esc(x.lat)}</small>`:''}</span></button>`}
+function atlPintaLado(){const c=$('atl_lado');if(!c||!atlD())return;
+  ATL.raiz.querySelectorAll('[data-atlaba]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.atlaba===ATL.aba)));
+  const e=atlEsp(),st=ATL.v?ATL.v.estado():{pele:1,pontos:true},sel=ATL.sel&&atlItem(ATL.sel);let h='';
+  if(ATL.peca){const p=atlD().PECAS.find(x=>x.id===ATL.peca);h=`<div class="atl-ficha"><b>${esc(p.nome)}</b><p>${esc(p.desc)}</p><div class="btns"><button class="btn sm pri" data-atlvoltaesp>Voltar ao ${esc(atlNome(ATL.esp))}</button><button class="btn sm" data-atlpecas>Outras peças</button></div></div>`;c.innerHTML=h;return}
+  if(e&&e.aviso)h+=`<p class="atl-aviso">${esc(e.aviso)}</p>`;
+  if(ATL.aba==='camadas'){
+    const ck=(k,l,dis)=>`<label class="atl-ck${dis?' dis':''}"><input type="checkbox" data-atlcam="${k}"${st[k]?' checked':''}${dis?' disabled':''}> ${l}</label>`;
+    const cort=(k,l)=>`<div class="atl-cort"><label><input type="checkbox" data-atlcorte="${k}"${ATL.corte[k]!=null?' checked':''}> ${l}</label><input type="range" min="0" max="1" step="0.01" value="${ATL.corte[k]??0.5}" data-atlcortev="${k}" aria-label="Posição do corte ${l}"${ATL.corte[k]==null?' disabled':''}><button class="btn sm ghost" data-atlinv="${k}" title="Inverter o lado do corte"${ATL.corte[k]==null?' disabled':''}>⇄</button></div>`;
+    h+=`<h4>Pele <span class="meta" id="atl_pelev">${Math.round(st.pele*100)}%</span></h4><input type="range" min="0" max="1" step="0.05" value="${st.pele}" data-atlpele aria-label="Opacidade da pele" class="atl-range">
+     <div class="atl-presets"><button class="btn sm" data-atlpreset="pele">Pele</button><button class="btn sm" data-atlpreset="raiox">Raio-X</button><button class="btn sm" data-atlpreset="tudo">Tudo</button><button class="btn sm" data-atlpreset="pontos">Só pontos</button></div>
+     <div class="atl-cks">${ck('esqueleto','Esqueleto',!st.temEsqueleto)}${ck('orgaos','Órgãos')}${ck('vasos','Vasos')}${ck('nervos','Nervos')}${ck('pontos','Pontos clínicos')}${ck('rotulos','Rótulos')}</div>
+     ${!st.temEsqueleto?'<p class="hint">Esqueleto 3D disponível só no equino e no muar (não há modelo livre das outras espécies). Veja as Peças: crânios e coração.</p>':''}
+     <h4>Cortes</h4>${cort('sag','Sagital')}${cort('tra','Transversal')}${cort('dor','Dorsal')}
+     <p class="hint">Arraste para girar, use dois dedos (ou a roda do mouse) para aproximar e toque numa estrutura para abrir a ficha.</p>`}
+  else if(ATL.aba==='busca'){const r=atlBuscar(ATL.busca).filter(x=>x.forma||ATL.busca);
+    h+=`<input type="search" id="atl_q" class="atl-q" placeholder="Buscar: jugular, rúmen, tibial, bloqueio…" value="${esc(ATL.busca)}" aria-label="Buscar estrutura">${sel?atlFicha(sel):''}`;
+    if(ATL.busca)h+=`<div class="atl-lista">${r.slice(0,40).map(atlLinha).join('')||'<p class="meta">Nada encontrado.</p>'}</div>`;
+    else for(const [t,l] of ATL_GRUPOS){const g=e.estruturas.filter(x=>x.tipo===t);if(g.length)h+=`<h4>${l}</h4><div class="atl-lista">${g.map(atlLinha).join('')}</div>`}}
+  else if(ATL.aba==='pontos'){const tipos=[...new Set(e.pontos.map(x=>x.tipo))];
+    h+=`<div class="chips atl-filtro"><button class="btn sm${!ATL.filtro?' pri':''}" data-atlfiltro="">Todos</button>${tipos.map(t=>`<button class="btn sm${ATL.filtro===t?' pri':''}" data-atlfiltro="${t}"><span class="atl-dot t-${t}"></span>${esc(atlD().TIPOS_PONTO[t]||t)}</button>`).join('')}</div>${sel&&!sel.forma?atlFicha(sel):''}
+     <div class="atl-lista">${e.pontos.filter(x=>!ATL.filtro||x.tipo===ATL.filtro).map(atlLinha).join('')}</div>`}
+  else if(ATL.aba==='paciente'){const pp=PACS().filter(ativo).filter(p=>(ATL_ESP[p.especie]||'equino')===ATL.esp||ATL_ESP[p.especie]==null),p=ATL.pac&&S.pac.find(x=>x.id===ATL.pac);
+    h+=`<label class="atl-lbl">Animal<select id="atl_pac"><option value="">Escolha o animal (${esc(atlNome(ATL.esp))})</option>${pp.map(a=>`<option value="${esc(a.id)}"${a.id===ATL.pac?' selected':''}>${esc(a.nome)}${a.tutor?' · '+esc(a.tutor):''}</option>`).join('')}</select></label>`;
+    if(p){const ms=(p.atlas||[]).filter(m=>m.esp===ATL.esp);
+      h+=ATL.pend?`<div class="atl-ficha"><b>Nova marcação</b><label class="atl-lbl">O que você achou ou fez aqui<textarea id="atl_mnota" rows="3" maxlength="600" placeholder="ex.: aumento de volume, dor à palpação; bloqueio positivo…">${esc(ATL.pend.nota||'')}</textarea></label>${ATL.pend.est?`<p class="meta">Estrutura: ${esc((atlItem(ATL.pend.est)||{}).nome||'')}</p>`:''}<div class="btns"><button class="btn sm pri" data-atlmsalvar>Salvar no prontuário</button><button class="btn sm" data-atlmcancel>Cancelar</button></div></div>`
+        :`<div class="btns"><button class="btn sm pri" data-atlmarcar="1">Marcar no modelo</button><button class="btn sm" data-atlpacabrir="${esc(p.id)}">Abrir ficha do animal</button></div>`;
+      h+=ms.length?`<div class="atl-lista">${ms.map(m=>`<div class="atl-pm" data-pm="${esc(m.id)}"><span class="atl-dot t-pac"></span><div><b>${esc(m.nota||'Marcação')}</b><small>${esc(br(m.data))}${m.est?' · '+esc((atlItem(m.est)||{}).nome||''):''}${m.por?' · '+esc(m.por):''}</small></div><div class="btns"><button class="btn sm ghost" data-atlpmver="${esc(m.id)}" aria-label="Mostrar no modelo">Ver</button><button class="btn sm ghost" data-atlpmdel="${esc(m.id)}" aria-label="Apagar marcação">Apagar</button></div></div>`).join('')}</div>`:'<p class="meta">Nenhuma marcação deste animal ainda. Toque em "Marcar no modelo" e depois no ponto do corpo.</p>'}
+    else h+='<p class="hint">Escolha um animal para marcar achados no modelo (dor à palpação, lesão, local de bloqueio ou aplicação). As marcações ficam salvas na ficha dele.</p>'}
+  else if(ATL.aba==='ia'){const pode=iaPode();
+    h+=`<p class="hint">Pergunte em linguagem natural: a IA encontra as estruturas, liga as camadas e mostra no modelo. ${pode?'Cada pergunta usa 1 mensagem dos seus créditos do Estagiário IA.':'No app do site (vetcamp.com.br) a IA responde aqui; neste modo, use a busca: ela entende sinônimos e partes do nome.'}</p>
+     <div class="atl-iaf"><textarea id="atl_iaq" rows="2" maxlength="600" placeholder="ex.: onde faço o bloqueio do tibial? / mostre o rúmen e a fossa paralombar">${esc(ATL.ia||'')}</textarea><button class="btn pri" data-atlia>${pode?'Perguntar':'Buscar'}</button></div>${ATL.iaRes?atlIaResHtml():''}`}
+  c.innerHTML=h;
+  const pv=$('atl_pelev');if(pv&&ATL.v)pv.textContent=Math.round(ATL.v.estado().pele*100)+'%'}
+function atlIaResHtml(){const r=ATL.iaRes;if(r.carregando)return '<p class="meta">Pensando…</p>';if(r.erro)return `<p class="late">${esc(r.erro)}</p>`;
+  return `<div class="atl-ficha"><p>${esc(r.resposta||'')}</p>${(r.destacar||[]).length?`<div class="atl-lista">${r.destacar.map(i=>atlItem(i)).filter(Boolean).map(atlLinha).join('')}</div>`:''}${(r.marcar||[]).length&&ATL.pac?`<div class="btns"><button class="btn sm pri" data-atliamarcar>Marcar ${r.marcar.length>1?r.marcar.length+' pontos':'o ponto'} no paciente</button></div>`:''}${(r.perguntas||[]).map(q=>`<p class="meta">${esc(q)}</p>`).join('')}<p class="hint">A IA ajuda a localizar; a decisão clínica é sua.</p></div>`}
+function atlCamadasPreset(k){if(!ATL.v)return;const P={pele:{pele:1,esqueleto:false,orgaos:false,vasos:false,nervos:false,pontos:true},raiox:{pele:0.25,esqueleto:true,orgaos:true,vasos:false,nervos:false,pontos:false},tudo:{pele:0.3,esqueleto:true,orgaos:true,vasos:true,nervos:true,pontos:true},pontos:{pele:1,esqueleto:false,orgaos:false,vasos:false,nervos:false,pontos:true}}[k];for(const [c,v] of Object.entries(P))ATL.v.camada(c,v);atlSelo();atlPintaLado()}
+async function atlIA(){const q=String(($('atl_iaq')||{}).value||'').trim();ATL.ia=q;if(!q)return;
+  if(!iaPode()){ATL.busca=q;ATL.aba='busca';const r=atlBuscar(q);if(r[0]){atlSelecionar(r[0].id)}else atlPintaLado();return}
+  if(!exigir('ia'))return;
+  const e=atlEsp(),cat=[...e.estruturas,...e.pontos].map(x=>({id:x.id,nome:x.nome,tipo:x.tipo,camada:atlCamadaDe(x)}));
+  ATL.iaRes={carregando:1};atlPintaLado();
+  try{const j=await iaChamar({reqId:uid().replace(/[^A-Za-z0-9_-]/g,'').padEnd(10,'0').slice(0,40),tipo:'atlas',texto:q,especie:atlNome(ATL.esp),catalogo:cat,org:CLIN&&CLIN.cid||'',hoje:hoje()});
+    const r=j.extracao||{};ATL.iaRes=r;atlAplicarIA(r);if(j.saldo){IA.saldo=j.saldo}}
+  catch(err){ATL.iaRes={erro:err.status===402?err.message+' Veja os créditos na sua Conta.':err.message||'A IA não respondeu. Tente de novo.'}}
+  atlPintaLado()}
+function atlAplicarIA(r){if(!ATL.v)return;const c=r.camadas||{};for(const k of ['pele','esqueleto','orgaos','vasos','nervos','pontos'])if(c[k]!=null)ATL.v.camada(k,c[k]);
+  const d=ATL.v.destacar(r.destacar||[]);ATL.dest=d;if(r.vista)ATL.v.vista(r.vista);if(d[0]){ATL.v.selecionar(d[0]);if(!r.vista)ATL.v.focar(d[0]);ATL.sel=d[0]}atlSelo()}
+function atlNovaMarca(m){const p=ATL.pac&&S.pac.find(x=>x.id===ATL.pac);if(!p)return;const n={id:uid(),esp:ATL.esp,pos:m.pos,u:m.u,v:m.v,lado:m.lado,est:m.est||'',nota:String(m.nota||'').slice(0,600),data:hoje(),por:(S.cfg&&S.cfg.vet)||''};
+  p.atlas=[...(p.atlas||[]),n].slice(-60);salvar(p);toast('Marcação salva na ficha de '+p.nome);atlPinosPac()}
+function atlMarcar(on,est){ATL.marcando=!!on;const b=$('atl_marcando');if(b)b.hidden=!on;if(!ATL.v)return;
+  if(!on){ATL.v.modoMarcar(null);return}
+  if(!ATL.pac){ATL.aba='paciente';atlPintaLado();toast('Escolha primeiro o animal.');ATL.marcando=false;if(b)b.hidden=true;return}
+  {const pc=$('atl_palco');if(pc){const r=pc.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)pc.scrollIntoView({block:'center'})}}
+  ATL.v.modoMarcar(m=>{ATL.marcando=false;if(b)b.hidden=true;ATL.v.modoMarcar(null);ATL.pend={...m,est:est||''};ATL.aba='paciente';ATL.v.pinosPaciente([...(((S.pac.find(x=>x.id===ATL.pac)||{}).atlas)||[]).filter(x=>x.esp===ATL.esp).map(x=>({id:'pm_'+x.id,pos:x.pos})),{id:'pm_novo',pos:m.pos}]);atlPintaLado();const t=$('atl_mnota');if(t)t.focus()})}
+function atlApresentar(on){ATL.apres=!!on;ATL.raiz.classList.toggle('apres',ATL.apres);document.documentElement.classList.toggle('atl-apres',ATL.apres);const s=ATL.raiz.querySelector('.atl-sair');if(s)s.hidden=!ATL.apres;
+  try{if(on&&ATL.raiz.requestFullscreen&&!document.fullscreenElement)ATL.raiz.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+  if(ATL.v)setTimeout(()=>ATL.v.redesenhar(),60)}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&ATL.apres)atlApresentar(false)});
+function atlFoto(){if(!ATL.v)return;const x=ATL.sel&&atlItem(ATL.sel),leg=ATL.peca?(atlD().PECAS.find(p=>p.id===ATL.peca)||{}).nome:atlNome(ATL.esp)+(x?' · '+x.nome:'');
+  const d=ATL.v.foto(leg),bin=atob(d.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u8],{type:'image/png'})),a=document.createElement('a');a.href=url;a.download='vetcamp-atlas-'+(ATL.peca||ATL.esp)+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Imagem salva')}
+function atlPecas(){$('card').innerHTML=`<h2>Peças anatômicas</h2><p class="hint">Modelos reais escaneados (tomografia, fotogrametria) ou esculpidos. Gire e aproxime como no atlas.</p><div class="atl-pecas">${atlD().PECAS.map(p=>`<button class="atl-peca" data-atlpeca="${p.id}"><b>${esc(p.nome)}</b><span>${esc(p.desc)}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;$('sheet').classList.add('on');$('cancel').onclick=fechar}
+function atlClique(e){const t=e.target.closest('button,[data-atlsel]');if(!t||!ATL.raiz.contains(t))return;const d=t.dataset;
+  if(d.atlaba){ATL.aba=d.atlaba;atlPintaLado();return}
+  if(d.atlvista&&ATL.v){ATL.v.vista(d.atlvista);return}
+  if('atlsel' in d){if(!d.atlsel){ATL.sel=null;if(ATL.v)ATL.v.selecionar(null);atlPintaLado()}else atlSelecionar(d.atlsel);return}
+  if(d.atlfocar&&ATL.v){ATL.v.focar(d.atlfocar);return}
+  if(d.atlnota){atlSalvarNota(d.atlnota,($('atl_nota')||{}).value);return}
+  if(d.atlpreset){atlCamadasPreset(d.atlpreset);return}
+  if(d.atlinv&&ATL.v){ATL.inv[d.atlinv]=!ATL.inv[d.atlinv];ATL.v.corte(d.atlinv,ATL.corte[d.atlinv],ATL.inv[d.atlinv]);return}
+  if('atlfiltro' in d){ATL.filtro=d.atlfiltro;if(ATL.v)ATL.v.filtroPontos(ATL.filtro);atlPintaLado();return}
+  if(d.atlmarcar){atlMarcar(d.atlmarcar==='1',d.atlest);return}
+  if('atlmsalvar' in d){const m=ATL.pend;ATL.pend=null;if(m)atlNovaMarca({...m,nota:($('atl_mnota')||{}).value});atlPintaLado();return}
+  if('atlmcancel' in d){ATL.pend=null;atlPinosPac();atlPintaLado();return}
+  if(d.atlpmver&&ATL.v){ATL.v.selecionar('pm_'+d.atlpmver);ATL.v.focar('pm_'+d.atlpmver);return}
+  if(d.atlpmdel){const p=S.pac.find(x=>x.id===ATL.pac);if(!p||!confirm('Apagar esta marcação do prontuário?'))return;p.atlas=(p.atlas||[]).filter(m=>m.id!==d.atlpmdel);salvar(p);atlPinosPac();atlPintaLado();return}
+  if('atlia' in d){atlIA();return}
+  if('atliamarcar' in d){const r=ATL.iaRes;if(!r||!ATL.v)return;let n=0;for(const m of r.marcar||[]){const pos=ATL.v.posicaoDe&&ATL.v.posicaoDe(m.id);if(pos){atlNovaMarca({pos:pos.pos,u:pos.u,v:pos.v,lado:pos.lado,est:m.id,nota:m.nota});n++}}if(!n)toast('Não achei esses pontos no modelo.');ATL.iaRes={...r,marcar:[]};atlPintaLado();return}
+  if('atlapres' in d){atlApresentar(d.atlapres!=='0');return}
+  if('atlfoto' in d){atlFoto();return}
+  if('atlpecas' in d){atlPecas();return}
+  if(d.atlpacabrir){S.sel=d.atlpacabrir;S.tab='resumo';render();scrollTo(0,0);return}
+  if('atlvoltaesp' in d){atlCarregarEsp(ATL.esp);return}
+  if('atltenta' in d){ATL.erro='';ATL.carregando=false;if(ATL.v)atlCarregarEsp(ATL.esp);else atlIniciar();return}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-atlpeca]');if(b){atlAbrirPeca(b.dataset.atlpeca)}});
+function atlInput(e){const t=e.target,d=t.dataset;
+  if(t.id==='atl_esp'&&e.type==='change'){if(t.value)atlCarregarEsp(t.value);return}
+  if('atlpele' in d&&ATL.v){ATL.v.camada('pele',+t.value);const pv=$('atl_pelev');if(pv)pv.textContent=Math.round(+t.value*100)+'%';return}
+  if(d.atlcam&&ATL.v&&e.type==='change'){if(d.atlcam==='rotulos')ATL.v.rotulos(t.checked);else ATL.v.camada(d.atlcam,t.checked);atlSelo();return}
+  if(d.atlcorte&&e.type==='change'){const k=d.atlcorte;ATL.corte[k]=t.checked?+(ATL.raiz.querySelector('[data-atlcortev="'+k+'"]')||{}).value||0.5:null;if(ATL.v)ATL.v.corte(k,ATL.corte[k],ATL.inv[k]);atlPintaLado();return}
+  if(d.atlcortev&&ATL.v){const k=d.atlcortev;ATL.corte[k]=+t.value;ATL.v.corte(k,ATL.corte[k],ATL.inv[k]);return}
+  if(t.id==='atl_q'&&e.type==='input'){ATL.busca=t.value;clearTimeout(atlInput.tq);atlInput.tq=setTimeout(()=>{const pos=t.selectionStart;atlPintaLado();const q=$('atl_q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}},180);return}
+  if(t.id==='atl_pac'&&e.type==='change'){ATL.pac=t.value;ATL.pend=null;atlPinosPac();atlPintaLado();return}
+  if(t.id==='atl_iaq'&&e.type==='input'){ATL.ia=t.value;return}}
+/* abrir o atlas já na espécie (e no animal) certos */
+function abrirAtlas(pid){const p=pid&&S.pac.find(x=>x.id===pid);if(p){ATL.pac=p.id;const e=ATL_ESP[p.especie];if(e&&e!==ATL.esp){ATL.esp=e;if(ATL.v)atlCarregarEsp(e)}else atlPinosPac();ATL.aba='paciente'}
+  S.sel=null;S.vis='atlas';render();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-atlabrir]');if(b){e.preventDefault();abrirAtlas(b.dataset.atlabrir)}});
+function atlasFichaHtml(p){if(pequeno(p))return '';const n=(p.atlas||[]).length;return `<div class="atl-fichalink"><button class="btn sm" data-atlabrir="${esc(p.id)}"><svg class="nvi" viewBox="0 0 24 24" aria-hidden="true">${NAV_IC.atlas}</svg> Atlas 3D${n?' · '+n+' marcaç'+(n>1?'ões':'ão'):''}</button>${n?`<span class="meta">${esc((p.atlas||[]).slice(-2).map(m=>m.nota).filter(Boolean).join(' · ').slice(0,120))}</span>`:''}</div>`}
+
 function abrirDicom(pid){
   const p=pid?S.pac.find(x=>x.id===pid):null;
   $('card').innerHTML=`<h2>Raio-X / ultrassom (DICOM)${p?' · '+esc(p.nome):''}</h2><p class="hint">O arquivo é lido só neste aparelho; nada é enviado sem você pedir.</p><input type="file" id="dc_file" accept=".dcm,application/dicom,*/*"><div id="dc_vw"></div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;

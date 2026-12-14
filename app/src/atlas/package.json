@@ -1,0 +1,7 @@
+{
+  "name": "vetcamp-atlas",
+  "private": true,
+  "description": "Motor 3D do Atlas do VetCamp (empacotado em app/public/atlas/atlas3d.js por scripts/build_atlas.sh)",
+  "dependencies": { "three": "0.160.0" },
+  "devDependencies": { "esbuild": "0.24.0" }
+}

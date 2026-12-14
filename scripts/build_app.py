@@ -343,7 +343,8 @@ def main() -> None:
     # política de conteúdo: só roda script do próprio site ou os blocos desta página, conferidos por hash
     blocos = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
     hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in blocos)
-    csp = ("script-src 'self' " + hashes + " https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net"
+    # 'wasm-unsafe-eval': o Atlas 3D descompacta os modelos (meshopt) em WebAssembly; não libera eval de JavaScript
+    csp = ("script-src 'self' 'wasm-unsafe-eval' " + hashes + " https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net"
            # anúncio premiado do Estagiário IA (Google Ad Manager): só carrega quando a pessoa toca em "Assistir anúncio"
            " https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; "
            "object-src 'none'; base-uri 'self'")

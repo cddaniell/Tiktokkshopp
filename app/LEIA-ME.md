@@ -332,6 +332,17 @@ métricas (admin/metricas, com uma série por dia) e cria as notificações da e
 - Assinaturas e Cobrança mostram 50 por vez. Os dados das contas vêm em lotes de 30 por consulta.
 - Enquanto o robô não gravar a versão 2, o painel calcula tudo no navegador, como antes.
 
+## Atlas 3D de anatomia (Mais › Atlas 3D)
+
+Modelos 3D em camadas de equino, muar, asinino, bovino, bubalino, ovino, caprino e suíno: pele com transparência, esqueleto (equino e muar), órgãos, vasos, nervos e pontos clínicos (bloqueios, infiltrações, auscultação, venopunção, aplicação, palpação, colheita e acessos cirúrgicos), cada um com ficha, técnica, cuidados e referência bibliográfica. Não indica dose nem volume.
+
+- **Onde mexer:** o motor 3D fica em `app/src/atlas/motor.js` (three.js). Depois de mudar, rode `bash scripts/build_atlas.sh`, que gera `app/public/atlas/atlas3d.js`. O conteúdo clínico (fichas, pontos, espécies e créditos) fica em `app/public/atlas/dados.js`, editado à mão. Os modelos (`.glb`) ficam em `app/public/atlas/`.
+- **Órgãos, vasos e nervos** são um esquema topográfico de posição aproximada. A tela avisa isso.
+- **Marcações no animal** ficam salvas na ficha (`p.atlas`). As notas pessoais do veterinário ficam em `samvet/config/atlas` no site e no aparelho, no artifact.
+- **IA:** no site, a aba IA do atlas usa o Estagiário IA (`tipo: 'atlas'` em `functions/ia.js`, 1 mensagem por pergunta). Ela só pode destacar itens que existem no modelo. Teste: `node functions/testes/ia-atlas-teste.js`.
+- **Licenças:** todos os modelos são CC BY 4.0, com o crédito mostrado embaixo do atlas. O prompt completo do projeto está em `docs/prompt-atlas-3d.md`.
+- **Política de segurança (CSP):** o atlas precisa de `'wasm-unsafe-eval'` no script-src (descompactação dos modelos) e de `blob:` no connect-src (texturas). As duas entradas estão no `firebase.json` e no gerador do app.
+
 ## Estagiário IA (assistente por voz e texto)
 
 Balão redondo com a prancheta, no canto do app (só no site próprio). Arraste para qualquer lado; solte no "×" para esconder
