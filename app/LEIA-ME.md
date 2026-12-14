@@ -338,6 +338,7 @@ Modelos 3D em camadas de equino, muar, asinino, bovino, bubalino, ovino, caprino
 
 - **Onde mexer:** o motor 3D fica em `app/src/atlas/motor.js` (three.js). Depois de mudar, rode `bash scripts/build_atlas.sh`, que gera `app/public/atlas/atlas3d.js`. O conteúdo clínico (fichas, pontos, espécies e créditos) fica em `app/public/atlas/dados.js`, editado à mão. Os modelos (`.glb`) ficam em `app/public/atlas/`.
 - **Órgãos, vasos e nervos** são um esquema topográfico de posição aproximada. A tela avisa isso.
+- **Movimento (Parado, Andando, Trotando, Correndo):** equino, muar, bovino e suíno. As andaduras são geradas no motor a partir da sequência de apoios (passo em 4 tempos lateral, trote diagonal, galope transverso) sobre o esqueleto de animação (rig) de cada modelo; os ossos usados estão em `movimento` de cada espécie em `dados.js`. Esqueleto, órgãos, pontos, vasos, crina e cauda acompanham o corpo. Asinino, bubalino, ovino e caprino ficam parados: os modelos não têm rig. O botão 360° gira o animal sozinho.
 - **Marcações no animal** ficam salvas na ficha (`p.atlas`). As notas pessoais do veterinário ficam em `samvet/config/atlas` no site e no aparelho, no artifact.
 - **IA:** no site, a aba IA do atlas usa o Estagiário IA (`tipo: 'atlas'` em `functions/ia.js`, 1 mensagem por pergunta). Ela só pode destacar itens que existem no modelo. Teste: `node functions/testes/ia-atlas-teste.js`.
 - **Licenças:** todos os modelos são CC BY 4.0, com o crédito mostrado embaixo do atlas. O prompt completo do projeto está em `docs/prompt-atlas-3d.md`.

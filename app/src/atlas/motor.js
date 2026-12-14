@@ -207,12 +207,13 @@ function criar(el, opt = {}) {
   function limparCena() {
     for (const k of ['orgaos', 'vasos', 'nervos', 'pontos', 'paciente']) { for (const c of [...G[k].children]) { G[k].remove(c); if (c.geometry !== geoPino) c.geometry && c.geometry.dispose(); c.material && c.material.dispose(); } }
     for (const k of ['pele', 'esqueleto', 'peca']) if (G[k]) { grupo.remove(G[k]); liberar(G[k]); G[k] = null; }
+    desfazerMovimento();
     itens.clear(); peleMeshes = []; estado.destaque.clear(); estado.sel = null; rotulos.innerHTML = '';
   }
 
   async function carregarEspecie(esp) {
     limparCena();
-    estado.especie = esp.id;
+    estado.especie = esp.id; mov.cfg = esp.movimento || null;
     const pele = await carregarGLB(esp.pele.url);
     prepararMateriais(pele, 'pele');
     const n = normalizar(pele, esp.pele);
@@ -306,6 +307,222 @@ function criar(el, opt = {}) {
     return it.obj.getWorldPosition(new THREE.Vector3());
   }
 
+  // ================= MOVIMENTO: andaduras procedurais sobre o esqueleto de animação (rig) da pele =================
+  // Sequência de apoios segundo a biomecânica: passo em 4 tempos (sequência lateral), trote em 2 tempos (diagonais)
+  // e galope em 4 tempos (galope transverso, mão esquerda). Fase 0..1 de cada membro = início do apoio.
+  // Órgãos, pontos, peças do esqueleto e vasos acompanham o corpo: os rígidos seguem um osso do rig; os tubos são "pelados" (skinning) com os pesos da pele mais próxima.
+  const ANDADURAS = {
+    passo: { f: 0.85, beta: 0.62, fase: { PE: 0, AE: 0.25, PD: 0.5, AD: 0.75 }, A: { A: 15, P: 17 }, flex: { A: [0, 42, 34], P: [0, 22, 34, 30] }, sobe: 0.010, nAcena: 2, acena: 4, arfar: 1.0, passada: 1.35 },
+    trote: { f: 1.25, beta: 0.42, fase: { PE: 0, AD: 0, PD: 0.5, AE: 0.5 }, A: { A: 22, P: 24 }, flex: { A: [0, 75, 48], P: [0, 30, 52, 44] }, sobe: 0.028, nAcena: 2, acena: 2.5, arfar: 1.5, passada: 2.0 },
+    galope: { f: 1.75, beta: 0.34, fase: { PD: 0, PE: 0.12, AD: 0.42, AE: 0.55 }, A: { A: 28, P: 30 }, flex: { A: [0, 68, 46], P: [0, 34, 52, 44] }, sobe: 0.028, nAcena: 1, acena: 9, arfar: 6, passada: 3.6 }
+  };
+  const MODOS = ['parado', 'passo', 'trote', 'galope'];
+  const mov = { cfg: null, pronto: false, modo: 'parado', vel: 0.6, fase: 0, w: { parado: 1, passo: 0, trote: 0, galope: 0 }, ossos: null, seguidores: [], tq: 0, faixas: null, chaoX: 0 };
+  const lateral = new THREE.Vector3(0, 0, 1), cima = new THREE.Vector3(0, 1, 0);
+  const nomeN = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/armature$/, '');
+  const suave = t => t * t * (3 - 2 * t);
+
+  function ossoRig(nome) {
+    let achou = null; const alvo = nomeN(nome);
+    if (G.pele) G.pele.traverse(o => { if (!achou && o.isBone && nomeN(o.name) === alvo) achou = o; });
+    return achou;
+  }
+  function prepOsso(b) {
+    // eixo lateral e vertical do animal escritos no espaço local do osso / do pai, na pose de repouso
+    const qw = b.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const qp = b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+    const sp = b.parent.getWorldScale(new THREE.Vector3()).x || 1;
+    return { b, q0: b.quaternion.clone(), p0: b.position.clone(), eixo: lateral.clone().applyQuaternion(qw), eixoV: cima.clone().applyQuaternion(qw), cimaP: cima.clone().applyQuaternion(qp).multiplyScalar(1 / sp), latP: lateral.clone().applyQuaternion(qp) };
+  }
+  // pele: posição de repouso de cada vértice no mundo + pesos dos ossos (para os seguidores)
+  function amostrarPele(mestres) {
+    const P = [], J = [], W = [], v = new THREE.Vector3();
+    G.pele.traverse(o => {
+      if (!o.isSkinnedMesh) return;
+      const g = o.geometry, n = g.attributes.position.count, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      const mapa = o.skeleton.bones.map(b => { let i = mestres.indexOf(b); if (i < 0) { mestres.push(b); i = mestres.length - 1; } return i; });
+      const passo = Math.max(1, Math.floor(n / 14000));
+      for (let i = 0; i < n; i += passo) {
+        o.getVertexPosition(i, v); o.localToWorld(v);
+        P.push(v.x, v.y, v.z); J.push(mapa[si.getX(i)], mapa[si.getY(i)], mapa[si.getZ(i)], mapa[si.getW(i)]); W.push(sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i));
+      }
+    });
+    // grade espacial para achar o vértice mais próximo
+    const C = 0.09, grade = new Map(), memo = new Map(), k = (x, y, z) => x + ',' + y + ',' + z;
+    for (let i = 0; i < P.length / 3; i++) { const key = k(Math.floor(P[i * 3] / C), Math.floor(P[i * 3 + 1] / C), Math.floor(P[i * 3 + 2] / C)); let l = grade.get(key); if (!l) grade.set(key, l = []); l.push(i); }
+    function perto(p) {
+      const mk = Math.round(p.x / 0.012) + ',' + Math.round(p.y / 0.012) + ',' + Math.round(p.z / 0.012);
+      if (memo.has(mk)) return memo.get(mk);
+      const r0 = perto0(p); memo.set(mk, r0); return r0;
+    }
+    function perto0(p) {
+      const cx = Math.floor(p.x / C), cy = Math.floor(p.y / C), cz = Math.floor(p.z / C);
+      for (let r = 1; r <= 8; r++) {
+        let melhor = -1, d2 = Infinity;
+        for (let x = cx - r; x <= cx + r; x++) for (let y = cy - r; y <= cy + r; y++) for (let z = cz - r; z <= cz + r; z++) {
+          const l = grade.get(k(x, y, z)); if (!l) continue;
+          for (const i of l) { const dx = P[i * 3] - p.x, dy = P[i * 3 + 1] - p.y, dz = P[i * 3 + 2] - p.z, d = dx * dx + dy * dy + dz * dz; if (d < d2) { d2 = d; melhor = i; } }
+        }
+        if (melhor >= 0) return melhor;
+      }
+      return -1;
+    }
+    const dominante = i => { let m = 0; for (let j = 1; j < 4; j++) if (W[i * 4 + j] > W[i * 4 + m]) m = j; return J[i * 4 + m]; };
+    return { perto, dominante, J, W };
+  }
+  // segmentos do rig (cabeça do osso -> cabeça do filho), para prender peças rígidas internas
+  function segmentosRig(mestres, membros) {
+    const S = [];
+    for (const b of mestres) {
+      const a = b.getWorldPosition(new THREE.Vector3());
+      const filhos = b.children.filter(c => c.isBone);
+      let fim = null;
+      if (filhos.length) fim = filhos.reduce((s, c) => s.add(c.getWorldPosition(new THREE.Vector3())), new THREE.Vector3()).multiplyScalar(1 / filhos.length);
+      else if (b.parent && b.parent.isBone) { const pa = b.parent.getWorldPosition(new THREE.Vector3()); fim = a.clone().add(a.clone().sub(pa).multiplyScalar(0.8)); fim.y = Math.max(0, fim.y); }
+      if (!fim || fim.distanceTo(a) < 1e-4) continue;
+      S.push({ b, a, fim, membro: membros.has(b) });
+    }
+    return S;
+  }
+  function segMaisPerto(S, p, soAxial) {
+    let m = null, d2 = Infinity; const ab = new THREE.Vector3(), ap = new THREE.Vector3(), q = new THREE.Vector3();
+    for (const s of S) {
+      if (soAxial && s.membro) continue;
+      ab.subVectors(s.fim, s.a); ap.subVectors(p, s.a);
+      const t = Math.max(0, Math.min(1, ap.dot(ab) / ab.lengthSq())); q.copy(s.a).addScaledVector(ab, t);
+      const d = q.distanceToSquared(p); if (d < d2) { d2 = d; m = s; }
+    }
+    return m && m.b;
+  }
+  function seguir(obj, osso) {
+    if (!obj.parent) return;
+    obj.updateMatrixWorld(true);
+    const off = new THREE.Matrix4().copy(osso.matrixWorld).invert().multiply(obj.matrixWorld);
+    const paiInv = new THREE.Matrix4().copy(obj.parent.matrixWorld).invert();
+    obj.matrixAutoUpdate = false;
+    mov.seguidores.push({ obj, osso, off, paiInv, local0: obj.matrix.clone() });
+  }
+  function pelar(obj, amostra) {
+    // troca a malha por uma "pelada" (skinned) com os pesos copiados da pele mais próxima: deforma junto com o corpo.
+    // Vale para qualquer pai: a ligação usa a matriz de mundo da própria malha.
+    obj.updateMatrixWorld(true);
+    const g = obj.geometry, n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), v = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(obj.matrixWorld); const j = amostra.perto(v); if (j < 0) { sw[i * 4] = 1; continue; }
+      for (let c = 0; c < 4; c++) { si[i * 4 + c] = amostra.J[j * 4 + c]; sw[i * 4 + c] = amostra.W[j * 4 + c]; }
+    }
+    g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+    const sk = new THREE.SkinnedMesh(g, obj.material); sk.userData = obj.userData; sk.renderOrder = obj.renderOrder; sk.frustumCulled = false; sk.name = obj.name; sk.visible = obj.visible;
+    sk.position.copy(obj.position); sk.quaternion.copy(obj.quaternion); sk.scale.copy(obj.scale);
+    const pai = obj.parent; pai.add(sk); pai.remove(obj);
+    sk.updateMatrixWorld(true);
+    sk.bind(mov.esqueleto, sk.matrixWorld);
+    return sk;
+  }
+  function prepararMovimento() {
+    if (mov.pronto) return true;
+    const c = mov.cfg; if (!c || !G.pele) return false;
+    G.pele.updateMatrixWorld(true);
+    const pega = l => (l || []).map(ossoRig).filter(Boolean).map(prepOsso);
+    const o = { raiz: c.raiz ? pega([c.raiz])[0] : null, pescoco: pega(c.pescoco), cabeca: pega(c.cabeca), cauda: pega(c.cauda), AE: pega(c.AE), AD: pega(c.AD), PE: pega(c.PE), PD: pega(c.PD) };
+    if (!o.AE.length || !o.AD.length || !o.PE.length || !o.PD.length) return false;
+    mov.ossos = o;
+    const mestres = []; const amostra = amostrarPele(mestres);
+    mov.esqueleto = new THREE.Skeleton(mestres);
+    // malhas da pele sem rig (crina, cauda, pelos do boleto): passam a acompanhar o corpo; saem do toque (raio em malha pelada é lento)
+    const soltas = []; G.pele.traverse(m => { if (m.isMesh && !m.isSkinnedMesh) soltas.push(m); });
+    for (const m of soltas) { const sk = pelar(m, amostra); peleMeshes = peleMeshes.filter(x => x !== m); }
+    const membros = new Set([...o.AE, ...o.AD, ...o.PE, ...o.PD].map(x => x.b));
+    // os ossos de cada membro e seus descendentes contam como membro
+    for (const b of [...membros]) b.traverse(x => { if (x.isBone) membros.add(x); });
+    const S = segmentosRig(mestres, membros);
+    const centro = new THREE.Vector3();
+    // pontos clínicos e marcações: seguem o osso que domina a pele em volta
+    const prenderNaPele = obj => { const j = amostra.perto(obj.getWorldPosition(centro)); if (j >= 0) seguir(obj, mestres[amostra.dominante(j)]); };
+    mov.prenderNaPele = prenderNaPele;
+    for (const [id, it] of itens) {
+      if (!it.obj.parent) continue;
+      if (it.grupo === 'pontos' || it.grupo === 'paciente') { prenderNaPele(it.obj); continue; }
+      if (it.obj.geometry && it.obj.geometry.type === 'TubeGeometry') { it.obj = pelar(it.obj, amostra); continue; }
+      it.obj.getWorldPosition(centro); const b = segMaisPerto(S, centro, true); if (b) seguir(it.obj, b);
+    }
+    // peças do esqueleto: o osso do rig mais perto do centro da peça (linha média só no eixo axial)
+    if (G.esqueleto) {
+      G.esqueleto.updateMatrixWorld(true);
+      const caixa = new THREE.Box3();
+      // linha média do corpo = altura lateral (z) da coluna no rig
+      const zMeio = o.raiz ? o.raiz.b.getWorldPosition(new THREE.Vector3()).z : 0;
+      G.esqueleto.traverse(m => {
+        if (!m.isMesh) return;
+        caixa.setFromObject(m, false); caixa.getCenter(centro);
+        const b = segMaisPerto(S, centro, Math.abs(centro.z - zMeio) < 0.05 * L);
+        if (b) seguir(m, b);
+      });
+    }
+    mov.pronto = true;
+    return true;
+  }
+  function desfazerMovimento() {
+    mov.pronto = false; mov.ossos = null; mov.seguidores = []; mov.esqueleto = null; mov.prenderNaPele = null;
+    mov.modo = 'parado'; mov.w = { parado: 1, passo: 0, trote: 0, galope: 0 }; mov.fase = 0;
+    if (mov.faixas) mov.faixas.visible = false;
+  }
+  // ângulos de um membro na fase ph (graus): [protração do osso de cima, flexões dos de baixo...]
+  function membro(g, ph, traseiro) {
+    const A = traseiro ? g.A.P : g.A.A, F = traseiro ? g.flex.P : g.flex.A, b = g.beta;
+    let prot, dobra;
+    if (ph < b) { prot = A * (1 - 2 * suave(ph / b)); dobra = 0; }
+    else { const s = (ph - b) / (1 - b); prot = A * (-1 + 2 * suave(s)); dobra = Math.pow(Math.sin(Math.PI * s), 1.3); }
+    // sinais: anterior dobra carpo e boleto para trás; posterior: soldra para trás, jarrete para a frente, boleto para trás
+    return traseiro ? [prot, -F[1] * dobra * 0.6, F[2] * dobra, -F[3] * dobra] : [prot, -F[1] * dobra, -F[2] * dobra];
+  }
+  const qTmp = new THREE.Quaternion();
+  function girarOsso(o, eixo, graus) { o.b.quaternion.copy(o.q0).multiply(qTmp.setFromAxisAngle(eixo, THREE.MathUtils.degToRad(graus))); }
+  function passoMovimento(dt) {
+    if (!mov.pronto) return false;
+    // pesos de cada andadura vão suavemente ao alvo (~0,6 s)
+    const k = 1 - Math.exp(-dt / 0.22);
+    let soma = 0; for (const m of MODOS) { mov.w[m] += ((m === mov.modo ? 1 : 0) - mov.w[m]) * k; soma += mov.w[m]; }
+    for (const m of MODOS) mov.w[m] /= soma;
+    let f = 0; for (const m of MODOS) if (m !== 'parado') f += mov.w[m] * ANDADURAS[m].f;
+    mov.fase = (mov.fase + dt * f * mov.vel) % 1;
+    const o = mov.ossos, ang = { AE: [], AD: [], PE: [], PD: [] };
+    let sobe = 0, arfar = 0, acena = 0, cauda = 0, chao = 0;
+    for (const m of MODOS) {
+      if (m === 'parado' || mov.w[m] < 1e-4) continue;
+      const g = ANDADURAS[m], w = mov.w[m];
+      for (const p of ['AE', 'AD', 'PE', 'PD']) { const a = membro(g, (mov.fase - g.fase[p] + 1) % 1, p[0] === 'P'); a.forEach((x, i) => ang[p][i] = (ang[p][i] || 0) + x * w); }
+      const c = Math.cos(2 * Math.PI * mov.fase * g.nAcena);
+      sobe += g.sobe * w * (0.5 - 0.5 * Math.cos(4 * Math.PI * mov.fase)) * (m === 'galope' ? 0 : 1) + (m === 'galope' ? g.sobe * w * (0.5 + 0.5 * Math.sin(2 * Math.PI * (mov.fase - 0.2))) : 0);
+      arfar += g.arfar * w * (m === 'galope' ? Math.sin(2 * Math.PI * (mov.fase - 0.1)) : 0.3 * Math.sin(4 * Math.PI * mov.fase));
+      acena += g.acena * w * c; cauda += w * 6 * Math.sin(2 * Math.PI * mov.fase);
+      chao += w * g.passada * g.f;
+    }
+    for (const p of ['AE', 'AD', 'PE', 'PD']) o[p].forEach((x, i) => girarOsso(x, x.eixo, ang[p][i] || 0));
+    if (o.raiz) { girarOsso(o.raiz, o.raiz.eixo, arfar); o.raiz.b.position.copy(o.raiz.p0).addScaledVector(o.raiz.cimaP, sobe * L); }
+    o.pescoco.forEach(x => girarOsso(x, x.eixo, acena * 0.5));
+    o.cabeca.forEach(x => girarOsso(x, x.eixo, -acena * 0.3));
+    o.cauda.forEach((x, i) => girarOsso(x, x.eixoV, cauda * (i + 1) * 0.5));
+    G.pele.updateMatrixWorld(true);
+    const t = new THREE.Matrix4();
+    for (const s of mov.seguidores) { s.obj.matrix.multiplyMatrices(s.paiInv, t.multiplyMatrices(s.osso.matrixWorld, s.off)); s.obj.matrixWorldNeedsUpdate = true; }
+    // chão listrado andando para trás dá a sensação de deslocamento
+    if (mov.faixas) {
+      const parado = mov.w.parado > 0.995;
+      mov.faixas.visible = !parado;
+      mov.chaoX -= dt * chao * mov.vel * L / 2.4;
+      mov.faixas.children.forEach((l, i) => { let x = ((mov.chaoX + i * 0.4) % 4.4 + 4.4) % 4.4 - 2.2; l.position.x = x; l.material.opacity = 0.22 * (1 - Math.abs(x) / 2.2) * (1 - mov.w.parado); });
+    }
+    return mov.modo !== 'parado' || mov.w.parado < 0.999;
+  }
+  function criarFaixas() {
+    const g = new THREE.Group();
+    for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.025, 1.6), new THREE.MeshBasicMaterial({ color: 0xd1a450, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; g.add(m); }
+    g.visible = false; cena.add(g); return g;
+  }
+
+  mov.faixas = criarFaixas();
+
   // --- câmera ---
   function enquadrar() { vista('esquerda', true); }
   let anim = null;
@@ -344,6 +561,7 @@ function criar(el, opt = {}) {
     if (marcar) {
       const alvos = []; for (const g of [G.pele, G.esqueleto, G.orgaos, G.vasos, G.nervos]) if (g && g.visible) g.traverse(o => { if (o.isMesh && o.visible) alvos.push(o); });
       const hs = ray.intersectObjects(alvos, false).filter(h => !ativos.some(p => p.distanceToPoint(h.point) < 0));
+      if (mov.pronto && mov.w.parado < 0.99) return;
       if (hs.length) { const p = hs[0].point; marcar({ pos: [+p.x.toFixed(4), +p.y.toFixed(4), +p.z.toFixed(4)], u: +((p.x + L / 2) / L).toFixed(3), v: +(p.y / estado.H).toFixed(3), lado: p.z < 0 ? 'E' : 'D' }); }
       return;
     }
@@ -378,17 +596,21 @@ function criar(el, opt = {}) {
   ctl.addEventListener('change', () => { sujo = true; });
   const ro = new ResizeObserver(() => { const w = el.clientWidth || 300, h = el.clientHeight || 300; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.updateProjectionMatrix(); sujo = true; });
   ro.observe(el);
+  let tAnt = 0;
   function quadro(t) {
     if (!rodando) return;
     requestAnimationFrame(quadro);
+    const dt = Math.min(0.05, Math.max(0, (t - (tAnt || t)) / 1000)); tAnt = t;
     if (document.hidden || !el.isConnected) return;
+    if (mov.pronto && passoMovimento(dt)) sujo = true;
+    if (ctl.autoRotate) sujo = true;
     if (anim) {
       const k = Math.min(1, (t - anim.ini) / anim.ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       camera.position.lerpVectors(anim.p0, anim.pos, e); ctl.target.lerpVectors(anim.t0, anim.alvo, e);
       if (k >= 1) anim = null; sujo = true;
     }
     ctl.update();
-    const pulsando = estado.sel && itens.get(estado.sel) && itens.get(estado.sel).grupo === 'pontos';
+    const pulsando = !mov.pronto && estado.sel && itens.get(estado.sel) && itens.get(estado.sel).grupo === 'pontos';
     if (pulsando) { pulso = t; const it = itens.get(estado.sel); it.obj.scale.setScalar(0.011 * L * (1.25 + 0.35 * Math.sin(t / 160))); sujo = true; }
     if (!sujo) return;
     sujo = false;
@@ -401,7 +623,7 @@ function criar(el, opt = {}) {
     THREE,
     carregarEspecie, carregarPeca,
     camada(nome, valor) { if (nome in estado) { estado[nome] = nome === 'pele' ? Math.max(0, Math.min(1, +valor)) : !!valor; aplicarCamadas(); } },
-    estado: () => ({ pele: estado.pele, esqueleto: estado.esqueleto, orgaos: estado.orgaos, vasos: estado.vasos, nervos: estado.nervos, pontos: estado.pontos, rotulos: estado.rotulos, temEsqueleto: !!G.esqueleto }),
+    estado: () => ({ pele: estado.pele, esqueleto: estado.esqueleto, orgaos: estado.orgaos, vasos: estado.vasos, nervos: estado.nervos, pontos: estado.pontos, rotulos: estado.rotulos, temEsqueleto: !!G.esqueleto, movimento: mov.modo, temMovimento: !!mov.cfg, girando: !!ctl.autoRotate }),
     filtroPontos(tipo) { estado.filtro = tipo || null; aplicarCamadas(); },
     corte(eixo, valor, inverter) {
       const p = planos[eixo]; if (!p) return;
@@ -423,14 +645,17 @@ function criar(el, opt = {}) {
     posicaoDe(id) { const it = itens.get(id); if (!it || it.grupo !== 'pontos') return null; const v = new THREE.Vector3(); it.obj.getWorldPosition(v); return { pos: [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)], u: it.def.u, v: it.def.v, lado: it.def.lado }; },
     pinosPaciente(lista) {
       for (const c of [...G.paciente.children]) { G.paciente.remove(c); c.material && c.material.dispose(); }
+      for (const [id, it] of [...itens]) if (it.grupo === 'paciente') itens.delete(id);
+      mov.seguidores = mov.seguidores.filter(x => x.obj.parent);
       for (const p of lista || []) {
         const def = { id: p.id, pos: p.pos, u: p.u, v: p.v, lado: p.lado, nome: p.nota || 'Marcação' };
         const o = construirPino(def, 0xe0503c, 0.013); if (!o) continue;
         o.userData.paciente = 1; G.paciente.add(o); itens.set(p.id, { def, obj: o, grupo: 'paciente' });
+        if (mov.pronto && mov.prenderNaPele) mov.prenderNaPele(o);
       }
       sujo = true;
     },
-    modoMarcar(cb) { marcar = typeof cb === 'function' ? cb : null; renderer.domElement.style.cursor = marcar ? 'crosshair' : ''; },
+    modoMarcar(cb) { marcar = typeof cb === 'function' ? cb : null; if (marcar) mov.modo = 'parado'; renderer.domElement.style.cursor = marcar ? 'crosshair' : ''; },
     foto(legenda) {
       renderer.render(cena, camera);
       const src = renderer.domElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
@@ -448,9 +673,17 @@ function criar(el, opt = {}) {
       g.fillText('VetCamp · Atlas 3D' + (legenda ? ' · ' + legenda : ''), 14 * k, c.height - 14 * k);
       return c.toDataURL('image/png');
     },
+    temMovimento: () => !!mov.cfg,
+    movimento(modo) {
+      if (!MODOS.includes(modo)) return false;
+      if (modo !== 'parado' && !prepararMovimento()) return false;
+      mov.modo = modo; sujo = true; return true;
+    },
+    velocidade(v) { mov.vel = Math.max(0.1, Math.min(1.5, +v || 0.6)); },
+    girar(on, vel) { ctl.autoRotate = !!on; ctl.autoRotateSpeed = vel || 2.2; sujo = true; },
     redesenhar() { sujo = true; },
     destruir() { rodando = false; ro.disconnect(); limparCena(); ctl.dispose(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); el.innerHTML = ''; cache.clear(); },
-    _dbg: { cena, camera, ctl, superficie, noCorpo, resolver, itens, estado, G }
+    _dbg: { cena, camera, ctl, superficie, noCorpo, resolver, itens, estado, G, mov, passoMovimento }
   };
   return api;
 }

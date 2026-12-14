@@ -137,3 +137,12 @@ O app valida tudo: só aceita ids do catálogo, e a opacidade fica entre 0 e 1. 
 ## 8. Publicação
 
 Só depois de mostrar o que mudou e receber **"pode publicar"**. No artifact, publicar com `files` incluindo `atlas/atlas3d.js`, `atlas/dados.js` e os GLBs.
+
+## Movimento (adendo)
+
+Pedido do usuário: animal parado, andando, trotando ou correndo, suave, com giro de 360° em todos os ângulos.
+
+- Andaduras procedurais no motor (`ANDADURAS` em `motor.js`): passo 4 tempos (PE, AE, PD, AD), trote 2 tempos diagonal, galope transverso 4 tempos com suspensão. Ângulos de protração e flexão (carpo, boleto, soldra, jarrete) por fase, com fator de apoio por andadura.
+- Troca suave: os pesos de cada andadura vão ao alvo em cerca de 0,6 s; a velocidade vai de 15% a 120%.
+- Peças rígidas (esqueleto, órgãos, pontos) seguem o osso do rig mais próximo; tubos (vasos, nervos) e pelos sem rig recebem os pesos da pele mais próxima (skinning).
+- Só nos modelos com rig (equino, muar, bovino, suíno). Os modelos do Kinelens são proprietários e não foram usados.
