@@ -429,7 +429,7 @@ h3.sec{border:0;border-top:1px solid var(--line);border-radius:0;background:none
 .plc:hover .plrec li::before,.plc:focus-within .plrec li::before{animation:plpop .4s ease-out both,plcint 1.6s ease-in-out .4s infinite;animation-delay:calc(var(--n,0) * .05s),calc(.4s + var(--n,0) * .05s)}
 .plrec li:nth-child(2){--n:1}.plrec li:nth-child(3){--n:2}.plrec li:nth-child(4){--n:3}.plrec li:nth-child(5){--n:4}.plrec li:nth-child(6){--n:5}.plrec li:nth-child(7){--n:6}
 @keyframes plpop{0%{transform:scale(.4);opacity:0}65%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
-@keyframes plcint{0%,100%{box-shadow:0 1px 3px rgb(118 73 48/.3),0 0 0 0 rgb(var(--ouroc)/0)}50%{box-shadow:0 1px 3px rgb(118 73 48/.3),0 0 9px 2px rgb(var(--ouroc)/.55)}}
+@keyframes plcint{0%,100%{box-shadow:0 1px 3px rgb(118 73 48/.3),0 0 0 0 rgb(var(--ouroc)/0)}50%{box-shadow:0 1px 3px rgb(118 73 48/.3),0 0 0 0 rgb(var(--ouroc)/0)}}
 .plselo{transition:transform .25s cubic-bezier(.2,.9,.3,1.25),box-shadow .25s,border-color .25s}
 .plselo:hover{transform:translateY(-4px) scale(1.05);border-color:rgb(var(--ouro)/.65);box-shadow:0 10px 24px rgb(var(--ouro)/.22),0 0 18px rgb(var(--ouroc)/.3)}
 @media(prefers-reduced-motion:reduce){.plc:hover,.plc:focus-within,.plselo:hover,.plc.pop:hover{transform:none}.plrec li::before,.plc:hover .plrec li::before,.plc:hover::before{animation:none}}
@@ -1080,7 +1080,7 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .pvbt i{font-style:normal;transition:transform .3s}
 .pvbt::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);transition:left .7s ease}
 .pvbt.sec{color:var(--pvgold2);background:rgba(211,159,102,.06);border-color:var(--pvln2);box-shadow:none}
-@media (hover:hover){.pvbt:hover{box-shadow:0 14px 30px rgba(211,159,102,.35),0 1px 0 rgba(255,255,255,.5) inset;filter:brightness(1.04)}.pvbt:hover::after{left:120%}.pvbt:hover i{transform:translateX(4px)}.pvbt.sec:hover{background:rgba(211,159,102,.12);box-shadow:0 0 24px rgba(211,159,102,.14)}}
+@media (hover:hover){.pvbt:hover{box-shadow:0 8px 18px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.3) inset;filter:brightness(1.03)}.pvbt:hover::after{left:120%}.pvbt:hover i{transform:translateX(4px)}.pvbt.sec:hover{background:rgba(211,159,102,.12);box-shadow:none}}
 .pvbt:active{transform:scale(.98)}.pvbt:focus-visible{outline:2px solid var(--pvgold2);outline-offset:3px}
 .pvbt.atual{cursor:default;opacity:.7}.pvbt.fim{margin-top:20px}
 .pvbt.carregando{pointer-events:none;color:transparent!important}.pvbt.carregando::before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(18,11,6,.25);border-top-color:#120b06;animation:pvgira .8s linear infinite}.pvbt.sec.carregando::before{border-color:rgba(243,221,187,.25);border-top-color:var(--pvgold2)}
@@ -1214,56 +1214,57 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .atlas3d.apres{position:fixed;inset:0;z-index:200;background:#1a110a;padding:0;margin:0}
 .atlas3d.apres .atl-bar,.atlas3d.apres .atl-lado,.atlas3d.apres .atl-cred{display:none}.atlas3d.apres .atl-corpo{display:block;height:100%}.atlas3d.apres .atl-palco{height:100vh;max-height:none;border-radius:0;border:0}
 html.atl-apres{overflow:hidden}
-/* ESPRESSO BRONZE: botões com mola e brilho, chaves animadas, menu de vidro (inspirado em interfaces "glass" escuras) */
-:root{--eb-mola:cubic-bezier(.34,1.56,.64,1);--eb-suave:cubic-bezier(.22,.8,.26,1);--eb-glow:rgb(200 137 74/.45);--eb-vidro:rgb(39 25 16/.62);--eb-linha:rgb(224 169 109/.22)}
-.btn{border-radius:12px;transition:transform .3s var(--eb-mola),box-shadow .3s,background-color .3s,border-color .3s,filter .3s}
-.btn:hover:not([disabled]){transform:translateY(-1px);border-color:color-mix(in srgb,var(--gold) 70%,var(--line))}
-.btn:active:not([disabled]){transform:scale(.96)}
-.btn.pri{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#e0a96d 0%,#c8894a 55%,#a8703f 100%);color:#1a110a;border-color:rgb(168 112 63/.7);text-shadow:none;box-shadow:inset 0 1px 0 rgb(255 255 255/.38),0 6px 18px -6px var(--eb-glow)}
-.btn.pri:hover:not([disabled]){filter:none;box-shadow:inset 0 1px 0 rgb(255 255 255/.38),0 10px 26px -6px var(--eb-glow)}
-.btn.pri::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255/.34) 50%,transparent 70%);background-size:250% 100%;background-position:130% 0;transition:background-position .9s var(--eb-suave);pointer-events:none}
-.btn.pri:hover::after,.btn.pri:focus-visible::after{background-position:-30% 0}
-.btn.ghost:hover:not([disabled]){background:color-mix(in srgb,var(--gold) 10%,transparent)}
-/* grupos de opções: a escolhida vira uma pílula de bronze que salta */
-.seg2{box-shadow:inset 0 2px 6px rgb(26 17 10/.14)}
-.seg2 button{transition:background-color .3s,color .3s,transform .35s var(--eb-mola),box-shadow .3s}
-.seg2 button:active{transform:scale(.94)}
-.seg2 button[aria-pressed=true]{background:linear-gradient(180deg,#f3ddbb,#e0a96d);color:#1a110a;box-shadow:0 1px 0 rgb(255 255 255/.5) inset,0 4px 12px -4px var(--eb-glow)}
-/* caixinhas: quadrado de bronze com o "✓" que entra com mola */
-input[type=checkbox]:not(.liga){appearance:none;-webkit-appearance:none;display:inline-grid;place-items:center;border:2px solid color-mix(in srgb,var(--gold) 70%,var(--line));border-radius:6px;background:var(--card);cursor:pointer;transition:background .25s,border-color .25s,box-shadow .25s}
-input[type=checkbox]:not(.liga)::after{content:"";width:28%;height:55%;margin-top:-12%;border:solid #1a110a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);transition:transform .35s var(--eb-mola)}
-input[type=checkbox]:not(.liga):checked{background:linear-gradient(180deg,#e0a96d,#c8894a);border-color:#a8703f;box-shadow:0 0 10px -2px var(--eb-glow)}
+/* ESPRESSO BRONZE: cor sólida, sem brilho, com textura fina e discreta; botões com mola suave */
+:root{--eb-mola:cubic-bezier(.34,1.4,.64,1);--eb-linha:rgb(200 137 74/.2);--eb-sombra:0 1px 2px rgb(15 9 5/.18);
+ --eb-grao:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23g)'/%3E%3C/svg%3E")}
+.btn{border-radius:12px;transition:transform .25s var(--eb-mola),background-color .25s,border-color .25s}
+.btn:hover:not([disabled]){border-color:color-mix(in srgb,var(--gold) 65%,var(--line))}
+.btn:active:not([disabled]){transform:scale(.97)}
+.btn.pri{background:#c8894a linear-gradient(180deg,rgb(255 255 255/.08),rgb(0 0 0/.04));color:#1a110a;border-color:#a8703f;text-shadow:none;box-shadow:inset 0 1px 0 rgb(255 255 255/.22),var(--eb-sombra)}
+.btn.pri:hover:not([disabled]){filter:none;background-color:#d0925a}
+.btn.pri:active:not([disabled]){filter:none;background-color:#b97c42}
+.btn.ghost:hover:not([disabled]){background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.seg2 button{transition:background-color .25s,color .25s,transform .25s var(--eb-mola)}
+.seg2 button:active{transform:scale(.96)}
+.seg2 button[aria-pressed=true]{background:#c8894a;color:#1a110a;box-shadow:var(--eb-sombra)}
+input[type=checkbox]:not(.liga){appearance:none;-webkit-appearance:none;display:inline-grid;place-items:center;border:2px solid color-mix(in srgb,var(--gold) 65%,var(--line));border-radius:6px;background:var(--card);cursor:pointer;transition:background-color .2s,border-color .2s}
+input[type=checkbox]:not(.liga)::after{content:"";width:28%;height:55%;margin-top:-12%;border:solid #1a110a;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);transition:transform .3s var(--eb-mola)}
+input[type=checkbox]:not(.liga):checked{background:#c8894a;border-color:#a8703f}
 input[type=checkbox]:not(.liga):checked::after{transform:rotate(45deg) scale(1)}
 input[type=checkbox]:not(.liga):indeterminate::after{width:55%;height:0;margin:0;border-width:0 0 2.5px;transform:none}
 input[type=radio]{accent-color:#c8894a}
-/* chave liga/desliga elástica (input.liga) */
-input.liga{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:48px!important;height:28px!important;margin:0!important;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,var(--card));box-shadow:inset 0 2px 5px rgb(0 0 0/.35);cursor:pointer;transition:background .35s,box-shadow .35s}
-input.liga::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:99px;background:linear-gradient(180deg,#fff,#e8e0d6);box-shadow:0 2px 6px rgb(0 0 0/.4);transition:left .45s var(--eb-mola),width .2s var(--eb-suave)}
+input.liga{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:48px!important;height:28px!important;margin:0!important;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,var(--card));box-shadow:inset 0 1px 3px rgb(0 0 0/.25);cursor:pointer;transition:background-color .3s}
+input.liga::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:99px;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:left .4s var(--eb-mola),width .2s}
 input.liga:active::after{width:28px}
-input.liga:checked{background:linear-gradient(90deg,#c8894a,#e0a96d);box-shadow:0 0 14px -2px var(--eb-glow),inset 0 2px 5px rgb(0 0 0/.2)}
+input.liga:checked{background:#c8894a}
 input.liga:checked::after{left:23px}input.liga:checked:active::after{left:17px}
 .ck label:has(>input.liga){gap:10px;padding:6px 14px 6px 8px}
-/* menu lateral (computador): vidro escuro com a seção atual iluminada */
+.top{background:#140d07 var(--eb-grao);background-size:140px;border-bottom:1px solid var(--eb-linha);box-shadow:var(--eb-sombra)}
 @media(min-width:1000px){
- .nav{background:linear-gradient(180deg,#1a110a,#140d07);border-right:1px solid var(--eb-linha);box-shadow:4px 0 24px rgb(0 0 0/.28)}
- .nav button{position:relative;transition:background-color .3s,color .3s,opacity .3s}
- .nav button[aria-pressed=true]{background:linear-gradient(90deg,rgb(200 137 74/.30),rgb(200 137 74/.06));border-left-color:transparent;box-shadow:inset 0 0 0 1px var(--eb-linha)}
- .nav button[aria-pressed=true]::before{content:"";position:absolute;left:-7px;top:10px;bottom:10px;width:3px;border-radius:3px;background:#e0a96d;box-shadow:0 0 10px var(--eb-glow)}
- .nav .badge{background:#ff6b6b;color:#fff;font-weight:700}
+ .nav{background:#1a110a var(--eb-grao);background-size:140px;border-right:1px solid var(--eb-linha);box-shadow:none}
+ .nav button{position:relative;transition:background-color .25s,opacity .25s}
+ .nav button[aria-pressed=true]{background:rgb(200 137 74/.16);border-left-color:transparent}
+ .nav button[aria-pressed=true]::before{content:"";position:absolute;left:-7px;top:11px;bottom:11px;width:3px;border-radius:3px;background:#c8894a}
 }
-/* barra de baixo (celular): vidro e item atual com brilho */
 @media(max-width:999px){
- .bnav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-top:1px solid var(--eb-linha)}
- .bnav button{transition:color .3s,transform .35s var(--eb-mola)}
- .bnav button:active{transform:scale(.92)}
- .bnav button[aria-current=page]::before{left:32%;right:32%;background:linear-gradient(90deg,#c8894a,#e0a96d);box-shadow:0 0 12px var(--eb-glow)}
+ .bnav{background:var(--card);border-top:1px solid var(--eb-linha);box-shadow:none}
+ .bnav button{transition:color .25s,transform .25s var(--eb-mola)}
+ .bnav button:active{transform:scale(.94)}
+ .bnav button[aria-current=page]::before{left:32%;right:32%;background:#c8894a}
 }
-/* topo com brilho de bronze */
-.top{background:#140d07 radial-gradient(90% 160% at 50% -60%,rgb(200 137 74/.26),transparent 62%);border-bottom:1px solid var(--eb-linha)}
-/* tema escuro: cartões de vidro com borda de bronze */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .box{background:linear-gradient(180deg,rgb(250 244 236/.045),rgb(250 244 236/.015)),var(--card);border-color:var(--eb-linha);box-shadow:inset 0 1px 0 rgb(243 221 187/.06)}}
-:root[data-theme="dark"] .box{background:linear-gradient(180deg,rgb(250 244 236/.045),rgb(250 244 236/.015)),var(--card);border-color:var(--eb-linha);box-shadow:inset 0 1px 0 rgb(243 221 187/.06)}
-@media(prefers-reduced-motion:reduce){.btn,.seg2 button,input.liga::after,input[type=checkbox]::after,.bnav button{transition:none}.btn.pri::after{display:none}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .box{border-color:var(--eb-linha)}}
+:root[data-theme="dark"] .box{border-color:var(--eb-linha)}
+/* sem halos: tema Espresso Bronze e vitrine de planos ficam em cor sólida */
+html.tx-ouro body{background:#0f0905}
+.pv{background:linear-gradient(180deg,var(--pvbg),var(--pvbg2))}
+.pvc::after,.pvc::before{display:none}
+.pvc.pop{box-shadow:0 1px 0 rgba(248,237,221,.06) inset,0 14px 34px rgba(0,0,0,.4)}
+@media (hover:hover){.pvc:hover{box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px rgba(0,0,0,.45)}}
+.pvc.sel{box-shadow:0 0 0 1px var(--pvln2),0 18px 40px rgba(0,0,0,.45)}
+.pvfim{background:var(--pvcard)}
+.plc:hover,.plc:focus-within{box-shadow:0 12px 28px rgb(15 9 5/.25)}
+.plc:hover .plteste{box-shadow:none}.plselo:hover{box-shadow:0 8px 20px rgb(15 9 5/.2)}
+@media(prefers-reduced-motion:reduce){.btn,.seg2 button,input.liga::after,input[type=checkbox]::after,.bnav button{transition:none}}
 </style>
 
 <header class="top"><div class="topin">
