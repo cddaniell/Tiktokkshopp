@@ -43,7 +43,7 @@ function criar(el, opt = {}) {
   const rotulos = document.createElement('div'); rotulos.className = 'atl-rotulos'; el.appendChild(rotulos);
 
   const cena = new THREE.Scene();
-  const fundo = new THREE.Color(opt.fundo || 0x241403); cena.background = fundo;
+  const fundo = new THREE.Color(opt.fundo || 0x140d07); cena.background = fundo;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
   camera.position.set(0.3, 1.1, -4.2);
   const ctl = new OrbitControls(camera, renderer.domElement);
@@ -51,10 +51,10 @@ function criar(el, opt = {}) {
   ctl.zoomToCursor = true;
 
   // luz de estúdio: chave quente, preenchimento frio, contraluz dourada
-  cena.add(new THREE.HemisphereLight(0xfff5e1, 0x3a220a, 1.1));
+  cena.add(new THREE.HemisphereLight(0xfaf4ec, 0x271910, 1.1));
   const chave = new THREE.DirectionalLight(0xfff2dc, 2.2); chave.position.set(2, 4, -3); cena.add(chave);
   const preench = new THREE.DirectionalLight(0xdfe8ff, 0.8); preench.position.set(-3, 2, 3); cena.add(preench);
-  const contra = new THREE.DirectionalLight(0xd1a450, 1.0); contra.position.set(-1, 3, 4); cena.add(contra);
+  const contra = new THREE.DirectionalLight(0xc8894a, 1.0); contra.position.set(-1, 3, 4); cena.add(contra);
   const chao = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
   chao.rotation.x = -Math.PI / 2; chao.position.y = 0.001; chao.renderOrder = -1; cena.add(chao);
 
@@ -293,7 +293,7 @@ function criar(el, opt = {}) {
     for (const [id, it] of itens) {
       const m = it.obj.material; if (!m) continue;
       const on = estado.destaque.has(id) || estado.sel === id;
-      if (it.grupo !== 'pontos') { m.emissive.setHex(on ? 0x8a5a14 : 0x000000); m.opacity = algum && !on ? 0.35 : (it.def.op || 0.92); m.transparent = m.opacity < 1; }
+      if (it.grupo !== 'pontos') { m.emissive.setHex(on ? 0x8a5633 : 0x000000); m.opacity = algum && !on ? 0.35 : (it.def.op || 0.92); m.transparent = m.opacity < 1; }
       else { m.emissiveIntensity = on ? 1.0 : 0.35; }
       // destacar liga a camada do item
       if (on) { if (it.grupo === 'orgaos') G.orgaos.visible = true; if (it.grupo === 'vasos') G.vasos.visible = true; if (it.grupo === 'nervos') G.nervos.visible = true; if (it.grupo === 'pontos') { G.pontos.visible = true; it.obj.visible = true; } }
@@ -517,7 +517,7 @@ function criar(el, opt = {}) {
   }
   function criarFaixas() {
     const g = new THREE.Group();
-    for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.025, 1.6), new THREE.MeshBasicMaterial({ color: 0xd1a450, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; g.add(m); }
+    for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.025, 1.6), new THREE.MeshBasicMaterial({ color: 0xc8894a, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; g.add(m); }
     g.visible = false; cena.add(g); return g;
   }
 
@@ -666,10 +666,10 @@ function criar(el, opt = {}) {
         const m = /translate\(([-\d.]+)px,([-\d.]+)px\)/.exec(s.style.transform); if (!m) continue;
         const x = +m[1] * k, y = +m[2] * k; g.font = `600 ${Math.round(13 * k)}px system-ui,sans-serif`;
         const t = s.textContent, w = g.measureText(t).width + 14 * k;
-        g.fillStyle = 'rgba(46,26,5,.86)'; g.fillRect(x + 8 * k, y - 11 * k, w, 22 * k); g.fillStyle = '#f2d7a4'; g.fillText(t, x + 15 * k, y + 5 * k);
+        g.fillStyle = 'rgba(26,17,10,.86)'; g.fillRect(x + 8 * k, y - 11 * k, w, 22 * k); g.fillStyle = '#f3ddbb'; g.fillText(t, x + 15 * k, y + 5 * k);
         g.beginPath(); g.arc(x, y, 3.5 * k, 0, 7); g.fill();
       }
-      g.font = `700 ${Math.round(14 * k)}px Georgia,serif`; g.fillStyle = 'rgba(242,215,164,.92)';
+      g.font = `700 ${Math.round(14 * k)}px Georgia,serif`; g.fillStyle = 'rgba(243,221,187,.92)';
       g.fillText('VetCamp · Atlas 3D' + (legenda ? ' · ' + legenda : ''), 14 * k, c.height - 14 * k);
       return c.toDataURL('image/png');
     },

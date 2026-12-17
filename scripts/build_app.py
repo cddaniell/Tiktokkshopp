@@ -30,7 +30,7 @@ PAGINA = """<!doctype html>
 <meta charset="utf-8">
 __CSP__
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2e1a05">
+<meta name="theme-color" content="#1a110a">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -107,15 +107,15 @@ __CSP__
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Compare os planos | VetCamp</title>
 <meta name="description" content="Comparação completa dos planos Essencial, Pro e Clínica do VetCamp: prontuário, reprodução, sanidade, agenda, documentos, financeiro, Estagiário IA e equipe.">
-<meta name="theme-color" content="#271604">
+<meta name="theme-color" content="#160e08">
 <link rel="canonical" href="https://vetcamp.com.br/planos">
 <link rel="icon" href="icons/icon-192.png">
 <meta property="og:title" content="Compare os planos | VetCamp">
 <meta property="og:image" content="https://vetcamp.com.br/img/og-vetcamp.jpg">
 {estilo}
 <style>.pl-topo{{padding:clamp(40px,7vw,72px) 0 clamp(36px,6vw,56px)}}.pl-resumo{{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}}
-.pl-res{{display:grid;gap:2px;padding:16px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none}}.pl-res span{{font-size:1.3rem;font-weight:800}}.pl-res small{{color:#efd29c}}
-.compara{{display:grid;gap:14px;margin:0}}.compara-acoes{{display:flex;justify-content:flex-end;margin-bottom:6px}}.compara .grupo{{background:linear-gradient(180deg,rgba(62,34,9,.82),rgba(31,18,3,.9));border:1px solid rgba(225,188,120,.22);border-radius:18px;color:#f8e6c2;box-shadow:0 20px 40px -24px rgba(0,0,0,.8);transition:border-color .3s,box-shadow .3s}}.compara .grupo:hover,.compara .grupo[open]{{border-color:rgba(229,195,131,.55);box-shadow:0 20px 40px -24px rgba(0,0,0,.8),0 0 34px -10px rgba(229,195,131,.45)}}.compara summary{{gap:14px;padding:16px 18px}}.compara summary::after{{border-color:#e5c383}}.compara .gi{{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(229,195,131,.14);flex:none}}.compara .gi .ic{{color:#e5c383}}.compara .gn{{flex:1;display:grid;font-size:1.05rem;color:#fff}}.compara .gn small{{font-weight:600;font-size:.8rem;color:#e4c181}}.compara table{{color:#f6e1b9}}.compara th,.compara td{{border-top:1px solid rgba(225,188,120,.14)}}.compara thead th{{background:rgba(0,0,0,.18);color:#e1bc78}}.compara thead th.cpro{{color:#2d1905;background:linear-gradient(90deg,#ce9f4d,#e5c383)}}.compara tbody tr{{transition:background .2s}}.compara tbody tr:hover{{background:rgba(229,195,131,.07)}}.compara td.cpro{{background:rgba(229,195,131,.07)}}.compara .ok{{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(229,195,131,.16);box-shadow:0 0 10px rgba(229,195,131,.25)}}.compara .ok .ic{{width:16px;height:16px;color:#e5c383}}.compara td .nao{{background:rgba(248,230,194,.25)}}.compara td small{{color:#f8e6c2}}.compara-acoes .bt-s{{color:#f8e6c2;border-color:rgba(225,188,120,.45)}}
+.pl-res{{display:grid;gap:2px;padding:16px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;text-decoration:none}}.pl-res span{{font-size:1.3rem;font-weight:800}}.pl-res small{{color:#efd5b0}}
+.compara{{display:grid;gap:14px;margin:0}}.compara-acoes{{display:flex;justify-content:flex-end;margin-bottom:6px}}.compara .grupo{{background:linear-gradient(180deg,rgba(42,26,16,.82),rgba(18,11,6,.9));border:1px solid rgba(220,177,126,.22);border-radius:18px;color:#f7e8d3;box-shadow:0 20px 40px -24px rgba(0,0,0,.8);transition:border-color .3s,box-shadow .3s}}.compara .grupo:hover,.compara .grupo[open]{{border-color:rgba(226,188,141,.55);box-shadow:0 20px 40px -24px rgba(0,0,0,.8),0 0 34px -10px rgba(226,188,141,.45)}}.compara summary{{gap:14px;padding:16px 18px}}.compara summary::after{{border-color:#e2bc8d}}.compara .gi{{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(226,188,141,.14);flex:none}}.compara .gi .ic{{color:#e2bc8d}}.compara .gn{{flex:1;display:grid;font-size:1.05rem;color:#fff}}.compara .gn small{{font-weight:600;font-size:.8rem;color:#e0ba8a}}.compara table{{color:#f5e5cc}}.compara th,.compara td{{border-top:1px solid rgba(220,177,126,.14)}}.compara thead th{{background:rgba(0,0,0,.18);color:#dcb17e}}.compara thead th.cpro{{color:#19100a;background:linear-gradient(90deg,#c58749,#e2bc8d)}}.compara tbody tr{{transition:background .2s}}.compara tbody tr:hover{{background:rgba(226,188,141,.07)}}.compara td.cpro{{background:rgba(226,188,141,.07)}}.compara .ok{{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(226,188,141,.16);box-shadow:0 0 10px rgba(226,188,141,.25)}}.compara .ok .ic{{width:16px;height:16px;color:#e2bc8d}}.compara td .nao{{background:rgba(247,232,211,.25)}}.compara td small{{color:#f7e8d3}}.compara-acoes .bt-s{{color:#f7e8d3;border-color:rgba(220,177,126,.45)}}
 @media (max-width:620px){{.pl-resumo{{grid-template-columns:1fr;gap:8px}}.pl-res{{grid-template-columns:1fr auto;align-items:baseline;padding:12px 16px}}.pl-res span{{font-size:1.1rem}}.pl-res small{{grid-column:1/-1}}}}</style>
 </head>
 <body>
