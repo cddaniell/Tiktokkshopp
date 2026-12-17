@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-ALxsi3nl9ToH4109L2TCIljfzdGi6HWC/mRcTAwrWH0=' 'sha256-vEc60j/DItko8IM7bzmTgsTZnhlJB8q1j4QXgqfdTE8=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-ALxsi3nl9ToH4109L2TCIljfzdGi6HWC/mRcTAwrWH0=' 'sha256-yNk/od0MoBi/aEein7F7pDXmE75jC4Qxecu6Gm3GjAQ=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a110a">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
@@ -6630,6 +6630,13 @@ const ATL={vel:0.6,v:null,raiz:null,esp:'equino',peca:null,sel:null,aba:'camadas
 const ATL_ESP={Equino:'equino',Muar:'muar',Asinino:'asinino',Bovino:'bovino',Bubalino:'bubalino',Ovino:'ovino',Caprino:'caprino','Suíno':'suino'};
 const atlD=()=>window.VCATLAS_DADOS;
 const atlNome=e=>{const x=atlD()&&atlD().ESPECIES.find(s=>s.id===e);return x?x.nome:e};
+/* no artifact o .glb não é servido: se o modelo não vier, usa a cópia embutida em atlas/glb/<nome>.js (scripts/atlas_artifact.py) */
+function atlFetchGlb(){if(window.__atlFetch)return;window.__atlFetch=1;const f0=window.fetch.bind(window);
+  window.fetch=async(inp,init)=>{const u=typeof inp==='string'?inp:(inp&&inp.url)||'';const m=/atlas\/([\w-]+)\.glb(?:[?#].*)?$/.exec(u);if(!m)return f0(inp,init);
+    try{const r=await f0(inp,init);if(r.ok&&!/text\/html/.test(r.headers.get('content-type')||''))return r}catch(e){}
+    const k=m[1];if(!(window.VCATLAS_GLB||{})[k])await atlScript('glb/'+k+'.js');const b=(window.VCATLAS_GLB||{})[k];if(!b)throw new Error('Modelo 3D indisponível');
+    const t=atob(b),bin=new Uint8Array(t.length);for(let i=0;i<t.length;i++)bin[i]=t.charCodeAt(i);delete window.VCATLAS_GLB[k];
+    return new Response(bin,{status:200,headers:{'Content-Type':'model/gltf-binary'}})}}
 function atlScript(src){return new Promise((ok,erro)=>{if(document.querySelector('script[data-atl="'+src+'"]'))return ok();const s=document.createElement('script');s.src='atlas/'+src;s.dataset.atl=src;s.onload=ok;s.onerror=()=>erro(new Error('Não deu para carregar o atlas ('+src+'). Confira a internet.'));document.head.appendChild(s)})}
 async function atlCarregarLibs(){await atlScript('dados.js');await atlScript('atlas3d.js')}
 function atlNotas(){if(ATL.notas)return ATL.notas;ATL.notas=LS.get('vetcamp-atlas-notas',{})||{};
@@ -6667,7 +6674,7 @@ function atlEsqueleto(){return `<div class="bar atl-bar"><h2>Atlas 3D</h2><div c
 async function atlIniciar(){ATL.carregando=true;const msg=$('atl_msg');
   try{await atlCarregarLibs()}catch(e){ATL.carregando=false;ATL.erro=e.message;if(msg)msg.innerHTML=esc(e.message)+' <button class="btn sm" data-atltenta>Tentar de novo</button>';return}
   if(!window.VCAtlas.temWebGL()){ATL.carregando=false;ATL.erro='sem_webgl';if(msg)msg.innerHTML='Este aparelho ou navegador não mostra 3D (WebGL desligado). As fichas continuam disponíveis ao lado.';atlPintaEsp();atlPintaLado();return}
-  try{ATL.v=VCAtlas.criar($('atl_palco'),{base:'atlas/',onToque:atlToque})}catch(e){ATL.carregando=false;ATL.erro='sem_webgl';if(msg)msg.textContent='Não deu para iniciar o 3D neste aparelho. As fichas continuam disponíveis ao lado.';atlPintaEsp();atlPintaLado();return}
+  try{atlFetchGlb();ATL.v=VCAtlas.criar($('atl_palco'),{base:'atlas/',onToque:atlToque})}catch(e){ATL.carregando=false;ATL.erro='sem_webgl';if(msg)msg.textContent='Não deu para iniciar o 3D neste aparelho. As fichas continuam disponíveis ao lado.';atlPintaEsp();atlPintaLado();return}
   ATL.carregando=false;atlPintaEsp();await atlCarregarEsp(ATL.esp)}
 function atlPintaEsp(){const s=$('atl_esp');if(!s||!atlD())return;s.innerHTML=atlD().ESPECIES.map(e=>`<option value="${e.id}"${e.id===ATL.esp&&!ATL.peca?' selected':''}>${esc(e.nome)}</option>`).join('')+(ATL.peca?`<option value="" selected>Peça: ${esc((atlD().PECAS.find(p=>p.id===ATL.peca)||{}).nome||'')}</option>`:'')}
 async function atlCarregarEsp(id){ATL.esp=id;ATL.peca=null;ATL.sel=null;ATL.dest=[];const msg=$('atl_msg');if(msg){msg.hidden=false;msg.textContent='Carregando '+atlNome(id)+'…'}atlPintaEsp();atlPintaLado();
