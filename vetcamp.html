@@ -1130,6 +1130,18 @@ body .res > span.late,body .res > span.meta{display:block;font-size:15px;font-we
 .atl-mov button{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid rgb(200 137 74/.55);background:rgb(26 17 10/.72);color:#f3ddbb;font-weight:700;font-size:13px}
 .atl-mov button[aria-pressed=true],.atl-vistas button[aria-pressed=true]{background:#c8894a;color:#1a110a;border-color:#f3ddbb}
 .atl-mov[hidden]{display:none}
+.atl-bq{position:absolute;top:8px;right:8px;z-index:6;width:min(300px,46%)}
+.atl-bq input{width:100%;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid rgb(200 137 74/.6);background:rgb(15 9 5/.82);color:#faf4ec;font:inherit;font-size:15px}
+.atl-bq input::placeholder{color:rgb(243 221 187/.6)}
+.atl-bq input::-webkit-search-cancel-button{filter:grayscale(1) brightness(2.2);cursor:pointer}
+.atl-bq input:focus{outline:2px solid #c8894a;outline-offset:1px}
+.atl-bres{margin-top:4px;max-height:min(50vh,340px);overflow-y:auto;border-radius:10px;border:1px solid rgb(200 137 74/.5);background:rgb(15 9 5/.95)}
+.atl-bres[hidden]{display:none}
+.atl-bres button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;border-bottom:1px solid rgb(200 137 74/.18);background:none;color:#faf4ec;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.atl-bres button small{display:block;font-weight:400;color:#e0a96d;font-size:12px}
+.atl-bres button:hover,.atl-bres button:focus-visible{background:#4a2a20}
+.atl-bres p{margin:0;padding:10px 12px;color:#f3ddbb;font-size:13px}
+.atl-bres p.atl-quis{padding:8px 12px 4px;color:#e0a96d;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
 .atl-vistas button:hover,.atl-vistas button:focus-visible{background:#4a2a20}
 .atl-selo{position:absolute;top:52px;left:8px;z-index:4;font-size:12px;font-weight:700;color:#1a110a;background:#f3ddbb;border-radius:999px;padding:4px 10px;max-width:calc(100% - 16px)}
 .atl-selo[hidden],.atl-sair[hidden],.atl-marcando[hidden]{display:none}
@@ -1204,8 +1216,95 @@ html.atl-apres .sheet{z-index:210}html.atl-apres .toast{z-index:215}
  .atlas3d.imerso .atl-vistas{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
  .atlas3d.imerso.painel .atl-lado{left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-height:52vh}
  .atlas3d.imerso.painel .atl-vistas{display:none}
- .atlas3d.imerso .atl-gire{display:block;position:absolute;z-index:6;left:50%;top:calc(104px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#4a2a20;color:#faf4ec;font-weight:700;font-size:13px;border-radius:999px;padding:6px 14px;pointer-events:none;white-space:nowrap;animation:atlgire 5s ease forwards}}
+ .atlas3d.imerso .atl-gire{display:block;position:absolute;z-index:6;left:50%;top:calc(156px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#4a2a20;color:#faf4ec;font-weight:700;font-size:13px;border-radius:999px;padding:6px 14px;pointer-events:none;white-space:nowrap;animation:atlgire 5s ease forwards}}
 @keyframes atlgire{0%,70%{opacity:1}100%{opacity:0;visibility:hidden}}
+/* ===== Atlas: controles profissionais (ref. vídeos do dono): pílulas escuras foscas, destaque que desliza com mola,
+   dock flutuante que vira painel, itens entrando em sequência. Só paleta Espresso Bronze, sem brilho. ===== */
+.atlas3d{--av:rgb(15 9 5/.78);--avb:rgb(224 169 109/.24);--avt:#f3ddbb;--mola:cubic-bezier(.34,1.56,.64,1)}
+.atl-seg{isolation:isolate}
+.atl-abas.atl-seg{position:relative}
+.atl-seg::before{content:"";position:absolute;left:0;top:0;z-index:0;width:var(--iw,0);height:var(--ih,0);transform:translate(var(--ix,0),var(--iy,0));border-radius:999px;background:#c8894a;opacity:var(--io,0);pointer-events:none;
+ transition:transform .42s cubic-bezier(.3,1.25,.6,1),width .42s cubic-bezier(.3,1.25,.6,1),height .42s cubic-bezier(.3,1.25,.6,1),opacity .2s}
+.atl-seg>button{position:relative;z-index:1;transition:color .25s,transform .35s var(--mola)}
+.atl-seg>button:active{transform:scale(.92)}
+.atl-mov.atl-seg,.atl-vistas.atl-seg{gap:2px;padding:4px;border-radius:999px;background:var(--av);border:1px solid var(--avb);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);flex-wrap:nowrap}
+.atl-mov.atl-seg button,.atl-vistas.atl-seg button{min-height:34px;padding:0 13px;border-radius:999px;border:0;background:none;color:var(--avt);font-weight:700;font-size:13px;white-space:nowrap}
+.atl-mov.atl-seg button[aria-pressed=true],.atl-vistas.atl-seg button[aria-pressed=true]{background:none;color:#1a110a;border:0}
+.atl-vistas.atl-seg button:hover{background:none;color:#faf4ec}
+.atl-vistas.atl-seg{overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 16px)}
+.atl-vistas.atl-seg::-webkit-scrollbar{display:none}
+/* busca: pílula com lupa */
+.atl-bq input{border-radius:999px;padding-left:40px;background:var(--av) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e0a96d' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px 50%/18px no-repeat;padding-left:38px;border-color:var(--avb);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:border-color .2s,width .4s var(--mola)}
+.atl-bq input:focus{outline:0;border-color:#c8894a}
+/* recolhida: só a lupa; ao tocar, abre com mola para escrever */
+.atl-bq{transition:width .45s var(--mola)}
+.atlas3d .atl-bq:not(:focus-within):not(:has(input:not(:placeholder-shown))){width:40px}
+.atlas3d .atl-bq:not(:focus-within):not(:has(input:not(:placeholder-shown))) input{cursor:pointer;color:transparent;padding-right:0}
+.atlas3d .atl-bq:not(:focus-within):not(:has(input:not(:placeholder-shown))) input::placeholder{color:transparent}
+.atlas3d .atl-bq:not(:focus-within):not(:has(input:not(:placeholder-shown))) .atl-bres{display:none}
+.atl-bq input:active{transform:scale(.94)}
+.atl-bres{border-radius:18px;border-color:var(--avb);background:rgb(15 9 5/.94);transform-origin:top center;animation:atlcai .32s var(--mola)}
+.atl-bres button{border-bottom-color:rgb(224 169 109/.12);animation:atlitem .3s both}
+.atl-bres button:nth-child(2){animation-delay:.03s}.atl-bres button:nth-child(3){animation-delay:.06s}.atl-bres button:nth-child(4){animation-delay:.09s}.atl-bres button:nth-child(n+5){animation-delay:.12s}
+@keyframes atlcai{from{opacity:0;transform:translateY(-6px) scaleY(.92)}to{opacity:1;transform:none}}
+@keyframes atlitem{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+/* abas do painel (computador): seletor com destaque deslizante */
+.atl-abas.atl-seg{flex-wrap:nowrap;overflow-x:auto;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel);margin-bottom:12px}
+.atl-abas.atl-seg::before{background:var(--brand)}
+.atl-abas.atl-seg button{border-radius:999px;border:0;padding:0 12px;white-space:nowrap}
+.atl-abas.atl-seg button[aria-selected=true]{background:none;color:var(--brandink)}
+/* tela cheia: topo em pílulas foscas */
+.atlas3d.imerso .atl-esp select,.atlas3d.imerso .atl-acoes .btn,.atlas3d.imerso .atl-fecha{min-height:40px;border-radius:999px;background:var(--av);color:var(--avt);border:1px solid var(--avb);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:none;transition:transform .35s var(--mola),background .2s}
+.atlas3d.imerso .atl-esp select{padding:0 14px}
+.atlas3d.imerso .atl-esp select option{background:#1a110a;color:#f3ddbb}
+.atlas3d.imerso .atl-acoes .btn:active,.atlas3d.imerso .atl-fecha:active{transform:scale(.93)}
+/* dock flutuante (atalhos) */
+.atlas3d.imerso .atl-trilho.atl-seg{gap:2px;padding:5px;border-radius:24px;background:var(--av);border:1px solid var(--avb);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.atlas3d.imerso .atl-trilho.atl-seg::before{border-radius:18px}
+.atl-trilho.atl-seg button{border:0;background:none;color:var(--avt);border-radius:18px;min-height:50px}
+.atl-trilho.atl-seg button[aria-pressed=true]{background:none;color:#1a110a;border:0}
+.atl-trilho.atl-seg button[data-atlrx]{position:relative}
+.atl-trilho.atl-seg button[data-atlrx]::after{content:"";position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:rgb(243 221 187/.28);transition:background .25s,transform .4s var(--mola)}
+.atl-trilho.atl-seg button[data-atlrx][aria-pressed=true]{color:#e0a96d}
+.atl-trilho.atl-seg button[data-atlrx][aria-pressed=true]::after{background:#e0a96d;transform:scale(1.3)}
+.atl-trilho.atl-seg button svg{transition:transform .4s var(--mola)}
+.atl-trilho.atl-seg button[aria-pressed=true] svg{transform:translateY(-1px) scale(1.08)}
+/* o painel nasce do dock (morph) e os itens entram em sequência */
+.atlas3d.imerso.painel .atl-lado{border-radius:22px;border:1px solid rgb(168 112 63/.35);box-shadow:0 10px 30px rgb(15 9 5/.28);animation:atlmorph .42s var(--mola) both}
+.atlas3d.imerso.painel .atl-cont>*{animation:atlsobe .34s both}
+.atlas3d.imerso.painel .atl-cont>*:nth-child(2){animation-delay:.04s}.atlas3d.imerso.painel .atl-cont>*:nth-child(3){animation-delay:.08s}.atlas3d.imerso.painel .atl-cont>*:nth-child(4){animation-delay:.12s}.atlas3d.imerso.painel .atl-cont>*:nth-child(5){animation-delay:.16s}.atlas3d.imerso.painel .atl-cont>*:nth-child(n+6){animation-delay:.2s}
+@keyframes atlmorph{from{opacity:0;transform:translateY(18px) scale(.9);clip-path:inset(55% 30% 0 30% round 24px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 22px)}}
+@keyframes atlsobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.atl-lado-x button{border-radius:999px}
+@media(orientation:portrait) and (max-width:899px){
+ .atlas3d.imerso .atl-trilho.atl-seg{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:5px;border-top:1px solid var(--avb)}
+ .atlas3d.imerso .atl-vistas{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+ .atlas3d.imerso.painel .atl-lado{bottom:calc(84px + env(safe-area-inset-bottom,0px));left:10px;right:10px}}
+@media(orientation:landscape){
+ .atlas3d.imerso .atl-trilho.atl-seg{top:calc(56px + env(safe-area-inset-top,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));height:fit-content;margin-block:auto;max-height:calc(100% - 64px);overflow:visible;padding:5px;border-radius:26px}
+ .atlas3d.imerso .atl-trilho.atl-seg{z-index:8}
+ .atlas3d.imerso .atl-trilho.atl-seg button{min-width:46px;min-height:44px;font-size:0;gap:0}
+ .atlas3d.imerso .atl-trilho.atl-seg button svg{width:21px;height:21px}
+ .atlas3d.imerso .atl-trilho.atl-seg button::before{content:attr(data-nome);position:absolute;right:calc(100% + 10px);top:50%;transform:translate(6px,-50%);opacity:0;pointer-events:none;white-space:nowrap;font:700 12px/1 var(--body);color:#f3ddbb;background:rgb(15 9 5/.9);border:1px solid var(--avb);border-radius:999px;padding:6px 10px;transition:opacity .18s,transform .3s var(--mola)}
+ .atlas3d.imerso .atl-trilho.atl-seg button:hover::before,.atlas3d.imerso .atl-trilho.atl-seg button:focus-visible::before{opacity:1;transform:translate(0,-50%)}
+ .atlas3d.imerso .atl-trilho.atl-seg button[data-atlrx]::after{top:5px;right:5px}
+ .atlas3d.imerso.painel .atl-lado{animation-name:atlmorphl}}
+ /* deitado: menu limpo — topo (espécie, peças, foto | lupa, sair), embaixo (vistas | movimento), lateral direita (atalhos) */
+@media(orientation:landscape) and (max-height:600px){
+ .atlas3d.imerso .atl-palco .atl-bq{top:calc(8px + env(safe-area-inset-top,0px));left:auto;right:calc(100px + env(safe-area-inset-right,0px));width:min(300px,40vw)}
+ .atlas3d.imerso .atl-mov{top:auto;left:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));right:calc(78px + env(safe-area-inset-right,0px))}
+ .atlas3d.imerso .atl-mov.atl-seg button{padding:0 10px;font-size:12.5px}
+ .atlas3d.imerso .atl-vistas{max-width:calc(100% - 78px - 330px - 24px)}
+ .atlas3d.imerso .atl-vistas.atl-seg button{padding:0 10px;font-size:12.5px}
+ .atlas3d.imerso .atl-marcando{top:calc(56px + env(safe-area-inset-top,0px))}
+ .atlas3d.imerso.painel .atl-lado{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+ .atlas3d.imerso .atl-gire{display:none}}
+@keyframes atlmorphl{from{opacity:0;transform:translateX(18px) scale(.92);clip-path:inset(30% 0 30% 55% round 24px)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 22px)}}
+@media(prefers-reduced-motion:reduce){.atl-seg::before,.atl-seg>button,.atl-bres,.atl-bres button,.atlas3d.imerso.painel .atl-lado,.atlas3d.imerso.painel .atl-cont>*{transition:none!important;animation:none!important}}
+
+.atlas3d.imerso .atl-bq{top:calc(104px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));right:auto;width:min(360px,calc(100% - 16px))}
+@media(orientation:landscape){.atlas3d.imerso .atl-bq{width:min(320px,42vw)}}
+.atlas3d.imerso.painel .atl-bq{display:none}
 @media(prefers-reduced-motion:reduce){.atlas3d.imerso .atl-gire{animation-duration:.01s;animation-delay:5s}}
 
 /* ESPRESSO BRONZE: cor sólida, sem brilho, com textura fina e discreta; botões com mola suave */
@@ -6023,13 +6122,28 @@ const atlSemAc=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerC
 function atlBuscar(q){const e=atlEsp();if(!e)return [];const t=atlSemAc(q).trim();const todos=[...e.estruturas,...e.pontos];if(!t)return todos;
   const ps=t.split(/\s+/).filter(Boolean);
   return todos.map(x=>{const alvo=atlSemAc([x.nome,x.lat,x.desc,x.acesso,x.clinica,x.tecnica,x.dessens,x.nota].join(' '));const nome=atlSemAc(x.nome+' '+(x.lat||''));let pts=0;for(const p of ps){if(nome.includes(p))pts+=3;else if(alvo.includes(p))pts+=1;else if(p.length>4&&nome.includes(p.slice(0,-1)))pts+=2;else return null}return {x,pts}}).filter(Boolean).sort((a,b)=>b.pts-a.pts).map(o=>o.x)}
+/* barra de busca sobre o animal: acha estrutura ou ponto pelo nome e mostra só ele */
+/* distância de edição (com troca de letras vizinhas): mede o quanto duas palavras diferem */
+function atlDist(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;const d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}
+  for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+/* sugestão inteligente: acha nomes parecidos mesmo com erro de digitação ou palavra pela metade */
+function atlParecidos(q){const e=atlEsp();if(!e)return [];const ps=atlSemAc(q).split(/[^a-z0-9]+/).filter(p=>p.length>=2);if(!ps.length)return [];
+  const tol=p=>p.length<=3?0:p.length<=5?1:p.length<=8?2:3;
+  return [...e.estruturas,...e.pontos].map(x=>{const ws=atlSemAc(x.nome+' '+(x.lat||'')).split(/[^a-z0-9]+/).filter(w=>w.length>=2);let tot=0;
+    for(const p of ps){let best=99;for(const w of ws){best=Math.min(best,atlDist(p,w),w.length>p.length?atlDist(p,w.slice(0,p.length))+0.5:99)}if(best>tol(p)+0.5)return null;tot+=best}
+    return {x,tot}}).filter(Boolean).sort((a,b)=>a.tot-b.tot).slice(0,8).map(o=>o.x)}
+function atlBqPinta(q){const r=$('atl_bres');if(!r)return;const t=(q||'').trim();if(!t){r.hidden=true;r.innerHTML='';return}
+  let l=atlBuscar(t).slice(0,10),quis=false;if(!l.length){l=atlParecidos(t);quis=l.length>0}r.hidden=false;
+  const item=x=>`<button type="button" role="option" data-atlbsel="${esc(x.id)}">${esc(x.nome)}<small>${esc(atlTipoNome(x))}${x.lat?' · '+esc(x.lat):''}</small></button>`;
+  r.innerHTML=l.length?(quis?'<p class="atl-quis">Você quis dizer:</p>':'')+l.map(item).join(''):'<p>Nada parecido com esse nome nesta espécie. Tente outra palavra (ex.: jugular, coração, bloqueio).</p>'}
+function atlBqFecha(limpa){const r=$('atl_bres'),i=$('atl_bq');if(r){r.hidden=true;r.innerHTML=''}if(i){if(limpa)i.value='';i.blur()}}
 const ATL_MOVS=[['parado','Parado','Animal parado'],['passo','Andando','Passo: 4 tempos, sequência lateral'],['trote','Trotando','Trote: 2 tempos, membros diagonais juntos'],['galope','Correndo','Galope: 4 tempos, com fase de suspensão']];
 const ATL_GRUPOS=[['orgao','Órgãos'],['arteria','Artérias'],['veia','Veias'],['nervo','Nervos']];
 const atlCamadaDe=x=>x.tipo==='nervo'?'nervos':['arteria','veia','linfo'].includes(x.tipo)?'vasos':x.forma?'orgaos':'pontos';
 const atlTipoNome=x=>x.forma?({orgao:'Órgão',arteria:'Artéria',veia:'Veia',nervo:'Nervo',linfo:'Linfático'})[x.tipo]||'Estrutura':(atlD().TIPOS_PONTO[x.tipo]||'Ponto clínico');
 
 function renderAtlas(){const v=$('view');
-  if(!ATL.raiz){ATL.raiz=document.createElement('div');ATL.raiz.className='atlas3d';ATL.raiz.innerHTML=atlEsqueleto();ATL.raiz.addEventListener('click',atlClique);ATL.raiz.addEventListener('input',atlInput);ATL.raiz.addEventListener('change',atlInput);ATL.raiz.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(ATL.apres)atlApresentar(false);else if(ATL.imerso&&ATL.painel){ATL.painel=null;atlPintaTrilho()}else if(ATL.imerso)atlImerso(false)})}
+  if(!ATL.raiz){ATL.raiz=document.createElement('div');ATL.raiz.className='atlas3d';ATL.raiz.innerHTML=atlEsqueleto();ATL.raiz.addEventListener('click',atlClique);ATL.raiz.addEventListener('input',atlInput);ATL.raiz.addEventListener('change',atlInput);ATL.raiz.addEventListener('keydown',e=>{if(e.target.id==='atl_bq'){if(e.key==='Enter'){e.preventDefault();const b=document.querySelector('#atl_bres [data-atlbsel]');if(b)b.click();return}if(e.key==='Escape'&&e.target.value){e.preventDefault();atlBqFecha(true);return}}if(e.key!=='Escape')return;if(ATL.apres)atlApresentar(false);else if(ATL.imerso&&ATL.painel){ATL.painel=null;atlPintaTrilho()}else if(ATL.imerso)atlImerso(false)})}
   if(v.firstChild!==ATL.raiz||v.childNodes.length!==1){v.innerHTML='';v.appendChild(ATL.raiz)}
   if(!ATL.naRota){ATL.naRota=true;if(matchMedia('(max-width:899px)').matches)atlImerso(true)}
   if(ATL.v){ATL.v.redesenhar();atlPintaLado();return}
@@ -6041,13 +6155,14 @@ const atlIco=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ATL_IC[k]}</svg>`
 function atlEsqueleto(){return `<div class="bar atl-bar"><h2>Atlas 3D</h2><div class="atl-esp" role="group" aria-label="Espécie"><select id="atl_esp" aria-label="Espécie"></select></div>
   <div class="btns atl-acoes"><button class="btn sm" data-atlpecas>Peças</button><button class="btn sm" data-atlfoto title="Salvar uma imagem desta vista">Foto</button><button class="btn sm" data-atlimerso="1" title="Abrir o atlas ocupando a tela toda">Tela cheia</button><button class="btn sm pri" data-atlapres>Apresentar</button></div></div>
   <div class="atl-corpo"><div class="atl-palco" id="atl_palco"><div class="atl-msg" id="atl_msg">Carregando o atlas…</div>
-    <div class="atl-vistas" role="group" aria-label="Vistas"><button data-atlvista="esquerda" title="Lateral esquerda">Esq.</button><button data-atlvista="direita" title="Lateral direita">Dir.</button><button data-atlvista="cranial">Cranial</button><button data-atlvista="caudal">Caudal</button><button data-atlvista="dorsal">Dorsal</button><button data-atlvista="tresq" title="Três quartos">3/4</button><button data-atlgirar aria-pressed="false" title="Girar o animal sozinho, 360 graus">360°</button></div>
-    <div class="atl-mov" id="atl_mov" role="group" aria-label="Movimento do animal" hidden>${ATL_MOVS.map(([k,l,t])=>`<button data-atlmov="${k}" aria-pressed="false" title="${t}">${l}</button>`).join('')}</div>
-    <nav class="atl-trilho" aria-label="Atalhos do atlas">${ATL_PAINEIS.map(([k,l])=>`<button data-atlpainel="${k}" aria-pressed="false">${atlIco(k)}${l}</button>`).join('')}<button data-atlrx aria-pressed="false" title="Pele transparente com esqueleto e órgãos">${atlIco('rx')}Raio-X</button></nav>
+    <div class="atl-vistas atl-seg" role="group" aria-label="Vistas"><button data-atlvista="esquerda" title="Lateral esquerda">Esq.</button><button data-atlvista="direita" title="Lateral direita">Dir.</button><button data-atlvista="cranial">Cranial</button><button data-atlvista="caudal">Caudal</button><button data-atlvista="dorsal">Dorsal</button><button data-atlvista="tresq" title="Três quartos">3/4</button><button data-atlgirar aria-pressed="false" title="Girar o animal sozinho, 360 graus">360°</button></div>
+    <div class="atl-mov atl-seg" id="atl_mov" role="group" aria-label="Movimento do animal" hidden>${ATL_MOVS.map(([k,l,t])=>`<button data-atlmov="${k}" aria-pressed="false" title="${t}">${l}</button>`).join('')}</div>
+    <nav class="atl-trilho atl-seg" aria-label="Atalhos do atlas">${ATL_PAINEIS.map(([k,l])=>`<button data-atlpainel="${k}" data-nome="${l}" aria-label="${l}" aria-pressed="false">${atlIco(k)}${l}</button>`).join('')}<button data-atlrx data-nome="Raio-X" aria-pressed="false" title="Pele transparente com esqueleto e órgãos">${atlIco('rx')}Raio-X</button></nav>
     <button class="atl-fecha" data-atlimerso="0" aria-label="Sair da tela cheia">✕ Sair</button><span class="atl-gire" aria-hidden="true">Gire o celular para ver maior</span>
+    <div class="atl-bq" role="search"><input type="search" id="atl_bq" placeholder="Buscar por nome: jugular, coração, bloqueio…" aria-label="Buscar estrutura ou ponto pelo nome" autocomplete="off" enterkeyhint="search"><div class="atl-bres" id="atl_bres" role="listbox" hidden></div></div>
     <button class="atl-sair" data-atlapres="0" hidden>Sair da apresentação</button>
     <div class="atl-marcando" id="atl_marcando" hidden>Toque no modelo onde quer marcar · <button class="btn sm" data-atlmarcar="0">Cancelar</button></div></div>
-  <aside class="atl-lado"><div class="atl-lado-x"><span id="atl_ladot"></span><button data-atlpainel="" aria-label="Fechar painel">Fechar</button></div><div class="atl-abas" role="tablist">${[['camadas','Camadas'],['busca','Estruturas'],['pontos','Pontos clínicos'],['paciente','Paciente'],['ia','IA']].map(([k,l])=>`<button role="tab" data-atlaba="${k}">${l}</button>`).join('')}</div><div id="atl_lado" class="atl-cont"></div></aside></div>
+  <aside class="atl-lado"><div class="atl-lado-x"><span id="atl_ladot"></span><button data-atlpainel="" aria-label="Fechar painel">Fechar</button></div><div class="atl-abas atl-seg" role="tablist">${[['camadas','Camadas'],['busca','Estruturas'],['pontos','Pontos clínicos'],['paciente','Paciente'],['ia','IA']].map(([k,l])=>`<button role="tab" data-atlaba="${k}">${l}</button>`).join('')}</div><div id="atl_lado" class="atl-cont"></div></aside></div>
   <p class="meta atl-cred" id="atl_cred"></p>`}
 async function atlIniciar(){ATL.carregando=true;const msg=$('atl_msg');
   try{await atlCarregarLibs()}catch(e){ATL.carregando=false;ATL.erro=e.message;if(msg)msg.innerHTML=esc(e.message)+' <button class="btn sm" data-atltenta>Tentar de novo</button>';return}
@@ -6063,7 +6178,7 @@ async function atlCarregarEsp(id){ATL.esp=id;ATL.peca=null;ATL.sel=null;ATL.dest
 async function atlAbrirPeca(id){const p=atlD().PECAS.find(x=>x.id===id);if(!p||!ATL.v)return;ATL.peca=id;ATL.sel=null;const msg=$('atl_msg');if(msg){msg.hidden=false;msg.textContent='Carregando '+p.nome+'…'}atlPintaEsp();
   try{await ATL.v.carregarPeca(p);if(msg)msg.hidden=true}catch(e){if(msg)msg.textContent='Não deu para abrir a peça.'}fechar();atlCred();atlSelo();atlPintaMov();atlPintaLado()}
 function atlPintaMov(){const b=$('atl_mov');if(!b||!ATL.raiz)return;const st=ATL.v?ATL.v.estado():{};const tem=!!(ATL.v&&!ATL.peca&&st.temMovimento);b.hidden=!tem;
-  b.querySelectorAll('[data-atlmov]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.atlmov===(st.movimento||'parado'))));
+  b.querySelectorAll('[data-atlmov]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.atlmov===(st.movimento||'parado'))));atlSegs();
   const g=ATL.raiz.querySelector('[data-atlgirar]');if(g)g.setAttribute('aria-pressed',String(!!st.girando))}
 function atlSelo(){atlPintaTrilho()}
 function atlCred(){const c=$('atl_cred');if(!c)return;let l;
@@ -6086,7 +6201,7 @@ function atlFicha(x){if(!x)return '';const R=atlD().REFS,n=atlNotas()[x.id]||'';
 function atlLinha(x){return `<button class="atl-it${ATL.sel===x.id?' on':''}" data-atlsel="${esc(x.id)}"><span class="atl-dot t-${esc(x.tipo)}"></span><span>${esc(x.nome)}${x.lat?`<small>${esc(x.lat)}</small>`:''}</span></button>`}
 function atlPintaLado(){const c=$('atl_lado');if(!c||!atlD())return;atlPintaTrilho();
   ATL.raiz.querySelectorAll('[data-atlaba]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.atlaba===ATL.aba)));
-  const e=atlEsp(),st=ATL.v?ATL.v.estado():{pele:1,pontos:true},sel=ATL.sel&&atlItem(ATL.sel);let h='';
+  const e=atlEsp(),st=ATL.v?ATL.v.estado():{pele:1,pontos:false},sel=ATL.sel&&atlItem(ATL.sel);let h='';
   if(ATL.peca){const p=atlD().PECAS.find(x=>x.id===ATL.peca);h=`<div class="atl-ficha"><b>${esc(p.nome)}</b><p>${esc(p.desc)}</p><div class="btns"><button class="btn sm pri" data-atlvoltaesp>Voltar ao ${esc(atlNome(ATL.esp))}</button><button class="btn sm" data-atlpecas>Outras peças</button></div></div>`;c.innerHTML=h;return}
   if(e&&e.aviso)h+=`<p class="atl-aviso">${esc(e.aviso)}</p>`;
   if(ATL.aba==='camadas'){
@@ -6124,7 +6239,7 @@ function atlPintaLado(){const c=$('atl_lado');if(!c||!atlD())return;atlPintaTril
   const pv=$('atl_pelev');if(pv&&ATL.v)pv.textContent=Math.round(ATL.v.estado().pele*100)+'%'}
 function atlIaResHtml(){const r=ATL.iaRes;if(r.carregando)return '<p class="meta">Pensando…</p>';if(r.erro)return `<p class="late">${esc(r.erro)}</p>`;
   return `<div class="atl-ficha"><p>${esc(r.resposta||'')}</p>${(r.destacar||[]).length?`<div class="atl-lista">${r.destacar.map(i=>atlItem(i)).filter(Boolean).map(atlLinha).join('')}</div>`:''}${(r.marcar||[]).length&&ATL.pac?`<div class="btns"><button class="btn sm pri" data-atliamarcar>Marcar ${r.marcar.length>1?r.marcar.length+' pontos':'o ponto'} no paciente</button></div>`:''}${(r.perguntas||[]).map(q=>`<p class="meta">${esc(q)}</p>`).join('')}<p class="hint">A IA ajuda a localizar; a decisão clínica é sua.</p></div>`}
-function atlCamadasPreset(k){if(!ATL.v)return;const P={pele:{pele:1,esqueleto:false,orgaos:false,pontos:true},raiox:{pele:0.2,esqueleto:true,orgaos:true,pontos:false},tudo:{pele:0.3,esqueleto:true,orgaos:true,pontos:true},pontos:{pele:1,esqueleto:false,orgaos:false,pontos:true}}[k];for(const [c,v] of Object.entries(P))ATL.v.camada(c,v);atlSelo();atlPintaLado()}
+function atlCamadasPreset(k){if(!ATL.v)return;const P={pele:{pele:1,esqueleto:false,orgaos:false,pontos:false},raiox:{pele:0.2,esqueleto:true,orgaos:true,pontos:false},tudo:{pele:0.3,esqueleto:true,orgaos:true,pontos:true},pontos:{pele:1,esqueleto:false,orgaos:false,pontos:true}}[k];for(const [c,v] of Object.entries(P))ATL.v.camada(c,v);atlSelo();atlPintaLado()}
 async function atlIA(){const q=String(($('atl_iaq')||{}).value||'').trim();ATL.ia=q;if(!q)return;
   if(!iaPode()){ATL.busca=q;ATL.aba='busca';const r=atlBuscar(q);if(r[0]){atlSelecionar(r[0].id)}else atlPintaLado();return}
   if(!exigir('ia'))return;
@@ -6143,10 +6258,18 @@ function atlMarcar(on,est){ATL.marcando=!!on;setTimeout(atlPintaMov,0);const b=$
   if(!ATL.pac){ATL.aba='paciente';atlPintaLado();toast('Escolha primeiro o animal.');ATL.marcando=false;if(b)b.hidden=true;return}
   {const pc=$('atl_palco');if(pc){const r=pc.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)pc.scrollIntoView({block:'center'})}}
   ATL.v.modoMarcar(m=>{ATL.marcando=false;if(b)b.hidden=true;ATL.v.modoMarcar(null);ATL.pend={...m,est:est||''};ATL.aba='paciente';ATL.v.pinosPaciente([...(((S.pac.find(x=>x.id===ATL.pac)||{}).atlas)||[]).filter(x=>x.esp===ATL.esp).map(x=>({id:'pm_'+x.id,pos:x.pos})),{id:'pm_novo',pos:m.pos}]);atlPintaLado();const t=$('atl_mnota');if(t)t.focus()})}
+/* destaque que desliza com mola entre as opções; ao trocar, estica cobrindo as duas e depois encolhe (efeito elástico) */
+function atlSeg(c){if(!c||!c.offsetParent)return;const b=c.querySelector(':scope>button[aria-pressed=true]:not([data-atlrx]),:scope>button[aria-selected=true]');
+  if(!b){c.style.setProperty('--io','0');c.style.setProperty('--iw','0px');c.style.setProperty('--ih','0px');c._ind=null;return}
+  const n={x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight},o=c._ind;if(o&&o.x===n.x&&o.y===n.y&&o.w===n.w&&o.h===n.h&&c.style.getPropertyValue('--io')==='1')return;const po=(v)=>{c.style.setProperty('--ix',v.x+'px');c.style.setProperty('--iy',v.y+'px');c.style.setProperty('--iw',v.w+'px');c.style.setProperty('--ih',v.h+'px')};
+  c.style.setProperty('--io','1');clearTimeout(c._tm);
+  const mexe=o&&(o.x!==n.x||o.y!==n.y)&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(mexe){const x=Math.min(o.x,n.x),y=Math.min(o.y,n.y);po({x,y,w:Math.max(o.x+o.w,n.x+n.w)-x,h:Math.max(o.y+o.h,n.y+n.h)-y});c._tm=setTimeout(()=>po(n),170)}else po(n);c._ind=n}
+function atlSegs(){if(!ATL.raiz)return;cancelAnimationFrame(atlSegs.rf);ATL.raiz.querySelectorAll('.atl-vistas [data-atlvista]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.atlvista===(ATL.vista||'esquerda'))));atlSegs.rf=requestAnimationFrame(()=>ATL.raiz&&ATL.raiz.querySelectorAll('.atl-seg').forEach(atlSeg))}
 function atlPintaTrilho(){if(!ATL.raiz)return;ATL.raiz.classList.toggle('painel',!!(ATL.imerso&&ATL.painel));
   ATL.raiz.querySelectorAll('[data-atlpainel]').forEach(b=>{if(b.dataset.atlpainel)b.setAttribute('aria-pressed',String(ATL.painel===b.dataset.atlpainel))});
   const t=$('atl_ladot');if(t)t.textContent=ATL.peca?'Peça':((ATL_PAINEIS.find(x=>x[0]===ATL.aba)||[])[1]||'');
-  const rx=ATL.raiz.querySelector('[data-atlrx]');if(rx)rx.setAttribute('aria-pressed',String(!!(ATL.v&&ATL.v.estado().pele<0.6)))}
+  const rx=ATL.raiz.querySelector('[data-atlrx]');if(rx)rx.setAttribute('aria-pressed',String(!!(ATL.v&&ATL.v.estado().pele<0.6)));atlSegs()}
 function atlImerso(on){if(!ATL.raiz)return;ATL.imerso=!!on;if(!on)ATL.painel=null;ATL.raiz.classList.toggle('imerso',ATL.imerso);document.documentElement.classList.toggle('atl-apres',ATL.imerso||ATL.apres);
   try{const de=document.documentElement;
     if(on&&!document.fullscreenElement&&de.requestFullscreen){const r=de.requestFullscreen({navigationUI:'hide'});if(r&&r.then)r.then(()=>{ATL.fs=true;try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{})}
@@ -6156,14 +6279,15 @@ function atlApresentar(on){ATL.apres=!!on;ATL.raiz.classList.toggle('apres',ATL.
   try{if(on&&ATL.raiz.requestFullscreen&&!document.fullscreenElement)ATL.raiz.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
   if(ATL.v)setTimeout(()=>ATL.v.redesenhar(),60)}
 document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement)return;if(ATL.apres)atlApresentar(false);if(ATL.imerso&&ATL.fs){ATL.fs=false;atlImerso(false)}});
-addEventListener('resize',()=>{if(ATL.v&&(ATL.imerso||ATL.apres))ATL.v.redesenhar()});
+addEventListener('resize',()=>{if(ATL.v&&(ATL.imerso||ATL.apres))ATL.v.redesenhar();clearTimeout(atlSegs.tr);atlSegs.tr=setTimeout(atlSegs,120)});
 function atlFoto(){if(!ATL.v)return;const x=ATL.sel&&atlItem(ATL.sel),leg=ATL.peca?(atlD().PECAS.find(p=>p.id===ATL.peca)||{}).nome:atlNome(ATL.esp)+(x?' · '+x.nome:'');
   const d=ATL.v.foto(leg),bin=atob(d.split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const url=URL.createObjectURL(new Blob([u8],{type:'image/png'})),a=document.createElement('a');a.href=url;a.download='vetcamp-atlas-'+(ATL.peca||ATL.esp)+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Imagem salva')}
 function atlPecas(){$('card').innerHTML=`<h2>Peças anatômicas</h2><p class="hint">Modelos reais escaneados (tomografia, fotogrametria) ou esculpidos. Gire e aproxime como no atlas.</p><div class="atl-pecas">${atlD().PECAS.map(p=>`<button class="atl-peca" data-atlpeca="${p.id}"><b>${esc(p.nome)}</b><span>${esc(p.desc)}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="cancel">Fechar</button></div>`;$('sheet').classList.add('on');$('cancel').onclick=fechar}
-function atlClique(e){const t=e.target.closest('button,[data-atlsel]');if(!t||!ATL.raiz.contains(t))return;const d=t.dataset;
-  if(d.atlaba){ATL.aba=d.atlaba;atlPintaLado();return}
-  if(d.atlvista&&ATL.v){ATL.v.vista(d.atlvista);return}
+function atlClique(e){if(!e.target.closest('.atl-bq'))atlBqFecha(false);const t=e.target.closest('button,[data-atlsel]');if(!t||!ATL.raiz.contains(t))return;const d=t.dataset;
+  if(d.atlbsel){atlBqFecha(true);atlSelecionar(d.atlbsel);return}
+  if(d.atlaba){ATL.aba=d.atlaba;if(d.atlaba==='pontos'&&ATL.v){ATL.v.camada('pontos',true);atlSelo()}atlPintaLado();return}
+  if(d.atlvista&&ATL.v){ATL.v.vista(d.atlvista);ATL.vista=d.atlvista;atlSegs();return}
   if(d.atlmov&&ATL.v){if(ATL.marcando)atlMarcar(false);if(!ATL.v.movimento(d.atlmov))toast('Não deu para animar este modelo.');atlPintaMov();if(ATL.aba==='camadas')atlPintaLado();return}
   if('atlgirar' in d&&ATL.v){ATL.v.girar(!ATL.v.estado().girando);atlPintaMov();return}
   if('atlsel' in d){if(!d.atlsel){ATL.sel=null;if(ATL.v)ATL.v.selecionar(null);atlPintaLado()}else atlSelecionar(d.atlsel);return}
@@ -6181,7 +6305,7 @@ function atlClique(e){const t=e.target.closest('button,[data-atlsel]');if(!t||!A
   if('atliamarcar' in d){const r=ATL.iaRes;if(!r||!ATL.v)return;let n=0;for(const m of r.marcar||[]){const pos=ATL.v.posicaoDe&&ATL.v.posicaoDe(m.id);if(pos){atlNovaMarca({pos:pos.pos,u:pos.u,v:pos.v,lado:pos.lado,est:m.id,nota:m.nota});n++}}if(!n)toast('Não achei esses pontos no modelo.');ATL.iaRes={...r,marcar:[]};atlPintaLado();return}
   if('atlapres' in d){atlApresentar(d.atlapres!=='0');return}
   if('atlimerso' in d){atlImerso(d.atlimerso!=='0');return}
-  if('atlpainel' in d){const k=d.atlpainel;if(!k||ATL.painel===k)ATL.painel=null;else{ATL.painel=k;ATL.aba=k}atlPintaLado();return}
+  if('atlpainel' in d){const k=d.atlpainel;if(!k||ATL.painel===k)ATL.painel=null;else{ATL.painel=k;ATL.aba=k;if(k==='pontos'&&ATL.v){ATL.v.camada('pontos',true);atlSelo()}}atlPintaLado();return}
   if('atlrx' in d){if(ATL.v)atlCamadasPreset(ATL.v.estado().pele<0.6?'pele':'raiox');return}
   if('atlfoto' in d){atlFoto();return}
   if('atlpecas' in d){atlPecas();return}
@@ -6196,6 +6320,7 @@ function atlInput(e){const t=e.target,d=t.dataset;
   if(d.atlcam&&ATL.v&&e.type==='change'){if(d.atlcam==='rotulos')ATL.v.rotulos(t.checked);else ATL.v.camada(d.atlcam,t.checked);atlSelo();return}
   if(d.atlcorte&&e.type==='change'){const k=d.atlcorte;ATL.corte[k]=t.checked?+(ATL.raiz.querySelector('[data-atlcortev="'+k+'"]')||{}).value||0.5:null;if(ATL.v)ATL.v.corte(k,ATL.corte[k],ATL.inv[k]);atlPintaLado();return}
   if(d.atlcortev&&ATL.v){const k=d.atlcortev;ATL.corte[k]=+t.value;ATL.v.corte(k,ATL.corte[k],ATL.inv[k]);return}
+  if(t.id==='atl_bq'&&e.type==='input'){atlBqPinta(t.value);return}
   if(t.id==='atl_q'&&e.type==='input'){ATL.busca=t.value;clearTimeout(atlInput.tq);atlInput.tq=setTimeout(()=>{const pos=t.selectionStart;atlPintaLado();const q=$('atl_q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}},180);return}
   if(t.id==='atl_pac'&&e.type==='change'){ATL.pac=t.value;ATL.pend=null;atlPinosPac();atlPintaLado();return}
   if(t.id==='atl_iaq'&&e.type==='input'){ATL.ia=t.value;return}}

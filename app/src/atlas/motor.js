@@ -96,7 +96,7 @@ function criar(el, opt = {}) {
   const grupo = new THREE.Group(); cena.add(grupo);
   const G = { pele: null, esqueleto: null, orgaos: new THREE.Group(), vasos: new THREE.Group(), nervos: new THREE.Group(), pontos: new THREE.Group(), paciente: new THREE.Group(), peca: null };
   for (const k of ['orgaos', 'vasos', 'nervos', 'pontos', 'paciente']) grupo.add(G[k]);
-  const estado = { pele: 1, esqueleto: false, orgaos: false, vasos: false, nervos: false, pontos: true, rotulos: false, especie: null, sel: null, destaque: new Set(), filtro: null, H: 1 };
+  const estado = { pele: 1, esqueleto: false, orgaos: false, vasos: false, nervos: false, pontos: false, rotulos: false, especie: null, sel: null, destaque: new Set(), filtro: null, H: 1 };
   const itens = new Map(); // id -> {def, obj, pos}
   let peleMeshes = [], sujo = true, rodando = true, pulso = 0, marcar = null;
 
@@ -318,21 +318,23 @@ function criar(el, opt = {}) {
     });
     if (G.esqueleto) G.esqueleto.visible = !!estado.esqueleto;
     G.orgaos.visible = !!estado.orgaos; G.vasos.visible = !!estado.vasos; G.nervos.visible = !!estado.nervos;
-    G.pontos.visible = !!estado.pontos; G.paciente.visible = true;
-    for (const [id, it] of itens) if (it.grupo === 'pontos') it.obj.visible = !estado.filtro || estado.filtro === it.def.tipo || estado.destaque.has(id);
+    G.paciente.visible = true;
     pintarDestaques(); sujo = true;
   }
 
   function pintarDestaques() {
-    const algum = estado.destaque.size > 0 || estado.sel;
+    const algum = estado.destaque.size > 0 || estado.sel; let algumPonto = false;
     for (const [id, it] of itens) {
       const m = it.obj.material; if (!m) continue;
       const on = estado.destaque.has(id) || estado.sel === id;
       if (it.grupo !== 'pontos') { m.emissive.setHex(on ? 0x8a5633 : 0x000000); m.opacity = algum && !on ? 0.35 : (it.def.op || 0.92); m.transparent = m.opacity < 1; }
       else { m.emissiveIntensity = on ? 1.0 : 0.35; }
       // destacar liga a camada do item
-      if (on) { if (it.grupo === 'orgaos') G.orgaos.visible = true; if (it.grupo === 'vasos') G.vasos.visible = true; if (it.grupo === 'nervos') G.nervos.visible = true; if (it.grupo === 'pontos') { G.pontos.visible = true; it.obj.visible = true; } }
+      if (on) { if (it.grupo === 'orgaos') G.orgaos.visible = true; if (it.grupo === 'vasos') G.vasos.visible = true; if (it.grupo === 'nervos') G.nervos.visible = true; }
+      // pontos clínicos: escondidos por padrão; aparecem o escolhido, os do tipo filtrado ou todos se a camada estiver ligada
+      if (it.grupo === 'pontos') { it.obj.visible = on || (estado.filtro ? estado.filtro === it.def.tipo : !!estado.pontos); if (it.obj.visible) algumPonto = true; }
     }
+    G.pontos.visible = algumPonto;
     sujo = true;
   }
 
