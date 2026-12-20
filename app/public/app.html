@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-ALxsi3nl9ToH4109L2TCIljfzdGi6HWC/mRcTAwrWH0=' 'sha256-yNk/od0MoBi/aEein7F7pDXmE75jC4Qxecu6Gm3GjAQ=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-bFNvlDw56o0PCsHPIaJKG3Ob72bdNnvCVQixOMH+nfQ=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-ALxsi3nl9ToH4109L2TCIljfzdGi6HWC/mRcTAwrWH0=' 'sha256-s10pE10t0TvMGJrGghBvNlbgR7wX9Ym5Zhwbd4z3Aks=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a110a">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
@@ -4340,12 +4340,14 @@ function eventosFicha(p){const ev=[];
     const co=m.key==='consultas';ev.push({d,h:it.hora||'',tipo:co?(it.tipo||'Atendimento'):m.tab,tab:m.key,id:it.id||'#'+i,tit:co?[it.diag,it.queixa].filter(Boolean).join(' · '):tituloIt(m,it),extra:co?'':extra})});
   (p.docs||[]).forEach((d,i)=>{if(d.data)ev.push({d:d.data,h:'',tipo:'Documento',tab:'docs',id:d.id||'#'+i,tit:d.titulo,extra:d.assinT?'assinado':''})});
   (p.anexos||[]).forEach((a,i)=>{if(a.data)ev.push({d:a.data,h:'',tipo:'Anexo',tab:'anexos',id:a.id||'#'+i,tit:a.desc||a.nome,extra:a.regiao||''})});
-  const fd={};for(const f of (FOTOS[p.id]||[])){const d=String(f.data||'').slice(0,10);if(d)(fd[d]=fd[d]||[]).push(f)}
-  for(const [d,fs] of Object.entries(fd))ev.push({d,h:'',tipo:'Fotos ('+fs.length+')',tab:'fotos',id:'fotos-'+d,tit:[...new Set(fs.map(f=>f.rotulo).filter(Boolean))].join(', '),extra:'',fotos:fs});
-  return ev.sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h))}
+  // fotos: um registro por envio (cada vez que a pessoa adiciona fotos), nunca juntando envios do mesmo dia
+  for(const g of gruposFotos(FOTOS[p.id]||[])){const d=String(g.data||'').slice(0,10);if(!d)continue;
+    const t0=Math.min(...g.fs.map(f=>f.criado||Infinity)),c=isFinite(t0)?new Date(t0):null,h=c&&new Date(t0-c.getTimezoneOffset()*6e4).toISOString().slice(0,10)===d?String(c.getHours()).padStart(2,'0')+':'+String(c.getMinutes()).padStart(2,'0'):'';
+    ev.push({d,h,t:isFinite(t0)?t0:0,tipo:'Fotos ('+g.fs.length+')',tab:'fotos',id:'fotos-'+g.k,tit:[...new Set(g.fs.map(f=>f.rotulo).filter(Boolean))].join(', '),extra:'',fotos:g.fs})}
+  return ev.sort((a,b)=>(b.d+b.h).localeCompare(a.d+a.h)||(b.t||0)-(a.t||0))}
 function historicoHtml(p){const ev=eventosFicha(p),lim=S.histLim||40;let ano='',html='';
   for(const e of ev.slice(0,lim)){const a=String(e.d).slice(0,4);if(a!==ano){ano=a;html+=`<h4 class="hano">${esc(a)}</h4>`}
-    if(e.fotos){html+=`<div class="hit hfot" style="--c:${HCOR.fotos}"><span class="hdt">${br(e.d)}</span><b>${esc(e.tipo)}</b>${e.tit?`<span class="htx">${esc(e.tit)}</span>`:''}<div class="hfgal">${e.fotos.slice(0,8).map(f=>`<button type="button" class="hfmini" data-fver="${esc(f.id)}" aria-label="Abrir foto ${esc(f.rotulo||'')}"><img src="${f.mini||f.img||''}" alt="" loading="lazy"></button>`).join('')}${e.fotos.length>8?`<button type="button" class="hfmais" data-tab="fotos">+${e.fotos.length-8}</button>`:''}</div></div>`;continue}
+    if(e.fotos){html+=`<div class="hit hfot" style="--c:${HCOR.fotos}"><span class="hdt">${br(e.d)}${e.h?' às '+esc(e.h):''}</span><b>${esc(e.tipo)}</b>${e.tit?`<span class="htx">${esc(e.tit)}</span>`:''}<div class="hfgal">${e.fotos.slice(0,8).map(f=>`<button type="button" class="hfmini" data-fver="${esc(f.id)}" aria-label="Abrir foto ${esc(f.rotulo||'')}"><img src="${f.mini||f.img||''}" alt="" loading="lazy"></button>`).join('')}${e.fotos.length>8?`<button type="button" class="hfmais" data-tab="fotos">+${e.fotos.length-8}</button>`:''}</div></div>`;continue}
     html+=`<button type="button" class="hit" data-hver="${esc(e.tab)}" data-hid="${esc(e.id)}" style="--c:${HCOR[e.tab]||'var(--line)'}"><span class="hdt">${br(e.d)}${e.h?' às '+esc(e.h):''}</span><b>${esc(e.tipo)}</b><span class="htx">${esc(e.tit||'')}${e.extra&&e.extra!==e.tit?` · <span class="meta">${esc(String(e.extra).slice(0,90))}</span>`:''}</span></button>`}
   return `<div class="bar"><h3>Histórico</h3><span class="meta">${ev.length} registro(s)</span></div>${ev.length?`<div class="hlist">${html}</div>${ev.length>lim?`<button type="button" class="btn" data-histmais style="width:100%;margin-top:6px">Mostrar mais (${ev.length-lim})</button>`:''}`:'<div class="empty"><p>Nenhum registro ainda. Use os atalhos para começar.</p></div>'}`}
 const HCOR={fotos:'#1f5f8b',consultas:'#2f7fc1',pesagem:'#ac733f',exames:'#c4453c',vacinas:'#c67a29',meds:'#7a4bb0',docs:'#2e8b4a',evolucao:'#9b2f3a',agend:'#3d6b5a',fin:'#4f5b66',anexos:'#1f5f8b'};
