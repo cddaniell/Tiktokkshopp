@@ -447,7 +447,14 @@
     $('a_vbtn').textContent=l.prov==='google'?'Continuar com Google':'Continuar';
     if(l.prov!=='google'){$('a_email').value=l.email}
   }
-  const entrando=on=>tela.classList.toggle('entrando',!!on);
+  let vigiaEntrando=0;
+  const entrando=on=>{tela.classList.toggle('entrando',!!on);clearTimeout(vigiaEntrando);
+    if(on)vigiaEntrando=setTimeout(()=>{if(tela.classList.contains('entrando')&&!(usuario&&!usuario.provisorio)){tela.classList.remove('entrando');
+      msg('O login com Google não terminou. Toque em "Entrar com Google" de novo ou use "Continuar com e-mail".')}},20000)};
+  // voltou da janela do Google sem concluir: para de carregar em poucos segundos
+  addEventListener('visibilitychange',()=>{if(document.hidden||!tela.classList.contains('entrando'))return;clearTimeout(vigiaEntrando);
+    vigiaEntrando=setTimeout(()=>{if(tela.classList.contains('entrando')&&!(usuario&&!usuario.provisorio)){tela.classList.remove('entrando');
+      msg('O login com Google não terminou. Toque em "Entrar com Google" de novo ou use "Continuar com e-mail".')}},6000)});
   // sessão rápida: quem entrou nos últimos 4 dias abre direto, sem ver a tela de login
   const L0=lerL(),rapida=!!(L0&&L0.uid&&L0.ultimo&&Date.now()-L0.ultimo<INATIVO&&configurado);
   let redir=false;try{redir=sessionStorage.getItem('vetcamp-redir')==='1';sessionStorage.removeItem('vetcamp-redir')}catch(e){}
@@ -505,8 +512,9 @@
     const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters(dica?{login_hint:dica}:{prompt:'select_account'});
     const redirecionar=async()=>{try{sessionStorage.setItem('vetcamp-redir','1')}catch(e){}entrando(true);await auth.signInWithRedirect(prov)};
     try{
-      if(iosApp())await redirecionar();
-      else{await auth.signInWithPopup(prov);entrando(true)}
+      // app instalado no iPhone/iPad: o redirecionamento abre numa janela do Safari separada do app e o resultado
+      // não volta; a janela de login (popup) avisa o app quando termina. O redirecionamento fica só de reserva.
+      await auth.signInWithPopup(prov);entrando(true)
     }catch(err){
       if(err&&['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/cancelled-popup-request'].includes(err.code)){try{await redirecionar();return}catch(e2){err=e2}}
       entrando(false);

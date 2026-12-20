@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-F0A77cG0Zr/qBbQb1s0fvmF+nOWXBHJMdE4J+fY398w=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-us4IDLI8eHaupX9t/CydzQO8pSYwGnoCjEVNXGf0F+8=' 'sha256-nMKFSa2tkEueiDreIb7bPgaru7vro3OSzK7qKOfxiAM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-F0A77cG0Zr/qBbQb1s0fvmF+nOWXBHJMdE4J+fY398w=' 'sha256-jC28VciCYHWDnjic3LsHWvY33F4eF2zOikK2CnWvnCg=' 'sha256-wJUM1JC7FAnd4xgJw4gPl+io/3VuwamX4NNWjZyT9XQ=' 'sha256-6UyYfOw5yZcyJG8AnmUHlA7Gk2I/Ktqe90P52mrhEuM=' 'sha256-nMKFSa2tkEueiDreIb7bPgaru7vro3OSzK7qKOfxiAM=' https://apis.google.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://securepubads.g.doubleclick.net https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a110a">
 <meta name="description" content="VetCamp: prontuário veterinário para grandes animais, principalmente equinos.">
@@ -1883,7 +1883,14 @@ html.tx-ouro body{background:#0f0905}
     $('a_vbtn').textContent=l.prov==='google'?'Continuar com Google':'Continuar';
     if(l.prov!=='google'){$('a_email').value=l.email}
   }
-  const entrando=on=>tela.classList.toggle('entrando',!!on);
+  let vigiaEntrando=0;
+  const entrando=on=>{tela.classList.toggle('entrando',!!on);clearTimeout(vigiaEntrando);
+    if(on)vigiaEntrando=setTimeout(()=>{if(tela.classList.contains('entrando')&&!(usuario&&!usuario.provisorio)){tela.classList.remove('entrando');
+      msg('O login com Google não terminou. Toque em "Entrar com Google" de novo ou use "Continuar com e-mail".')}},20000)};
+  // voltou da janela do Google sem concluir: para de carregar em poucos segundos
+  addEventListener('visibilitychange',()=>{if(document.hidden||!tela.classList.contains('entrando'))return;clearTimeout(vigiaEntrando);
+    vigiaEntrando=setTimeout(()=>{if(tela.classList.contains('entrando')&&!(usuario&&!usuario.provisorio)){tela.classList.remove('entrando');
+      msg('O login com Google não terminou. Toque em "Entrar com Google" de novo ou use "Continuar com e-mail".')}},6000)});
   // sessão rápida: quem entrou nos últimos 4 dias abre direto, sem ver a tela de login
   const L0=lerL(),rapida=!!(L0&&L0.uid&&L0.ultimo&&Date.now()-L0.ultimo<INATIVO&&configurado);
   let redir=false;try{redir=sessionStorage.getItem('vetcamp-redir')==='1';sessionStorage.removeItem('vetcamp-redir')}catch(e){}
@@ -1941,8 +1948,9 @@ html.tx-ouro body{background:#0f0905}
     const prov=new firebase.auth.GoogleAuthProvider();prov.setCustomParameters(dica?{login_hint:dica}:{prompt:'select_account'});
     const redirecionar=async()=>{try{sessionStorage.setItem('vetcamp-redir','1')}catch(e){}entrando(true);await auth.signInWithRedirect(prov)};
     try{
-      if(iosApp())await redirecionar();
-      else{await auth.signInWithPopup(prov);entrando(true)}
+      // app instalado no iPhone/iPad: o redirecionamento abre numa janela do Safari separada do app e o resultado
+      // não volta; a janela de login (popup) avisa o app quando termina. O redirecionamento fica só de reserva.
+      await auth.signInWithPopup(prov);entrando(true)
     }catch(err){
       if(err&&['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/cancelled-popup-request'].includes(err.code)){try{await redirecionar();return}catch(e2){err=e2}}
       entrando(false);
