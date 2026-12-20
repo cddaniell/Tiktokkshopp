@@ -35,7 +35,7 @@ function criar(el, opt = {}) {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.4;
   renderer.localClippingEnabled = true;
   el.appendChild(renderer.domElement);
   renderer.domElement.className = 'atl-canvas';
@@ -43,7 +43,7 @@ function criar(el, opt = {}) {
   const rotulos = document.createElement('div'); rotulos.className = 'atl-rotulos'; el.appendChild(rotulos);
 
   const cena = new THREE.Scene();
-  const fundo = new THREE.Color(opt.fundo || 0xf3ece2); cena.background = fundo;
+  const fundo = new THREE.Color(opt.fundo || 0x13223a); cena.background = fundo;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
   camera.position.set(0.3, 1.1, -4.2);
   const ctl = new OrbitControls(camera, renderer.domElement);
@@ -51,11 +51,35 @@ function criar(el, opt = {}) {
   ctl.zoomToCursor = true;
 
   // luz de estúdio: chave quente, preenchimento frio, contraluz dourada
-  cena.add(new THREE.HemisphereLight(0xfaf4ec, 0x271910, 1.1));
-  const chave = new THREE.DirectionalLight(0xfff2dc, 2.2); chave.position.set(2, 4, -3); cena.add(chave);
-  const preench = new THREE.DirectionalLight(0xdfe8ff, 0.8); preench.position.set(-3, 2, 3); cena.add(preench);
+  cena.add(new THREE.HemisphereLight(0xfaf4ec, 0x6b5a48, 1.9));
+  const chave = new THREE.DirectionalLight(0xfff2dc, 2.8); chave.position.set(2, 4, -3); cena.add(chave);
+  const preench = new THREE.DirectionalLight(0xdfe8ff, 1.3); preench.position.set(-3, 2, 3); cena.add(preench);
   const contra = new THREE.DirectionalLight(0xc8894a, 1.0); contra.position.set(-1, 3, 4); cena.add(contra);
-  const chao = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshBasicMaterial({ color: 0x4a2a20, transparent: true, opacity: 0.10, depthWrite: false }));
+  // luz que acompanha a câmera: o lado que o veterinário está vendo fica sempre iluminado
+  const frente = new THREE.DirectionalLight(0xfff6ea, 1.5); frente.position.set(0, 0.6, 1); camera.add(frente); camera.add(frente.target); frente.target.position.set(0, 0, -1); cena.add(camera);
+  // chão de grama bem transparente (desenhada no próprio aparelho, sem baixar nada), some suave nas bordas
+  const GRAMA_REP = 5;
+  function texGrama() {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = 'rgba(70,110,52,.55)'; g.fillRect(0, 0, 256, 256);
+    const verdes = ['#4f7a3a', '#5f8c44', '#3f6a30', '#7a9e55', '#6b8f4a'];
+    for (let i = 0; i < 1400; i++) {
+      const x = rnd() * 256, y = rnd() * 256, h = 4 + rnd() * 9, inc = (rnd() - 0.5) * 5;
+      g.strokeStyle = verdes[(rnd() * verdes.length) | 0]; g.globalAlpha = 0.5 + rnd() * 0.5; g.lineWidth = 0.8 + rnd() * 1.2;
+      g.beginPath();
+      for (const dx of [0, -256, 256]) for (const dy of [0, -256, 256]) { g.moveTo(x + dx, y + dy); g.lineTo(x + dx + inc, y + dy - h); }
+      g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(GRAMA_REP, GRAMA_REP); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  function texBorda() {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(0.55, '#fff'); r.addColorStop(1, '#000');
+    g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+  }
+  const grama = texGrama();
+  const chao = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshBasicMaterial({ map: grama, alphaMap: texBorda(), transparent: true, opacity: 0.38, depthWrite: false }));
   chao.rotation.x = -Math.PI / 2; chao.position.y = 0.001; chao.renderOrder = -1; cena.add(chao);
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -476,7 +500,6 @@ function criar(el, opt = {}) {
   function desfazerMovimento() {
     mov.pronto = false; mov.ossos = null; mov.seguidores = []; mov.esqueleto = null; mov.prenderNaPele = null;
     mov.modo = 'parado'; mov.w = { parado: 1, passo: 0, trote: 0, galope: 0 }; mov.fase = 0;
-    if (mov.faixas) mov.faixas.visible = false;
   }
   // ângulos de um membro na fase ph (graus): [protração do osso de cima, flexões dos de baixo...]
   function membro(g, ph, traseiro) {
@@ -517,22 +540,11 @@ function criar(el, opt = {}) {
     G.pele.updateMatrixWorld(true);
     const t = new THREE.Matrix4();
     for (const s of mov.seguidores) { s.obj.matrix.multiplyMatrices(s.paiInv, t.multiplyMatrices(s.osso.matrixWorld, s.off)); s.obj.matrixWorldNeedsUpdate = true; }
-    // chão listrado andando para trás dá a sensação de deslocamento
-    if (mov.faixas) {
-      const parado = mov.w.parado > 0.995;
-      mov.faixas.visible = !parado;
-      mov.chaoX -= dt * chao * mov.vel * L / 2.4;
-      mov.faixas.children.forEach((l, i) => { let x = ((mov.chaoX + i * 0.4) % 4.4 + 4.4) % 4.4 - 2.2; l.position.x = x; l.material.opacity = 0.22 * (1 - Math.abs(x) / 2.2) * (1 - mov.w.parado); });
-    }
+    // a grama corre para trás sob as patas: dá a sensação de deslocamento
+    mov.chaoX -= dt * chao * mov.vel * L / 2.4;
+    grama.offset.x = (-mov.chaoX * GRAMA_REP / 4.4) % 1;
     return mov.modo !== 'parado' || mov.w.parado < 0.999;
   }
-  function criarFaixas() {
-    const g = new THREE.Group();
-    for (let i = 0; i < 11; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.025, 1.6), new THREE.MeshBasicMaterial({ color: 0xc8894a, transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = 0.002; g.add(m); }
-    g.visible = false; cena.add(g); return g;
-  }
-
-  mov.faixas = criarFaixas();
 
   // --- câmera ---
   function enquadrar() { vista('esquerda', true); }
