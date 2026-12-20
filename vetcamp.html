@@ -4979,13 +4979,15 @@ function abrirPlano(){if(!STANDALONE||!db)return;planoVigiar();if($('sheet').cla
 const plEtapas=n=>`<ol class="plsteps">${['Plano','Seus dados','Pagamento'].map((t,i)=>`<li class="${i<n?'ok':i===n?'at':''}"><span>${i<n?'✓':i+1}</span>${t}</li>`).join('')}</ol>`;
 /* ===== Mercado VetCamp: vitrine de produtos e serviços do setor (links comerciais identificados; clique contado no servidor) ===== */
 const MK_CATS=[['medicamentos','Medicamentos veterinários'],['equipamentos','Equipamentos veterinários'],['suplementos','Suplementos para cavalos'],['casqueamento','Materiais de casqueamento'],['manejo','Produtos de manejo'],['campo','Equipamentos de campo'],['cursos','Cursos e especializações'],['servicos','Serviços especializados']];
-const MK={lista:null,em:0,cat:'',carregando:false};
-async function mkCarregar(forcar){if(MK.carregando)return;if(MK.lista&&!forcar&&Date.now()-MK.em<600000)return;MK.carregando=true;
-  try{const q=await db.collection('mercado').where('ativo','==',true).limit(200).get();MK.lista=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(+!!b.destaque)-(+!!a.destaque)||(+a.ordem||999)-(+b.ordem||999)||String(a.nome).localeCompare(String(b.nome)));MK.em=Date.now();MK.erro=false}
-  catch(e){MK.lista=MK.lista||[];MK.erro=true}finally{MK.carregando=false}}
+const MK={lista:null,em:0,cat:'',carregando:null};
+/* Devolve a promessa só quando começa uma carga nova; se já está carregando ou está em dia, devolve null (assim a tela não entra em laço de redesenho) */
+function mkCarregar(forcar){if(MK.carregando)return null;if(MK.lista&&!forcar&&Date.now()-MK.em<600000)return null;
+  return MK.carregando=(async()=>{try{await null;const q=await Promise.race([db.collection('mercado').where('ativo','==',true).limit(200).get(),new Promise((_,n)=>setTimeout(()=>n(new Error('tempo')),15000))]);MK.lista=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(+!!b.destaque)-(+!!a.destaque)||(+a.ordem||999)-(+b.ordem||999)||String(a.nome).localeCompare(String(b.nome)));MK.em=Date.now();MK.erro=false}
+  catch(e){MK.lista=MK.lista||[];MK.erro=true;MK.em=Date.now()-540000}finally{MK.carregando=null}})()}
+function mkRedesenha(p){if(p)p.then(()=>{if(S.vis==='mercado'&&!S.sel)render()})}
 function renderMercado(){const v=$('view');
-  if(!MK.lista){v.innerHTML='<div class="bar"><h2>Mercado VetCamp</h2></div><p class="meta">Carregando a vitrine…</p>';mkCarregar().then(()=>{if(S.vis==='mercado'&&!S.sel)render()});return}
-  if(Date.now()-MK.em>600000)mkCarregar(true).then(()=>{if(S.vis==='mercado'&&!S.sel)render()});
+  if(!MK.lista){v.innerHTML='<div class="bar"><h2>Mercado VetCamp</h2></div><p class="meta">Carregando a vitrine…</p>';mkRedesenha(mkCarregar());return}
+  if(Date.now()-MK.em>600000)mkRedesenha(mkCarregar(true));
   const l=MK.lista.filter(x=>!MK.cat||x.categoria===MK.cat),rot={afiliado:'Link comercial',parceiro:'Parceiro comercial',patrocinado:'Patrocinado'};
   const imgOk=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u);
   v.innerHTML=`<div class="bar"><h2>Mercado VetCamp</h2></div><p class="hint" style="margin:0 0 10px">Produtos e serviços para a medicina veterinária equina, de empresas parceiras.</p>
