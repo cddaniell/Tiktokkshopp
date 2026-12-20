@@ -6059,7 +6059,7 @@ async function atlCarregarEsp(id){ATL.esp=id;ATL.peca=null;ATL.sel=null;ATL.dest
   if(!ATL.v)return;
   try{ATL.info=await ATL.v.carregarEspecie(atlEsp());if(msg)msg.hidden=true}catch(e){if(msg){msg.hidden=false;msg.innerHTML='Não deu para abrir o modelo. <button class="btn sm" data-atltenta>Tentar de novo</button>'}return}
   for(const k of ['sag','tra','dor'])ATL.v.corte(k,ATL.corte[k],ATL.inv[k]);
-  ATL.v.velocidade(ATL.vel);atlPinosPac();atlCred();atlSelo();atlPintaMov();atlPintaLado()}
+  ATL.v.velocidade(ATL.vel);try{if(!ATL.marcando&&ATL.v.estado().temMovimento)ATL.v.movimento('passo')}catch(e){}/* todo animal já abre andando */atlPinosPac();atlCred();atlSelo();atlPintaMov();atlPintaLado()}
 async function atlAbrirPeca(id){const p=atlD().PECAS.find(x=>x.id===id);if(!p||!ATL.v)return;ATL.peca=id;ATL.sel=null;const msg=$('atl_msg');if(msg){msg.hidden=false;msg.textContent='Carregando '+p.nome+'…'}atlPintaEsp();
   try{await ATL.v.carregarPeca(p);if(msg)msg.hidden=true}catch(e){if(msg)msg.textContent='Não deu para abrir a peça.'}fechar();atlCred();atlSelo();atlPintaMov();atlPintaLado()}
 function atlPintaMov(){const b=$('atl_mov');if(!b||!ATL.raiz)return;const st=ATL.v?ATL.v.estado():{};const tem=!!(ATL.v&&!ATL.peca&&st.temMovimento);b.hidden=!tem;
