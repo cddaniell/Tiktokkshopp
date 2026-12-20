@@ -43,7 +43,7 @@ function criar(el, opt = {}) {
   const rotulos = document.createElement('div'); rotulos.className = 'atl-rotulos'; el.appendChild(rotulos);
 
   const cena = new THREE.Scene();
-  const fundo = new THREE.Color(opt.fundo || 0x140d07); cena.background = fundo;
+  const fundo = new THREE.Color(opt.fundo || 0xf3ece2); cena.background = fundo;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
   camera.position.set(0.3, 1.1, -4.2);
   const ctl = new OrbitControls(camera, renderer.domElement);
@@ -55,7 +55,7 @@ function criar(el, opt = {}) {
   const chave = new THREE.DirectionalLight(0xfff2dc, 2.2); chave.position.set(2, 4, -3); cena.add(chave);
   const preench = new THREE.DirectionalLight(0xdfe8ff, 0.8); preench.position.set(-3, 2, 3); cena.add(preench);
   const contra = new THREE.DirectionalLight(0xc8894a, 1.0); contra.position.set(-1, 3, 4); cena.add(contra);
-  const chao = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
+  const chao = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshBasicMaterial({ color: 0x4a2a20, transparent: true, opacity: 0.10, depthWrite: false }));
   chao.rotation.x = -Math.PI / 2; chao.position.y = 0.001; chao.renderOrder = -1; cena.add(chao);
 
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -216,6 +216,10 @@ function criar(el, opt = {}) {
     estado.especie = esp.id; mov.cfg = esp.movimento || null;
     const pele = await carregarGLB(esp.pele.url);
     prepararMateriais(pele, 'pele');
+    // órgãos reais (modelos escaneados) vêm no espaço bruto do esqueleto ou da pele: entram antes de normalizar e herdam o mesmo encaixe
+    let orgaosGLB = null;
+    if (esp.orgaos3d) { try { orgaosGLB = await carregarGLB(esp.orgaos3d.url); orgaosGLB.traverse(o => { if (o.isMesh) o.userData.orgaoReal = true; }); } catch (e) { console.warn('orgaos', e); } }
+    if (orgaosGLB && esp.orgaos3d.em === 'pele') pele.add(orgaosGLB);
     const n = normalizar(pele, esp.pele);
     G.pele = n.env; estado.H = n.H; grupo.add(G.pele);
     G.pele.traverse(o => { if (o.isMesh) peleMeshes.push(o); });
@@ -225,6 +229,7 @@ function criar(el, opt = {}) {
       try {
         const sk = await carregarGLB(esp.esqueleto.url);
         prepararMateriais(sk, 'osso');
+        if (orgaosGLB && esp.orgaos3d.em === 'esqueleto') sk.add(orgaosGLB);
         const ns = normalizar(sk, esp.esqueleto);
         const a = esp.esqueleto.ajuste || {};
         const sx = a.sx || 1, sy = a.sy || 1, sz = a.sz || sx;
@@ -246,10 +251,16 @@ function criar(el, opt = {}) {
         G.esqueleto = ns.env; grupo.add(G.esqueleto);
       } catch (e) { console.warn('esqueleto', e); }
     }
+    // tira os órgãos reais de dentro da pele/esqueleto e põe na camada Órgãos, mantendo a posição no mundo
+    const malhas = {};
+    if (orgaosGLB) { grupo.updateMatrixWorld(true); const ms = []; orgaosGLB.traverse(o => { if (o.isMesh) ms.push(o); }); for (const m of ms) { G.orgaos.attach(m); malhas[m.name] = m; } if (orgaosGLB.parent) orgaosGLB.parent.remove(orgaosGLB); }
     for (const d of esp.estruturas || []) {
-      const o = construirEstrutura(d); if (!o) continue;
+      let o;
+      if (d.forma === 'malha') { o = malhas[d.malha]; if (!o) continue; o.material = material(new THREE.Color(d.cor != null ? d.cor : (COR_TIPO[d.tipo] || COR_TIPO.orgao)), d.op || 0.95); o.userData.id = d.id; o.renderOrder = 2; }
+      else o = construirEstrutura(d);
+      if (!o) continue;
       const alvo = d.tipo === 'arteria' || d.tipo === 'veia' || d.tipo === 'linfo' ? G.vasos : d.tipo === 'nervo' ? G.nervos : G.orgaos;
-      alvo.add(o); itens.set(d.id, { def: d, obj: o, grupo: alvo === G.vasos ? 'vasos' : alvo === G.nervos ? 'nervos' : 'orgaos' });
+      if (o.parent !== alvo) alvo.add(o); itens.set(d.id, { def: d, obj: o, grupo: alvo === G.vasos ? 'vasos' : alvo === G.nervos ? 'nervos' : 'orgaos' });
     }
     for (const d of esp.pontos || []) {
       const o = construirPino(d, COR_PONTO[d.tipo] || COR_PONTO.outro); if (!o) continue;
@@ -594,7 +605,10 @@ function criar(el, opt = {}) {
 
   // --- laço de desenho sob demanda ---
   ctl.addEventListener('change', () => { sujo = true; });
-  const ro = new ResizeObserver(() => { const w = el.clientWidth || 300, h = el.clientHeight || 300; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.updateProjectionMatrix(); sujo = true; });
+  let kTela = 0;
+  const ro = new ResizeObserver(() => { const w = el.clientWidth || 300, h = el.clientHeight || 300; renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px'; camera.aspect = w / h; camera.updateProjectionMatrix();
+    // ao girar o celular, aproxima ou afasta mantendo o ângulo, para o animal continuar ocupando a tela
+    const k = Math.min(2.6, Math.max(1, 1.45 / camera.aspect)); if (kTela && Math.abs(k - kTela) > 0.02 && !anim) { camera.position.sub(ctl.target).multiplyScalar(k / kTela).add(ctl.target); ctl.update(); } kTela = k; sujo = true; });
   ro.observe(el);
   let tAnt = 0;
   function quadro(t) {
@@ -623,7 +637,7 @@ function criar(el, opt = {}) {
     THREE,
     carregarEspecie, carregarPeca,
     camada(nome, valor) { if (nome in estado) { estado[nome] = nome === 'pele' ? Math.max(0, Math.min(1, +valor)) : !!valor; aplicarCamadas(); } },
-    estado: () => ({ pele: estado.pele, esqueleto: estado.esqueleto, orgaos: estado.orgaos, vasos: estado.vasos, nervos: estado.nervos, pontos: estado.pontos, rotulos: estado.rotulos, temEsqueleto: !!G.esqueleto, movimento: mov.modo, temMovimento: !!mov.cfg, girando: !!ctl.autoRotate }),
+    estado: () => ({ pele: estado.pele, esqueleto: estado.esqueleto, orgaos: estado.orgaos, vasos: estado.vasos, nervos: estado.nervos, pontos: estado.pontos, rotulos: estado.rotulos, temEsqueleto: !!G.esqueleto, temOrgaos: G.orgaos.children.length > 0, temVasos: G.vasos.children.length > 0, temNervos: G.nervos.children.length > 0, movimento: mov.modo, temMovimento: !!mov.cfg, girando: !!ctl.autoRotate }),
     filtroPontos(tipo) { estado.filtro = tipo || null; aplicarCamadas(); },
     corte(eixo, valor, inverter) {
       const p = planos[eixo]; if (!p) return;

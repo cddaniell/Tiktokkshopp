@@ -1,5 +1,5 @@
 /* VetCamp · Atlas 3D: conteúdo clínico e calibração dos modelos.
-   Órgãos, vasos e nervos são ESQUEMA TOPOGRÁFICO (posição aproximada), desenhados sobre o corpo real de cada espécie.
+   Só modelos 3D reais de fontes abertas: pele, esqueleto e órgãos escaneados (ver ORGAOS_REAIS). Nervos e vasos não têm modelo real aberto e ficaram de fora.
    Nada de dose ou volume: a técnica remete à referência e ao protocolo da equipe.
    Coordenadas: ver app/src/atlas/motor.js (u,v; tr:[t,h,c] no tronco; lm = marco anatômico). */
 (function () {
@@ -269,6 +269,16 @@
     { id: 'p_cranio_bub', nome: 'Crânio de búfalo-d’água', url: 'peca_cranio_bubalino.glb', ry: 0, osso: true, desc: 'Crânio de fêmea adulta de Bubalus bubalis (espécime de referência).', credito: cred('Bubalus Bubalis Cranium', 'PiotrOsypinski', '1842ce8a9c3b4635bcd1d0650762ffdf') }
   ];
 
+  // Órgãos com modelo 3D real (fonte aberta, licença comercial permitida). Processados pelo projeto Vet Atlas (CC BY-SA 4.0) a partir dos originais.
+  const va = (titulo, autor, uid, extra) => ({ titulo, autor, url: 'https://sketchfab.com/3d-models/' + uid, licenca: 'CC BY 4.0', extra: (extra ? extra + '; ' : '') + 'recortado e posicionado pelo projeto Vet Atlas (github.com/ketbome/vet-atlas, CC BY-SA 4.0)' });
+  const C_EQ_COR = va('Heart (horse) Plastinated', 'Faculdade de Veterinária da Universidade de Sarajevo (UNSA-VF)', 'fce338c614f44b5aae3ddd38226b97b7', 'peça plastinada real, fotogrametria');
+  const C_EQ_COLON = va('Equine Colon', 'OVCanatomy, Ontario Veterinary College (University of Guelph)', 'b89f51941d4e4b67a73639f3c810ad96', 'modelo do laboratório de anatomia');
+  const C_BV_COR = va('Whole Cow Heart Fixed', 'Visible Heart Lab, University of Minnesota', 'c49f873ba4be4193b880bdf624957dc4', 'coração bovino fixado, escaneamento');
+  const C_BV_EST = va('Bovine Rumen', 'OVCanatomy, Ontario Veterinary College (University of Guelph)', 'ec58bb93101448349c4551c89a41429c', 'estômago bovino fixado, peça real; separado em rúmen, retículo, omaso e abomaso');
+  const ORGAOS_REAIS = {
+    equino: { url: 'equino_orgaos.glb', em: 'esqueleto', malhas: { eq_coracao: 'eq_coracao', eq_colon_maior: 'eq_colon_maior' }, cred: { eq_coracao: C_EQ_COR, eq_colon_maior: C_EQ_COLON }, creditos: [C_EQ_COR, C_EQ_COLON] },
+    bovino: { url: 'bovino_orgaos.glb', em: 'pele', malhas: { rm_coracao: 'bv_coracao', rm_rumen: 'bv_rumen', rm_reticulo: 'bv_reticulo', rm_omaso: 'bv_omaso', rm_abomaso: 'bv_abomaso' }, cred: { rm_coracao: C_BV_COR, rm_rumen: C_BV_EST, rm_reticulo: C_BV_EST, rm_omaso: C_BV_EST, rm_abomaso: C_BV_EST }, creditos: [C_BV_COR, C_BV_EST] }
+  };
   const GRUPOS = { equideo, ruminante, suino };
   // monta a lista final de cada espécie
   function montar(id) {
@@ -282,7 +292,10 @@
     if (id === 'caprino') pts = pts.concat(caprinoExtra.pontos);
     const notas = b.notas || {};
     const ajusta = x => notas[x.id] ? Object.assign({}, x, { nota: notas[x.id] }) : x;
-    return Object.assign({}, b, { estruturas: estr.map(ajusta), pontos: pts.map(ajusta), creditos: b.creditos || (baseE && baseE.creditos) || [] });
+    // só modelos 3D reais: órgãos escaneados/modelados por fontes abertas (Vet Atlas, CC BY 4.0), encaixados no corpo; nada de forma desenhada
+    const reais = ORGAOS_REAIS[b.base || id] || null;
+    estr = reais ? estr.filter(x => reais.malhas[x.id]).map(x => Object.assign({}, x, { forma: 'malha', malha: reais.malhas[x.id], credito: reais.cred[x.id] })) : [];
+    return Object.assign({}, b, { estruturas: estr.map(ajusta), pontos: pts.map(ajusta), orgaos3d: reais ? { url: reais.url, em: reais.em } : null, creditos: (b.creditos || (baseE && baseE.creditos) || []).concat(reais ? reais.creditos : []) });
   }
   window.VCATLAS_DADOS = { versao: '2026-12', REFS, TIPOS_PONTO, CAMADAS, ESPECIES, PECAS, montar };
 })();
